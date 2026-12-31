@@ -442,3 +442,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `tatry-okolie.py '{"meno":[šírka,dĺžka,výška,cieľ šírka,dĺžka,výška,uhol]}' šírka,dĺžka`: zábery krajiny z ľubovoľného miesta (vyrobené pre okolie tatranskej trate), vypíše počet sietí a trojuholníkov. `NOC=22` nočný záber, `KOREN` iná kópia hry na porovnanie pred a po, `VYSTUP` priečinok na obrázky.
 - `kominy.mjs`: majú všetky vysoké komíny (od 45 m) červené svetlo? Modely, komíny a chladiace veže z merania aj vysielače, bez prehliadača. `kominy-obr.py výstup šírka,dĺžka`: komín na obrázku cez deň, večer a v noci.
 - `hrady-mapa.mjs` (v tools/): zoznam hradov a zámkov pri tratiach z mapy pre nočné nasvietenie (src/hrady-noc.js). Obrázok hradu za šera a v noci: `CASY=21,23 kominy-obr.py výstup šírka,dĺžka`.
+
+## Loď na Liptovskej Mare
+- `node lod-trasa.mjs`: trasa lode neprejde cez breh, ostrov ani hrádzu, okruh trvá hodinu a loď nepreskočí. Sekunda, bez internetu. Obrys jazera je v `lod-breh.json`, pustiť po každej zmene bodov v `src/lod-plavba.js`.
+- `php lod.php`: lístok na loď na serveri (cena, platnosť, dvojitá kúpa).
+- `node lod.mjs [mobil]`: v hre lístok v stanici Liptovské Vlachy, mólo, nástup, chôdza a sedenie na palube, výstup, koniec lístka, iný hráč na palube. Asi 2 minúty, `SNIM=1` uloží obrázky.
