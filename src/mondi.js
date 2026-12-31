@@ -15,9 +15,11 @@ export const AREALY = {
   [-8]: { name: 'Píla Liptovský Hrádok', e: 15609, s: 140, lon: 197252873, lat: 490335836, m: 780, kam: 'na pílu v Liptovskom Hrádku', vNazve: /píl/, z: 'z vlečky píly', pri: 'pri vykládke na píle', co: 'Areál píly', v: 'na vlečke píly', trolej: 0, zem: 1, zac: { e: 15609, s: 22, d: -1 } },
   /* staničné koľaje, na ktorých vlak od Liptova zmení smer, aby sa dostal na vlečku papierne: z hlavných koľají na ňu cesta nevedie */
   [-18]: { name: 'Ružomberok, koľaje pri vlečke', e: 14592, s: 70, lon: 193088089, lat: 490836142, m: 0, kam: 'na koľaje pri vlečke', vNazve: /koľaje pri vlečke/, z: 'z koľají pri vlečke', pri: 'na koľajach pri vlečke', co: 'Ružomberok, koľaje pri vlečke', v: 'na koľajach pri vlečke', trolej: 1 },
+  /* šrotovisko: rušeň stojí pri veľkej hromade, vozne za ním popri múroch s triedeným šrotom; bager ide po dvore na južnej strane koľaje */
+  [-65]: { name: 'Šrotovisko Bytča', e: 9354, s: 14, lon: 185507667, lat: 492070205, m: 300, kam: 'na šrotovisko v Bytči', vNazve: /šrotovisk/, z: 'z vlečky šrotoviska', pri: 'pri nakládke na šrotovisku', co: 'Šrotovisko', v: 'na vlečke šrotoviska', trolej: 0, zem: -1, zac: { e: 9354, s: 5, d: -1 } },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8 };
+const Z_AREALU = { hpil2: -8, hbyt1: -65, hbyt2: -65, hbyt3: -65 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
