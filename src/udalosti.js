@@ -13,6 +13,8 @@ import { bezOsobnej } from './bez-osobnej.js';
 /** po koľkých metroch trasy príde n-tý krok misie (od 0); K = { d: dĺžka trasy, L: kroky }. To isté ukazuje priebeh misie v Map editore. */
 /** úlohy s prekladačom: robia sa pri druhej časti vlaku, nie cestou */
 const PO_SPOJENI = ['xkon31', 'xkon33'];
+/** hráč sa vracia do rozohratej misie (F5, zamknutý vlak, výpadok): úloha rozrobená v tej chvíli príde znova od začiatku. dist = prejdené metre pred výpadkom, keď sa po návrate rátajú od nuly */
+export const obnovKroky = (K, dist) => { if (!K || !K.L) return; for (const q of K.L) if (q.s === 'ide') q.s = ''; if (K.pri) K.pri = K.L.find((q) => q.k === K.pri.k); if (dist !== undefined) K.posun = dist; };
 export const miestoKroku = (K, n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2);
 /** kde: stanica = najbližšia vhodná stanica, trat = mimo stanice, hned = čo najskôr kdekoľvek, areal = po vyložení v areáli závodu (src/mondi.js); stoj = sekundy státia; lim = najvyššia rýchlosť; plyn = bez prudkého brzdenia; do = koľko sekúnd je na príchod navyše
     scena = úloha na trati (text = požičaná scéna inej úlohy, pracuje = kto v nej pracuje), miesto a priebeh rieši src/trat-ulohy.js, @ v texte je vzdialenosť; chory = chorý cestujúci (src/chory.js);
@@ -256,10 +258,12 @@ export class Udalosti {
   uz() { return this.h.uzka ? this.h.uzka() : null; }
   /** Ďalší krok príbehu je ešte ďaleko (m) a dlho sa nič nestalo: smie prísť bežná udalosť. Musí sa skončiť skôr, než príde na rad krok, preto strop. */
   vypln(m) { if (this.jazda <= this.dal || m < 6000 || this.uz() !== null || Math.abs(this.h.S.v) < 6) return false; this.strop = m - 2500; return true; }
+  /** po ceste, ktorá sa meria od iného miesta (návrat do vlaku začína znova od nuly), sa posunú aj miesta krokov */
+  dorovnaj(K) { const p = this.h.S.dist - K.posun; delete K.posun; for (const k of ['d0', 'v0', 'z0']) if (typeof K[k] === 'number') K[k] += p; for (const q of K.L) for (const k of ['m0', 'vid', 'odD']) if (typeof q[k] === 'number') q[k] += p; }
   /** krok misie: keď hráč prešiel svoj diel trasy, príde ďalšia úloha po poradí; vráti true, kým nejaká ostáva */
   krokMisie() {
     this.strop = 0;
-    const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; const uz = this.uz(), ar = this.h.arealK && this.h.arealK(); if (ar) return this.krokAreal(K); K.v0 = K.v0 ?? this.h.S.dist; if (vAreali(K.L[i])) return !this.vypln(K.d - (this.h.S.dist - K.v0)); /* príde až po vyložení v areáli */
+    const K = this.h.kroky && this.h.kroky(), i = K ? K.L.findIndex((q) => !q.s) : -1; if (i < 0) return false; if (K.posun !== undefined) this.dorovnaj(K); const uz = this.uz(), ar = this.h.arealK && this.h.arealK(); if (ar) return this.krokAreal(K); K.v0 = K.v0 ?? this.h.S.dist; if (vAreali(K.L[i])) return !this.vypln(K.d - (this.h.S.dist - K.v0)); /* príde až po vyložení v areáli */
     if (HNED_PO.has(K.L[i].k)) { /* práca hneď po predchádzajúcom kroku, vlak pri nej stojí na mieste */ if (Math.abs(this.h.S.v) < 0.05 && (!this.vys || this.T > this.vys.t - 5) && (!V_CIELI.has(K.L[i].k) || (this.h.S.stopped === uz && this.h.zap(1)))) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true; }
     const uk = K.L[i], kde = (UDALOSTI[uk.k] || {}).stan; if (kde) { /* úloha viazaná na určitú stanicu príde pred ňou, nie podľa dielu trasy */
       if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */ else if (!x && !uk.vid && this.vypln(9000)) return false; /* stanica je ešte ďaleko */

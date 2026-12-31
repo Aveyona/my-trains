@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_LEOPOLDOV    = array( 'hleo1', 'hleo2', 'hleo3' );
-const MYTN_VAZ_CAS      = array( 'hvaz1' => 30, 'hvaz2' => 35, 'hvaz3' => 25, 'hvaz4' => 50 ); // termín v minútach, rovnaký je vo VAZ_CAS v src/leopoldov-ulohy.js
+const MYTN_VAZ_CAS      = array( 'hvaz1' => 30, 'hvaz2' => 35, 'hvaz3' => 25, 'hvaz4' => 37 ); // termín v minútach, rovnaký je vo VAZ_CAS v src/leopoldov-ulohy.js
 const MYTN_LEO_VODIC    = array( 'leoatr', 'leohes', 'leokm1', 'leokm2', 'vazspev', 'vazkm', 'vazkm2' ); // úlohy samotného rušňovodiča, rovnaké sú v src/leopoldov-ulohy.js
 const MYTN_LEOPOLDOV_ST = 'Leopoldov';
 
