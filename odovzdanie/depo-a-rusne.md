@@ -291,3 +291,8 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Príčina: zadné stanovište malo kvapky ako zrkadlovú kópiu predného okna. Pri 320.2 a U 37 stojí zadná stena o 54 a 44 cm ďalej (za zásobníkom uhlia), kvapky preto viseli v búdke. 475.1 je dozadu otvorená a sklo nemá.
 - `cab.celo` môže byť pole [predok, zadok], `{ nie: 1 }` = na tom konci nie je sklo. Bez kvapiek sú aj elektráreň, banský rušeň a drezina, ktoré vpredu sklo nemajú.
 - Skúška `tools/skusky/kvapky.mjs`: 69muvr a 731 na stanovišti 2 hlási pre žeriav a kapotu za oknom, na obrázku sú v poriadku.
+
+## Odpojené vozne a rýchlosť rušňa (31. 12.)
+- Vozne hráča s bežiacou misiou stoja na trati 10 minút, aj keď od nich odíde (predtým 3), na bočnej koľaji do konca misie. Potom ich posunovač odvezie na bočnú koľaj a hra povie kam. S misiou nezmiznú ani vtedy, keď niet voľnej koľaje. Po vydaní s novými koľajami sa presunú na bočnú koľaj podľa polohy, predtým sa vymazali. Bez misie platí ďalej 3 a 10 minút.
+- Vlaky z poriadku odstavené vozne obísť nevedia, čakajú pred nimi (server premávky by sa musel zmeniť).
+- Opotrebenie nad rýchlosť rušňa: `src/pretah.js`, do 5 km/h nad hranicu nič, upozornenie po 5 s, ráta sa od 15 s, najviac desaťnásobok. Len podvozok a motor rušňa, bez trestných bodov. Čísla sú návrh.
