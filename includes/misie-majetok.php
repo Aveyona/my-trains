@@ -98,7 +98,7 @@ function mytn_mj_dnes( $vlastnik, $id ) {
 
 /** Misia je v cieli: vlastníkovi sa zapíše dnešný pokus. */
 function mytn_mj_zapis( $vlastnik, $id ) {
-	if ( ! $vlastnik || ! mytn_mj_viazana( $id ) ) {
+	if ( ! $vlastnik || ! ( mytn_mj_viazana( $id ) || 0 === strpos( $id, 'bm-' ) ) ) { // bm- = misia pod zemou, vlastníctvo bane stráži includes/bana-misie.php
 		return;
 	}
 	wp_cache_delete( $vlastnik, 'user_meta' ); // vlastník môže byť druhý hráč, ktorého údaje sa práve menili
