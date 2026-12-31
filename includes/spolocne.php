@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_SPOL_MS   = 10800000;
 const MYTN_SPOL_VOZ  = 3; // toľko pripravených vozňov je celá práca posunovača
-const MYTN_SPOL_ROLE = array( 'pomocnik', 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'banik', 'taxikar', 'policajt' ); // taxikar: includes/letiska-jazdy.php, banik: includes/bana-misie.php, sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
+const MYTN_SPOL_ROLE = array( 'pomocnik', 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'banik', 'taxikar', 'policajt', 'druhyvlak', 'postrk' ); // taxikar: includes/letiska-jazdy.php, banik: includes/bana-misie.php, sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
 
 function mytn_spol_meta( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spol', true ), true );
@@ -36,6 +36,9 @@ function mytn_spol_rola_misie( $id, $druh = '' ) {
 			if ( in_array( $id, $L, true ) ) {
 				return $r;
 			}
+		}
+		if ( function_exists( 'mytn_kv_rola' ) && mytn_kv_rola( $id ) ) {
+			return mytn_kv_rola( $id );
 		}
 		if ( defined( 'MYTN_DREZ' ) && in_array( $id, MYTN_DREZ, true ) ) {
 			return 'pumpar';
@@ -301,7 +304,7 @@ function mytn_spol_podiel( $d, $zast ) {
 /** Po splnenej misii: príplatok vodičovi a odmena pomocníkovi. Vráti údaje na kartu alebo null. */
 function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 	$d = mytn_spol( $uid, $now );
-	if ( ! $d || $d['vodic'] !== $uid ) {
+	if ( ! $d || $d['vodic'] !== $uid || in_array( $d['rola'], array( 'druhyvlak', 'postrk' ), true ) ) { // kde vedú vlak obaja, má každý vlastnú odmenu
 		return null;
 	}
 	$p = mytn_spol_podiel( $d, $zast );

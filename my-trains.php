@@ -106,6 +106,7 @@ require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/ladce.php'; // misie z cementárne v Ladciach
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
 require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
+require_once MYTN_DIR . 'includes/kosice-dvaja.php'; // misie, v ktorých obaja hráči vedú vlak
 require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
