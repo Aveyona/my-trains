@@ -10,6 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'lod-liptovska-mara', 'v' => '1.0.8', 't' => 'Loďou okolo Liptovskej Mary', 'p' => 'Lístok kúpiš v stanici Liptovské Vlachy a o chvíľu stojíš na palube.', 'i' => array( 'lod-liptovska-mara', 'Výletná loď na Liptovskej Mare.' ), 'o' => array(
+			'Po jazere pláva biely katamarán s modrou strechou. Premáva celý rok a okruh dlhý 17 km mu trvá hodinu. Vidno ho aj z vlaku, keď ideš popri jazere.',
+			'Loď má dve zastávky:',
+			array( 'mólo pri hrádzi pod Havránkom, odchod každú celú hodinu,', 'mólo v Liptovskom Trnovci, asi po 34 minútach plavby.' ),
+			'Lístok stojí 12 € a platí 2 hodiny. Keď loď práve nestojí pri móle, počkáš na ňu alebo nastúpiš hneď tam, kde pláva.',
+			'Po palube sa dá chodiť, sadnúť si na lavicu a pozrieť si loď zvonku. Na lodi sa môžu stretnúť viacerí hráči.',
+		), 'k' => 'V ponuke Hrať online zvoľ Cestujúci, začni v stanici Liptovské Vlachy a kúp si lístok na loď.' ),
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
