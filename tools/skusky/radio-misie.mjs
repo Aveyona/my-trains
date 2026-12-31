@@ -76,6 +76,17 @@ await skus('nenapad', 'stojí', () => __jazda('nenapad', (s, u, t) => (t > 60 ? 
 await skus('kacky', 'zľahka', () => __jazda('kacky', 25), 'ok');
 await skus('kacky', 'jedno prudké brzdenie', () => __jazda('kacky', 25, (s, u, U, t) => { window.__em = t > 60 && t < 63; if (t > 70 && !s.K) U.volba(9); }), 'ok');
 await skus('kacky', 'stále prudko', () => __jazda('kacky', 25, (s, u, U, t) => { window.__em = Math.floor(t) % 6 < 2; }), 'zle'); await g.evaluate(() => { window.__em = false; });
+// automobilka pri Trnave
+await skus('tafoto', 'správny počet', () => __jazda('tafoto', 25, (s, u, U) => { if (s.otazka) U.volba(s.n - 2); }), 'ok');
+await skus('tafoto', 'iný počet', () => __jazda('tafoto', 25, (s, u, U) => { if (s.otazka) U.volba((s.n - 1) % 4); }), 'zle');
+await g.evaluate(() => { window.__nav = (dobre) => { let b = -1; MYTN.radioM.priecestie = () => false; return [(s) => { const q = s.q && s.L[s.i]; return q && q.co === 'rych' && dobre ? 10 : 20; }, (s, u, U, t) => { const q = s.q && s.L[s.i], ide = q && (dobre ? q.plati : !q.plati) && MYTN.radioM.T - s.tq > 1.5; __huk = ide && q.co === 'huk' ? 1 : 0; if (ide && q.co === 'svetla' && b !== s.i) { b = s.i; MYTN.S.light = MYTN.S.light ? 0 : 1; } }]; }; });
+for (const k of ['tanavi1', 'tanavi2']) { await skus(k, 'len výpravca', (q) => __jazda(q, ...__nav(true)), 'ok', k); await skus(k, 'len navigácie', (q) => __jazda(q, ...__nav(false)), 'zle', k); }
+for (const i of [0, 1, 2]) await skus('takrup', 'podľa hlásení ' + i, () => __jazda('takrup', (s) => [22, 30, 9, 0, 22][s.po || 0], null, 1500), 'ok');
+await skus('takrup', 'hlásenia si nevšíma', () => __jazda('takrup', 22), 'zle');
+await skus('tavyh1', 'včas', () => __jazda('tavyh1', (s) => (s.d > 300 ? 25 : 10), (s, u, U) => { if (s.tl && MYTN.S.dist - s.m > s.L + 30) U.volba(0); }), 'ok');
+await skus('tavyh1', 'priskoro', () => __jazda('tavyh1', (s) => (s.d > 300 ? 25 : 10), (s, u, U) => { if (s.tl) U.volba(0); }), 'zle');
+await skus('tavyh1', 'bez hlásenia', () => __jazda('tavyh1', (s) => (s.d > 300 ? 25 : 10)), 'zle');
+await skus('tavyh1', 'prirýchlo', () => __jazda('tavyh1', 25), 'zle');
 // liehovar v Zlatovciach (ST='Nové Mesto nad Váhom'): okolo stráže len v hluku, pena na cisterne, otočenie kotla pred úzkym miestom
 const HLUK = (za) => { const R = MYTN.radioM; R.hlukTrate = () => { const t = R.T % 200; return za ? { tu: t > 60 && t < 130 ? 1 : 0, za: t < 60 ? 60 - t : t < 130 ? 0 : 260 - t, cislo: 'Os 5' } : { tu: 0, za: Infinity }; }; }, TICHY = (s) => (s.nav && s.nav.stoj ? 0 : s.d > 500 ? 20 : s.d > 190 ? 6 : s.hl > 0 ? 6 : 0);
 const PRED = `const R = MYTN.radioM, k0 = R.kPrameni; R.kPrameni = function (k) { if (k !== 'skltok') return k0.call(R, k); const q = MYTN.net.ahead(R.trat ? R.trat.h.celo(1).l : R.h.trat.h.celo(1).l, 1, 1800).find((x) => x.d0 + x.len > 400), m = 400 - q.d0; return { e: q.e, s: q.from + q.sign * m, sm: q.sign, d: 400 }; };`; // kábel v sklárni 400 m pred vlakom

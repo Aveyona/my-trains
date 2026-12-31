@@ -151,6 +151,7 @@ require_once MYTN_DIR . 'includes/pezinok.php'; // misie z drevárskeho závodu 
 require_once MYTN_DIR . 'includes/trnava.php'; // misie opravovne vozňov v Trnave
 require_once MYTN_DIR . 'includes/tsk.php'; // misie z dielne vozňov a nákladných skladov v Trnave
 require_once MYTN_DIR . 'includes/trnava-zapad.php'; // misie zo strojární a zo sklárne vlákien na západe Trnavy
+require_once MYTN_DIR . 'includes/automobilka.php'; // misie z automobilky pri Trnave
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
