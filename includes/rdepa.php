@@ -91,11 +91,12 @@ function mytn_rdp_stav( $uid ) {
 	foreach ( mytn_rdp_prehlad() as $r ) {
 		$K[ $r->rdepo ][] = $r;
 	}
+	$mis = mytn_mj_karty(); // čo kúpa odomkne
 	$o = array();
 	foreach ( mytn_rdepa() as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
 		$r   = current( array_filter( $V, fn( $q ) => (int) $q->user_id === (int) $uid ) );
-		$o[] = array( 'id' => $id, 'cena' => $n[ 'cena_' . $id ], 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ) ) + ( $r ? array( 'plat' => (int) $r->plat, 'vykup' => mytn_rdp_vykup( $r, $n ) ) : array() ) + $b;
+		$o[] = array( 'id' => $id, 'cena' => $n[ 'cena_' . $id ], 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ) ) + ( $r ? array( 'plat' => (int) $r->plat, 'vykup' => mytn_rdp_vykup( $r, $n ) ) : array() ) + ( isset( $mis[ 'rdepo:' . $id ] ) ? array( 'misie' => $mis[ 'rdepo:' . $id ] ) : array() ) + $b;
 	}
 	return array( 'p' => $o, 'zap' => $n['zap'], 'zamok' => $n['zamok'], 'vykup' => $n['vykup'], 'cfg' => mytn_rdp_cfg( $uid ) );
 }
@@ -116,7 +117,7 @@ function mytn_rdp_rest( WP_REST_Request $q ) {
 	$n   = mytn_rdp_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'rdepo', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_rdp_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn() => mytn_rdp_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + mytn_mj_ponuka( $uid ); // kúpa odomkne misie, predaj ich skryje
 	if ( 'stav' === $a ) {
 		return mytn_rdp_stav( $uid );
 	}

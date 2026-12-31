@@ -22,7 +22,9 @@ for ( $k = 1; $k < 5; $k++ ) { $T += 4000; $r = $A( 1, array( 'akcia' => 'bmkrok
 $T += 4000; over( 'príliš rýchlo', 'Tak rýchlo sa vozíky odviezť nedali.', $A( 1, array( 'akcia' => 'bmkrok', 'k' => 5 ) ) );
 $nas = mytn_obtiaznosti()['normalna'] ?? 1; $T += 420000; $r = $A( 1, array( 'akcia' => 'bmkrok', 'k' => 5 ) ); over( 'odmena podľa obtiažnosti', array( (int) ( 6000 * $nas ), 500, (int) ( 1000 + 6000 * $nas ) ), array( $r['hotovo']['eur'] ?? $r, $r['hotovo']['xp'], $ma( 1 ) ) );
 over( 'po skončení sa nedá pokračovať', true, str_contains( $A( 1, array( 'akcia' => 'bmkrok', 'k' => 5 ) ), 'už skončila' ) );
-$fara = function () use ( $A ) { global $T; $A( 1, array( 'akcia' => 'bmzac', 'id' => 'fara' ) ); for ( $k = 1; $k < 5; $k++ ) { $T += 4000; $A( 1, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 420000; return $A( 1, array( 'akcia' => 'bmkrok', 'k' => 5 ) )['hotovo']['eur']; };
+$den = function () { foreach ( array( 1, 2, 3 ) as $u ) { update_user_meta( $u, 'mytn_mj', array() ); } }; // ďalší deň
+over( 'v ten istý deň druhýkrát nie', 'Dnes si ju už splnil, znova pôjde po polnoci.', $A( 1, array( 'akcia' => 'bmzac', 'id' => 'fara' ) ) );
+$fara = function () use ( $A, $den ) { global $T; $den(); $A( 1, array( 'akcia' => 'bmzac', 'id' => 'fara' ) ); for ( $k = 1; $k < 5; $k++ ) { $T += 4000; $A( 1, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 420000; return $A( 1, array( 'akcia' => 'bmkrok', 'k' => 5 ) )['hotovo']['eur']; };
 over( 'opakovanie: štvrtina a raz za deň', array( 1500, 0 ), array( $fara(), $fara() ) );
 // dvojica
 over( 'Voda sama nejde', true, str_contains( $A( 1, array( 'akcia' => 'bmzac', 'id' => 'voda' ) ), 'pre dvoch' ) );
@@ -35,6 +37,7 @@ $r = $A( 2, array( 'akcia' => 'bmstav', 'poz' => array( 'u' => 160, 'd' => 1, 'v
 foreach ( array( 1, 2, 3 ) as $k ) { $T += 4000; $A( 2, array( 'akcia' => 'bmkrok', 'k' => $k ) ); } $T += 420000; $m = $ma( 1 ); $r = $A( 2, array( 'akcia' => 'bmkrok', 'k' => 4 ) );
 over( 'obaja dostanú celú odmenu zníženú o štvrtinu', array( 9000, 9000, 1 ), array( $r['hotovo']['eur'] ?? $r, $ma( 1 ) - $m, $r['hotovo']['pok'] ) );
 $r = $A( 1, array( 'akcia' => 'bmstav', 'poz' => array() ) ); over( 'druhý sa odmenu dozvie raz', array( 9000, true ), array( $r['hotovo']['eur'] ?? $r, is_string( $A( 1, array( 'akcia' => 'bmstav', 'poz' => array() ) ) ) ) );
+over( 'pokus sa ráta majiteľovi bane, vedúcemu bez bane nie', array( true, false ), array( mytn_mj_dnes( 1, 'bm-voda' ), mytn_mj_dnes( 2, 'bm-voda' ) ) );
 $A( 2, array( 'akcia' => 'bmzac', 'id' => 'proti' ) ); $A( 2, array( 'akcia' => 'bmkoniec' ) ); over( 'keď vedúci odíde, druhý nemôže pokračovať', 'Druhý hráč z bane odišiel.', $A( 1, array( 'akcia' => 'bmkrok', 'k' => 1 ) ) );
 // príbeh: časť pod zemou otvorí nočný vlak
 foreach ( $INIT[20] as $f ) { if ( str_contains( ( new ReflectionFunction( $f ) )->getFileName(), 'zlato.php' ) ) { update_option( 'mytn_zlato_misie', 1 ); $f(); } }
