@@ -1,0 +1,12 @@
+{
+  "historia": [
+    ["1951", "Pri stanici začala pracovať dielňa na opravu nákladných vozňov."],
+    ["1989", "Trnava dostala novú staničnú budovu. Dielňa pri nákladnom koľajisku ostala na svojom mieste."],
+    ["Dnes", "Do haly vedie vlastná koľaj z nákladného koľajiska. Vozne sa k nej musia zatlačiť."]
+  ],
+  "vlak": "Že dielňa zo zoznamu vlečiek je práve hala s modrou strechou, usudzujeme z adresy, koľaje a leteckej snímky.",
+  "zdroje": [
+    ["vlaky.net: železničná stanica Trnava", "https://www.vlaky.net/trate/objekt/532/zeleznicna-stanica-trnava/"],
+    ["Letecká snímka a laserové meranie terénu"]
+  ]
+}

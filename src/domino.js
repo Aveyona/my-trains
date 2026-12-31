@@ -1,4 +1,4 @@
-// Domino a ľudia v Karčiho misiách: Domino sedí na zadnej plošine elektrárne, pumpuje naftu a pri úlohe vystúpi, obíde kolesá alebo naloží kanistre a vráti sa. Kto príde autom alebo na bicykli, je v src/avia.js.
+// Domino a ľudia v Karčiho misiách: Domino sedí na zadnej plošine elektrárne, pumpuje benzín a pri úlohe vystúpi, obíde kolesá alebo naloží kanistre a vráti sa. Kto príde autom alebo na bicykli, je v src/avia.js.
 // Keď hrá sám Karči, Domina vedie hra. Vo dvojici je Dominom druhý hráč: chodí vlastnou postavou z tretej osoby (src/domino-hrac.js) a vodič vidí, kde je a čo robí (poloha hr v stave dvojice; keď nepríde, vedie Domina hra podľa počtu hotových krokov).
 // Miesta sú v súradniciach elektrárne: x doprava, z dozadu; x vonkajších miest sa otočí na stranu, na ktorej je nástupište.
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { HM, HV } from './modely/vagony/materialy.js';
 import { Builder } from './build.js';
 import { MIESTA } from './elektraren.js';
 import { DOMINO } from './karci.js';
+import { krokD } from './elektrina.js';
 import { zachranaPraca, ZACHRANA_LUDIA } from './zachrana-ulohy.js';
 import { menovka } from './spoluhraci.js';
 import { vodic, miestoVodica } from './vodic.js';
@@ -26,6 +27,8 @@ export const PRACA = {
   xkar41: [VON, VON, VON], xkar42: Array(6).fill(PUMPA), xkar43: [[1.8, 3, 'praca', 2], [2.6, 1, 'klaci', 3], [2.6, 1, 'praca', 2]], xkar44: [VON, [1.7, 4, 'praca', 3]],
   xlaz11: Array(4).fill(NOS), xlaz12: [[1.8, 4.6, 'praca', 2], [1.8, 4.6, 'tlaci', 3], VON, RATA], xlaz13: [[2.4, 5, 'mava', 3], [2.7, 6, 'hlada', 3], VON, VON, RATA], xlaz14: [[...KOPA, 'praca', 2], [...KOPA, 'klaci', 2], NOS, NOS],
   xlaz15: [[1.8, 4.6, 'praca', 2], [1.8, 4.6, 'tlaci', 3], VON, RATA], xlaz21: [[2.3, 5, 'mava', 3], [2.3, 5, 'mava', 2], [1.7, 4.4, 'tlaci', 2], RATA], xlaz22: [[2.6, 1, 'hlada', 3], NOS, RATA], xlaz23: [[1.8, 4.4, 'hlada', 2], VON, VON, RATA],
+  xele11: [[...KOPA, 'tlaci', 2.5], [...SCHOD, 'praca', 3], NOS, VON, RATA], xele15: [[2.6, 1, 'hlada', 3], NOS, [...SCHOD, 'praca', 3], VON, RATA],
+  ...Object.fromEntries(['xele13', 'xele14'].map((k) => [k, [[...SCHOD, 'praca', 3], [1.9, 3.7, 'tlaci', 2.5], [3.4, 7.4, 'praca', 3], [3.4, 8.4, 'praca', 3], [3.4, 9.5, 'praca', 3], [1.9, 3.7, 'tlaci', 3]]])),
   xlaz24: [[1.5, -1.2, 'klaci', 3], [-1.5, 1.2, 'klaci', 3], [-1.2, -3.4, 'praca', 3]],
   ...zachranaPraca({ KOLESA, NOS, PANEL }),
 };
@@ -35,7 +38,7 @@ const ZLATKA = { zena: true, sukna: 1, hore: 0xf0e4d0, dole: 0x9a4a5a, ciapka: 0
 const BABKA = ZENA(0x4a3a52, 0x26262c, 0x7a2f4a, 0x9a9690, 0xe8b896), KRSTNY = { hore: 0x23262e, dole: 0x1d2026, ciapka: 0, vlasy: 0x6a6660, plet: 0xdca683, topanky: 0x111111, uniforma: 0, civil: 1 }, HARMONIKAR = { hore: 0x3f5f45, dole: 0x3a3228, ciapka: 0x3a2c20, vlasy: 0x2a1c14, plet: 0xe0ae8a, topanky: 0x1c1a19, uniforma: 0, civil: 1 };
 const CHLAP = (hore, dole, ciapka, vlasy, plet) => ({ hore, dole, ciapka, vlasy, plet, topanky: 0x2a211b, uniforma: 0, civil: 1 }), AVIA = new Set(['xlaz12', 'xlaz15']); // pri týchto úlohách čaká Avia s lazníčkami
 /** ľudia na zastávke: [smer: 1 nastúpia, −1 vystúpia, 0 čakajú, ...podoby] */
-export const LUDIA = { xlaz12: [1, ...LAZ], xlaz15: [1, ...LAZ], xlaz21: [1, LAZ[2]], xlaz13: [-1, ...LAZ], xlaz23: [-1, ...LAZ], xkar25: [0, CHLAP(0xd8d2c0, 0x3a3f46, 0x4a3d30, 0x3a281a, 0xe0ae8a), CHLAP(0x5a6a4a, 0x2f3b4c, 0x8a7a5a, 0x6a6660, 0xdca683)], xkar33: [0, ZLATKA], xkar34: [0, PANI], xkar41: [1, BABKA, KRSTNY], xkar44: [1, HARMONIKAR], ...ZACHRANA_LUDIA };
+export const LUDIA = { xlaz12: [1, ...LAZ], xlaz15: [1, ...LAZ], xlaz21: [1, LAZ[2]], xlaz13: [-1, ...LAZ], xlaz23: [-1, ...LAZ], xele11: [1, ...LAZ], xele15: [1, ...LAZ], xele13: [-1, ...LAZ], xele14: [-1, ...LAZ], xkar25: [0, CHLAP(0xd8d2c0, 0x3a3f46, 0x4a3d30, 0x3a281a, 0xe0ae8a), CHLAP(0x5a6a4a, 0x2f3b4c, 0x8a7a5a, 0x6a6660, 0xdca683)], xkar33: [0, ZLATKA], xkar34: [0, PANI], xkar41: [1, BABKA, KRSTNY], xkar44: [1, HARMONIKAR], ...ZACHRANA_LUDIA };
 
 /** ide úsečka cez elektráreň? */
 const cez = (a, b) => { let t0 = 0, t1 = 1; for (const [p, d, lo, hi] of [[a[0], b[0] - a[0], -1.3, 1.3], [a[1], b[1] - a[1], -2.95, 3.15]]) { if (Math.abs(d) < 1e-6) { if (p <= lo || p >= hi) return false; continue; } let u = (lo - p) / d, w = (hi - p) / d; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t1 - t0 > 1e-6; };
@@ -56,7 +59,7 @@ export class Domino {
   /** h = { S, scene, ces, cam, land, loco(), cab(), rus(), on(), udal, spol(), karci(), mim(d) = vedie sledovaný vlak elektráreň?, peso(), chodza() = [dopredu, doprava], beh(), volno() = menu je zavreté, noc(), look, touch, klaves(), toast, zmena() = kurzor a klávesy podľa pohľadu } */
   constructor(h) { this.h = h; this.T = 0; this.L = []; this.kopa = null; this.d = null; this.vn = null; this.nast = 0; this.hrac = new HracDomino(this); }
   // ---------------------------------------------------------------- čo sa deje
-  /** stav misie: { key, i, p = hotové kroky, stoji, ja = Domino som ja, druhy = meno druhého hráča, prik = pumpuje sa nafta } alebo null */
+  /** stav misie: { key, i, p = hotové kroky, stoji, ja = Domino som ja, druhy = meno druhého hráča, prik = pumpuje sa benzín } alebo null */
   stav() {
     const { S } = this.h, on = this.h.on(), s = this.h.spol(), d = s && s.d && s.d.rola === 'domino' ? s.d : null, K = this.h.karci(); if (!on || !S.run || !S.online && !S.sleduj || this.h.rus() !== 'elektraren') return null;
     if (S.sleduj) { /* druhý hráč aj pozorovateľ */
@@ -64,7 +67,7 @@ export class Domino {
       const key = K.d && K.k ? K.k.replace(/\d$/, '') : ''; return { pred, key: PRACA[key] || key === 'zavprud' ? key : '', p: K.n, n: DOMINO[key] ? DOMINO[key][2] : 0, stoji: 1, ja: 1, st: q.d.stoji, prik: performance.now() - (K.tP || -1e9) < 6000 };
     }
     if (!on.cp || !on.cp.mim) return null; const u = this.h.udal.u, key = u && PRACA[u.k] ? u.k : '', st = !!key && u.faza === 'stoji', P = this.h.karci().h.agr.AGR, o = { key, stoji: st, st: key ? u.st : -1, d: key ? u.d : 1e9, prik: P.pump > 0 && !S.start };
-    if (d && d.vediem && s.druhy()) { o.druhy = d.meno; o.hr = d.vovlaku && Array.isArray(d.hr) && d.hr.length === 6 ? d.hr : null; const i = K.teraz(); o.p = st && i >= 0 && d.karp && d.karp[0] === i ? d.karp[1] : st && i < 0 ? 99 : 0; } else o.p = st ? Math.min(99, Math.floor(u.g / Math.max(1, u.treba * 0.86) * DOMINO[key][2]) + 1) : 0; return o;
+    if (d && d.vediem && s.druhy()) { o.druhy = d.meno; o.hr = d.vovlaku && Array.isArray(d.hr) && d.hr.length === 6 ? d.hr : null; const i = K.teraz(); o.p = st && i >= 0 && d.karp && d.karp[0] === i ? (key.startsWith('xele') ? krokD(d.karp[1]) : d.karp[1]) : st && i < 0 ? 99 : 0; } else o.p = st ? Math.min(99, Math.floor(u.g / Math.max(1, u.treba * 0.86) * DOMINO[key][2]) + 1) : 0; return o;
   }
   /** pre ostatných hráčov, ktorí vlak len vidia: 1 = Domino obchádza kolesá, 2 = robí pri zadnej plošine, 3 = vnútri */
   get typ() { const s = this.s; if (s && s.hr) return s.hr[0] === 2 ? 2 : s.hr[0] ? 3 : 0; if (!s || !s.key || !s.stoji) return 0; const q = PRACA[s.key][0]; return typeof q[0] === 'string' ? 3 : q === KOLESA[0] ? 1 : 2; }
@@ -152,7 +155,7 @@ export class Domino {
     for (const q of net.ahead(S.front, 1, d + 60)) if (d <= q.d0 + q.len) { const p = net.at(q.e, q.from + (d - q.d0) * q.sign), l = Math.hypot(p.tx, p.tz) || 1; return { x: p.x, z: p.z, tx: p.tx / l, tz: p.tz / l }; } return D;
   }
   krokLudi(s, dt) {
-    const { S, ces } = this.h, key = s.key || s.pred || '', kde = s.key ? s.st : this.stPred, U = LUDIA[key], blizko = s.stoji || !!s.pred || (s.d < 350 && s.st >= 0), now = this.T; if (U && blizko && this.lk !== key && !(AVIA.has(key) && AVIA.has(this.lk) && (this.lk = key))) {
+    const { S, ces } = this.h, key = s.key || s.pred || '', kde = s.key ? (s.st >= 0 || !s.stoji ? s.st : S.stopped) : this.stPred, U = LUDIA[key], blizko = s.stoji || !!s.pred || (s.d < 350 && s.st >= 0), now = this.T; if (U && blizko && this.lk !== key && !(AVIA.has(key) && AVIA.has(this.lk) && (this.lk = key))) {
       this.ludiaPrec(); this.lk = key; this.stoj0 = 0; const [smer, ...P] = U; P.forEach((o, i) => { const c = new Clen({ scene: this.h.scene, ces }, HV, o, { neskor: 1, m: o.zena ? 0.95 : 1 }); c.r = 1.7; this.L.push({ c, i, smer, dnu: 0 }); });
       const B = smer < 0 ? [] : ces.world.platforms.filter((p) => p.st === kde && p.rows.length > 1), p = B.sort((a, b) => ces.os(b).L - ces.os(a).L)[0], av = AVIA.has(key) && (this.av ||= new Avia(this.h)).postav(this.kdeZastavi(s)); for (const q of this.L) { if (av) { const w = this.av.schodik; q.c.na(w.x, w.z, this.av.y); q.c.g.visible = false; } else if (p) { const m = ces.miesto(p, ces.os(p).L * 0.5 + q.i * 0.95, 0, {}); q.c.na(m.x, m.z, m.y); q.c.a = q.i * 0.7; } else if (smer >= 0) { const w = this.W(2.6, 6 + q.i); q.c.na(w.x, w.z, w.y); } else q.c.g.visible = false; }
       if (key === 'xkar25') this.bic = this.L.map((q) => { const m = bicykel(), a = q.c.a + 0.5, x = q.c.x + Math.cos(a) * 0.5, z = q.c.z - Math.sin(a) * 0.5; m.position.set(x, ces.zem(x, z, q.c.y), z); m.rotation.y = a; m.rotation.z = 0.12; this.h.scene.add(m); return m; });

@@ -408,14 +408,14 @@ function mytn_herna_odpoved( $uid, $id, $ano, $hned ) {
 }
 
 /**
- * Miesto hráča vnútri budovy a ostatní skutoční hráči v tej istej miestnosti. $in: m = i herňa, h hala Ružomberok, t Liptovská Teplá; s = 1 sedí pri stole; p = body, ktorými od minula prešiel [x, výška, z, natočenie] v centimetroch a stotinách radiánu.
+ * Miesto hráča vnútri budovy a ostatní skutoční hráči v tej istej miestnosti. $in: m = i herňa, h hala Ružomberok, t Liptovská Teplá, k skúšobná komisia Vrútky; s = 1 sedí pri stole; p = body, ktorými od minula prešiel [x, výška, z, natočenie] v centimetroch a stotinách radiánu.
  * Vráti null, ak údaje neplatia. Odpoveď: h = [{ id, m = meno, s, p, t = kedy sa ohlásil, e = jeho stávka v kole kolo }], najviac 12.
  */
 function mytn_herna_kde( $uid, $in ) {
 	global $wpdb;
 	$m = $in['m'] ?? '';
 	$p = $in['p'] ?? null;
-	if ( ! in_array( $m, array( 'i', 'h', 't' ), true ) || ! is_array( $p ) || ! $p || count( $p ) > 8 ) {
+	if ( ! in_array( $m, array( 'i', 'h', 't', 'k' ), true ) || ! is_array( $p ) || ! $p || count( $p ) > 8 ) {
 		return null;
 	}
 	$P = array();

@@ -10,6 +10,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'kufor-ktory-nie-je-moj', 'v' => '1.0.9', 't' => 'Kufor, ktorý nie je môj', 'p' => 'Na nástupišti v Čiernej nad Tisou stojí muž v klobúku a má pre teba kufor.', 'i' => array( 'kufor-cierna', 'Policajt so psom prechádza vozňom.' ), 'o' => array(
+			'Misia je len pre cestujúceho a začína sa jedine v Čiernej nad Tisou. V kufri sú cigarety vymyslenej značky Tiská hmla a treba ho odviezť do Slovenského Nového Mesta.',
+			'Kufor daj do police a sadni si inam. Keď ide vozňom policajt, nevstávaj a na kufor sa nepozeraj.',
+			'Úplne bez dozoru ho nenechaj, v oblúku môže spadnúť alebo ho niekto odnesie sprievodcovi. Pri druhej kontrole príde aj pes.',
+			'Odmena je 4 000 €. Koho chytia, príde o kufor a zaplatí pokutu. Kufor môžeš kedykoľvek odovzdať policajtovi.',
+			'Príbeh aj postavy sú vymyslené. Skutočnosť je, že colníci v Čiernej nad Tisou našli 28. februára 2020 v medzinárodnom rýchliku vyše 50 000 cigariet.',
+		), 'k' => 'V ponuke Hrať online zvoľ Cestujúci, začni v stanici Čierna nad Tisou a oslov muža v klobúku. Misiu dostaneš raz za deň.' ),
+		array( 's' => 'sladovna-trnava', 'v' => '1.0.8', 't' => 'Sladovňa v Trnave: mikrofilm, syry a pivovary', 'p' => 'Sladovňu pri stanici Trnava si môžeš kúpiť a dostaneš k nej tri misie.', 'i' => array( 'sladovna-trnava', 'Sladovňa Trnava, vlečka vedie popod krídlo sila.' ), 'o' => array(
+			'Budovy, silá aj vlečka stoja tam, kde v skutočnosti. Sladovňa tu vznikla v roku 1893.',
+			'V Mojom biznise stojí 400 000 €. Za vlak s jačmeňom alebo sladom dostaneš 4 500 €, najviac za tri vlaky denne.',
+			array( 'Zrnko, ktoré neprepadne: v troch staniciach preosievaš slad a hľadáš duté zrnko s mikrofilmom.', 'Smradľavý sused: syr musí ísť na konci vlaku, lenže v Trnave sa mení smer. Vozne preradíš cez dve koľaje.', 'Tridsať pivovarov, len pre dvoch: jeden počuje objednávku, druhý vidí vrecia. Bez rozprávania to nepôjde.' ),
+			'Mikrofilm, vozeň syrov aj rozvoz vriec vlakom sú vymyslené.',
+		), 'k' => 'Otvor Môj biznis, nájdi na mape Trnavu a kúp si sladovňu. Misie potom nájdeš v ponuke Hrať online.' ),
 		array( 's' => 'lod-liptovska-mara', 'v' => '1.0.8', 't' => 'Loďou okolo Liptovskej Mary', 'p' => 'Lístok kúpiš v stanici Liptovské Vlachy a o chvíľu stojíš na palube.', 'i' => array( 'lod-liptovska-mara', 'Výletná loď na Liptovskej Mare.' ), 'o' => array(
 			'Po jazere pláva biely katamarán s modrou strechou. Premáva celý rok a okruh dlhý 17 km mu trvá hodinu. Vidno ho aj z vlaku, keď ideš popri jazere.',
 			'Loď má dve zastávky:',
@@ -17,6 +30,7 @@ function mytn_clanky() {
 			'Lístok stojí 12 € a platí 2 hodiny. Keď loď práve nestojí pri móle, počkáš na ňu alebo nastúpiš hneď tam, kde pláva.',
 			'Po palube sa dá chodiť, sadnúť si na lavicu a pozrieť si loď zvonku. Na lodi sa môžu stretnúť viacerí hráči.',
 		), 'k' => 'V ponuke Hrať online zvoľ Cestujúci, začni v stanici Liptovské Vlachy a kúp si lístok na loď.' ),
+		array( 's' => 'nove-mesto-nad-vahom', 'v' => '1.0.9', 't' => 'Výhybky a jačmeň z Nového Mesta nad Váhom', 'p' => 'V Novom Meste nad Váhom si kúpiš výhybkáreň aj obilné silo a ku každému dostaneš tri misie.', 'i' => array(), 'o' => array( 'Vo výhybkárni pri stanici sa od roku 2004 skladajú výhybky. V hre odchádzajú na vozňoch šikmo a trčia cez okraj, preto na ne v misii pre dvoch dáva pozor druhý hráč. Ďalšia misia je pasca na zradcu a v tretej sa za vlakom ťahá pena z pracieho prášku.', array( 'Voda siaha k stanici: august 1925, vlak ide krokom po zaplavenej koľaji a druhý hráč meria vodu tyčou.', 'Vlak ako návnada: máj 1938, pod plachtami je len seno a na lavičke sedí špión.', 'Vlak, ktorý klíči: na slnku poklopy otvoriť, pred dažďom zavrieť, inak sa vlak zazelená.' ), 'Povodeň v roku 1925 a vojenské vlaky v máji 1938 sú skutočné, priebeh jázd sme vymysleli. Čo je pravda, si prečítaš pri každej misii v Histórii trate.' ), 'k' => 'Otvor Môj biznis a nájdi Výhybkáreň Nové Mesto alebo Obilné silo Nové Mesto. Misie sa objavia po kúpe, každú si zahráš raz za deň.' ),
 		array( 's' => 'areal-pri-vahu-v-ziline', 'v' => '1.0.8', 't' => 'Žilina: papiereň, tepláreň a tajný náklad', 'p' => 'Dva závody pri Váhu vyzerajú ako v skutočnosti, dajú sa kúpiť a ich majitelia dostanú tri misie.', 'i' => array( 'zilina-areal', 'Papiereň a tepláreň pri Váhu v Žiline.' ), 'o' => array(
 			'Budovy, komíny aj koľaje stoja tam, kde v skutočnosti. Vyšší komín teplárne má 192 metrov.',
 			'Papiereň aj tepláreň kúpiš v Mojom biznise za 300 000 €. Za vlak s ich tovarom alebo surovinou dostaneš 3 500 €, najviac za tri vlaky denne. S papierňou sa ti otvoria prvé dve misie, s teplárňou tretia. Každú splníš raz za deň.',
@@ -24,23 +38,24 @@ function mytn_clanky() {
 			'Papiereň stojí v Žiline od roku 1906 a toaletný papier vyrába od roku 1983. O zachránených strojoch sa v Žiline rozpráva, priebeh jázd, rozhovory a inšpektora sme si vymysleli.',
 		), 'k' => 'V Mojom biznise kúp papiereň alebo tepláreň, potom na Mape klikni na stanicu Žilina alebo Čadca a vyber misiu.' ),
 		array( 's' => 'predny-choc', 'v' => '1.0.8', 't' => 'Z Predného Choča bez motora', 'p' => 'Rozbehni sa dolu svahom, nájdi stúpavý prúd a pristaň až na letisku Lisková.', 'i' => array( 'predny-choc', 'Závesné rogalo nad Liptovom.' ), 'o' => array(
-			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov s trénerom klubu a troch paraglajdistov. Občas niekto z nich odštartuje a pristane na lúke letiska.',
+			'Na Prednom Choči nad Liskovou je v lese čistina, z ktorej v skutočnosti štartujú rogalá a paraglajdy. V hre je na tom istom mieste, s výhľadom na Ružomberok a trate pod ním. V lete a za sucha tam stretneš rogalistov a troch paraglajdistov. Rogalistov trénuje Marcel Bukovy. Občas niekto z nich odštartuje a pristane na lúke letiska.',
 			'Kto má letisko Lisková, môže štartovať tiež a za let neplatí. Rogalo nemá motor, preto pomaly klesá. Výšku získaš len v stúpavom prúde, ktorému sa hovorí stupák:',
 			array( 'najsilnejší je v lete cez deň, nad poľami a skalami, nad lesom je slabší', 'v zime, v daždi a v noci nie je žiadny a let je len krátky zlet do doliny', 'spoznáš ho podľa krúžiacich vtákov a bielych kôp na oblohe', 'variometer ukazuje, ako rýchlo stúpaš, a pri stúpaní pípa' ),
 			'Keď priletíš príliš nízko nad les alebo na koľaje, nič sa ti nestane a začneš znova na štarte.',
-		), 'k' => 'V Mojom biznise otvor Letisko Lisková a vyber Na Predný Choč s rogalom bez motora. Rozbeh je W, zatáčaš A a D, spomalíš S. Na mobile na to slúži kruh vľavo dole.' ),
+		), 'k' => 'V Mojom biznise otvor Letisko Lisková a vyber Na Predný Choč k rogalistom. Rozbeh je W, zatáčaš A a D, spomalíš S. Na mobile na to slúži kruh vľavo dole.' ),
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
-			array( 'skontrolovať rušňovodiča, sprievodcu a cestujúcich,', 'vyriešiť hádku vo vlaku alebo v stanici,', 'prísť k nehode, prezrieť stopy a vysvetliť účastníkom, ako sa stala,', 'jazdiť policajným autom do 350 km/h s majákmi a sirénou.' ),
-			'Pokutu smie dať len za priestupok, ktorý zaznamenal vlak: 300 € za rýchlosť, 1 000 € za Stoj, tomu istému hráčovi najviac raz za šesť hodín. Za kontrolu dostane rovnako, či pokutu dá, alebo nie. Cudzí vlak zastaviť nemôže.',
+			array( 'skontrolovať rušňovodiča, sprievodcu a cestujúcich,', 'vyriešiť hádku vo vlaku alebo v stanici,', 'prísť k nehode, prezrieť stopy a vysvetliť účastníkom, ako sa stala,', 'jazdiť policajným autom do 350 km/h so samostatnými majákmi a sirénou.' ),
+			'Od verzie 1.0.9 môže dať pokutu komukoľvek za čokoľvek, od 50 do 2 000 €, a polovica je jeho. Rušňovodičovi môže odobrať preukaz a cestujúceho bez lístka odvedie na policajné oddelenie, ktoré spoznáš podľa modrej tabule. Cudzí vlak zastaviť nemôže.',
+			'Hráč môže do 24 hodín namietať. Rozhodne záznam: neoprávnená pokuta sa vráti a policajt, ktorý pochybil, zaplatí dvojnásobok. Po treťom pochybení za 30 dní 24 hodín nepracuje, po piatom sedem dní.',
 			'Čaká naňho päť misií za 6 000 až 12 000 €. Korunný vlak hrajú dvaja: jeden vedie vlak s korunou zo Serede do Piešťan, druhý pred ním policajným autom zabezpečuje priecestia.',
 			'Od verzie 1.0.8 má policajt aj služobnú zbraň. Smie ju použiť len v sebaobrane: najprv vyzvať, strieľať až keď niekto mieri alebo útočí. Každý zásah sa vyšetruje. Kto pochybí, zaplatí 50 000 až 200 000 € a pri opakovaní o prácu policajta na čas príde. Zasiahnutý hráč o nič nepríde a po desiatich sekundách vstane.',
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),
-		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.8', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a tri nové misie s vozňami.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
+		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.8', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a deväť nových misií.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
 			'Veľké koľajisko južne od košickej stanice dostalo budovy podľa skutočnosti: krytý sklad s rampou a portálovým žeriavom, hromady dreva, kameniva a uhlia, dve opravovne vozňov a vysoké osvetľovacie veže.',
-			'Kto si kúpi sklady pri Hornáde, dostane k nim tri misie, každú si zahrá raz za deň:',
-			array( 'Vozeň, ktorý klope: poklepaním nájdi zlé koleso a doveď vlak do opravovne tak, aby sa ložisko neprehrialo. Základ je 6 000 €.', 'Tri adresy pri Hornáde: zoraď tri vozne a rozvez ich do skladu, k rampe a na skládku. Dostaneš 3 500 €.', 'Noc na pahorku pre dvoch hráčov: jeden tlačí vozne cez zvážny pahorok, druhý stavia výhybky a vozne odvesuje. Každý dostane 5 000 €.' ),
+			'Kto si kúpi sklady pri Hornáde, dostane k nim deväť misií, každú si zahrá raz za deň:',
+			array( 'Vozeň, ktorý klope: poklepaním nájdi zlé koleso a doveď vlak do opravovne tak, aby sa ložisko neprehrialo. Základ je 6 000 €.', 'Tri adresy pri Hornáde: zoraď tri vozne a rozvez ich do skladu, k rampe a na skládku. Dostaneš 3 500 €.', 'Noc na pahorku pre dvoch hráčov: jeden tlačí vozne cez zvážny pahorok, druhý stavia výhybky a vozne odvesuje. Každý dostane 5 000 €.', 'Rušeň vzadu v rotunde: potrebný rušeň stojí za iným, cez točňu ich prelož v správnom poradí. Dostaneš 3 000 €.', 'Kulisy do Prešova: debny nalož tak, ako ich budú vykladať, a cestou nebrzdi prudko, vezieš veľké zrkadlo. Základ je 3 500 €.', 'Veteráni na rampe: historické autá naveď na vozne, pripútaj a premeraj. Základ je 5 500 €.', 'Stratené číslo pre dvoch hráčov: jeden pešo hľadá vozeň s liekmi, druhý ho vytiahne rušňom. Každý dostane 5 000 €.', 'Dva vlaky pred búrkou pre dvoch hráčov: predný hlási prekážky, zadný so sklom podľa nich spomaľuje. Základ je 6 500 € pre každého.', 'Postrk na Slanec pre dvoch hráčov: jeden rušeň ťahá, druhý tlačí a na vrchole sa za jazdy odpojí. Základ je 6 000 € pre každého.' ),
 			'Sklady pri Hornáde si môžeš kúpiť v Mojom biznise za 200 000 €. Za vlak s kamenivom alebo drevom dostaneš 2 400 €. Kúpiť ich môže viac hráčov.',
 		), 'k' => 'Podnik kúpiš v Mojom biznise. Potom otvor Hrať online, Príbehy staníc a vyber Košice.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
@@ -48,7 +63,7 @@ function mytn_clanky() {
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
 			'Letisko si môžeš kúpiť, ale nezarobí ani euro. Majiteľ zaň každý deň platí dotáciu 2 500 €. Odmenou je rogalo a tri misie:',
 			array( 'Obhliadka vlakov nad Mondi SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),
-		), 'k' => 'V Mojom biznise klikni na mape na Letisko Lisková, kúp ho a zvoľ Ísť na letisko a letieť.' ),
+		), 'k' => 'V Mojom biznise klikni na mape na Letisko Lisková, kúp ho a zvoľ Na letisko k motorovému rogalu.' ),
 		array( 's' => 'kupaliska-a-aquaparky', 'v' => '1.0.6', 't' => 'Kúp si aquapark', 'p' => 'Jedenásť skutočných kúpalísk pribudlo na mape a spolu s Bešeňovou ich môžeš vlastniť.', 'i' => array( 'kupaliska', 'AquaCity Poprad v hre.' ), 'o' => array(
 			'Bazény, tobogany, budovy aj parkoviská stoja tam, kde v skutočnosti. AquaCity Poprad a Podhájsku vidno rovno z trate.',
 			'Zisk chodí každý deň sám. Najviac zarobia v júli a auguste, cez víkend viac ako v pracovný deň. Letný Štrand v Nových Zámkoch zarába len od júna do septembra.',

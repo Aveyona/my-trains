@@ -33,6 +33,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		't'    => in_array( $d['t'] ?? '', array( 'taxi', 'rogalo' ), true ) ? $d['t'] : 'auto',
 		'k'    => $pol ? 15 : (int) $n( 'k', 0, 8 ),
 		'm'    => $pol && ! empty( $d['m'] ) ? 1 : 0, // majáky
+		's'    => $pol && ! empty( $d['s'] ) ? 1 : 0, // siréna
 		'c'    => (int) $n( 'c', 0, 0xffffff ),
 		'n'    => mytn_text_von( $d['n'] ?? '', 24 ),
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,
@@ -73,6 +74,54 @@ function mytn_rogalo_poloha( $uid, $now ) {
 /** Cena taxíka medzi dvoma stanicami: po ceste je to asi o tretinu viac než vzdušnou čiarou. */
 function mytn_taxi_cena( $a, $b ) {
 	return (int) round( MYTN_TAXI['zaklad'] + MYTN_TAXI['km'] * 1.3 * mytn_vzd( $a[1] / 1e7, $a[2] / 1e7, $b[1] / 1e7, $b[2] / 1e7 ) );
+}
+
+/** Miesta mimo staníc, kam odvezie taxík každého: letiská a Predný Choč po koniec cesty; kľúč => n názov, p poznámka, lo, la. Tie isté číta src/taxi-telefon.js. */
+function mytn_taxi_miesta() {
+	static $D = null;
+	if ( null === $D ) {
+		$f = MYTN_DIR . 'assets/taxi-miesta.json';
+		$D = is_file( $f ) ? json_decode( file_get_contents( $f ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$D = is_array( $D ) ? $D : array();
+	}
+	return $D;
+}
+
+/** Vlastné miesta hráča, kam ho odvezie taxík: pozemky, depá, areály a ostatný majetok v Mojom biznise. Rady id, n, p druh, lo, la. Stanice a letiská majú svoje zoznamy. */
+function mytn_taxi_moje( $uid ) {
+	if ( ! function_exists( 'mytn_boh_majetok' ) ) {
+		return array();
+	}
+	$P = null;
+	$D = array( 'depo' => 'tvoj pozemok', 'rdepo' => 'tvoje depo', 'priemysel' => 'tvoj areál', 'farma' => 'tvoja farma', 'bana' => 'tvoja baňa', 'kupele' => 'tvoje kúpele', 'kupalisko' => 'tvoje kúpalisko', 'urad' => 'tvoj úrad', 'psych' => 'tvoja vyšetrovňa', 'stadion' => 'tvoj štadión', 'cbanka' => 'tvoja banka' );
+	$o = array();
+	foreach ( mytn_boh_majetok( $uid )[ (int) $uid ] ?? array() as $q ) {
+		list( $k, $n, $kde ) = $q;
+		if ( ! isset( $D[ $k ] ) ) {
+			continue;
+		}
+		if ( 'depo' === $k ) {
+			$P = $P ?? array_column( json_decode( (string) file_get_contents( MYTN_DIR . 'assets/pozemky.json' ), true )['p'] ?? array(), null, 'id' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$b = isset( $P[ $kde ] ) ? array( 'lo' => $P[ $kde ]['lo'] / 1e7, 'la' => $P[ $kde ]['la'] / 1e7 ) : null;
+		} else {
+			$b = array(
+				'rdepo'     => fn() => mytn_rdepa()[ $kde ] ?? null,
+				'priemysel' => fn() => mytn_prm_miesta()[ $kde ] ?? null,
+				'farma'     => fn() => MYTN_FARMY[ $kde ] ?? null,
+				'bana'      => fn() => MYTN_BANE[ $kde ] ?? null,
+				'kupele'    => fn() => MYTN_KUP_MIEST[ $kde ] ?? null,
+				'kupalisko' => fn() => MYTN_KUPALISKA[ $kde ] ?? null,
+				'urad'      => fn() => MYTN_URAD[ $kde ] ?? null,
+				'psych'     => fn() => MYTN_PSYCH[ $kde ] ?? null,
+				'stadion'   => fn() => MYTN_STADIONY[ $kde ] ?? null,
+				'cbanka'    => fn() => MYTN_CB_MIESTO,
+			)[ $k ]();
+		}
+		if ( isset( $b['lo'], $b['la'] ) ) {
+			$o[ $k . ':' . $kde ] = array( 'id' => $k . ':' . $kde, 'n' => mytn_text_von( $n, 60 ), 'p' => $D[ $k ], 'lo' => round( $b['lo'], 5 ), 'la' => round( $b['la'], 5 ) );
+		}
+	}
+	return array_values( $o );
 }
 
 /** Zamknuté autá hráča: zoznam v user meta mytn_autozam, po MYTN_AUTOZAM_DNI sa samy vrátia na parkovisko. */
@@ -180,7 +229,7 @@ function mytn_autozam_rest( $uid, $in, $now ) {
 	return array( 'ok' => true, 'moje' => $L );
 }
 
-/** Akcie autovezmi (smie hráč šoférovať?) a taxi (zaplatí cestu taxíkom zo stanice z do stanice st). */
+/** Akcie autovezmi (smie hráč šoférovať?), taximiesta (vlastné miesta do telefónu) a taxi: zaplatí cestu zo stanice z alebo z miesta od = [ dĺžka, šírka ], kde hráč volal, do stanice st alebo na miesto ciel. */
 function mytn_auto_rest( $uid, $in, $now ) {
 	$zle = function ( $t, $s = 409 ) {
 		return new WP_Error( 'auto', $t, array( 'status' => $s ) );
@@ -189,18 +238,34 @@ function mytn_auto_rest( $uid, $in, $now ) {
 		$z = function_exists( 'mytn_auto_smie' ) ? (int) mytn_auto_smie( $uid, $now ) : 0;
 		return $z > 0 ? $zle( 'Po zrážke s vlakom si auto môžeš vziať znova o ' . max( 1, (int) ceil( $z / 60000 ) ) . ' min. Taxík ťa odvezie aj teraz.' ) : array( 'ok' => true );
 	}
-	$s = mytn_stanice_siet();
-	$z = (int) ( $in['z'] ?? -1 );
-	$c = (int) ( $in['st'] ?? -1 );
-	if ( ! isset( $s[ $z ], $s[ $c ] ) || $z === $c ) {
-		return $zle( 'Táto stanica sa nenašla.', 400 );
+	if ( 'taximiesta' === $in['akcia'] ) {
+		return array( 'ok' => true, 'moje' => mytn_taxi_moje( $uid ) );
 	}
-	$eur = mytn_taxi_cena( $s[ $z ], $s[ $c ] );
+	$s  = mytn_stanice_siet();
+	$z  = (int) ( $in['z'] ?? -1 );
+	$c  = (int) ( $in['st'] ?? -1 );
+	$od = $s[ $z ] ?? null;
+	$do = $s[ $c ] ?? null;
+	if ( isset( $in['od'] ) ) { // volal telefónom odinakiaľ než zo stanice
+		$o  = is_array( $in['od'] ) ? array_values( $in['od'] ) : array();
+		$od = 2 === count( $o ) && is_numeric( $o[0] ) && is_numeric( $o[1] ) && $o[0] > 16 && $o[0] < 23 && $o[1] > 47 && $o[1] < 50 ? array( '', $o[0] * 1e7, $o[1] * 1e7 ) : null;
+		$z  = 'm';
+	}
+	if ( isset( $in['ciel'] ) ) {
+		$m  = is_string( $in['ciel'] ) ? $in['ciel'] : '';
+		$b  = mytn_taxi_miesta()[ $m ] ?? ( array_column( mytn_taxi_moje( $uid ), null, 'id' )[ $m ] ?? null );
+		$do = $b ? array( $b['n'], $b['lo'] * 1e7, $b['la'] * 1e7 ) : null;
+		$c  = substr( md5( $m ), 0, 8 );
+	}
+	if ( ! $od || ! $do || $z === $c ) {
+		return $zle( isset( $in['ciel'] ) ? 'Toto miesto sa nenašlo.' : 'Táto stanica sa nenašla.', 400 );
+	}
+	$eur = mytn_taxi_cena( $od, $do );
 	mytn_profil_zaloz( $uid );
 	// jedna objednávka sa platí raz, aj keď príde viackrát naraz; bez čísla objednávky (staršia hra) platí tá istá cesta raz za 30 sekúnd
 	$k   = is_string( $in['k'] ?? null ) && preg_match( '/^[a-z0-9]{8,24}$/', $in['k'] ) ? $in['k'] : 't' . (int) ( $now / 30000 );
 	$raz = 'taxi-' . $uid . '-' . $z . '-' . $c . '-' . $k;
-	if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Taxík ' . $s[ $z ][0] . ' – ' . $s[ $c ][0], $raz ) && ! mytn_pohyb_je( $raz ) ) {
+	if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Taxík ' . ( $od[0] ? $od[0] . ' – ' : '' ) . $do[0], $raz ) && ! mytn_pohyb_je( $raz ) ) {
 		return $zle( 'Na taxík nemáš dosť peňazí.' );
 	}
 	return array( 'ok' => true, 'eur' => $eur );

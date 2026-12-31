@@ -86,10 +86,11 @@ function mytn_ochrana_text() {
 		) ),
 		'hra'        => array( 'Hranie s účtom', array(
 			array(
-				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
+				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, výsledok psychotestu (len body a čas, nič o zdraví), tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
 				'<b>Čas hrania:</b> za každý deň čas, prejdené metre a počet otvorení hry.',
 				'<b>Jazda online:</b> poloha tvojho vlaku alebo postavy v hre, činnosť a hlásené nehody. Tvoju skutočnú polohu hra nezisťuje.',
 				'<b>Čo vidia ostatní:</b> tvoje meno v hre, vlak, polohu na mape hry, miesto v rebríčku a pri niektorých budovách meno majiteľa. E-mail hráči nevidia.',
+				'<b>Vyšetrovňa rušňovodičov:</b> výsledok herného testu, odpovede na tri otázky a rozhodnutie. Vidíš ich ty, hráč, ktorý vyšetrovňu vlastní, a správca. Na skutočné zdravie sa nepýtame.',
 				'<b>Upozornenia:</b> ak si ich zapneš, uložíme adresu, na ktorú ich tvojmu prehliadaču doručí jeho výrobca (Google, Mozilla, Apple alebo Microsoft). Vypnúť ich môžeš kedykoľvek.',
 				'<b>Záznam jazdy:</b> ostáva v tvojom prehliadači. Na server ide, len keď si vytvoríš odkaz na zdieľanie. Otvorí ho každý, kto odkaz má, a môžeš ho zrušiť.',
 			),
@@ -161,6 +162,7 @@ function mytn_ochrana_text() {
 				array( 'Poloha v jazde online', '24 hodín' ),
 				array( 'Textové správy vysielačky', '24 hodín, nahlásené 30 dní' ),
 				array( 'História dopravy na serveri', '30 dní' ),
+				array( 'Vyšetrenia vo vyšetrovni rušňovodičov', '30 dní' ),
 				array( 'Správy v chate', 'Kým ich nezmažeš, v niektorých miestnostiach sa mažú samy' ),
 				array( 'Hlásenia chýb a plynulosti', '90 dní' ),
 				array( 'Zdieľaný záznam jazdy', '90 dní alebo kým ho nezrušíš' ),

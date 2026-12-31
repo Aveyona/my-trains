@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie okolo papierne a teplárne v Žiline (data/misie-zilina.json, história v data/historia.json).
- * Sú otvorené všetkým. Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Odomkne ich kúpa areálu, každá ide raz za deň (includes/misie-majetok.php). Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -40,8 +40,8 @@ function mytn_zilina_navadz( $uid, $in, $now ) {
 		return new WP_Error( 'zilina', 'Teraz nikoho nenavádzaš.', array( 'status' => 409 ) );
 	}
 	$m = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $d['vodic'] ) ), true ); // phpcs:ignore WordPress.DB
-	if ( 'hzil3' !== ( $m['vl'] ?? '' ) ) {
-		return new WP_Error( 'zilina', 'Vodič teraz nemá misiu s uhlím.', array( 'status' => 409 ) );
+	if ( ! in_array( $m['vl'] ?? '', array( 'hzil3', 'hkov3', 'hskl3' ), true, array( 'hzil3', 'htau3' ), true, array( 'hzil3', 'hnmv1' ), true ) ) { // hkov3 drôt pri bubne, hskl3 prúd do pecí (src/trnava-zapad.js) // htau3: druhý hráč hlási podľa radaru (includes/automobilka.php) // hnmv1 = stráž pri výhybkách, src/nove-mesto.js
+		return new WP_Error( 'zilina', 'Vodič teraz nemá misiu, v ktorej ho riadiš.', array( 'status' => 409 ) );
 	}
 	$s = (array) get_user_meta( $uid, 'mytn_zilnav', true );
 	update_user_meta( $uid, 'mytn_zilnav', array( (int) ( $s[0] ?? 0 ) % 1000 + 1, $h, $now ) );

@@ -31,8 +31,8 @@ export function pridajPrekladisko(P) {
     if (s.zahukal && !this.priecestie()) pridaj(35, 'trúbil si mimo priecestia'); if (S.emerg && !s.em && v > 3) pridaj(35, 'prudko si zabrzdil'); s.em = S.emerg;
     const cerv = !!(on && on.kol && on.kol.stoji && on.kol.stoji()); s.st = v < 0.3 && !cerv ? (s.st || 0) + dt : 0; if (s.st > NENAPAD.stoj) pridaj(dt * 2, 'stojíš a niet prečo');
     if (!s.mes && on && on.cp && on.meskanie() > NENAPAD.mesk) { s.mes = 1; pridaj(35, 'vlak veľmi mešká'); }
-    const d = S.dist - s.D0; s.pod = Math.min(1, Math.max(0, d / NENAPAD.dl)); if (s.podo >= 100) return this.hotovo(false, `Prezradil si sa, ${s.co}. Špión si po kontajner nepríde.`);
-    s.txt = s.co && this.T - s.coT < 8 ? `Pozor, ${s.co}. Podozrenie je na ${Math.round(s.podo)} %.` : `Tvár sa, že nič nevieš. Podozrenie ${Math.round(s.podo)} %, ešte ${kde(NENAPAD.dl - d)}.`; if (d >= NENAPAD.dl) this.hotovo(true, 'Nikto si nič nevšimol. Pokračujte do Ružomberka.');
+    const d = S.dist - s.D0; s.pod = Math.min(1, Math.max(0, d / NENAPAD.dl)); if (s.podo >= 100) return this.hotovo(false, `Prezradil si sa, ${s.co}. ${s.prezradil || 'Špión si po kontajner nepríde.'}`);
+    s.txt = s.co && this.T - s.coT < 8 ? `Pozor, ${s.co}. Podozrenie je na ${Math.round(s.podo)} %.` : `Tvár sa, že nič nevieš. Podozrenie ${Math.round(s.podo)} %, ešte ${kde(NENAPAD.dl - d)}.`; if (d >= NENAPAD.dl) this.hotovo(true, s.nikto || 'Nikto si nič nevšimol. Pokračujte do Ružomberka.');
   };
   P.z_kacky = function () { return { t: `Povraz na dverách dlho nevydrží. Najbližších ${kde(KACKY.dl)} nebrzdite prudko, kačičky by vypadli na trať.` }; };
   P.k_kacky = function (s, dt, v) {

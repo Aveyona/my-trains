@@ -2,7 +2,7 @@
 /** Skúška servera pre jazdu autom: poloha auta zo spojenia, zoznam pre ostatných, skrytý hráč, platnosť, cena taxíka a málo peňazí. Spustenie: php tools/skusky/auto.php (treba pdo_sqlite) */
 class WP_REST_Response { public $data; function __construct( $d = null ) { $this->data = $d; } }
 require __DIR__ . '/server-zaklad.php';
-foreach ( array( 'listok', 'garaz', 'pozemky', 'auto' ) as $f ) {
+foreach ( array( 'listok', 'garaz', 'pozemky', 'vlastnictvo', 'auto' ) as $f ) {
 	require_once MYTN_DIR . "includes/$f.php";
 }
 $t = (int) round( microtime( true ) * 1000 );
@@ -48,6 +48,31 @@ $ide( '' );
 over( 'bez čísla objednávky raz za 30 sekúnd', $e - 2 * $x['eur'], $ma() );
 over( 'bez peňazí neodvezie', true, is_wp_error( mytn_auto_rest( 2, array( 'akcia' => 'taxi', 'z' => $i( 'Liptovský Mikuláš' ), 'st' => $i( 'Košice' ) ), $t ) ) );
 over( 'neznáma stanica', true, is_wp_error( mytn_auto_rest( 1, array( 'akcia' => 'taxi', 'z' => 1, 'st' => 99999 ), $t ) ) );
+// telefón: miesta mimo staníc a volanie odkiaľkoľvek
+$wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 1000 WHERE user_id = 1' );
+$tel = fn( $u, $d ) => mytn_auto_rest( $u, array( 'akcia' => 'taxi' ) + $d, $t );
+$rk  = array( 'od' => array( 19.30893, 49.08272 ), 'k' => 'telefon0001' );
+$x   = $tel( 1, array( 'ciel' => 'liskova' ) + $rk );
+over( 'z Ružomberka na letisko Lisková', array( 9, 991 ), array( $x['eur'], $ma() ) );
+$tel( 1, array( 'ciel' => 'liskova' ) + $rk );
+over( 'tá istá objednávka sa platí raz', 991, $ma() );
+over( 'pod Predný Choč a do stanice z miesta', array( 9, true ), array( $tel( 1, array( 'ciel' => 'choc', 'k' => 'telefon0002' ) + $rk )['eur'], $tel( 1, array( 'st' => $i( 'Liptovský Mikuláš' ), 'k' => 'telefon0003' ) + $rk )['ok'] ) );
+foreach ( array( 'pozemky', 'letiska', 'priemysel', 'rdepa' ) as $q ) {
+	"mytn_{$q}_install"();
+}
+$wpdb->insert( mytn_poz_tab(), array( 'user_id' => 1, 'druh' => 'depo', 'poz' => 'TT1', 'nazov' => 'Moje depo', 'plat' => 5, 'cas' => 1, 'data' => '[]' ) );
+$wpdb->insert( mytn_let_tab(), array( 'letisko' => 'poprad', 'user_id' => 1, 'plat' => 5, 'cas' => 1 ) );
+$pk = array_key_first( mytn_prm_miesta() );
+$wpdb->insert( mytn_prm_tab(), array( 'podnik' => $pk, 'user_id' => 1, 'plat' => 5, 'cas' => 1 ) );
+$moje = mytn_auto_rest( 1, array( 'akcia' => 'taximiesta' ), $t )['moje'];
+over( 'vlastné miesta: pozemok a podnik, letiská sú v zozname pre všetkých', array( 'depo:TT1', 'priemysel:' . $pk ), array_column( $moje, 'id' ) );
+over( 'na vlastný pozemok áno, na cudzí nie', array( false, true ), array( is_wp_error( $tel( 1, array( 'ciel' => 'depo:TT1', 'k' => 'telefon0004' ) + $rk ) ), is_wp_error( $tel( 2, array( 'ciel' => 'depo:TT1', 'k' => 'telefon0005' ) + $rk ) ) ) );
+$e = $ma();
+foreach ( array( array( 'ciel' => 'nic' ), array( 'ciel' => array( 1 ) ), array( 'ciel' => 'choc', 'od' => array( 'a', 2 ) ), array( 'ciel' => 'choc', 'od' => 5 ), array( 'ciel' => 'choc', 'od' => array( 200, 90 ) ) ) as $n => $d ) {
+	over( 'nezmysel ' . $n . ' sa odmietne', true, is_wp_error( $tel( 1, $d + $rk ) ) );
+}
+over( 'nezmysly nič nestáli', $e, $ma() );
+$wpdb->query( 'DELETE FROM ' . mytn_poz_tab() ); // ďalej sa skúša iný pozemok
 over( 'auto si smie vziať', array( 'ok' => true ), mytn_auto_rest( 1, array( 'akcia' => 'autovezmi' ), $t ) );
 // zamknuté autá
 if ( ! function_exists( 'wp_rand' ) ) {

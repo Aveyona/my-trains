@@ -1,0 +1,14 @@
+{
+  "historia": [
+    ["1883", "Giovanni Battista Pisetti tu založil vápencový lom. Kamenné kvádre z neho išli na stavbu železnice."],
+    ["1895", "Zo závodu odišiel prvý slinok, základ cementu."],
+    ["1929", "Postavili novú cementáreň na 100 ton slinku denne."],
+    ["1945", "Po vojne začala vyrábať cement ako prvá na Slovensku."],
+    ["1959", "Pri veľkej prestavbe pribudli štyri šachtové pece."],
+    ["2000", "Začala pracovať rotačná pec na 1 200 ton denne."]
+  ],
+  "vlak": "Prvým veľkým odberateľom kameňa z tohto lomu bola stavba železnice.",
+  "zdroje": [
+    ["Cementáreň Horné Srnie, história", "https://www.cemmac.sk/en/history/"]
+  ]
+}

@@ -8,10 +8,11 @@ import { ZavesModel, PadakModel, rozlozeny } from './zaves-model.js';
 import { terazLeti, dajLet, bod, HLP } from './choc-lety.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
-import { civil } from './spoluhraci.js';
+import { civil, menovka } from './spoluhraci.js';
 
 const V_ODL = 8, STROP_NM = 2600, MOJE = [3.5, -5]; // m/s odlepenia; najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
 // ľudia na čistine: [východ, juh, otočenie, číslo podoby]; prvý v každej skupine odchádza lietať
+const MENO_TR = 'Marcel Bukovy, tréner'; // skutočný tréner, s menom v hre súhlasil (31. 12. 2026). Len meno: žiadna podoba ani výroky, rady v paneli sú pravidlá hry.
 const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52]], TRENER = [-3.5, -9, 3.4, 63], PARA = [[-13, 9, 2.9, 74], [15, 7, 3.4, 85], [-7, 21, 3.1, 96]];
 
 /** let hráča bez motora: rozbeh dolu svahom, kĺzanie, stúpavé prúdy; ovláda sa prenášaním tela */
@@ -59,7 +60,7 @@ export class LetZ extends Let {
 export class Choc {
   /** l = LetiskoLiskova */
   constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = [null, null]; this.po = 0; }
-  miesta() { const { net } = this.h; if (this.sx !== undefined || !net.raw) return !!net.raw; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
+  miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* nový počiatok krajiny */ this.zmaz(); this.odides(); this.blizko = false; this.D = 1e9; this.t = 0; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
   /** lieta sa len v lete, cez deň a za sucha */
   leta() { const { rok, poc, E } = this.h, a = (poc && poc()) || {}; return !!rok && rok() === 'leto' && (a.dazd || 0) < 0.08 && (a.sneh || 0) < 0.05 && (E ? E() : 40) > 9; }
   y(x, z) { return this.h.land.y(x, z); }
@@ -73,20 +74,22 @@ export class Choc {
   osoba([u, v, a, id], o = {}) { const x = this.sx + u, z = this.sz + v, G = sprievodca(HV, { ...civil(id), prazdne: 1, ...o }); G.traverse((q) => { if (q.isMesh) q.castShadow = true; }); G.position.set(x, this.y(x, z), z); G.rotation.y = a; this.h.scene.add(G); return { G, id, u, v }; }
   /** rogalisti, tréner klubu a traja paraglajdisti */
   prides() {
-    const { scene } = this.h; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + q[1] + 1.5; m.odlozene(x, this.y(x, z), z, Math.PI + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const m = rozlozeny(i, this.sx + q[0], this.sz + q[1] - 2.6, 0.1 * (i - 1), (x, z) => this.y(x, z)); m.receiveShadow = true; scene.add(m); return { o: this.osoba(q), m }; }) };
+    const { scene } = this.h; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + q[1] + 1.5; m.odlozene(x, this.y(x, z), z, Math.PI + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const m = rozlozeny(i, this.sx + q[0], this.sz + q[1] - 2.6, 0.1 * (i - 1), (x, z) => this.y(x, z)); m.receiveShadow = true; scene.add(m); return { o: this.osoba(q), m }; }) }; const n = menovka(MENO_TR, 30); n.position.y = 1.98; this.L.t.G.add(n); this.L.meno = n;
   }
-  odides() { const L = this.L, { scene } = this.h; if (!L) return; this.L = null; const pre = (o) => { scene.remove(o.G); o.G.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }; pre(L.t); for (const q of L.r) { pre(q.o); q.m.uprac(); } for (const q of L.p) { pre(q.o); scene.remove(q.m); q.m.geometry.dispose(); } }
+  odides() { const L = this.L, { scene } = this.h; if (!L) return; this.L = null; L.meno.removeFromParent(); L.meno.material.map.dispose(); L.meno.material.dispose(); const pre = (o) => { scene.remove(o.G); o.G.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }; pre(L.t); for (const q of L.r) { pre(q.o); q.m.uprac(); } for (const q of L.p) { pre(q.o); scene.remove(q.m); q.m.geometry.dispose(); } }
   // ------------------------------------------------------------ hráč
   pri(x, z, y) { const p = this.h.peso(); if (!this.blizko || this.l.J || !this.l.moj() || !p.on || p.vo || this.h.zamknute() || Math.hypot(x - this.mx, z - this.mz) > 3.6 || Math.abs(this.y(x, z) - y) > 3) return null; return { meno: 'Závesné rogalo', co: 'Zapnúť sa a štartovať', vojdi: () => this.sadni() }; }
   sadni() { const { l, h } = this, p = h.peso(), { look, online, toast, touch } = h; if (l.J || !l.moj() || !p.on || p.vo) return null; if (this.stoj) this.stoj.skry(); l.nechane = null; this.po = 0; l.pan = 0; h.volby.ukaz('rogalo', null); l.J = p.auto = new LetZ(l, { x: this.mx, z: this.mz, y: this.y(this.mx, this.mz), a: Math.PI, v: 0, p: 0, r: 0 }); look.yaw = Math.PI; look.pitch = -0.13; h.zmena(); if (online()) online().skor(); toast(touch ? 'Kruh vľavo hore = rozbeh a rýchlejšie, dole = pomalšie, do strán = zatáčanie.' : 'W = rozbeh a rýchlejšie, S = pomalšie, A a D = zatáčanie, C = pohľad.'); return l.J; }
+  /** zo stanice Lisková zastávka: pozrieť sa na Choč môže každý prihlásený hráč, aj bez letiska */
+  tlacidlo() { const { l, h } = this, p = h.peso(); if (l.J || !h.uid || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (l.sta ||= h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na Predný Choč k rogalistom', f: () => this.letiet() } : null; }
   letiet() { return this.l.letiet(() => this.naStart(), 'Ideš na Predný Choč…'); }
   naStart() { this.miesta(); this.po = 0; const K = Math.cos(STRED[1] * Math.PI / 180) * 111320; return this.l.naMiesto(STRED[0] + (MOJE[0] - 1.6) / K, STRED[1] - (MOJE[1] - 2) / 111250, this.mx + 1, this.mz + 30); }
   /** panel chodca na štarte a po pristátí; true = ukazuje sa */
   pesi(p) {
     const { S, volby, touch, klaves, uid, zamknute } = this.h; if (!this.miesta()) return false; const D = Math.hypot(p.x - this.mx, p.z - this.mz), ok = S.run && p.on && !p.vo && !p.auto && !zamknute(), tu = ok && this.blizko && D < 90; if (!ok && !this.l.J) this.po = p.on && this.po; if (!tu && !(ok && this.po)) return false;
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => p.naPeron() }] : [], L = { t: 'Na letisko Lisková', f: () => this.l.letiet() }; if (!tu) { if (Math.hypot(p.x - this.l.sx, p.z - this.l.sz) < 120) { this.po = 0; return false; } volby.ukaz('rogalo', { nadpis: 'Po prelete', text: '<b>Teraz:</b> Rogalo máš zbalené. Vyber si, kam pôjdeš.', volby: [{ t: 'Znova na Predný Choč', main: 1, f: () => this.letiet() }, L, ...spat] }); return true; }
-    if (!this.l.moj()) { volby.ukaz('rogalo', { nadpis: 'Predný Choč', text: uid && !this.l.misie.D ? 'Overujem, či je letisko Lisková tvoje…' : 'Odtiaľto štartujú závesné rogalá. Lietať môžeš, keď si v Mojom biznise kúpiš letisko Lisková.', volby: spat }); return true; }
-    const T = this.L ? Math.hypot(p.x - this.L.t.G.position.x, p.z - this.L.t.G.position.z) : 99, pri = D < 3.6, S0 = this.leta(), rada = T < 3 ? '<br><b>Tréner klubu:</b> „Rozbehni sa naplno, nezastavuj a pozeraj do doliny. Stúpavý prúd hľadaj nad skalami pod štartom.“' : ''; volby.ukaz('rogalo', { nadpis: 'Predný Choč, 1 180 m n. m.', text: `<b>Teraz:</b> ${pri ? `Zapni sa do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a štartuj.` : `Choď k svojmu rogalu na čistine, je ${km(Math.max(10, D))} od teba.`}${S0 ? '' : ' Stúpavé prúdy sú teraz slabé alebo žiadne, bude to krátky zlet do doliny.'}${rada}`, volby: [{ t: 'Štartovať', main: 1, f: () => this.sadni() }, L, ...spat] }); return true;
+    if (!this.l.moj()) { volby.ukaz('rogalo', { nadpis: 'Predný Choč', text: uid && !this.l.misie.D ? 'Overujem, či je letisko Lisková tvoje…' : 'Odtiaľto štartujú závesné rogalá. Lietať môžeš, keď si v Mojom biznise kúpiš letisko Lisková.', volby: [L, ...spat] }); return true; }
+    const T = this.L ? Math.hypot(p.x - this.L.t.G.position.x, p.z - this.L.t.G.position.z) : 99, pri = D < 3.6, S0 = this.leta(), rada = T < 3 ? '<br><b>Rada:</b> Rozbehni sa naplno a nezastavuj. Stúpavý prúd hľadaj nad skalami pod štartom.' : ''; volby.ukaz('rogalo', { nadpis: 'Predný Choč, 1 180 m n. m.', text: `<b>Teraz:</b> ${pri ? `Zapni sa do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a štartuj.` : `Choď k svojmu rogalu na čistine, je ${km(Math.max(10, D))} od teba.`}${S0 ? '' : ' Stúpavé prúdy sú teraz slabé alebo žiadne, bude to krátky zlet do doliny.'}${rada}`, volby: [{ t: 'Štartovať', main: 1, f: () => this.sadni() }, L, ...spat] }); return true;
   }
   // ------------------------------------------------------------ každý snímok
   krok(dt) {
