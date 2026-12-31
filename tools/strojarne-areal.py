@@ -15,9 +15,11 @@ TU = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TU)
 sp = importlib.util.spec_from_file_location('svit_areal', TU + '/svit-areal.py'); S = importlib.util.module_from_spec(sp); sp.loader.exec_module(S)
 W, KX, KZ, LA0, LO0, R0 = S.W, S.KX, S.KZ, 49.1246, 18.4215, 900
 S.LA0, S.LO0, S.RX, S.RY = LA0, LO0, R0, R0; S.CX, S.CY = map(int, S.T.transform(LO0, LA0))
+MENO, SUBOR, NIC, OKOLIE = 'strojarne', 'pstroj', 281, (18.408, 18.435, 49.134, 49.115)  # ďalší areál (dynamitka-areal.py) tieto hodnoty prepíše
 UH = [-23.9, 31.4, -40.5]; ROZ = [-880, 880, -880, 880]; KROK = 260
 # hranica areálu v bodoch snímky 1800 x 1800 (roh je na severozápade)
 HRANICA = [(330, 105), (610, 100), (672, 210), (690, 330), (760, 540), (850, 640), (930, 730), (1075, 860), (1330, 1035), (1290, 1140), (1175, 1130), (1140, 1225), (1180, 1340), (1100, 1420), (1010, 1500), (900, 1560), (800, 1560), (770, 1620), (700, 1790), (650, 1740), (560, 1665), (400, 1530), (320, 1400), (200, 1090), (160, 900), (155, 740), (190, 610), (280, 290)]
+HRANICE = [HRANICA]
 # okrúhle a oceľové stavby, ktoré nie sú haly: chladiaca veža (priemysel.json), komíny; x, z od stredu v bodoch snímky, polomer
 KRUHY = [(675, 1554, 24), (590, 1660, 16), (637, 1677, 8), (637, 1629, 9), (618, 1604, 5), (501, 843, 5)]
 
@@ -35,8 +37,8 @@ def domy():
     import mapbox_vector_tile as mvt
     N = 2 ** 14; g = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'mapa/1'}), timeout=60).read(); U = json.loads(g('https://tiles.openfreemap.org/planet'))['tiles'][0]; O = []
     X = lambda lo: int((lo + 180) / 360 * N); Y = lambda la: int((1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * N)
-    for x in range(X(18.408), X(18.435) + 1):
-        for y in range(Y(49.134), Y(49.115) + 1):
+    for x in range(X(OKOLIE[0]), X(OKOLIE[1]) + 1):
+        for y in range(Y(OKOLIE[2]), Y(OKOLIE[3]) + 1):
             d = g(U.replace('{z}', '14').replace('{x}', str(x)).replace('{y}', str(y))); d = mvt.decode(gzip.decompress(d) if d[:2] == b'\x1f\x8b' else d).get('building')
             for f in d['features'] if d else []:
                 Q = f['geometry']['coordinates']; Q = [Q] if f['geometry']['type'] == 'Polygon' else Q; e = d['extent']
@@ -69,16 +71,16 @@ def rozklad(q):
 
 
 def main():
-    BU, KO = domy(), kolaje(); A = np.load(W + 'pstroj.npy').astype(np.float32); SN = cv2.imread(W + 'pstroj-celok.jpg'); HR = [xz(*geo(*p)) for p in HRANICA]; KR = [(*xz(*geo(x, y)), r) for x, y, r in KRUHY]; von = []
+    BU, KO = domy(), kolaje(); A = np.load(W + SUBOR + '.npy').astype(np.float32); SN = cv2.imread(W + SUBOR + '-celok.jpg'); HR = [[xz(*geo(*p)) for p in H] for H in HRANICE]; KR = [(*xz(*geo(x, y)), r) for x, y, r in KRUHY]; von = []
     # mapa smerov: každému miestu patrí smer najbližšej väčšej budovy
     n = 2 * R0; zn = np.zeros((n, n), np.uint8)
     for P in BU:
         if abs(cv2.contourArea(np.array(P, np.float32))) < 120: continue
-        a = smer(P); o = min(range(3), key=lambda i: abs((a - UH[i] + 45) % 90 - 45)); cv2.fillPoly(zn, [(np.array(P) + R0).round().astype(np.int32)], o + 1)
+        a = smer(P); o = min(range(len(UH)), key=lambda i: abs((a - UH[i] + 45) % 90 - 45)); cv2.fillPoly(zn, [(np.array(P) + R0).round().astype(np.int32)], o + 1)
     _, L = cv2.distanceTransformWithLabels((zn == 0).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); y, x = np.nonzero(zn); lut = np.zeros(L.max() + 1, np.uint8); lut[L[y, x]] = zn[y, x]; zn = lut[L] - 1; obr = []
-    for o in range(3):
-        u_ = math.radians(UH[o]); S.C, S.S = math.cos(u_), math.sin(u_); S.U0, S.U1, S.V0, S.V1 = U0, U1, V0, V1 = ROZ; Z = S.rez(cv2.medianBlur(np.nan_to_num(A, nan=281), 3), 1); J = S.rez(SN, 1); uu, vv = np.meshgrid(np.arange(U0, U1) + .5, np.arange(V0, V1) + .5)
-        posun = lambda P: (np.array(P) - (U0, V0)).round().astype(np.int32); xx, zz = uu * S.C - vv * S.S, uu * S.S + vv * S.C; moja = (np.where((abs(xx) < R0) & (abs(zz) < R0), zn[np.clip(zz + R0, 0, n - 1).astype(int), np.clip(xx + R0, 0, n - 1).astype(int)], 9) == o); hr = np.zeros(Z.shape, np.uint8); cv2.fillPoly(hr, [posun([otoc(o, *p) for p in HR])], 1); moja &= hr > 0
+    for o in range(len(UH)):
+        u_ = math.radians(UH[o]); S.C, S.S = math.cos(u_), math.sin(u_); S.U0, S.U1, S.V0, S.V1 = U0, U1, V0, V1 = ROZ; Z = S.rez(cv2.medianBlur(np.nan_to_num(A, nan=NIC), 3), 1); J = S.rez(SN, 1); uu, vv = np.meshgrid(np.arange(U0, U1) + .5, np.arange(V0, V1) + .5)
+        posun = lambda P: (np.array(P) - (U0, V0)).round().astype(np.int32); xx, zz = uu * S.C - vv * S.S, uu * S.S + vv * S.C; moja = (np.where((abs(xx) < R0) & (abs(zz) < R0), zn[np.clip(zz + R0, 0, n - 1).astype(int), np.clip(xx + R0, 0, n - 1).astype(int)], 9) == o); hr = np.zeros(Z.shape, np.uint8); [cv2.fillPoly(hr, [posun([otoc(o, *p) for p in H])], 1) for H in HR]; moja &= hr > 0
         bu = [[otoc(o, *p) for p in P] for P in BU]; ko = [[otoc(o, *p) for p in P] for P in KO]; M = np.zeros(Z.shape, np.uint8)
         for P in bu: cv2.fillPoly(M, [posun(P)], 1)
         e = cv2.erode(Z, np.ones((7, 7))); hrube = cv2.morphologyEx(cv2.GaussianBlur(e, (0, 0), 2), cv2.MORPH_OPEN, np.ones((141, 141))); ok = ((e - hrube < 1.8) & (cv2.dilate(M, np.ones((9, 9))) == 0)).astype(np.float32); zem = None
@@ -145,13 +147,13 @@ def main():
                 for k in q['k']: cv2.rectangle(B, (k[0] - U0, k[2] - V0), (k[1] - U0, k[3] - V0), (0, 0, 255) if k[7] else (0, 255, 255), 1)
                 for k in q['n']: cv2.rectangle(B, (k[0] - U0, k[2] - V0), (k[1] - U0, k[3] - V0), (255, 0, 255), 1)
             for P in ko: cv2.polylines(B, [posun(P)], False, (0, 140, 255), 1)
-            os.makedirs(sys.argv[2], exist_ok=True); cv2.imwrite(sys.argv[2] + '/strojarne-%d.jpg' % o, B); cv2.imwrite(sys.argv[2] + '/strojarne-h%d.jpg' % o, I)
+            os.makedirs(sys.argv[2], exist_ok=True); cv2.imwrite(sys.argv[2] + '/' + MENO + '-%d.jpg' % o, B); cv2.imwrite(sys.argv[2] + '/' + MENO + '-h%d.jpg' % o, I)
     print('skupín', len(von), 'kvádrov', sum(len(q['k']) for q in von), 'nadstavieb', sum(len(q['n']) for q in von), 'domov skrytých', sum(len(q['s']) for q in von), 'nm', sorted(q['nm'] for q in von)); print('najvyššie', sorted(((k[4] - k[5]) / 10 for q in von for k in q['k']), reverse=True)[:12])
-    F = TU + '/../src/modely/stavby/udaje-strojarne-areal.js'
-    open(F, 'w').write('// Vytvára tools/strojarne-areal.py z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a z © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne. Výšky sú v dm nad nm.\n// o = smer (UH v nástroji), r = rozsah [u0, u1, v0, v1], k = kvádre [u0, u1, v0, v1, strecha, zem, farba, 1 = strecha nad koľajou, [polia strechy]], n = nadstavby, s = domy na skrytie\nexport const UH = ' + json.dumps(UH) + ';\nexport const O = ' + json.dumps(von, separators=(',', ':'), default=float) + ';\n'); print(os.path.getsize(F), 'B')
+    F = TU + '/../src/modely/stavby/udaje-%s-areal.js' % MENO
+    open(F, 'w').write('// Vytvára tools/' + MENO + '-areal.py z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a z © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne. Výšky sú v dm nad nm.\n// o = smer (UH v nástroji), r = rozsah [u0, u1, v0, v1], k = kvádre [u0, u1, v0, v1, strecha, zem, farba, 1 = strecha nad koľajou, [polia strechy]], n = nadstavby, s = domy na skrytie\nexport const UH = ' + json.dumps(UH) + ';\nexport const O = ' + json.dumps(von, separators=(',', ':'), default=float) + ';\n'); print(os.path.getsize(F), 'B')
 
 
-def snimka(): S.snimka(); os.replace(W + 'svit-celok.jpg', W + 'pstroj-celok.jpg')
+def snimka(): S.snimka(); os.replace(W + 'svit-celok.jpg', W + SUBOR + '-celok.jpg')
 
 
 if __name__ == '__main__': snimka() if sys.argv[1:2] == ['snimka'] else main()

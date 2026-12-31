@@ -1,8 +1,8 @@
 // Nočná zmena vo Vrútkach: miesta v súradniciach stanice (x popri koľaji na východ, z od koľají k mestu). Len údaje bez grafiky, aby ich vedeli čítať aj skúšky.
 // Kľúč ani drezina sa v hre nikde neukazujú, hráč dostane len slovný popis. Popis preto musí sedieť s miestom: polohu stien stráži tools/skusky/drezina-hra.mjs.
 
-/** začiatok za odstavenými vozňami, hodina na oblohe */
-export const ZAC = [-108, 21], HODINA = 1;
+/** začiatok pred stanicou od mesta (ku každému kľúču najviac asi 30 s behu, pravidlo pre všetky misie), hodina na oblohe */
+export const ZAC = [35, 40], HODINA = 1;
 /** kde môže visieť kľúč: p = miesto pred stenou, n = smer od steny, kde = popis pre hráča (bez metrov a smerov) */
 export const KLUCE = [
   { p: [-26.5, 6.5], n: [-1, 0], kde: 'na kratšej stene nízkej prístavby, ktorá stojí pred hlavnou budovou ako prvá' },

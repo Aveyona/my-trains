@@ -57,7 +57,7 @@ export class DrezinaMisia {
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
   }
   async zacni(bok = 0) {
-    this.V = KLUCE[this.va]; await this.h.postav(() => { const k = this.kolaj(...DREZINA); return k && k.m < 6 ? { P: [[k.e, k.d]], e: k.e, s: k.s + k.d * 1.65, d: k.d } : null; }, () => [...this.svet(ZAC[0] - bok, ZAC[1] + bok / 2), this.uhol([1, 0])], HODINA);
+    this.V = KLUCE[this.va]; await this.h.postav(() => { const k = this.kolaj(...DREZINA); return k && k.m < 6 ? { P: [[k.e, k.d]], e: k.e, s: k.s + k.d * 1.65, d: k.d } : null; }, () => [...this.svet(ZAC[0] - bok, ZAC[1] + bok / 2), this.uhol([0.5, -1])], HODINA);
     this.T = new Trasa(this.h.net, this.pol, (x, z) => this.svet(x, z)); if (!this.T.je) throw new Error('Koľaje za stanicou sa ešte nenačítali, skús to o chvíľu znova.'); for (let i = 0; i < 100 && this.poStenu() === null; i++) await new Promise((q) => setTimeout(q, 100)); this.priprav(); this.on = 1; this.h.trieda(true); this.krk = 0; this.kluc = 0; this.paka = 0; this.cas = 0; this.tP = 0; this.H0 = ''; this.chP = 0; this.mojCh = 0; this.praca = null; this.rec = null; this.mier = 0; this.par = null; this.preh = 0; this.u = 0; this.prevoz = 0; this.vyh(); if (!this.videl) this.navod(); this.videl = 1; if (this.dvaja) this.spoj();
   }
   /** pôvodná poloha výhybky je zakaždým iná; polícia pôjde tam, kam viedla */

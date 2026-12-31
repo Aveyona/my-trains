@@ -1,0 +1,201 @@
+{
+ "hlavne": {
+  "hkarci7": {
+   "nazov": "Elektrina šteklí",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Čierny Balog",
+   "ciel": "Vydrovo - Korytárske",
+   "kmod": 2,
+   "kmdo": 12,
+   "co": "",
+   "rus": "elektraren",
+   "supr": "",
+   "poc": "",
+   "t": "V Korytárskom má byť dnes prvý raz elektrické svetlo. Karči vezie elektráreň, tri lazníčky bubon drôtu a žiarovky. Anna zapojí drôt, len motor sa nesmie pustiť skôr, než povie.",
+   "z": "V Korytárskom svieti celá šnúra žiaroviek a hrá rádio. Anna je zdravá, učesaná a s Karčim je kvit. Skutočného drôtu pod prúdom sa však nikdy nedotýkaj.",
+   "zz": "Svetlo v osade svieti, aj keď cestou nevyšlo všetko. Skutočného drôtu pod prúdom sa nikdy nedotýkaj.",
+   "eur": 3500,
+   "xp": 350,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xele11",
+    "drotvoz",
+    "xele13"
+   ],
+   "var": [
+    {
+     "n": "Zvonček pre Dobroč",
+     "druh": "",
+     "zac": "",
+     "ciel": "Dobroč",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "V Dobroči chcú svetlo a elektrický zvonček. Karči vezie elektráreň, tri lazníčky drôt a škatuľu žiaroviek, ktorú treba najprv nájsť. Anna zapojí drôt, len motor sa nesmie pustiť skôr, než povie.",
+     "z": "V Dobroči svietia žiarovky a zvonček počuť až v lese. Anna je zdravá, učesaná a s Karčim je kvit. Skutočného drôtu pod prúdom sa však nikdy nedotýkaj.",
+     "zz": "",
+     "bocne": [
+      "xele15",
+      "drotvoz",
+      "xele14"
+     ]
+    },
+    {
+     "n": "Svetlo po zotmení",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "noc",
+     "poc": "",
+     "t": "V Korytárskom je tma a celá osada čaká na prvú žiarovku. Karči vezie elektráreň, tri lazníčky drôt a škatuľu žiaroviek, ktorú treba najprv nájsť. Anna zapojí drôt, len motor sa nesmie pustiť skôr, než povie.",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xele15",
+      "drotvoz",
+      "xele13"
+     ]
+    },
+    {
+     "n": "Hmla v doline",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "hmla",
+     "t": "V doline leží hmla a v Korytárskom na svetlo čakajú o to viac. Karči vezie elektráreň, tri lazníčky bubon drôtu a žiarovky. Anna zapojí drôt, len motor sa nesmie pustiť skôr, než povie.",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xele11",
+      "drotvoz",
+      "xele13"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xele11": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 60,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Bubon a kanister",
+   "kto": "Fero",
+   "stoj": 46,
+   "t": "Pred odchodom naložíme bubon drôtu, kanister benzínu a tri lazníčky. Stoj, kým nebude všetko vo vlaku.",
+   "u": "Stoj, nakladá sa drôt.",
+   "stoji": "Nakladá sa bubon s drôtom a nastupujú lazníčky.",
+   "konce": [
+    "Bubon je upevnený na plošine a všetky tri sedia. Môžeš ísť."
+   ]
+  },
+  "xele15": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 60,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kde sú žiarovky?",
+   "kto": "Lazníčka Anna",
+   "stoj": 48,
+   "t": "Žiarovky boli ráno za stanicou, teraz ich nikto nevidí. Stoj, kým ich nájdeme a naložíme aj s drôtom.",
+   "u": "Stoj, hľadajú sa žiarovky.",
+   "stoji": "Nakladajú sa žiarovky, drôt a nastupujú lazníčky.",
+   "konce": [
+    "Žiarovky sú celé, bubon drží a všetky tri sedia. Môžeš ísť."
+   ]
+  },
+  "xele13": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zapojenie svetla",
+   "kto": "Lazníčka Anna",
+   "stoj": 66,
+   "t": "Sme na mieste. Podajte mi drôt a motor nechajte na pokoji, kým nepoviem.",
+   "u": "Stoj, zapája sa svetlo.",
+   "stoji": "Stoj, zapája sa svetlo.",
+   "konce": [
+    "Svieti celá šnúra a rádio hrá. Elektrina je krásna, keď sa jej nikto nechytá."
+   ]
+  },
+  "xele14": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 90,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zapojenie zvončeka",
+   "kto": "Lazníčka Anna",
+   "stoj": 66,
+   "t": "Sme na mieste. Podajte mi drôt a motor nechajte na pokoji, kým nepoviem.",
+   "u": "Stoj, zapája sa svetlo.",
+   "stoji": "Stoj, zapája sa svetlo.",
+   "konce": [
+    "Svetlo svieti a zvonček zvoní. Elektrina je krásna, keď sa jej nikto nechytá."
+   ]
+  }
+ }
+}

@@ -14,7 +14,7 @@ const MYTN_DREZ_EUR    = 5000;    // zachránená drezina, ľahká obtiažnosť
 const MYTN_DREZ_XP     = 300;
 const MYTN_DREZ_POKUTA = 500;
 const MYTN_DREZ_OPAK   = 4;       // opakovaná misia má štvrtinovú odmenu
-const MYTN_DREZ_NAJM   = 100000;  // ms, rýchlejšie sa drezina zo stanice odviezť nedá
+const MYTN_DREZ_NAJM   = 45000;   // ms, rýchlejšie sa drezina zo stanice odviezť nedá (beh k drezine aspoň 124 m, potom asi 580 m na drezine najviac 100 km/h)
 const MYTN_DREZ_NAJV   = 10800000;
 const MYTN_DREZ_KROKY  = 3;       // úloh parťáka v každej misii
 
