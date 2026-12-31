@@ -395,3 +395,4 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `web-pozemok.mjs [1|2]`: na webe kúpi a predá najlacnejší pozemok, účet musí mať asi 6 miliónov €.
 - `trasa-vlaky.mjs`: ako často stojí vlak z poriadku na koľajach, ktorými vedie misia (HODS, STAN, KOL).
 - `krajina-rovnaka.mjs "Košice,Ružomberok" /hra1 [/hra2]`: je krajina (domy, stromy, povrch) v dvoch zostavených verziách rovnaká a ako rýchlo sa postaví (`miss` 0 = všetko hotové). Dve minúty na stanicu.
+- `doplnky-zmaz.py`: My Chat, My Storage, My Hermes, My Security a zrušenie účtu na skutočnom WordPresse: správy, prílohy, reakcie, súkromný rozhovor, údaje v Hermesovi, s `OBR=priečinok` aj chat v dvoch prehliadačoch (`doplnky-chat.mjs`). `python3 tools/skusky/doplnky-zmaz.py <WordPress> <hedlajner-my/plugins>`, do minúty.
