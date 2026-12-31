@@ -20,8 +20,8 @@ const MYTN_KUPALISKA = array(
 	'senec'     => array( 'n' => 'Aquapark Senec', 'st' => 'Senec', 'lo' => 17.4150, 'la' => 48.2219, 'km' => 0.9, 'cena' => 900000, 'bezny' => 7500, 'leto' => 0 ),
 	'turteplice' => array( 'n' => 'Spa & Aquapark Turčianske Teplice', 'st' => 'Turčianske Teplice', 'lo' => 18.8585, 'la' => 48.8603, 'km' => 0.3, 'cena' => 700000, 'bezny' => 5800, 'leto' => 0 ),
 	'dstreda'   => array( 'n' => 'Thermalpark Dunajská Streda', 'st' => 'Dunajská Streda', 'lo' => 17.6080, 'la' => 47.9840, 'km' => 0.7, 'cena' => 700000, 'bezny' => 5800, 'leto' => 0 ),
-	'rajteplice' => array( 'n' => 'Kúpele Aphrodite Rajecké Teplice', 'st' => 'Rajecké Teplice', 'lo' => 18.6822, 'la' => 49.1286, 'km' => 0.3, 'cena' => 600000, 'bezny' => 5000, 'leto' => 0 ),
-	'kubin'     => array( 'n' => 'AquaRelax Dolný Kubín', 'st' => 'Dolný Kubín', 'lo' => 19.2834, 'la' => 49.2086, 'km' => 0.3, 'cena' => 400000, 'bezny' => 3300, 'leto' => 0 ),
+	'rajteplice' => array( 'n' => 'Kúpele Aphrodite Rajecké Teplice', 'st' => 'Rajecké Teplice', 'lo' => 18.6822, 'la' => 49.1286, 'km' => 0.2, 'cena' => 600000, 'bezny' => 5000, 'leto' => 0 ),
+	'kubin'     => array( 'n' => 'AquaRelax Dolný Kubín', 'st' => 'Dolný Kubín zastávka', 'lo' => 19.2834, 'la' => 49.2086, 'km' => 0.4, 'cena' => 400000, 'bezny' => 3300, 'leto' => 0 ),
 	'nzamky'    => array( 'n' => 'Štrand Nové Zámky', 'st' => 'Nové Zámky', 'lo' => 18.1853, 'la' => 47.9991, 'km' => 0.8, 'cena' => 300000, 'bezny' => 2500, 'leto' => 1 ),
 );
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */
