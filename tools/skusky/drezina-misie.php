@@ -26,7 +26,7 @@ over( 'príliš rýchly útek', 'Drezina nemohla byť tak rýchlo preč.', $ch( 
 $daj( 1, 60000 ); $r = rest( array( 'akcia' => 'drezutek' ) ); over( 'prvý útek v náročnej', array( 25000, 300, 1 ), array( $r['eur'], $r['xp'], $r['prvy'] ) ); over( 'peniaze prišli raz', $z - 500 + 25000, $eu( 1 ) );
 over( 'odomkla sa prvá misia', array( 'hdrez1' ), array_column( $r['misie']['hlavne'], 'id' ) );
 foreach ( array( 6250, 0 ) as $e ) { rest( array( 'akcia' => 'drezzac', 'obt' => 'narocna' ) ); $daj( 1, 60000 ); over( 'opakovanie za štvrtinu a raz za deň', $e, rest( array( 'akcia' => 'drezutek' ) )['eur'] ); }
-over( 'sám nemôže', 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho tlačidlom Misie s drezinou.', $ch( $prijmi( 'hdrez1' ) ) );
+over( 'sám nemôže', 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho do misie.', $ch( $prijmi( 'hdrez1' ) ) );
 $dvoj = function ( $v = 1 ) use ( $ms ) { $d = array( 'vodic' => $v, 'rola' => 'pumpar', 'od' => $ms(), 'cis' => 5, 'st' => array(), 'voz' => 0 ); mytn_spol_uloz( 1, array( 's' => 2 ) + $d ); mytn_spol_uloz( 2, array( 's' => 1 ) + $d ); };
 $dvoj( 2 ); over( 'prijíma vodič', 'Misiu prijíma ten, kto drezinu vedie. Ty nastúp k nemu.', $ch( $prijmi( 'hdrez1' ) ) ); over( 'parťákovi stačí zachránená drezina druhého', '', mytn_drez_preco( 2, 'hdrez1' ) );
 $dvoj(); over( 'poradie', 'Najprv splňte predchádzajúcu misiu s drezinou.', $ch( $prijmi( 'hdrez2' ) ) );

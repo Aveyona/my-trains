@@ -6,7 +6,7 @@ import { Flota, FARBY } from './auta.js';
 import { textMat } from './world.js';
 import { rng, hash2 } from './nature.js';
 import { popriKolaji } from './odsun.js';
-import { obsad, PriDomoch } from './parkuju.js';
+import { obsad, PARK, PriDomoch } from './parkuju.js';
 import { cislo, miesto } from './plan-aut.js';
 import { STAVBY } from './modely/stavby/index.js';
 import { ram, vysadba, postav } from './pred-stanicou.js';
@@ -91,6 +91,8 @@ export class Okolie {
   drobne(i) { const s = this.net.stations[i], o = s && this.d.get(s.name); return o && o.G && o.prek ? o : NIC; }
   /** je bod na chodníku pred stanicou alebo k nemu bližšie než r? */
   naDlazbe(x, z, r = 0) { for (const o of this.d.values()) { const R = o.R; if (R) for (const p of [R.A, R.B]) { const a = x - p.x, b = z - p.z; if (Math.abs(a * p.u[0] + b * p.u[1]) < p.L / 2 + r && Math.abs(a * p.u[1] - b * p.u[0]) < p.W / 2 + r) return true; } } return false; }
+  /** podiel zaparkovaných áut z nastavení hráča; zmena sa prejaví hneď aj zblízka */
+  parkuje(n) { if (n === PARK.podiel) return; PARK.podiel = n; for (const L of [this.doma.L, ...[...this.d.values()].map((o) => o.cars || [])]) for (const c of L) if (!c.rob) c.kl = undefined; this.to = 0; }
   prekresli() { if (this.kde) this.kresliAuta(...this.kde); }
   hod() { return (this.cesty && this.cesty.hod) ?? 12; }
   /** štyrikrát za sekundu: autá pri domoch po štvorcoch mapy, raz za 2 s výmena áut na miestach, kam hráč nevidí */

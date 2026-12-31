@@ -1,5 +1,6 @@
 // Rušňovodič pešo: vystúpi z vlaku, chodí voľne po mape, vezie sa v cudzom vlaku a prestúpi do prázdneho rušňa.
 // Kým je vonku, jeho vlak stojí zabrzdený a stredom sveta (h.center) je on. Vlastný vlak má ďalej svoje S, vlak a loco v main.js.
+import { Ulicka } from './ulicka.js';
 import { posadDnu } from './vodic.js';
 import { cezPlot } from './zasah.js';
 import { odBudovy } from './world.js';
@@ -249,7 +250,7 @@ export class Peso {
     const w = this.vo, { look } = this.h; if (!this.zije()) return this.vyhod(); const G = this.G(), ox = this.x, oz = this.z; this.x = G.position.x; this.y = this.oko = G.position.y; this.z = G.position.z;
     { const dx = this.x - ox, dz = this.z - oz, l = Math.hypot(dx, dz); if (l > 0.02 && l < 20) { this.way = []; for (let n = 0; n < 4500; n += 150) this.way.push([this.x + dx / l * n, this.z + dz / l * n, n]); } }
     if (w.car && w.V.osob) { const c = U.uCas.value; w.V.update(dt, this.h.cam, noc, { car: w.car, x: w.x, z: w.z }); U.uCas.value = c; } if ((!f && !r) || w.ws || w.von) return;
-    const can = w.car ? (x, z) => w.V.can(x, z) : w.V.loko.osob ? (x, z) => w.cab.can(x, z) || Dvere.von(G, x, z, w.cab.vys) : w.cab.can, l = Math.hypot(f, r), d = (beh ? 2.6 : 1.5) * Math.min(1, l) * dt / l, s = Math.sin(look.yaw), c = Math.cos(look.yaw), dx = (-s * f + c * r) * d, dz = (-c * f - s * r) * d; for (const [a, b] of [[dx, dz], [dx, 0], [0, dz]]) if (can(w.x + a, w.z + b)) { w.x += a; w.z += b; this.krm += l * d; this.bob += d * 8.6; if (this.krm > 0.72) { this.krm = 0; this.h.snd.hit(0.1, 60); } break; }
+    const can = w.car ? (x, z) => w.V.can(x, z) : w.V.loko.osob ? (x, z) => w.cab.can(x, z) || Dvere.von(G, x, z, w.cab.vys) : w.cab.can, l = Math.hypot(f, r), d = (beh ? 2.6 : 1.5) * Math.min(1, l) * dt / l, s = Math.sin(look.yaw), c = Math.cos(look.yaw), dx = (-s * f + c * r) * d, dz = (-c * f - s * r) * d, uz = w.car && w.V.voz[w.car - 1].t.m.mostik ? (this.ulicka ||= new Ulicka()).krok(can, w.x, w.z, dx, dz, d * l) : null; /* úzke vozne Korytničky: obíde rám dverí a lavicu */ for (const [a, b] of uz ? [[uz[0] - w.x, uz[1] - w.z]] : [[dx, dz], [dx, 0], [0, dz]]) if (can(w.x + a, w.z + b)) { w.x += a; w.z += b; this.krm += l * d; this.bob += d * 8.6; if (this.krm > 0.72) { this.krm = 0; this.h.snd.hit(0.1, 60); } break; }
     if ((w.car || w.V.loko.osob) && Math.abs(w.x) > 1.45) { const s = w.x < 0 ? -1 : 1; this.strana = s; this.vystup(); this.strana = 0; if (this.vo) w.x = s * 1.2; return; }
     if (!w.car) { const a = G.rotation.y, n = prejdi(w.cab, w.z); if (n !== null) { this.skry(true); w.z = n; look.yaw += a - this.G().rotation.y; } return; }
     if (Math.abs(w.z) > w.V.pol(w.car)) { const n = w.car + Math.sign(w.z); if (n >= 1 && n <= w.V.osob) { w.z = w.V.prechod(w.car, n, w.z); this.skry(true); w.V.vstup(n); w.car = n; look.yaw += G.rotation.y - w.V.voz[n - 1].G.rotation.y; } else w.z = Math.sign(w.z) * (w.V.pol(w.car) - 0.05); }

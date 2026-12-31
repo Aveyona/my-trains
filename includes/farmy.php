@@ -206,7 +206,7 @@ function mytn_far_ulohy( $dat ) {
 /** Prečo sa misia teraz nedá začať: misie pre dvoch potrebujú veterinára. Do ponuky misií táto podmienka nepatrí, tam sa misia ukáže vždy. */
 function mytn_far_prijat( $uid, $id, $now ) {
 	$m = mytn_far_misia( $id );
-	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako veterinára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.' : '';
+	return $m && MYTN_FARMY[ $m[0] ]['hraci'] > 1 && ! mytn_far_veterinar( $uid, $now ) ? 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.' : '';
 }
 
 /** Termín misie na čas v ms; ostatné misie si nechajú svoj $plan. Navyše sú 3 minúty na odchod zo stanice, ich hodiny ukazuje aj hra. */

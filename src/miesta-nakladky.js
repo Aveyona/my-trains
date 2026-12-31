@@ -2,6 +2,7 @@
 //  [1] ŽSR, Podmienky používania železničnej siete 2019, príloha 5.3.1.2.A: zoznam vlečiek podľa dopravní (stanica a majiteľ vlečky),
 //  [2] OpenStreetMap: vlečky k lomom, baniam, cementárňam, silám a mlynom (assets/nasypky.json, tools/nasypky.py),
 //      Vlečka Mondi SCP odbočuje medzi Liskovou a Ružomberkom, v hre patrí k Ružomberku.
+//      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -9,6 +10,8 @@ drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské les
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
 štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom; Bytča=štrkopiesky
 štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
+vápenec n: Turňa nad Bodvou=lom Včeláre
+vápenec v: Haniska pri Košiciach=U. S. Steel
 cement n: Ladce=Považská cementáreň; Horné Srnie=Cemmac; Lietavská Lúčka=Cementáreň Lietavská Lúčka; Rohožník=Holcim; Dvorníky-Zádiel=cementáreň Turňa nad Bodvou
 cement v: Zvolen osobná stanica=TBG Doprastav; Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Čaňa=ŽPSV; Sereď=ZIPP; Kysak=Inžinierske stavby
 uhlie n: Handlová=Hornonitrianske bane; Prievidza=Hornonitrianske bane; Nováky=Baňa Nováky; Kúty=Baňa Čáry; Maťovce ŠRT=Transmat, prekládka z Ukrajiny
@@ -40,3 +43,5 @@ export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => O
 export const kde = (co, z, c) => ({ n: (N[z] || {})[co] || '', v: (V[c] || {})[co] || '' });
 /** krátky popis pre ponuku misií */
 export const kdeText = (k) => [k.n ? 'Naloží ťa ' + k.n + '.' : 'Vozne sú už naložené.', k.v ? 'V cieli vykladá ' + k.v + '.' : 'V cieli vlak odovzdáš naložený.'];
+/** stanice, kde sa tovar naozaj nakladá (odkiaľ) a vykladá (kam), pre opisy podnikov v Mojom biznise */
+const kdeSa = (M) => (co) => Object.keys(M).filter((st) => M[st][co]); export const odkial = kdeSa(N), kam = kdeSa(V);

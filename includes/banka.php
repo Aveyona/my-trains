@@ -24,7 +24,7 @@ const MYTN_BANKA_CISLA = array(
 const MYTN_BANKA_MIN    = 1000; // najmenšia pôžička v €
 const MYTN_BANKA_LEHOTY = array( 10, 30, 60, 90 );
 const MYTN_BANKA_DNI    = 7; // príjem nového hráča sa delí aspoň toľkými dňami, jeden dobrý deň nestačí
-const MYTN_BANKA_PRIJEM = array( 'jazda', 'uloha', 'bdepo', 'bdepoh', 'bstanica', 'bstanicah', 'bherna', 'bsypka', 'bfarma', 'bbana', 'bpriemysel', 'bkupele', 'bletisko', 'bcbanka', 'bstadion' ); // druhy z mytn_biz_druh()
+const MYTN_BANKA_PRIJEM = array( 'jazda', 'uloha', 'bstanica', 'bstanicah', 'bherna', 'bsypka', 'bfarma', 'bbana', 'bpriemysel', 'bkupele', 'bletisko', 'bkupalisko', 'bcbanka', 'bstadion' ); // druhy z mytn_biz_druh()
 const MYTN_BANKA_PRED   = array( 'pozicka', 'oprava', 'pokuta', 'kolok', 'ine' ); // platby, pred ktorými banka omeškané splátky nesťahuje, aby hráč mohol jazdiť ďalej
 
 function mytn_banka_tab() {

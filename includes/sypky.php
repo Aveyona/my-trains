@@ -15,7 +15,6 @@ const MYTN_SYP_CISLA = array(
 	'zasoba' => array( 'Koľko vlakov sa zmestí do sila', 1, 100, 3 ),
 	'dopln'  => array( 'Jeden vlak obilia pribudne každých (hodín)', 1, 720, 8 ),
 	'jazdec' => array( 'Rušňovodič dostane k odmene navyše (%)', 0, 100, 10 ),
-	'najviac' => array( 'Najviac síl pre jedného hráča', 1, 100, 2 ),
 	'vykup'  => array( 'Pri predaji sa vráti (%)', 0, 100, 50 ),
 );
 
@@ -163,7 +162,7 @@ function mytn_syp_jazdy( $st, $uid, $kolko = 10 ) {
 	return $r ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kto, cas, eur FROM ' . mytn_syp_tab() . '_jazdy WHERE st = %s AND user_id = %d AND cas >= %d ORDER BY cas DESC, misia DESC LIMIT %d', $st, $r->user_id, $r->cas, $kolko ) ) : array(); // phpcs:ignore WordPress.DB
 }
 
-/** Prevedie silo z hráča $od na iného bez platby. Kto to isté silo už má, druhé nedostane. Strop na hráča tu neplatí. */
+/** Prevedie silo z hráča $od na iného bez platby. Kto to isté silo už má, druhé nedostane. */
 function mytn_syp_admin_prevod( $st, $od, $komu ) {
 	global $wpdb;
 	if ( $komu < 1 || $komu === $od || ! get_userdata( $komu ) || mytn_syp_silo( $st, $komu ) ) {
@@ -238,8 +237,6 @@ function mytn_syp_rest( WP_REST_Request $q ) {
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'sypka', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
 	$ok  = fn() => mytn_syp_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
-	$moj = fn() => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . mytn_syp_tab() . ' WHERE user_id = %d', $uid ) ); // phpcs:ignore WordPress.DB
-	$lim = 'Jeden hráč môže mať najviac ' . $n['najviac'] . ( $n['najviac'] < 2 ? ' silo.' : ( $n['najviac'] < 5 ? ' silá.' : ' síl.' ) );
 	if ( 'stav' === $a ) {
 		return mytn_syp_stav( $uid );
 	}
@@ -252,9 +249,6 @@ function mytn_syp_rest( WP_REST_Request $q ) {
 		}
 		if ( $e !== $n['cena'] ) {
 			return $zle( 'Silo stojí ' . $eur( $n['cena'] ) . '. Potvrď kúpu znova.' );
-		}
-		if ( $moj() >= $n['najviac'] ) {
-			return $zle( $lim );
 		}
 		if ( mytn_profil( $uid )['peniaze'] < $e ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
@@ -270,10 +264,6 @@ function mytn_syp_rest( WP_REST_Request $q ) {
 			return mytn_syp_silo( $st, $uid ) ? $zle( 'Toto silo je už tvoje.' ) : $zle( 'Kúpu sa nepodarilo uložiť, nič sme ti nestrhli. Skús to o chvíľu znova.', 500 );
 		}
 		$r = mytn_syp_silo( $st, $uid );
-		if ( $moj() > $n['najviac'] ) { // až po zápise, aby strop platil aj pri dvoch kúpach naraz
-			mytn_syp_zmaz( $r );
-			return $zle( $lim );
-		}
 		if ( ! mytn_zaplat( $uid, $e, 'sypka', 'Kúpa sila: ' . $st ) ) {
 			mytn_syp_zmaz( $r );
 			return $zle( 'Na účte nemáš dosť peňazí.' );

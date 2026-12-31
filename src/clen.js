@@ -1,6 +1,7 @@
 // Postava so zoznamom úloh: chodí po zemi aj nástupišti, nastúpi do vozňa, prejde ním, vystúpi a pracuje. Používajú ju zásahové tímy a traťoví robotníci.
 import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
+import { somTu } from './vyhybanie.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 
 const v = new THREE.Vector3(), v2 = new THREE.Vector3();
@@ -58,7 +59,7 @@ export class Clen {
       else if (q.u === 'vozen') { const w = this.voz; if (!w) this.U.shift(); else { const oD = w.t && w.t.m.osD, cz = oD ? Math.max(oD[0][0], Math.min(oD[1][0], q.z)) : q.z, dz = cz - this.lz, s = Math.min(Math.abs(dz), 0.95 * dt); this.lz += Math.sign(dz) * s; this.lx += (this.ulicka(w, this.lz) - this.lx) * Math.min(1, dt * 4); this.la = dz > 0 ? Math.PI : 0; ide = 0.95; if (Math.abs(dz) - s < 0.03) this.U.shift(); } }
       else if (q.u === 'zlez') { q.k = Math.min(1, q.k + dt / 3.6); const a = v2.copy(this.svet(q.w, ...q.od)), k = Math.min(1, q.k * 2.5), l = Math.max(0, (q.k - 0.35) / 0.65), yz = this.h.ces.zem(q.x, q.z, a.y - 3); this.x = a.x + (q.x - a.x) * k; this.z = a.z + (q.z - a.z) * k; this.y = a.y + (yz - a.y) * l; ide = 0.7; this.voz = null; if (q.k >= 1) this.U.shift(); }
     }
-    this.w += ((ide ? 1 : 0) - this.w) * Math.min(1, dt * 8); this.kr += dt * ide * 4.7; const vnutri = this.voz && !(q && (q.u === 'dvere' || q.u === 'zlez'));
+    if (g.visible && !this.voz) somTu(this.x, this.y, this.z); /* ľudia okolo ho obídu */ this.w += ((ide ? 1 : 0) - this.w) * Math.min(1, dt * 8); this.kr += dt * ide * 4.7; const vnutri = this.voz && !(q && (q.u === 'dvere' || q.u === 'zlez'));
     if (vnutri) { const w = this.voz, P = this.svet(w, this.lx, w.F || this.F || 1.2, this.lz); this.x = P.x; this.y = P.y; this.z = P.z; let e = (q && q.la !== undefined ? q.la : this.la || 0) - (this.li ?? 0); while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.li = (this.li ?? 0) + e * Math.min(1, dt * 7); this.a = this.li + w.G.rotation.y; }
     else if (!q || q.u === 'chod' || q.u === 'cakaj') { if (!this.strecha) this.y += (this.h.ces.zem(this.x, this.z, this.y) - this.y) * Math.min(1, dt * 9); }
     this.v = dt > 0 ? Math.hypot(this.x - ox, this.z - oz) / dt : 0; if (poza !== this.akt) this.pt = 0; else { const o = this.pt, U = UDERY[poza]; this.pt += dt; if (U && this.uder) for (const [t, d] of U) if (t > o && t <= this.pt) this.uder(d); } this.akt = poza; this.kresli(g, this.x, this.y, this.z, this.a, poza, T); const w = this.voz; if (vnutri && w.I && w.t && w.t.m.os) { if (!this.g2) this.g2 = this.novy(); if (this.g2.parent !== w.I) w.I.add(this.g2); this.kresli(this.g2, this.lx, w.F || this.F || 1.2, this.lz, this.li, poza, T); g.visible = g.visible && true; } else if (this.g2 && this.g2.parent) this.g2.parent.remove(this.g2);

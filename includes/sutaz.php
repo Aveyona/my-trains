@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_SUTAZ = array( 'eur' => 59800, 'bonus' => 500000, 'do' => '2027-01-31', 'od' => 0, 'von' => array() );
+const MYTN_SUTAZ = array( 'eur' => 59800, 'bonus' => 5000000, 'do' => '2027-01-31', 'od' => 0, 'von' => array() );
 const MYTN_SUTAZ_TRAT = 'ke-ba';
 
 /** Nastavenie súťaže; kon = prvá milisekunda po jej skončení (polnoc nášho času). */
@@ -187,10 +187,10 @@ function mytn_sutaz_form() {
 			<p><b><?php echo esc_html( $v['uid'] ? 'Víťaz: ' . mytn_meno( $v['uid'] ) . ', čas ' . $cas( $v['cas'] ) . ', bonus ' . number_format( $v['eur'], 0, ',', ' ' ) . ' € pripísaný.' : 'Súťaž sa skončila, do cieľa nikto nedošiel.' ); ?></b></p>
 		<?php endif; ?>
 		<?php if ( $L ) : ?>
-			<table class="widefat striped"><thead><tr><th>Hráč</th><th>Výsledný čas</th><th>Jazda</th><th>Trest</th><th>Dojazd</th><th></th></tr></thead><tbody>
+			<table class="widefat striped"><thead><tr><th>Hráč</th><th>Výsledný čas</th><th>Jazda</th><th>Trest</th><th>Zrazenia</th><th>Dojazd</th><th></th></tr></thead><tbody>
 			<?php foreach ( $L as $r ) : ?>
 				<?php $von = in_array( (int) $r->id, $s['von'], true ); ?>
-				<tr<?php echo $von ? ' style="opacity:.5"' : ''; ?>><td><?php echo esc_html( mytn_meno( (int) $r->user_id ) ); ?></td><td><b><?php echo esc_html( $cas( (int) $r->spolu ) ); ?></b></td><td><?php echo esc_html( $cas( (int) $r->jazda ) ); ?></td><td><?php echo esc_html( $cas( (int) $r->trest ) ); ?></td><td><?php echo esc_html( wp_date( 'j. n. Y H:i', intdiv( (int) $r->kedy, 1000 ) ) ); ?></td><td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_sutaz"><input type="hidden" name="jazda" value="<?php echo (int) $r->id; ?>"><?php wp_nonce_field( 'mytn_sutaz' ); ?><button class="button button-small"><?php echo $von ? 'Vrátiť' : 'Vyradiť'; ?></button></form></td></tr>
+				<tr<?php echo $von ? ' style="opacity:.5"' : ''; ?>><td><?php echo esc_html( mytn_meno( (int) $r->user_id ) ); ?></td><td><b><?php echo esc_html( $cas( (int) $r->spolu ) ); ?></b></td><td><?php echo esc_html( $cas( (int) $r->jazda ) ); ?></td><td><?php echo esc_html( $cas( (int) $r->trest ) ); ?></td><td><?php echo (int) $r->zrazky ? esc_html( (int) $r->zrazky . ' (+' . $cas( (int) $r->zrazky * MYTN_PRET_ZRAZ ) . ')' ) : '0'; ?></td><td><?php echo esc_html( wp_date( 'j. n. Y H:i', intdiv( (int) $r->kedy, 1000 ) ) ); ?></td><td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_sutaz"><input type="hidden" name="jazda" value="<?php echo (int) $r->id; ?>"><?php wp_nonce_field( 'mytn_sutaz' ); ?><button class="button button-small"><?php echo $von ? 'Vrátiť' : 'Vyradiť'; ?></button></form></td></tr>
 			<?php endforeach; ?>
 			</tbody></table>
 		<?php endif; ?>

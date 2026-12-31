@@ -5,7 +5,7 @@ import { zlozRohy } from './narazniky.js';
 import { stredne } from './dvojica.js';
 import { bok, nalepka, kresliNalepku, LAKY } from './nalepky.js';
 import { ocisti } from './spina.js';
-import { drziak, kresba, nastavKresbu, prekry, pripravSiet, snimac } from './kresby.js';
+import { drziak, farbyKresby, kresba, nastavKresbu, prekry, pripravSiet, snimac } from './kresby.js';
 
 const _c = new THREE.Color();
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -54,6 +54,7 @@ function ozdob(L, m, d) {
 const BEZ = ['podvozok', 'doplnky', 'linka', 'linky', 'okna', 'zaluzie', 'zberac'], VRCH = ['strecha', 'streckab', 'ram', 'plosina', 'zabradlie'];
 function omaluj(L, m, id) {
   const k = kresba(id); if (!k && !L.kresba) return; const o = L.kresba || (L.kresba = drziak()), F = new Map(); if (k) for (const f of m.farby || []) if (!BEZ.includes(f.id) && (k[3] || !VRCH.includes(f.id))) for (const d of f.diely) F.set(d, Math.max(0.55, Math.min(1.15, Math.max(...kan(d)) / Math.max(1, ...kan(f.diely[0])))));
+  if (k && k[4] && m.lem) F.delete(m.lem);
   for (const B of [L.body, ...(L.par ? [L.par.body, ...stredne(L).map((s) => s.body)] : [])]) { B.updateWorldMatrix(true, true); const I = B.matrixWorld.clone().invert(); B.traverse((q) => { if (!q.isMesh || q.userData.nalepka || !q.geometry.attributes.color || Array.isArray(q.material) || q.material.isMeshBasicMaterial || q.material.transparent) return; if (!q.material.kresba) { if (!L.laky.includes(q.material)) { const c = q.material, n = q.material = c.clone(); n.onBeforeCompile = c.onBeforeCompile; n.customProgramCacheKey = c.customProgramCacheKey; } snimac(q.material, o); } pripravSiet(q.geometry, I.clone().multiply(q.matrixWorld)); prekry(q.geometry, skupiny(q.geometry), q.userData.kresba && k ? new Map([...skupiny(q.geometry).keys()].map((f) => [f, 1])) : F); /* bok s pôvodnou kresbou typu prekryje celý */ }); }
   nastavKresbu(o, id);
 }
@@ -64,6 +65,7 @@ export function nafarbi(L, m, moje) {
   for (const B of [L.body, ...(L.par ? [L.par.body, ...stredne(L).map((s) => s.body)] : []), ...L.bogies]) ocisti(B); zlozRohy(L.body); if (L.par) zlozRohy(L.par.body);
   const kod = m.skin || m.id, d = m.moj || m.skin ? vzhlad(kod) : null; if (d) { moje = d.f; if (L.mojM !== m) { L.mojM = m; if (!ZIVE.has(kod)) ZIVE.set(kod, new Set()); ZIVE.get(kod).add(new WeakRef(L)); } ozdob(L, m, d); omaluj(L, m, d.k); }
   const F = farbyRusna(m, moje), mapa = new Map(); for (const f of m.farby || []) for (const d of f.diely) { const n = cislo(F[f.id]); mapa.set(d, n === f.diely[0] ? d : odtien(n, f.diely[0], d)); }
+  if (d && d.k) for (const [a, b] of farbyKresby(m, d.k)) mapa.set(a, b);
   for (const o of [L.body, ...L.bogies]) o.traverse((q) => { if (q.isMesh && q.geometry.attributes.color && !q.material.isMeshBasicMaterial) prefarbi(q.geometry, mapa); });
   for (const [q, na] of L.napisy || []) q.material.color.set(jas(F[na]) > 0.55 ? '#26221c' : '#f0e6cc');
   return F;
