@@ -450,3 +450,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `kominy.mjs`: majú všetky vysoké komíny (od 45 m) červené svetlo? Modely, komíny a chladiace veže z merania aj vysielače, bez prehliadača. `kominy-obr.py výstup šírka,dĺžka`: komín na obrázku cez deň, večer a v noci.
 - `hrady-mapa.mjs` (v tools/): zoznam hradov a zámkov pri tratiach z mapy pre nočné nasvietenie (src/hrady-noc.js). Obrázok hradu za šera a v noci: `CASY=21,23 kominy-obr.py výstup šírka,dĺžka`.
 - `stanica-zblizka.py`: snímky stanice z výšky očí, miesto kamery sa zadáva v osiach modelu stanice (príklad na začiatku súboru, `n…` je noc). Asi minúta. Okolie stanice Vrútky vyrába `tools/okolie-vrutky.py`, nákladnej stanice `tools/okolie-vrutky-nakladna.py`.
+- `trnava-opravovna.py`: opravovňa vozňov v Trnave z ľubovoľného miesta. `CHROME=/opt/pw-browsers/chromium python3 tools/skusky/trnava-opravovna.py letecky=-330,420,190,30,60,0,48`, asi dve minúty.
