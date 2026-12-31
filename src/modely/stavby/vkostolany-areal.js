@@ -1,0 +1,126 @@
+// Dva areály pri stanici Veľké Kostoľany. Na východ od trate sklady, dozrievareň ovocia a chladiarne, na západ výrobná hala, sklad, silá, ubytovňa a obaľovačka so skládkami kameniva.
+// Pôdorysy, výšky a sklony striech sú z laserového merania (© ÚGKK SR, CC BY 4.0), farby striech a tvar plôch z leteckej snímky z roku 2017 (© GKÚ Bratislava, NLC, CC BY 4.0). Štyri silá kreslí src/priemysel.js.
+// Odhad: steny, okná, brány, podrobnosti obaľovačky a rozostavanej konštrukcie. V hre nie je logo žiadnej firmy.
+import * as THREE from 'three';
+import { Stavbar as Builder } from '../../build.js';
+import { Mur } from '../stanice/spolocne.js';
+import { hala, naStene, mur } from './kostolany-areal.js';
+import { kv, valec } from './svit-areal.js';
+
+const LO0 = 17.7718, LA0 = 48.5045, KX = 73756, KZ = 111200, OK = 0x2f3b40, TM = 0x43494b, OC = 0x7f878a, BET = 0xb3afa4, MOD = 0x4a7cc6, HRD = 0x8a4a32, BI = 0xe3e6e4, TYR = 0x6f9ea0;
+const osi = (st) => { const a = st * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; }, V = osi(-40.6), Z = osi(-54.3);
+/** bod areálu (u doprava pozdĺž osi, v dole od stredu 48.5045, 17.7718) ako zemepisné súradnice × 1e7; os = V východ, Z západ */
+const geo = ([c, s]) => (u, v) => [Math.round((LO0 + (u * c - v * s) / KX) * 1e7), Math.round((LA0 - (u * s + v * c) / KZ) * 1e7)];
+export const vkoGeo = { V: geo(V), Z: geo(Z) };
+
+/** tvar riadkov ako HALY v kostolany-areal.js, výšky v m n. m. */
+const SEVER = [
+  // stará hala s tromi strechami vedľa seba, prístavky pri vlečke a dva pásy s tyrkysovou strechou
+  { H: [208, 276, -1, 17.5], g: 149.6, e: 156.9, r: 158.6, os: 'u', c: 0xc9c3b4, s: 0xaab0ab, ok: 'Z', br: [['Z', 3, 3.6, 3.8]] },
+  { H: [197, 276, 17.5, 35.5], g: 149.6, e: 156.9, r: 158.6, os: 'u', c: 0xc9c3b4, s: 0xa6ada8, ok: 'Z', br: [['Z', 20.4, 3.4, 3.8]] },
+  { H: [184.5, 276, 35.5, 54.5], g: 149.6, e: 156.9, r: 158.6, os: 'u', c: 0xc9c3b4, s: 0xb4b5ae, ok: 'ZJ', br: [['Z', 45, 4.4, 4.4], ['J', 205, 4.4, 4.2], ['J', 232, 4.4, 4.2], ['J', 258, 4.4, 4.2]] },
+  { H: [204.5, 208, 6.5, 17.5], g: 149.6, e: 153.2, r: 153.6, os: 'Vh', c: 0xbfc4c0, s: TYR }, { H: [191.5, 197, 24, 35.5], g: 149.6, e: 153.4, r: 153.8, os: 'Vh', c: 0xbfc4c0, s: TYR, br: [['Z', 30, 3, 2.8]] },
+  { H: [230.5, 282, -14.5, -1], g: 149.8, e: 155.8, r: 155.8, c: 0xbfc4c0, s: TYR, br: [['Z', -8, 4, 4]] }, { H: [276, 282.5, -1, 54.5], g: 149.8, e: 155.8, r: 156.2, os: 'Zh', c: 0xbfc4c0, s: TYR },
+  // modrá hala, dozrievareň: spredu strecha s radmi svetlíkov, na juhozápade nižšia sivá strecha s vetrákmi
+  { H: [165, 234, 82, 107.5], g: 149.5, e: 160.6, r: 160.6, c: MOD, s: 0xd4d9d8, br: [['S', 200, 4.5, 4.6]] },
+  { H: [185, 234, 107.5, 185], g: 149.5, e: 158.2, r: 158.9, os: 'v', c: MOD, s: 0xe6e9e8 }, { H: [165, 185, 107.5, 131], g: 149.5, e: 158.6, r: 158.6, c: MOD, s: 0xe6e9e8 }, { H: [165, 185, 131, 185], g: 149.5, e: 157.8, r: 157.8, c: MOD, s: 0xaebdbf, br: [['J', 175, 4, 4]] },
+  { H: [234, 239, 114, 182], g: 149.5, e: 156, r: 156.4, os: 'Vh', c: 0xb9bcb8, s: 0xcfd3d1 }, { H: [239, 257, 115, 182], g: 149.5, e: 158.8, r: 160.5, os: 'v', c: 0xc8c6bc, s: 0xd9dbd8, br: [['J', 248, 4.6, 4.6], ['S', 248, 4.6, 4.6]] }, { H: [257, 276.5, 115, 182], g: 149.5, e: 158.8, r: 160.5, os: 'v', c: 0xc8c6bc, s: 0xdddfdc, ok: 'V', br: [['J', 267, 4.6, 4.6]] },
+  { H: [236.8, 244.5, 65, 72], g: 149.5, e: 152.4, r: 152.4, c: 0xd4d6d2, s: 0xe2e4e2, ok: 'J' },
+], JUH = [
+  // vysoké chladiarne a biela hala, kancelárie, dlhá nízka budova so strojovňou chladenia
+  { H: [122, 208.5, 229, 286], g: 149.3, e: 167.1, r: 168.1, os: 'u', c: 0xc6d0d2, s: 0xaebcbf }, { H: [120.5, 164.5, 290, 325.5], g: 149.3, e: 171, r: 172, os: 'v', c: 0xc6d0d2, s: 0xa9b8ba }, { H: [164.5, 168, 290, 325.5], g: 149.3, e: 171, r: 171, c: 0xc6d0d2, s: 0x8d9a9d },
+  { H: [209.5, 249, 232, 299], g: 149.3, e: 157.6, r: 159.6, os: 'Vh', c: 0xd8dcda, s: 0xe6eaea, br: [214, 221, 228, 235, 242].flatMap((u) => [['S', u, 3, 3.4], ['J', u, 3, 3.4]]) }, { H: [249, 278.5, 232, 299], g: 149.3, e: 158.7, r: 159.6, os: 'Zh', c: 0xd8dcda, s: 0xe9ecec, br: [['S', 268, 3, 3.4], ['J', 256, 3, 3.4]] },
+  { H: [243, 256, 225, 232], g: 149.3, e: 154.4, r: 154.4, c: 0xd8dcda, s: 0xe6eaea }, { H: [168, 209.5, 286, 291.5], g: 149.3, e: 156.6, r: 156.6, c: 0xcdd3d3, s: 0xb6c0c1 },
+  { H: [180.5, 197.5, 293.5, 319], g: 149.3, e: 160.3, r: 160.3, c: 0xdcdeda, s: 0xb4c0c1 },
+  { H: [217, 291.5, 323, 336.5], g: 149.3, e: 153.5, r: 153.5, c: 0xc9cfcd, s: TYR, ok: 'S', br: [['S', 250, 3.4, 3], ['S', 236, 3.4, 3]] },
+];
+const VYROBA = [
+  { H: [-245.6, -123.5, -173.5, -154], g: 149.2, e: 158.8, r: 160.5, os: 'u', c: 0xc7c1b1, s: 0x93c4bb, ok: 'SJ', br: [['Z', -164, 5, 5.6], ['V', -164, 5, 5.6]] },
+  { H: [-245.6, -238.5, -154, -138], g: 149.2, e: 154.6, r: 155, os: 'Vh', c: 0xbfc6c4, s: 0xb7cdd2, ok: 'J' }, { H: [-238.5, -215, -154, -138], g: 149.2, e: 156, r: 157.2, os: 'u', c: 0xbfc6c4, s: 0x9dbfca, br: [['J', -227, 4.4, 4.2]] }, { H: [-215, -201.5, -154, -135], g: 149.2, e: 157.2, r: 157.2, c: 0xd8dad6, s: 0xe9ebe9, br: [['J', -208, 5, 5]] },
+  { H: [-201.5, -165.5, -154, -138], g: 149.2, e: 156, r: 157.1, os: 'u', c: 0xd8dad6, s: 0xeceeec, ok: 'J', br: [['J', -183, 4.4, 4.2]] }, { H: [-165.5, -154.5, -154, -144], g: 149.2, e: 153.5, r: 153.5, c: 0xbfc6c4, s: 0xa9c0c6 },
+  { H: [-192.4, -188.4, -83, -75], g: 149.2, e: 152, r: 152, c: 0xb9bdb9, s: 0xa3a8a5 },
+], SKLADY = [
+  { H: [-17.4, 20.6, -128.5, -70], g: 149, e: 160.8, r: 161.5, os: 'v', c: 0xb9c0c0, s: 0x59676c, ok: 'ZV', br: [['Z', -115, 5, 5.2], ['Z', -101, 5, 5.2], ['Z', -87, 5, 5.2], ['V', -115, 5, 5.2], ['V', -101, 5, 5.2], ['V', -87, 5, 5.2]] },
+  { H: [-17.4, 20.6, -70, -61.8], g: 149, e: 160.7, r: 160.7, s: 0x59676c, prist: 1 }, // strecha nad vlečkou
+  { H: [49.5, 63.5, -129, -91], g: 149, e: 154.1, r: 155.9, os: 'v', c: 0xc6bfae, s: 0x9a9b8a, ok: 'ZV', br: [['Z', -110, 3, 3]] }, { H: [95, 109, -124, -96.5], g: 149.1, e: 153.6, r: 154.4, os: 'v', c: 0xdfe1dc, s: 0xe4e8ea, ok: 'ZV', br: [['V', -110, 2.4, 2.6]] }, { H: [99, 104.5, -129, -124], g: 149.1, e: 152.6, r: 152.6, c: 0xdfe1dc, s: 0x7e898d },
+  { H: [-87.5, -74.5, -96, -84.5], g: 149, e: 155, r: 155.4, os: 'v', c: 0xc3c7c3, s: 0xb4c6cb, br: [['S', -81, 3.6, 3.6]] }, { H: [-79.5, -73.5, -84.5, -70.5], g: 149, e: 153, r: 153.4, os: 'v', c: 0xc3c7c3, s: 0xb9bfbc },
+  { H: [-63, -56.5, -132, -127], g: 149.1, e: 152, r: 152, c: 0xc9c4b6, s: 0xb8bbb6 },
+  // ubytovňa s tromi časťami a červenou strechou
+  { H: [3.4, 25, -172, -155.5], g: 149.2, e: 155.8, r: 157.4, os: 'u', c: 0xe0d6bd, s: 0xa5343c, ok: 'SJ' }, { H: [25, 53, -174, -155.5], g: 149.2, e: 156.4, r: 158, os: 'u', c: 0xe0d6bd, s: 0xb03a42, ok: 'SJ', br: [['J', 39, 2.4, 2.6]] }, { H: [53, 74.4, -172, -155.5], g: 149.2, e: 155.8, r: 157.4, os: 'u', c: 0xe0d6bd, s: 0xa5343c, ok: 'SJ' },
+  { H: [-36.4, -23.6, -193, -185], g: 149.2, e: 152.2, r: 152.2, c: 0xc9c4b6, s: 0x4a5055 }, { H: [-12.4, -1.8, -175.5, -156], g: 149.2, e: 152, r: 152, s: 0xc7b9b2, stlpy: 1 },
+], OBAL = [
+  { H: [-48.5, -20.5, -220, -207], g: 149.3, e: 153, r: 154.2, os: 'u', c: 0xb7b7ad, s: 0x9aa39f, br: [['J', -41, 4, 3.2], ['J', -30, 4, 3.2]] },
+];
+/** rady skládok kameniva medzi betónovými múrikmi: [u0, u1, v múrika, farba hromady na juh od neho, hĺbka, výška] */
+const BOXY = [[-24, 59, -329.5, 0x4c5459, 13, 2.6], [2, 66, -313, 0xd9d6cc, 12, 1.4], [6, 71, -298, 0xdedbd1, 9.5, 2.6], [12, 75, -286, 0x59636a, 10.5, 2.9], [12, 54, -273.5, 0, 0, 0]];
+const kopa = (b, x0, x1, z0, z1, g, h, c) => { const S = 0.62, a = [x0 + h / S, z0 + 0.6], e = [x1 - h / S, z0 + 0.6], n = 7, X = (i, t) => { const k = i / n; return t ? x0 + (x1 - x0) * k : a[0] + (e[0] - a[0]) * k; }, Y = (i) => g + h * (0.78 + 0.22 * Math.sin(i * 2.3 + x0)), B = Math.min(z1, z0 + 0.6 + h / S * 1.5), D = [c, new THREE.Color(c).multiplyScalar(0.9).getHex()]; for (let i = 0; i < n; i++) { const y = [Y(i), Y(i + 1)]; b.quad([X(i, 1), g - 0.1, B], [X(i + 1, 1), g - 0.1, B], [X(i + 1), y[1], z0 + 0.6], [X(i), y[0], z0 + 0.6], D[i % 2]); b.quad([X(i), y[0], z0 + 0.6], [X(i + 1), y[1], z0 + 0.6], [X(i + 1), y[1] - 0.1, z0], [X(i), y[0] - 0.1, z0], D[0]); } b.tri([x0, g - 0.1, z0], [x0, g - 0.1, B], [a[0], Y(0), a[1]], D[1]); b.tri([x1, g - 0.1, B], [x1, g - 0.1, z0], [e[0], Y(n), e[1]], D[0]); };
+const stoziar = (q, u, v, g, h = 9) => { const { b, lampy } = q; b.rod([u, g - 1, v], [u, g + h, v], 0.09, OC, 7); b.box(u + 0.5, g + h, v, 1.2, 0.12, 0.28, TM); lampy.push([u + 0.9, g + h - 0.1, v]); };
+/** chladiaca jednotka s vetrákmi na streche */
+const vetrak = (b, u, v, y, w = 2, d = 1.6) => { kv(b, u - w / 2, u + w / 2, y, y + 1, v - d / 2, v + d / 2, 0xc9cecd); valec(b, u, v, y + 1, y + 1.12, d * 0.36, d * 0.36, TM, 10, true); };
+
+const DOPLNKY = {
+  SEVER(q) {
+    const { b, svetla } = q; for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) { const u = 171.4 + k * 11.2, v = 84.2 + i * 4.1; b.quad([u - 5.1, 160.95, v + 1], [u + 5.1, 160.95, v + 1], [u + 5.1, 161.75, v - 0.6], [u - 5.1, 161.75, v - 0.6], 0x3f535c); b.quad([u + 5.1, 160.8, v - 0.9], [u - 5.1, 160.8, v - 0.9], [u - 5.1, 161.75, v - 0.6], [u + 5.1, 161.75, v - 0.6], 0xb8bfbf); } // rady svetlíkov
+    for (const [u, r] of [[177.5, 0], [181.5, 0.6]]) for (let i = 0; i < 10; i++) vetrak(b, u, 134 + i * 4.4 + r, 158.1, 2.2, 1.8); for (let i = 0; i < 4; i++) vetrak(b, 172 + i * 2.3, 129, 158.9, 2, 2); for (const v of [137, 161]) { kv(b, 242, 255, 160, 161.3, v - 1.9, v + 1.9, 0x7d8783); b.quad([242, 161.3, v + 1.9], [255, 161.3, v + 1.9], [255, 162, v], [242, 162, v], 0x57646a); b.quad([255, 161.3, v - 1.9], [242, 161.3, v - 1.9], [242, 162, v], [255, 162, v], 0x57646a); }
+    // rampa pri vlečke s modrou strieškou, brány do dozrievacích komôr a osemhranný altánok na jej konci
+    kv(b, 162.1, 165, 148, 150.6, 84, 180, BET); for (let v = 85; v < 180; v += 5) kv(b, 162.05, 162.2, 149.4, 150.55, v, v + 0.4, 0xd7b23a); b.quad([161.9, 154.5, 181], [165, 155.2, 181], [165, 155.2, 83], [161.9, 154.5, 83], MOD); b.quad([165, 155.1, 181], [161.9, 154.4, 181], [161.9, 154.4, 83], [165, 155.1, 83], 0xd2d8da); kv(b, 161.8, 161.95, 154.1, 154.55, 83, 181, MOD);
+    for (let v = 88; v < 180; v += 15.2) kv(b, 162.4, 162.6, 150.6, 154.6, v - 0.1, v + 0.1, OC); for (let v = 91; v < 178; v += 9.4) { naStene(b, [165, 234, 82, 185], 'Z', v - 1.5, v + 1.5, 150.6, 153.9, 0xe8ebea, 0.08); naStene(b, [165, 234, 82, 185], 'Z', v - 0.04, v + 0.04, 150.6, 153.9, OC, 0.1); svetla.push([164.6, 154.9, v, 0.3, 0.9]); }
+    b.quad([184, 155.1, 185], [184, 154, 189], [234, 154, 189], [234, 155.1, 185], MOD); b.quad([184, 154.9, 185], [234, 154.9, 185], [234, 153.9, 189], [184, 153.9, 189], 0xd2d8da); for (let u = 189; u < 233; u += 7) { naStene(b, [165, 234, 82, 185], 'J', u - 1.5, u + 1.5, 150.4, 153.6, 0xe8ebea, 0.08); kv(b, u + 3.4, u + 3.6, 149, 154.1, 188.6, 188.8, OC); }
+    { const K = Array.from({ length: 8 }, (_, i) => [162.3 + 4.4 * Math.cos((i + 0.5) * Math.PI / 4), 188 + 4.4 * Math.sin((i + 0.5) * Math.PI / 4)]); K.forEach(([x, z], i) => { const [p, r] = K[(i + 1) % 8]; b.tri([p, 152.6, r], [x, 152.6, z], [162.3, 154.4, 188], 0x5f6f74); b.rod([x, 148.8, z], [x, 152.6, z], 0.09, HRD, 6); }); }
+    // sklad paliet a prepraviek pri halách
+    const R = (i) => ((i * 7919) % 97) / 97; for (let i = 0; i < 26; i++) { const u = 213 + (i % 13) * 3.1, v = 58 + (i / 13 | 0) * 3.2; if (u > 233 && u < 248) continue; kv(b, u - 1.2, u + 1.2, 149.4, 150.4 + R(i) * 1.6, v - 1.2, v + 1.2, i % 13 < 3 ? 0x3569a6 : i % 3 ? 0xb99a6c : 0xc7a97a); } for (let i = 0; i < 40; i++) { const u = 256 + (i % 4) * 2.7 + (i % 4 > 1 ? 6 : 0), v = 80 + (i / 4 | 0) * 3; kv(b, u - 1.2, u + 1.2, 149.4, 150.2 + R(i + 5) * 2, v - 1.2, v + 1.2, [0x2f6b46, 0x3d7a86, 0x2f5f8c, 0x2f6b46, 0xa8362d][i % 5]); }
+    for (const [u, v] of [[186, 62], [150, 130], [150, 175], [243, 95], [255, 205]]) stoziar(q, u, v, 149.4); mur(b, [[284.6, -16], [283.6, 60], [282.4, 200]], 1.9, 149.5);
+  },
+  JUH(q) {
+    const { b } = q; for (const [h, s, a, c] of [[[122, 208.5, 229, 286], 'S', 122, 208.5], [[122, 208.5, 229, 286], 'Z', 229, 286], [[120.5, 168, 290, 325.5], 'Z', 290, 325.5], [[120.5, 168, 290, 325.5], 'J', 120.5, 168], [[120.5, 168, 290, 325.5], 'V', 290, 325.5]]) { const n = Math.round((c - a) / 7); for (let i = 1; i < n; i++) { const t = a + (c - a) * i / n; naStene(b, h, s, t - 0.08, t + 0.08, 149.3, 166.8, 0xa9b6b9, 0.05); } naStene(b, h, s, a, c, 149.3, 150.6, 0x8e999b, 0.07); naStene(b, h, s, a, c, 165.2, 166.4, 0x7fa3ae, 0.06); }
+    for (let u = 176; u < 206; u += 6) naStene(b, [122, 208.5, 229, 286], 'S', u - 1.5, u + 1.5, 150.4, 153.8, 0xe8ebea, 0.1); for (let i = 0; i < 6; i++) vetrak(b, 186 + i * 2.2, 288.7, 156.6, 2, 2.6); for (let i = 0; i < 6; i++) for (const v of [326.2, 332.4]) vetrak(b, 269 + i * 2.1, v, 153.5, 2, 2.4); kv(b, 262, 266.6, 153.4, 156.6, 324, 334.6, 0xc9cfcd);
+    for (let p = 0; p < 3; p++) for (const [s, a, c] of [['Z', 294, 318.6], ['V', 294, 318.6], ['J', 181, 197]]) naStene(b, [180.5, 197.5, 293.5, 319], s, a + 0.6, c - 0.6, 150.6 + p * 3.5, 152.4 + p * 3.5, OK, 0.07); naStene(b, [180.5, 197.5, 293.5, 319], 'V', 304, 306.4, 149.3, 151.9, 0x35505c, 0.1); vetrak(b, 188, 300, 160.5, 4, 3); // kancelárie
+    for (const u of [220, 226, 232, 238, 272]) kv(b, u - 1.6, u + 1.6, 153, 153.2, 230.4, 232, 0x7fa3ae); for (let i = 0; i < 14; i++) kv(b, 260 + (i % 7) * 2.6, 262.2 + (i % 7) * 2.6, 149.3, 151, 301 + (i / 7 | 0) * 3, 303.4 + (i / 7 | 0) * 3, i % 3 ? 0xb99a6c : 0xc7a97a);
+    for (const [u, v] of [[214, 312], [250, 311], [285, 260], [230, 214], [150, 214]]) stoziar(q, u, v, 149.3, 11); mur(b, [[293, 215], [294, 318]], 1.7, 149.3);
+  },
+  VYROBA(q) {
+    const { b } = q; for (const [a, c, d, e] of [[-239, -219.6, 0, 1], [-245, -219.6, 1, 1], [-196, -178, 1, 0]]) for (let u = a; u < c - 0.5; u += 3.2) { const s = d ? [-154.6, -160.4] : [-166, -171.6], y = (v) => 160.68 - Math.abs(v + 163.75) * 0.174; b.quad([u, y(s[0]), s[0]], [u + 2.9, y(s[0]), s[0]], [u + 2.9, y(s[1]), s[1]], [u, y(s[1]), s[1]], e ? 0x9a5f48 : 0xa98f72); } // zhrdzavené polia plechu
+    // starý portálový žeriav na dvore za halou a hotové priehradové nosníky
+    for (const v of [-179, -171]) for (const s of [-2.2, 2.2]) b.rod([-259 + s, 149, v], [-259, 160, v * 0.4 - 105], 0.16, 0x6a5a48, 6); b.box(-259, 160.4, -175, 3, 0.8, 5, 0x6a5a48); { const A = [-259, 161, -175], B = [-242, 186, -196], S = 14, P = (t, x, y) => [A[0] + (B[0] - A[0]) * t + x, A[1] + (B[1] - A[1]) * t + y, A[2] + (B[2] - A[2]) * t]; for (let i = 0; i < S; i++) { const w = 0.9 * (1 - i / S * 0.6), w2 = 0.9 * (1 - (i + 1) / S * 0.6); for (const [x, y] of [[-1, -1], [1, -1], [0, 1]]) b.rod(P(i / S, x * w, y * w), P((i + 1) / S, x * w2, y * w2), 0.08, 0x4d4a45, 4); b.rod(P(i / S, -w, -w), P((i + 1) / S, w2, -w2), 0.05, 0x4d4a45, 4); b.rod(P(i / S, -w, -w), P((i + 1) / S, 0, w2), 0.05, 0x4d4a45, 4); } }
+    for (const v of [-134, -130, -126.6]) { b.rod([-186, 149.6, v], [-172, 149.6, v], 0.12, HRD, 5); b.rod([-184, 152, v], [-179, 153.2, v], 0.12, HRD, 5); b.rod([-179, 153.2, v], [-174, 152, v], 0.12, HRD, 5); for (let i = 0; i < 7; i++) b.rod([-186 + i * 2, 149.6, v], [-185 + i * 2, 151.8, v], 0.07, HRD, 4); }
+    // oceľové profily pripravené pri vlečke
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) kv(b, -170 + i * 6.6, -164.4 + i * 6.6, 149.5 + k * 0.5, 149.85 + k * 0.5, -112 + (i % 2) * 1.5, -111 + (i % 2) * 1.5, k % 2 ? 0x6d4a3c : 0x7a5140); for (let i = 0; i < 6; i++) kv(b, -262 + (i % 3) * 3, -259.6 + (i % 3) * 3, 149.3, 150.6 + (i % 2) * 0.8, -94 + (i / 3 | 0) * 3, -91.6 + (i / 3 | 0) * 3, 0x7d4c3c);
+    kv(b, -225, -210.6, 149.6, 152.2, -80.6, -77.6, 0xa8362d); for (const [u, v] of [[-250, -125], [-200, -124], [-140, -128]]) stoziar(q, u, v, 149.2); mur(b, [[-275, -181.5], [-120, -181.5], [-78, -183]], 2, 149.2); mur(b, [[-187, -112], [-187.4, -76]], 1.7, 149.2);
+  },
+  SKLADY(q) {
+    const { b, svetla } = q; for (const u of [-17, 20.2]) for (const v of [-69.2, -62.2]) b.box(u, 154.6, v, 0.35, 12, 0.35, TM); kv(b, -17.4, 20.6, 160.3, 160.8, -70, -61.8, 0x59676c); kv(b, -17.4, 20.6, 158.2, 160.3, -62, -61.8, 0xb9c0c0); for (const u of [-10, 0, 10]) svetla.push([u, 160.1, -66, 1.2, 0.3]);
+    for (let u = -12; u < 20; u += 8.4) { naStene(b, [-17.4, 20.6, -128.5, -70], 'J', u - 2, u + 2, 149.6, 154, 0x7e898d, 0.08); } // brány do skladu pri koľaji
+    b.rod([-70.4, 149, -78], [-70.4, 163.5, -78], 0.45, OC, 8); kv(b, -72, -68.8, 163.2, 165.4, -79.6, -76.4, 0xb4c6cb); for (const [u, h] of [[-116, 161], [-106, 159.3], [-96, 161], [-86, 163.4]]) b.rod([-70.4, 164, -78], [u, h, -75.5], 0.18, OC, 6); // elevátor s rúrami nad silá
+    b.rod([16, 149, -175], [16, 176, -175], 0.16, OC, 6); for (let y = 152; y < 176; y += 3) b.rod([15.4, y, -175], [16.6, y + 1.5, -175], 0.05, OC, 4); for (const y of [168, 172]) b.box(16, y, -175.4, 0.4, 1.8, 0.2, 0xe6e8e6);
+    { const H = 153.6, C = 0x9a4d33, L = [[82, -186], [96, -186], [106, -186], [82, -182], [96, -182], [106, -182], [97, -173], [105, -173], [97, -163], [105, -163]]; for (const [u, v] of L) b.box(u, 151, v, 0.24, 5.4, 0.24, C); for (const [a, c] of [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [8, 9], [0, 3], [1, 4], [2, 5], [4, 6], [5, 7], [6, 8], [7, 9]]) b.rod([L[a][0], H, L[a][1]], [L[c][0], H, L[c][1]], 0.13, C, 5); kv(b, 81, 108, 148.8, 149.35, -190, -161, 0xb9b3a4); } // rozostavaná oceľová konštrukcia
+    for (let i = 0; i < 20; i++) kv(b, -12 + (i % 4) * 2.5, -9.8 + (i % 4) * 2.5, 152, 152.1, -175 + (i / 4 | 0) * 3.8, -171.6 + (i / 4 | 0) * 3.8, [0xd8d2c8, 0xb0573f, 0x8fa8a0, 0xe4ddd0, 0xc4826a][(i * 7) % 5]);
+    mur(b, [[-62, -147], [106, -145]], 1.9, 149.1); mur(b, [[-62, -147], [-61, -196]], 1.8, 149.2); for (const [u, v] of [[-50, -100], [34, -118], [85, -110], [-40, -152], [70, -151], [-60, -58]]) stoziar(q, u, v, 149.1); for (const [u, v, c] of [[-50, -88, 0xc8cbc6], [-47, -80, 0xd7d5cb]]) { kv(b, u - 1.3, u + 1.3, 149, 151.6, v - 2.6, v + 2.6, c); naStene(b, [u - 1.3, u + 1.3, v - 2.6, v + 2.6], 'V', v - 1, v + 1, 150, 151, OK); }
+  },
+  OBAL(q) {
+    const { b, svetla } = q, g = 149.3; for (const [u0, u1, v, c, d, h] of BOXY) { const n = Math.round((u1 - u0) / 4); for (let i = 0; i < n; i++) kv(b, u0 + (u1 - u0) * i / n, u0 + (u1 - u0) * (i + 1) / n - 0.06, g - 1, g + 3 - (i % 5 ? 0 : 0.25), v - 0.2, v + 0.2, i % 3 ? BET : 0xa8a498); if (h) { kopa(b, u0 + 8, u0 + (u1 - u0) * 0.56, v + 0.2, v + d, g, h, c); kopa(b, u0 + (u1 - u0) * 0.52, u1 - 4, v + 0.2, v + d, g, h * 0.85, c); } }
+    kopa(b, -30, -5, -308, -290, g, 3.4, 0x5b636a); // kamenivo pri násypke
+    // rad násypiek, sušiaci bubon, miešacia veža, silo na múčku a ležaté nádrže na asfalt
+    { const A = [-26, -297], B = [-18.5, -270], N = 5; for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, u = A[0] + (B[0] - A[0]) * t, v = A[1] + (B[1] - A[1]) * t; b.box(u, g + 3.4, v, 3.4, 1.6, 4.4, i % 2 ? 0xb06a2e : 0x9c5e2c, 0.27); b.box(u, g + 2.2, v, 1.8, 1.2, 3, TM, 0.27); for (const s of [-1.4, 1.4]) b.box(u + s, g + 0.9, v, 0.2, 2.6, 0.2, OC); } b.rod([A[0], g + 1.2, A[1]], [B[0], g + 1.4, B[1]], 0.35, TM, 6); b.rod([B[0], g + 1.4, B[1]], [-16, g + 6, -259], 0.45, 0x8d8f86, 6); }
+    b.rod([-15, g + 4.4, -259], [-11.5, g + 3.4, -250], 1.25, 0xc4c6c0, 18); for (const v of [-257, -252]) b.box(-13.4, g + 1.2, v, 2.6, 3.6, 0.5, TM); kv(b, -19.5, -14.5, g + 4.2, g + 13.4, -254, -248.4, 0xc7c9c3); kv(b, -19.2, -14.8, g + 13.4, g + 15.6, -253.6, -248.8, 0x8f9a9c); for (const u of [-19.2, -14.8]) for (const v of [-253.6, -248.8]) b.box(u, g + 2, v, 0.4, 5, 0.4, TM); for (const y of [4.2, 7.6, 11]) { for (const v of [-255, -247.4]) b.rod([-20.6, g + y + 1, v], [-13.4, g + y + 1, v], 0.05, 0xd7b23a, 4); kv(b, -20.6, -13.4, g + y - 0.1, g + y, -255, -247.4, OC); }
+    b.rod([-20, g, -257], [-17, g + 15.4, -252], 0.6, 0x9a9f9a, 8); valec(b, -9.4, -248, g, g + 13.5, 1.5, 1.5, 0xd8dad6, 18); valec(b, -9.4, -248, g + 13.5, g + 14.6, 1.5, 0.4, OC, 18, true); valec(b, -22.6, -259.6, g, g + 19, 0.6, 0.55, 0xa9b0b0, 12); kv(b, -17.4, -11, g + 1.4, g + 7, -246, -240.4, 0xa9b3b4); valec(b, -14, -233, g + 3.4, g + 15, 1.8, 1.8, 0xcfd2ce, 18); valec(b, -14, -233, g + 15, g + 16.2, 1.8, 0.5, OC, 18, true); for (const [s, t] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) b.box(-14 + s, g + 1.4, -233 + t, 0.28, 4.6, 0.28, TM);
+    for (const v of [-261.4, -255.2, -249.6, -244.6]) { const u0 = v < -258 ? -41.6 : -41, L = v < -245 ? 13 : 9.6; b.rod([u0, g + 2.4, v], [u0 + L, g + 2.4, v], 1.45, v < -245 ? 0xc3cdd2 : 0xa9b6bc, 18); for (const s of [2, L - 2]) b.box(u0 + s, g + 0.6, v, 0.6, 1.6, 2.4, BET); } kv(b, -42.4, -37, g, g + 2.6, -243, -240.4, 0xd3d8da); kv(b, 9, 20, g, g + 2.6, -250.4, -247.4, 0xd7d5cb); naStene(b, [9, 20, -250.4, -247.4], 'J', 11, 13.4, g + 1.1, g + 2, OK); svetla.push([-13.2, g + 6, -251, 0.4, 0.8]);
+    { const ry = 0.63, c = Math.cos(ry), s = Math.sin(ry), W = (x, z, y) => [61.5 + x * c - z * s, y, -243 + x * s + z * c], q4 = (A, col) => b.quad(...A, col), L = 12.4, D = 6.4, E = g + 4.6, R = g + 7.8; for (const [p, r] of [[[-L, D], [L, D]], [[L, D], [L, -D]], [[L, -D], [-L, -D]], [[-L, -D], [-L, D]]]) q4([W(...p, g - 1), W(...r, g - 1), W(...r, E), W(...p, E)], 0xdfd8c6); for (const [x, o] of [[-L, 1], [L, 0]]) { const T = [W(x, -D, E), W(x, D, E), W(x, 0, R)]; if (!o) T.reverse(); b.tri(...T, 0xdfd8c6); } const P = 0.5; q4([W(-L - P, D + P, E - 0.2), W(L + P, D + P, E - 0.2), W(L + P, 0, R + 0.1), W(-L - P, 0, R + 0.1)], 0xb03a42); q4([W(L + P, -D - P, E - 0.2), W(-L - P, -D - P, E - 0.2), W(-L - P, 0, R + 0.1), W(L + P, 0, R + 0.1)], 0xa5343c); for (let i = -3; i < 4; i++) { const x = i * 3.2; q4([W(x - 0.7, D + 0.06, g + 1.2), W(x + 0.7, D + 0.06, g + 1.2), W(x + 0.7, D + 0.06, g + 2.7), W(x - 0.7, D + 0.06, g + 2.7)], OK); } } // administratíva s červenou strechou, stojí šikmo
+    mur(b, [[-59, -340], [-60, -262], [-62, -200]], 2, g); mur(b, [[-59, -340], [-20, -352], [50, -357]], 2, g); for (const [u, v] of [[-32, -274], [30, -262], [0, -226], [84, -300]]) stoziar(q, u, v, g);
+  },
+};
+const PAN = '#c3bfb3', ASF = '#8f9496', STRK = '#aeb1ae', M0 = '#000000';
+const obl = (a, c, d, e) => [[a, d], [c, d], [c, e], [a, e]];
+/** [názov, osi, stred u, stred v, haly, doplnky, obrys, spevnené plochy [mnohouholník, farba]] */
+const CASTI = [
+  ['Veľké Kostoľany, dozrievareň', 'V', 215, 90, SEVER, 'SEVER', [[205, -15], [284, -17], [284, 207], [134, 200], [122, 193], [122, 60], [152, 24]], [[[[210, -16], [284, -16], [284, 207], [134, 200], [122, 193], [122, 60], [152, 24], [184, 4]], PAN], [obl(116, 160, 204, 216), ASF]]],
+  ['Veľké Kostoľany, chladiarne', 'V', 205, 280, JUH, 'JUH', [[118, 216], [292, 210], [294, 338], [168, 340], [118, 330]], [[[[118, 216], [292, 210], [294, 338], [212, 340], [168, 330], [118, 328]], '#b9b9b2'], [[[172, 340], [216, 340], [257, 380], [220, 414]], '#bdbdb6']]],
+  ['Veľké Kostoľany, výrobná hala', 'Z', -190, -130, VYROBA, 'VYROBA', [[-276, -181], [-78, -183], [-78, -150], [-120, -76], [-276, -76]], [[[[-276, -170], [-246, -170], [-246, -154], [-78, -150], [-78, -143], [-124, -143], [-172, -124], [-276, -124]], PAN], [obl(-276, -104, -124, -117.6), ASF], [obl(-276, -188, -113.6, -76), '#b4ad9e']]],
+  ['Veľké Kostoľany, sklady a silá', 'Z', 5, -115, SKLADY, 'SKLADY', [[-120, -76], [-62, -147], [-62, -196], [112, -198], [112, -74], [22, -74], [22, -61], [-18, -61], [-18, -80], [-72, -80]], [[[[-112, -112], [-40, -136], [92, -139], [92, -74], [-60, -80], [-108, -96]], ASF], [obl(-62, 112, -152, -146), PAN]]],
+  ['Veľké Kostoľany, obaľovačka', 'Z', 5, -275, OBAL, 'OBAL', [[-60, -340], [-20, -352], [50, -356], [80, -320], [100, -290], [84, -262], [112, -200], [-62, -200]], [[[[-59, -339], [-20, -351], [50, -355], [80, -320], [98, -290], [84, -262], [40, -262], [14, -204], [-60, -202]], STRK], [obl(-44, -26, -290, -240), '#cfccc2'], [[[44, -262], [84, -256], [112, -204], [108, -198], [70, -230]], ASF]]],
+];
+export const VKOSTOLANY_AREAL = CASTI.map(([nazov, os, U, W, H0, dop, obrys, plochy]) => {
+  const NM = 149, L = H0.map((h) => ({ ...h, H: [h.H[0] - U, h.H[1] - U, h.H[2] - W, h.H[3] - W], g: h.g - NM, e: h.e - NM, r: h.r - NM, br: (h.br || []).map((q) => [q[0], q[1] - (q[0] === 'Z' || q[0] === 'V' ? W : U), ...q.slice(2)]) })), o = (P) => P.map(([u, v]) => [u - U, v - W]);
+  return { nazov, druh: 'priemyselný areál', p: vkoGeo[os](U, W), os: os === 'V' ? V : Z, podlazia: 1, nm: NM, zem: 0, dominanta: 3000, stred: [0, 0], obrys: o(obrys), oblast: true, casti: L.filter((h) => !h.prist && !h.stlpy).map((h) => h.H), stropy: L.filter((h) => h.prist).map((h) => [...h.H, h.e]), povrch: plochy.map(([pts, farba]) => ({ pts: o(pts), farba, maska: M0 })),
+    postav() { const G = new THREE.Group(), b = new Builder(), q = { G, b, o: new Mur(1.1), t: new Mur(0.62), svetla: [], lampy: [] }; for (const h of L) if (!h.prist) hala(q, h);
+      const d = { b: new Builder(), lampy: [], svetla: [] }; DOPLNKY[dop](d); for (let k = 0; k < d.b.p.length; k += 3) { d.b.p[k] -= U; d.b.p[k + 1] -= NM; d.b.p[k + 2] -= W; } b.p.push(...d.b.p); b.n.push(...d.b.n); b.c.push(...d.b.c); for (const [u, h, v] of d.lampy) q.lampy.push([u - U, h - NM, v - W]); for (const [u, h, v, a, c] of d.svetla) q.svetla.push([u - U, h - NM, v - W, a, c]); return q; } };
+});
