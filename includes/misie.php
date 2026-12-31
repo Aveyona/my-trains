@@ -268,7 +268,7 @@ function mytn_je_online( $uid, $now ) {
 	if ( $r ) {
 		return 'online' === $r;
 	}
-	if ( function_exists( 'mytn_auto_poloha' ) && mytn_auto_poloha( $uid, $now ) ) {
+	if ( function_exists( 'mytn_auto_poloha' ) && ( mytn_auto_poloha( $uid, $now ) || ( function_exists( 'mytn_rogalo_poloha' ) && mytn_rogalo_poloha( $uid, $now ) ) ) ) {
 		return true;
 	}
 	$v = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
