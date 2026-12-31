@@ -70,6 +70,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `oceliarne.py`: záber areálu U. S. Steel Košice z ľubovoľného miesta (popis v hlavičke). Údaje hál vyrába `tools/oceliarne.py`. Misie s oceľou skúša `SADA=ocel … karci-jazda.mjs hhut1` až `hhut5`. Drevo do papierne Mondi skúša `SADA=mondi … karci-jazda.mjs hmon1` až `hmon3`.
 - Misie s obilím do Okoličného skúša `SADA=krmiva VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs hkrm1` až `hkrm3` (`ZAC=Štrba` začne až od danej stanice).
 - Misie s obilím do sila Spišské Vlachy skúša `SADA=silo VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=280 node tools/skusky/karci-jazda.mjs hspv1` až `hspv3` (pri `hspv1` pridaj `ZAC=Spišská Nová Ves`, pri `hspv2` `ZAC=Margecany`).
+- Závod na pneumatiky v Púchove: `SADA=puchov OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hpuc1` až `hpuc4`, `hlas-puchov.mjs` hlásenie metrov z prvého vozňa. Pohľad na areál: `STRED=49.1025,18.3165,-9,258` a `svit-areal.py`.
 - Píla v Liptovskom Hrádku: `SADA=pila … karci-jazda.mjs hpil1` a `hpil2` (`ZAC=Ružomberok` pri hpil1 skráti jazdu), `posun-pila.mjs` ranný posun, `pila-pohlad.mjs` záber nakladača na vlečke, `pila.php` odmena za posun na serveri.
 - Misie s meniarňou v Kráľovej Lehote: `SADA=menaren OB=lahka node tools/skusky/karci-jazda.mjs hmen2` až `hmen4`, kratšia jazda s `ZAC=Východná`. Slabý prúd (`setrit`) skúša `K=setrit node tools/skusky/radio-misie.mjs`, platby majiteľovi `priemysel.php`.
 - `zboku.py`: stavba z ľubovoľného miesta.

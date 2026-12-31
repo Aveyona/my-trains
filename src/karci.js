@@ -14,8 +14,7 @@ import { KRMIVA } from './krmiva-ulohy.js';
 import { SILO } from './silo-ulohy.js';
 import { SVIT, jeSvit } from './svit-ulohy.js';
 import { PILA, jePila } from './pila-ulohy.js';
-import { PUCHOV, jePuchov } from './puchov-ulohy.js';
-import { HLAS, STOJ, VOLNO, prekazka } from './puchov.js';
+import { PUCHOV, jePuchov, HLAS, STOJ, VOLNO, prekazka } from './puchov-ulohy.js';
 import { ZACHRANA, ZACHRANA_REMESLO, ZACHRANA_SVETLO, misiaId } from './zachrana-ulohy.js';
 
 /** úlohy Domina podľa bočnej misie: [čo robiť teraz, tlačidlo, koľkokrát, hotovo] */

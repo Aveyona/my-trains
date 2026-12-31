@@ -31,3 +31,9 @@ export const PUCHOV = {
 };
 /** je to úloha, ktorú sám hráč urobí tlačidlami? */
 export const jePuchov = (k) => !!PUCHOV[k];
+
+// Kaučuk od mora: spoločné pre vodiča (src/puchov.js) a druhého hráča na prvom vozni (src/karci.js)
+/** hlásenie druhého hráča: meno = kto je na prvom vozni, '' = hrá ho hra; n = posledná správa z karkrok (1 až 9 metre dookola, STOJ, VOLNO) */
+export const HLAS = { meno: '', n: 0 }, STOJ = 15, VOLNO = 16;
+/** ako ďaleko od miesta vykládky príde vozík, rovnaké v oboch hrách; s = číslo dvojice */
+export const prekazka = (s = 0) => 190 + (s % 5) * 18;

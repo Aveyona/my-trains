@@ -3,12 +3,9 @@ import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { AREALY } from './mondi.js';
 import { dotyk } from './telefon.js';
+import { HLAS, STOJ, VOLNO, prekazka } from './puchov-ulohy.js';
 
 const CIEL = AREALY[-93], LIM = 10, KON = 65 /* posledné metre už vedie obyčajný pokyn */, VOZIK = 70 /* vozík je toľko metrov za miestom, kde sa ozve Stoj */, CAKA = 9, TICHO = 22, HLASI = [600, 500, 400, 300, 250, 200, 170, 140, 110, 90];
-/** hlásenie druhého hráča: meno = kto je na prvom vozni, '' = hrá ho hra; n = posledná správa z karkrok (1 až 9 metre dookola, STOJ, VOLNO) */
-export const HLAS = { meno: '', n: 0 }, STOJ = 15, VOLNO = 16;
-/** ako ďaleko od miesta vykládky príde vozík, rovnaké v oboch hrách; s = číslo dvojice */
-export const prekazka = (s = 0) => 190 + (s % 5) * 18;
 const m5 = (d) => Math.max(5, Math.round(d / 5) * 5);
 /** druhý hráč: koľko metrov je z prvého vozňa k miestu vykládky (vzdušnou čiarou, koľaj medzi halami je skoro rovná) */
 export const metre = (net, voz) => { const w = voz[voz.length - 1]; if (!w) return 1e9; const p = w.G.position; return Math.hypot(net.X(CIEL.lon) - p.x, net.Z(CIEL.lat) - p.z) - w.z.len / 2; };
@@ -29,18 +26,19 @@ export function pridajPuchov(P) {
   };
   P.vozik = function (s) { const [x, z] = this.bod(s, -(s.ob - VOZIK), s.o), tx = s.a.tx * s.sm, tz = s.a.tz * s.sm; s.G.position.set(x, s.y + 0.12, z); s.G.rotation.y = Math.atan2(tz, -tx); };
   const povedz = (P, s, t, r = t) => { s.hl = t; s.tHl = P.T; P.h.radio(s.kto, r); };
+  const cislo = (P, s, d) => { const x = HLASI.find((y) => d <= y && d > y - 25 && y < (s.i || 1e9)); if (x) { s.i = x; povedz(P, s, `${m5(d)} metrov.`); } };
   P.k_puhlas = function (s, dt, v, d) {
     const K = (a, b) => (dotyk ? b : a), h2 = HLAS.meno, nova = HLAS.n !== s.n0 ? HLAS.n : 0; s.n0 = HLAS.n; if (h2) s.kto = h2; s.skry = h2 ? 1 : 0; s.stoj = 0;
     if (s.f !== 2 && s.G && s.f !== 1) this.vozik(s);
     if (!s.f) {
       if (d <= s.ob || nova === STOJ) { if (d > s.ob + 60 && nova === STOJ) { s.stoj = 0; povedz(this, s, 'Falošný poplach, tlač ďalej.'); return; } s.tO = s.tO ?? this.T; if (!h2 || nova === STOJ || this.T - s.tO > 5) { s.f = 1; povedz(this, s, 'Stoj! Cez koľaj ide vozík.', 'Stoj! Stoj! Cez koľaj ide vysokozdvižný vozík!'); this.h.snd.beep(300, 0.35); } }
-      else if (h2 && nova && nova < STOJ) povedz(this, s, `${m5(d)} metrov.`); else if (!h2 || this.T - s.tHl > TICHO) { const i = HLASI.findIndex((x) => d <= x && d > x - 25 && x !== s.i); if (i >= 0) { s.i = HLASI[i]; s.kto = h2 ? 'Posunovač' : s.kto; povedz(this, s, `${m5(d)} metrov.`); } }
+      else if (h2 && nova && nova < STOJ) povedz(this, s, `${m5(d)} metrov.`); else if (!h2 || this.T - s.tHl > TICHO) cislo(this, s, d);
     }
     if (s.f === 1) {
       s.stoj = 1; s.txt = v > 0.05 ? `Stoj! Cez koľaj ide vozík. Zastav${K(' (S)', ' pákou Brzda')}!` : 'Stoj a počkaj, kým vozík odíde.'; if (d < s.ob - VOZIK + 8) { if (s.G) s.G.visible = false; return this.hotovo(false, 'Vlak nezastavil včas. Vodič vozíka odskočil, paletu pneumatík pozbierajú.'); }
-      if (v < 0.05) { s.g = (s.g || 0) + dt; s.o = Math.min(9, (s.o || 0) + dt * 1.6); if (s.G) this.vozik(s); if (nova === VOLNO && s.g > 4 || s.g > CAKA + (h2 ? 8 : 0)) { s.f = 2; s.stoj = 0; povedz(this, s, 'Voľno, tlač ďalej.', 'Koľaj je voľná, tlač ďalej.'); if (s.G) s.G.visible = false; } } return;
+      if (v < 0.05) { s.cas = (s.cas || 0) + dt; s.o = Math.min(9, (s.o || 0) + dt * 1.6); if (s.G) this.vozik(s); if (nova === VOLNO && s.cas > 4 || s.cas > CAKA + (h2 ? 8 : 0)) { s.f = 2; s.stoj = 0; povedz(this, s, 'Voľno, tlač ďalej.', 'Koľaj je voľná, tlač ďalej.'); if (s.G) s.G.visible = false; } } return;
     }
-    if (s.f === 2) { if (h2 && nova && nova < STOJ) povedz(this, s, `${m5(d)} metrov.`); else if ((!h2 || this.T - s.tHl > TICHO)) { const x = HLASI.find((y) => d <= y && d > y - 25 && y !== s.i); if (x) { s.i = x; povedz(this, s, `${m5(d)} metrov.`); } } }
+    if (s.f === 2) { if (h2 && nova && nova < STOJ) povedz(this, s, `${m5(d)} metrov.`); else if ((!h2 || this.T - s.tHl > TICHO)) cislo(this, s, d); }
     if (v * 3.6 > LIM + 4 && d < 700 && this.rychlo(s, dt, LIM, 'Vozne medzi halami išli prirýchlo. Človek na prvom vozni sa ledva držal.')) return;
     s.txt = `${s.hl ? `${s.kto} hlási: ${s.hl} ` : `${s.kto} sa ozve z prvého vozňa. `}Tlač najviac ${LIM} km/h.`; if (d < KON) this.hotovo(true, s.f ? 'Vozne sú medzi halami a nikomu sa nič nestalo. Posledné metre choď krokom.' : 'Vozne sú medzi halami. Posledné metre choď krokom.');
   };
