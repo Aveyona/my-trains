@@ -32,6 +32,7 @@ import { vystrazne, svetlaKomina, VYSOKY } from './vystrazne.js';
 import { Priemysel } from './priemysel.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
 import { Baliky } from './baliky.js';
+import { JEM, jemny, JEMNE, JEMNA_ZEM, DOM_OKNA, DOM_RELIEF, DOM_SKLO, DOM_PREMENNE } from './jemne.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 import { ZA } from './arealy-povrch.js';
 import { ZVONY } from './zvony.js';
@@ -57,9 +58,9 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
   const m = new THREE.MeshLambertMaterial(pole ? {} : { map }), ta = [], th = []; for (let i = 0; i < REZOV; i++) { const s = tun[i]; ta.push(s ? new THREE.Vector4(s[0], s[1], s[2], s[3]) : NOT); th.push(s ? new THREE.Vector4(s[4], s[5], s.tp & 1 ? 3 : 0.05, s.tp & 2 ? 3 : 0.05) : NOT); }
   m.userData.mask = { value: mask }; m.defines = { ...m.defines, MYTN_VON: '' };
   m.onBeforeCompile = (s) => {
-    if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
+    if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, JEM, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vNy=normal.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[' + REZOV + '], uTh[' + REZOV + ']; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + ' float gWater;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[' + REZOV + '], uTh[' + REZOV + ']; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + JEMNE + ' float gWater;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + JEMNA_ZEM)
       .replace('#include <map_fragment>', `${VYREZ}
         vec4 mk=texture2D(uMask,vMapUv); vec3 cc=texture2D(map,vMapUv).rgb; float gd=length(vViewPosition);
         float g1=texture2D(uDet,vW.xz/2.5).r, g2=texture2D(uDet,vW.zx/11.0).r, det=mix(g1*g2*2.1,1.0,smoothstep(40.0,500.0,gd)*0.75);
@@ -78,7 +79,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float vr; varying vec3 vMu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMu=vec3(uv,vr);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMu; uniform highp sampler2DArray uPoleM,uPoleK;').replace('uniform sampler2D uMask;', '').replaceAll('texture2D(map,vMapUv)', 'texture(uPoleM,vMu)').replaceAll('texture2D(uMask,vMapUv)', 'texture(uPoleK,vMu)').replace('texture2D(uMask,vMapUv+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier)', 'texture(uPoleK,vec3(vMu.xy+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier,vMu.z))'); };
   }
-  return m;
+  return jemny(m); // reliéf zeme v PC Ultra
 }
 
 function farMat() { // vzdialená krajina: dva obrázky povrchu (9 km a 36 km), lesy, skaly, voda, tiene oblakov
@@ -111,22 +112,24 @@ function farHouses() {
 function wallMat() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, SHARE);
+    Object.assign(s.uniforms, SHARE, JEM);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 wuv; varying vec3 vU; varying vec4 vWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=wuv; vWs=vec4((modelMatrix*vec4(position,1.0)).xyz,normal.y);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + SVETLO_HRADU + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + SVETLO_HRADU + DOM_PREMENNE + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
         /* aká časť bodu obrazu padne do pásu |x|<h; w = šírka bodu. Ostrá hranica by pri pohybe blikala. Keď je bod väčší než celé okno, ostane priemer */
         float pas(float x,float h,float w){ return mix(clamp((min(x+w*0.5,h)-max(x-w*0.5,-h))/w,0.0,1.0),2.0*h,smoothstep(0.6,1.3,w)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gLit=0.0; float dom=floor(vU.z+0.5); /* číslo domu: karta ho medzi rohmi steny počíta s chybou, bez zaokrúhlenia by mal každý bod okna iné svetlo a okná by blikali */ vec2 pw=max(fwidth(vU.xy),1e-4); diffuseColor.rgb*=0.9+0.2*mtN(vU.xy*vec2(1.3,2.1)+dom);
+        ${DOM_OKNA}
         if(dom>0.5){ vec2 c=vec2(vU.x/2.9,(vU.y-0.35)/2.95), f=fract(c)-0.5, id=floor(c), w=pw/vec2(2.9,2.95); float fw=length(vViewPosition), dk=smoothstep(0.5,1.2,max(w.x,w.y));
           if(id.y>=0.0){ float a=pas(f.x,0.21,w.x)*pas(f.y,0.24,w.y), b=pas(f.x,0.17,w.x)*pas(f.y,0.205,w.y); b*=1.0-pas(f.x,0.012,w.x)*smoothstep(70.0,45.0,fw);
             diffuseColor.rgb=mix(diffuseColor.rgb,fract(dom*0.37)>0.62?vec3(0.16,0.08,0.045):vec3(0.72),a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.05,0.062),b); float hl=mtH(id+dom*7.3); gLit=b*mix(step(1.0-uSvit,hl),uSvit,dk)*step(0.4,uNight); float fr=fract(hl*57.0); gCol=fr<0.62?vec3(1.0,0.66,0.3):fr<0.88?vec3(1.0,0.83,0.58):vec3(0.45,0.62,1.0)*(0.8+0.2*mix(mtH(vec2(floor(uT),hl)),mtH(vec2(floor(uT)+1.0,hl)),smoothstep(0.0,1.0,fract(uT)))); gCol*=0.6+0.7*fract(hl*131.0); gCol*=1.0+0.5*f.y; gCol=mix(gCol,vec3(0.88,0.67,0.41),dk); }
           diffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.35,vU.y)); }
         else diffuseColor.rgb*=0.9+0.2*pas(fract(vU.y*2.6-0.25)-0.5,0.25,pw.y*2.6);
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vWs.xyz,vWs.w)*0.95);`)
-      .replace('#include <opaque_fragment>', 'if(abs(vU.z)>99.5) outgoingLight+=diffuseColor.rgb*hradSv(vWs.xyz,uNight,length(vViewPosition)); outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + DOM_RELIEF)
+      .replace('#include <opaque_fragment>', DOM_SKLO + 'if(abs(vU.z)>99.5) outgoingLight+=diffuseColor.rgb*hradSv(vWs.xyz,uNight,length(vViewPosition)); outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
   };
-  return m;
+  return jemny(m); // reliéf okien a striech v PC Ultra
 }
 
 const stojU = THREE.Object3D.prototype.updateMatrixWorld;
@@ -650,7 +653,7 @@ function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba, rez, priem, V,
   if (kruh && ar > 7 && priem) { // zásobník alebo silo: plechový plášť bez okien, nízka kužeľová strecha
     const hv = H > 5.01 ? H : Math.max(5, Math.min(16, rk * 1.5)), F = farba || [[0.6, 0.61, 0.6], [0.68, 0.67, 0.62], [0.5, 0.52, 0.53]][id % 3], y1 = lo + hv, k = rk > 8 ? 32 : 18; valec(rk, rk, base, y1, F, k); for (let y = lo + 3; y < y1 - 1; y += 4) valec(rk + 0.06, rk + 0.06, y, y + 0.18, F.map((v) => v * 0.72), k); valec(rk + 0.12, 0, y1, y1 + rk * 0.2, F.map((v) => v * 0.9), k); if (rk < 8) boxT(tri, ax, az, 0.35, y1 + rk * 0.1, y1 + rk * 0.2 + 1.1, [0.34, 0.36, 0.37]); return y1 + rk * 0.2; }
   const mo = small ? mriezka(h) : 1; // rad okien sa nesmie zarezať do strechy
-  for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0 * mo, w], [k, v0 * mo, w], [k, h * mo, w], [0, h * mo, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
+  for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd + 0.02 * Math.min(22, Math.max(1, Math.floor((h * mo - 0.35) / 2.95 + 0.5))) /* za desatinnou čiarkou je počet radov okien, čo sa zmestia pod strechu (src/jemne.js) */, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0 * mo, w], [k, v0 * mo, w], [k, h * mo, w], [0, h * mo, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
   const R = [0, 0, 0], DT = V && V.bl && small, RAM = fract01(sd * 0.37) > 0.62 ? [0.16, 0.08, 0.045] : [0.72, 0.72, 0.72], SKL = [0.035, 0.05, 0.062], ZLAB = [[0.24, 0.10, 0.06], [0.30, 0.31, 0.32], [0.12, 0.12, 0.12]][id % 3];
   if (DT) prieceli(tri, g, n, cw, gy, id, hi, base, h, mo, wall, RAM, SKL);
   const TV = V && V.t === 'p' ? { druh: 'plocha' } : small && !rez ? tvarStrechy(g, n) : { druh: 'plocha' };
