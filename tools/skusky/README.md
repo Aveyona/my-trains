@@ -437,3 +437,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `editor-korytnica.py`: Korytnička v Map editore (koľaje, stanice, hľadanie, kúpele, misie) pre správcu, návštevníka a po vypnutí. Asi 2 minúty.
 - `zver-vlaky.mjs`: zver neprebehne cez vozne, tisíce pokusov na rovnej trati bez prehliadača (asi 5 sekúnd). `zver-vlaky-hra.mjs ["Liptovský Hrádok"]`: to isté v hre s jazdou po trati, `JS=/cesta/trains.js` porovná inú zostavu hry.
 `tatry-okolie.py '{"meno":[šírka,dĺžka,výška,cieľ šírka,dĺžka,výška,uhol]}' šírka,dĺžka`: zábery krajiny z ľubovoľného miesta (vyrobené pre okolie tatranskej trate), vypíše počet sietí a trojuholníkov. `NOC=22` nočný záber, `KOREN` iná kópia hry na porovnanie pred a po, `VYSTUP` priečinok na obrázky.
+- `kominy.mjs`: majú všetky vysoké komíny (od 45 m) červené svetlo? Modely, komíny a chladiace veže z merania aj vysielače, bez prehliadača. `kominy-obr.py výstup šírka,dĺžka`: komín na obrázku cez deň, večer a v noci.

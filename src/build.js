@@ -109,9 +109,15 @@ export function drobneNaKoniec(g) {
 }
 /** skladačka stavieb: to isté, len sa v nej nebijú plochy v tej istej rovine */
 export class Stavbar extends Builder {
-  constructor() { super(); this.stena = new Steny(); /** zvislé tyče od 3 m [x, z] v súradniciach skladačky: stožiare, vysielače a lampy, ktorým sa vyhýbajú stromy (land.stoziare) */ this.zvisle = []; }
+  constructor() { super(); this.stena = new Steny(); /** zvislé tyče od 3 m [x, z] v súradniciach skladačky: stožiare, vysielače a lampy, ktorým sa vyhýbajú stromy (land.stoziare) */ this.zvisle = []; /** zvislé valce [x, z, y0, y1, polomery], z nich src/vystrazne.js spozná komíny */ this.valce = []; }
+  geo(g, col, m) {
+    const o = this.p.length; super.geo(g, col, m); if (g.type !== 'CylinderGeometry') return this; const P = this.p; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = o; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]); z0 = Math.min(z0, P[i + 2]); z1 = Math.max(z1, P[i + 2]); }
+    const x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = Math.max(x1 - x0, z1 - z0) / 2; if (y1 - y0 < 0.3 || r > 9) return this; let a = 0, b = 0; for (let i = o; i < P.length; i += 3) { const d = Math.hypot(P[i] - x, P[i + 2] - z); if (P[i + 1] > y1 - 0.01) b = Math.max(b, d); else if (P[i + 1] < y0 + 0.01) a = Math.max(a, d); else return this; /* ležatý alebo šikmý */ }
+    this.valce.push({ x, z, y0, y1, r0: a, r1: b }); return this;
+  }
   rod(a, b, r, col, seg) {
     const h = Math.abs(a[1] - b[1]); if (h >= 3 && Math.hypot(a[0] - b[0], a[2] - b[2]) < h * 0.2) { const d = a[1] < b[1] ? a : b; if (!this.zvisle.some((q) => Math.abs(q[0] - d[0]) < 0.1 && Math.abs(q[1] - d[2]) < 0.1)) this.zvisle.push([d[0], d[2]]); }
+    if (r > 0.3 && h > 1 && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.01) this.valce.push({ x: a[0], z: a[2], y0: Math.min(a[1], b[1]), y1: Math.max(a[1], b[1]), r0: r, r1: r });
     return super.rod(a, b, r, col, seg);
   }
 }
