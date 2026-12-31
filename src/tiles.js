@@ -36,11 +36,19 @@ export class Tiles {
     const k = z + '/' + x + '/' + y; let t = map.get(k);
     if (!t) {
       t = { ok: 0, x, y, z, at: performance.now() }; map.set(k, t);
-      const go = (n) => this[kind](z, x, y).then((d) => { t.data = d; t.ok = 1; }).catch((e) => { if (n < 2 && !/404/.test(e.message)) return new Promise((r) => setTimeout(r, 1500 * (n + 1))).then(() => go(n + 1)); t.ok = -1; this.fail++; });
+      const go = (n) => this[kind](z, x, y).then((d) => { t.data = d; t.ok = 1; }).catch((e) => { if (n < 2 && !/404/.test(e.message)) return new Promise((r) => setTimeout(r, 1500 * (n + 1))).then(() => go(n + 1)); t.ok = -1; this.fail++; if (!/404/.test(e.message) && (map === this.v || map === this.d)) { t.siet = kind; t.znova = performance.now() + 8000; } });
       t.p = go(0);
     }
     return t;
   }
+  /** dlaždice, ktoré sa nestiahli pre výpadok pripojenia, sa skúšajú znova; vráti tie, ktoré medzitým prišli */
+  obnov() {
+    const t0 = performance.now(), H = this.prisli || []; this.prisli = []; if (navigator.onLine === false) return H;
+    let n = 0; for (const m of [this.v, this.d]) for (const t of m.values()) if (t.siet && t.znova < t0 && n++ < 8) { t.znova = Infinity; this[t.siet](t.z, t.x, t.y).then((d) => { t.data = d; t.ok = 1; t.siet = null; this.prisli.push(t); }).catch((e) => { if (/404/.test(e.message)) t.siet = null; else t.znova = performance.now() + 15000; }); }
+    return H;
+  }
+  /** v tomto mieste chýba mapa alebo výšky pre výpadok pripojenia */
+  bezSiete(x, z) { const k = '14/' + Math.floor(this.tx(x, 14)) + '/' + Math.floor(this.ty(z, 14)), a = this.v.get(k), b = this.d.get(k); return !!((a && a.siet) || (b && b.siet)); }
   vec(z, x, y) { return this.get(this.v, 'loadVec', z, x, y); }
   dem(z, x, y) { return this.get(this.d, 'loadDem', z, x, y); }
 
@@ -60,7 +68,7 @@ export class Tiles {
 
   async loadDem(z, x, y) {
     const r = await vyskyDlazdica(z, x, y);
-    if (!r.ok && z === 14) { const p = this.dem(12, x >> 2, y >> 2); await p.p; if (p.ok !== 1) throw new Error('404'); const h = p.data.h, ox = (x & 3) * 128, oy = (y & 3) * 128; return { up: 1, at: (i, j) => { const u = Math.min(510.99, ox + i / 4), v = Math.min(510.99, oy + j / 4), a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, k = b * 512 + a; return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + 512] * (1 - f) + h[k + 513] * f) * g; } }; } // za hranicou SR je podrobnosť nižšia
+    if (!r.ok && z === 14) { const p = this.dem(12, x >> 2, y >> 2); await p.p; if (p.ok !== 1) throw new Error(p.siet ? 'výšky: bez spojenia' : '404'); const h = p.data.h, ox = (x & 3) * 128, oy = (y & 3) * 128; return { up: 1, at: (i, j) => { const u = Math.min(510.99, ox + i / 4), v = Math.min(510.99, oy + j / 4), a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, k = b * 512 + a; return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + 512] * (1 - f) + h[k + 513] * f) * g; } }; } // za hranicou SR je podrobnosť nižšia
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const bl = await r.blob(); this.bytes += bl.size;
     const im = await createImageBitmap(bl, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), n = im.width, c = document.createElement('canvas'); c.width = c.height = n;
