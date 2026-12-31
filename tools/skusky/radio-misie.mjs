@@ -30,6 +30,8 @@ await skus('pes', 'spomalí a zatrúbi', () => __jazda('pes', (s) => (s.d > 500 
 await skus('pes', 'bez trúbenia', () => __jazda('pes', (s) => (s.d > 500 ? 25 : 10)), 'zle');
 await skus('meranie', 'krokom cez váhu', () => __jazda('meranie', (s) => (s.d > 300 ? 25 : 2.6)), 'ok');
 await skus('meranie', 'príliš rýchlo', () => __jazda('meranie', 25), 'zle');
+await skus('setrit', 'ťah do 6. stupňa', () => __jazda('setrit', 20, () => { MYTN.S.tract = 0.72; }), 'ok');
+await skus('setrit', 'plný ťah', () => __jazda('setrit', 20, () => { MYTN.S.tract = 1; }), 'zle');
 await skus('foto', '40 km/h', () => __jazda('foto', (s) => (s.d > 300 ? 25 : 11.1)), 'ok');
 await skus('foto', 'príliš rýchlo', () => __jazda('foto', 25), 'zle');
 await g.evaluate(() => MYTN.setHour(23)); await skus('klud', 'potichu', () => { MYTN.radioM.h.hod = () => 23; return __jazda('klud', (s) => (s.d > 1000 ? 25 : 15)); }, 'ok');

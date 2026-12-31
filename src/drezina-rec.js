@@ -15,8 +15,8 @@ export const ZACIATOK = 14, NAJVIAC = 40, OTAZKA = 9, ODPOVED = { 1: 13, 0: 2, '
 const zamiesaj = (L, r) => L.map((q) => [r(), q]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
 
 export class Rozhovor {
-  /** i = ktorý strážnik */
-  constructor(i, nah = Math.random) { this.i = i; this.t = ZACIATOK; this.r = nah; this.L = zamiesaj(OTAZKY, nah); this.n = -1; this.cas = 0; this.dalsia(); }
+  /** i = ktorý strážnik, vlastne = otázky inej misie namiesto tých o drezine a Vrútkach */
+  constructor(i, nah = Math.random, vlastne = null) { this.i = i; this.t = ZACIATOK; this.r = nah; this.L = zamiesaj(vlastne ? OTAZKY.filter(([t]) => !/drezin|Vrút/.test(t)).concat(vlastne) : OTAZKY, nah); this.n = -1; this.cas = 0; this.dalsia(); }
   dalsia() { this.n++; this.to = OTAZKA; const [t, ...V] = this.L[this.n % this.L.length]; this.q = { t, v: zamiesaj(V, this.r) }; }
   odpovedz(k) { const o = this.q.v[k]; if (!o) return 0; this.t = Math.min(NAJVIAC, this.t + ODPOVED[o[1]]); this.dalsia(); return o[1]; }
   /** vráti false, keď strážnika rozhovor prestal baviť */

@@ -62,7 +62,7 @@ function mytn_misie_kup( $s, $ok ) {
 /** Kúpa $n percent stanice pre pole kup, null = podiely stanice sa nepredávajú. */
 function mytn_misie_kup_podiel( $st, $n ) {
 	$p = function_exists( 'mytn_pod_priemer' ) ? mytn_pod_priemer()[ $st ] ?? null : null;
-	return $p ? array( 'st', $st, $n * mytn_pod_cena( $p, mytn_pod_nast(), $st ), $n ) : null;
+	return $p && ! mytn_bez_osobnej( $st ) ? array( 'st', $st, $n * mytn_pod_cena( $p, mytn_pod_nast(), $st ), $n ) : null;
 }
 
 /** Druh misie zo skupiny: 'specialna' treba odomknúť, 'zakladna' je dostupná hneď. */

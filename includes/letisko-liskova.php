@@ -18,9 +18,9 @@ const MYTN_LIS_DOMA = array( 19.36158, 49.08135 ); // stojisko rogala na tráve 
  * kroky: typ let (preletieť okolo bodu do r metrov), hladaj (nájsť strom), otazka (odpoveď z výberu), pristan (pristáť a zastaviť do r metrov); v = najvyššia výška nad zemou; t = čo povie dispečer.
  */
 const MYTN_LIS_MISIE = array(
-	'scp'     => array( 'n' => 'Obhliadka vlakov nad SCP', 'eur' => 600, 'xp' => 30, 'min' => 0, 't' => 'V papierni SCP si nie sú istí, koľko vagónov s drevom im v noci pristavili na vlečku. Z výšky to zistíš najrýchlejšie.', 'kroky' => array(
-		array( 'typ' => 'let', 'p' => array( 19.32673, 49.08127 ), 'n' => 'vlečka SCP', 'r' => 420, 'v' => 220, 't' => 'Leť na západ k papierni SCP a nad vlečkou klesni pod 220 m.' ),
-		array( 'typ' => 'otazka', 'p' => array( 19.32673, 49.08127 ), 'n' => 'vlečka SCP', 'r' => 0, 'v' => 0, 't' => 'Zakrúž nad vlečkou a spočítaj vagóny s drevom. Potom vyber správny počet.' ),
+	'scp'     => array( 'n' => 'Obhliadka vlakov nad Mondi SCP', 'eur' => 600, 'xp' => 30, 'min' => 0, 't' => 'V papierni Mondi SCP si nie sú istí, koľko vagónov s drevom im v noci pristavili na vlečku. Z výšky to zistíš najrýchlejšie.', 'kroky' => array(
+		array( 'typ' => 'let', 'p' => array( 19.32673, 49.08127 ), 'n' => 'vlečka Mondi SCP', 'r' => 420, 'v' => 220, 't' => 'Leť na západ k papierni Mondi SCP a nad vlečkou klesni pod 220 m.' ),
+		array( 'typ' => 'otazka', 'p' => array( 19.32673, 49.08127 ), 'n' => 'vlečka Mondi SCP', 'r' => 0, 'v' => 0, 't' => 'Zakrúž nad vlečkou a spočítaj vagóny s drevom. Potom vyber správny počet.' ),
 		array( 'typ' => 'pristan', 'p' => MYTN_LIS_DOMA, 'n' => 'letisko', 'r' => 700, 'v' => 0, 't' => 'Počet sedí, papiereň ďakuje. Vráť sa na letisko a pristaň.' ),
 	) ),
 	'strom'   => array( 'n' => 'Strom na trati', 'eur' => 700, 'xp' => 35, 'min' => 0, 't' => 'Po silnom vetre rušňovodič hlásil, že niekde medzi Liskovou a Liptovskými Vlachmi leží pri koľajach strom. Nájdi ho skôr, než tadiaľ pôjde ďalší vlak.', 'kroky' => array(

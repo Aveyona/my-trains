@@ -2,15 +2,16 @@
 // Poloha, výška a šírka sú skutočné; materiál a farba sú pri väčšine odhadnuté podľa rozmerov.
 import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
-import { vystrazne } from './vystrazne.js';
+import { vystrazne, svetlaKomina } from './vystrazne.js';
 
-/** zvýšiť pri zmene údajov */ const VER = 1, B = 400, DOSAH = 1000;
-/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.27674, 49.08484, 60]];
+/** zvýšiť pri zmene údajov */ const VER = 2, B = 400, DOSAH = 1000;
+/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.3345, 49.0815, 800], [19.27674, 49.08484, 60], [21.27174, 48.69804, 60]];
 const BE = 0xb0ada3, BE2 = 0x9c998f, TE = 0x8a4f3b, TE2 = 0x74402f, OC = 0x9aa0a3, OC2 = 0x6c7276, CE = 0xb3202a, BI = 0xe6e4de, TM = 0x26282a, ZL = 0xd9a516;
 
+/** polomer komína alebo chladiacej veže (4) v pomernej výške t, päta alebo vrch = 1 */ const DOLE = [1.75, 1.5, 1.05, 1.75], polomer = (d, t) => d === 4 ? 0.56 * Math.sqrt(1 + ((t - 0.78) / 0.78) ** 2 * 2.05) : DOLE[d] + (1 - DOLE[d]) * t;
 /** jednotkový komín (výška 1, polomer hore 1): 0 betónový, 1 murovaný, 2 oceľový, 3 betónový s výstražnými pásmi */
 function komin(d) {
-  const b = new Builder(), dole = d === 2 ? 1.05 : d === 1 ? 1.5 : 1.75, r = (t) => dole + (1 - dole) * t, cast = (a, c, col, k = 0) => b.geo(new THREE.CylinderGeometry(r(c) + k, r(a) + k, c - a, d === 2 ? 12 : 18, 1, true), col, new THREE.Matrix4().setPosition(0, (a + c) / 2, 0));
+  const b = new Builder(), r = (t) => polomer(d, t), cast = (a, c, col, k = 0) => b.geo(new THREE.CylinderGeometry(r(c) + k, r(a) + k, c - a, d === 2 ? 12 : 18, 1, true), col, new THREE.Matrix4().setPosition(0, (a + c) / 2, 0));
   const F = [BE, TE, OC, BE][d]; cast(-0.06, 0, F); if (d === 3) { cast(0, 0.64, F); for (let i = 0; i < 6; i++) cast(0.64 + i * 0.06, 0.7 + i * 0.06, i % 2 ? CE : BI); } else if (d === 1) { cast(0, 0.955, F); cast(0.955, 1, TE2, 0.14); for (let i = 1; i < 6; i++) cast(i * 0.16, i * 0.16 + 0.004, 0x4c4a47, 0.03); } else { cast(0, 1, F); for (let i = 1; i < 5; i++) cast(i * 0.2, i * 0.2 + 0.006, d ? OC2 : BE2, 0.05); }
   if (d === 0 || d === 3) for (const y of [0.62, 0.95]) b.geo(new THREE.CylinderGeometry(r(y) + 0.45, r(y) + 0.45, 0.004, 14), OC2, new THREE.Matrix4().setPosition(0, y, 0)); // ochodza
   b.geo(new THREE.CylinderGeometry(d === 1 ? 1.14 : 1, d === 1 ? 1.14 : 1, 0.002, 18), OC2, new THREE.Matrix4().setPosition(0, 1, 0)); b.geo(new THREE.CylinderGeometry(0.8, 0.8, 0.002, 16), TM, new THREE.Matrix4().setPosition(0, 1.006, 0)); return b.build();
@@ -56,8 +57,8 @@ export class Priemysel {
   priprav(d, raw) {
     this.CI = new Set(); const X = (lo) => (lo / 1e6 - raw.lon) * raw.kx, Z = (la) => (raw.lat - la / 1e6) * raw.ky, vl = (x, z) => VLASTNE.some(([lo, la, r]) => Math.hypot((lo - raw.lon) * raw.kx - x, (raw.lat - la) * raw.ky - z) < r), do_ = (k, q) => { const a = this.S.get(k); if (a) a.push(q); else this.S.set(k, [q]); };
     const bod = (lo, la, o) => { const x = X(lo), z = Z(la); if (!vl(x, z)) this.L.push({ x, z, ...o }); };
-    for (const [lo, la, h, r, s, g] of d.k) bod(lo, la, { t: s === 0 && h >= 70 ? 3 : s, h, r: r / 10, y: g - raw.h0, s: h >= 60 ? 1 : 0, R: Math.max(2200, Math.min(14000, h * 110)), m: r / 5 + 1 });
-    for (const [lo, la, h, r, g] of d.c) bod(lo, la, { t: 4, h, r: r / 10, y: g - raw.h0, s: h > 60 ? 2 : 0, R: 16000, m: r / 10 + 2, dom: 1 }); for (const [lo, la, h, r, p, dm] of d.n) bod(lo, la, { t: 5 + p, h: h / 10, r: r / 10, y: null, s: 0, R: 1600, m: r / 10 + 1, dom: dm });
+    for (const [lo, la, h, r, s, g] of d.k) bod(lo, la, { t: s === 0 && h >= 70 ? 3 : s, h, r: r / 10, y: g - raw.h0, s: 1, R: Math.max(2200, Math.min(14000, h * 110)), m: r / 5 + 1 });
+    for (const [lo, la, h, r, g] of d.c) bod(lo, la, { t: 4, h, r: r / 10, y: g - raw.h0, s: 2, R: 16000, m: r / 10 + 2, dom: 1 }); for (const [lo, la, h, r, p, dm] of d.n) bod(lo, la, { t: 5 + p, h: h / 10, r: r / 10, y: null, s: 0, R: 1600, m: r / 10 + 1, dom: dm });
     const klb = (x, z) => Math.floor(x / B) + ',' + Math.floor(z / B); for (const [lo, la, dx, dy, u, v, h] of d.z) { const x = X(lo), z = Z(la); if (!vl(x, z)) do_(klb(x, z), { t: 'z', x, z, a: Math.atan2(-dy * raw.ky, dx * raw.kx), u: u / 10, v: v / 10, h: h / 10 }); }
     for (const [t, D] of [['d', d.d], ['p', d.p]]) for (const q0 of D) { const plyn = t === 'p' ? q0[0] : 0, q = t === 'p' ? q0.slice(1) : q0; let lo = 0, la = 0, k0 = '', P = [], z0 = null; for (let i = 0; i < q.length; i += 3) { lo += q[i]; la += q[i + 1]; const n = [X(lo), Z(la), q[i + 2] / 10], k = klb(n[0], n[1]); if (i) this.zapis(z0, n); z0 = n; if (P.length && k !== k0) { P.push(n); do_(k0, { t, plyn, P }); P = []; } P.push(n); k0 = k; } if (P.length > 1) do_(k0, { t, plyn, P }); } this.pod = '-';
   }
@@ -73,7 +74,7 @@ export class Priemysel {
     if ((this.cas += dt) < 0.7 || !this.L.length) return; this.cas = 0; MAT = MAT || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.05 }); if (land.len) { if (this.pod) this.uprac(); return; } this.ciary(cam, land); const pl = land.full ? 1 : 0.6, S = [];
     for (const q of this.L) { const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > q.R * pl * (q.vid ? 1.05 : 1)) { q.vid = false; continue; } const a = land.at(q.x, q.z); if (a) q.yy = a[0]; else if (q.y !== null) q.yy = q.y; else continue; q.vid = true; S.push(q); }
     const pod = S.map((q) => Math.round(q.x) + '_' + Math.round(q.yy * 4)).join(); if (pod === this.pod) return; for (const o of [...this.G.children]) { this.G.remove(o); if (o.isInstancedMesh) o.dispose(); else o.geometry.dispose(); } this.pod = pod; if (!S.length) return;
-    const X = Math.round(cam.x), Z = Math.round(cam.z), M = new Map(), I = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), q0 = new THREE.Quaternion(), e = new THREE.Vector3(); this.G.position.set(X, 0, Z); for (const q of S) { if (!M.has(q.t)) M.set(q.t, []); M.get(q.t).push(q); if (q.s) for (let i = 0; i < (q.s === 2 ? 4 : 1); i++) { const a = i * 1.5708, r = q.s === 2 ? q.r * 0.6 : 0; I.push([q.x - X + Math.cos(a) * r, q.yy + q.h + 0.7, q.z - Z + Math.sin(a) * r, 1]); } }
+    const X = Math.round(cam.x), Z = Math.round(cam.z), M = new Map(), I = [], m = new THREE.Matrix4(), v = new THREE.Vector3(), q0 = new THREE.Quaternion(), e = new THREE.Vector3(); this.G.position.set(X, 0, Z); for (const q of S) { if (!M.has(q.t)) M.set(q.t, []); M.get(q.t).push(q); if (q.s) I.push(...svetlaKomina(q.x - X, q.yy, q.z - Z, q.h, (y) => q.r * polomer(q.t, y / q.h))); }
     for (const [t, Q] of M) { const o = new THREE.InstancedMesh(tvar(t), MAT, Q.length); Q.forEach((q, i) => o.setMatrixAt(i, m.compose(v.set(q.x - X, q.yy, q.z - Z), q0, e.set(q.r, q.h, q.r)))); o.computeBoundingSphere(); o.castShadow = o.receiveShadow = true; this.G.add(o); } if (I.length) this.G.add(vystrazne(I));
   }
   /** čiarové stavby po štvorcoch 400 m; naraz sa postaví najviac jeden */

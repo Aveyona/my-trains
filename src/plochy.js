@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { SVET } from './dym.js';
 import { PREL } from './nature.js';
+import { SVETLO_HRADU } from './hrady-noc.js';
 
 const _c = new THREE.Color();
 /** nočné nasvietenie teplým svetlom reflektorov zdola: steny najviac, skala a strecha len trochu; svieti od súmraku */
 export function nasviet(m, sila) {
-  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uHradN = SVET.uNight || { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHradN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float hn=smoothstep(0.35,0.85,uHradN), sv=0.62+0.38*sin(vSw.x*0.21+1.3*sin(vSw.z*0.17))*sin(vSw.z*0.19); vec3 nh=normalize(cross(dFdx(vSw),dFdy(vSw))); sv*=0.62+0.5*abs(nh.x*0.83+nh.z*0.56); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.0,0.72,0.42)*(hn*sv*${sila.toFixed(2)}); }`); }; return m;
+  const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uHradN = SVET.uNight || { value: 0 }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHradN; ' + SVETLO_HRADU).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ vec3 nh=normalize(cross(dFdx(vSw),dFdy(vSw))); float sv=0.62+0.5*abs(nh.x*0.83+nh.z*0.56); totalEmissiveRadiance+=diffuseColor.rgb*hradSv(vSw,uHradN,length(vViewPosition))*(sv*${sila.toFixed(2)}); }`); }; return m;
 }
 const CELY = { value: 1 };
 /** plynulé vynáranie v diaľke: v poslednej sedmine dohľadu (atribút aR v metroch) sa stavba skladá z bodov ako les; bez atribútu je vidno celú */

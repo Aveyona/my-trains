@@ -10,8 +10,10 @@ const { Net } = await mod('src/net.js'), { miestoZastavenia } = await mod('src/z
 const idx = js('assets/siet/index.json'), net = new Net(idx, '', ''), KON = 800, NAM = 3.6, r1 = (x) => Math.round(x * 10) / 10;
 net.setOrigin({ lat: 487000000, lon: 194000000 }); net.pridajTocne = () => {}; const PL = [], NAV = new Map();
 const ODH = js('assets/navestidla-odhad.json');
-for (const [nm] of idx.c) { const d = doplnOdhad(js(`assets/siet/${nm}.json`), ODH); net.add(d); PL.push(...d.pl); for (const q of d.sg) if (q[3] === 'm' && !q[4]) { if (!NAV.has(q[0])) NAV.set(q[0], []); NAV.get(q[0]).push([q[1] / 1e5, q[2]]); } }
+for (const [nm] of idx.c) { const d = doplnOdhad(js(`assets/siet/${nm}.json`), ODH); net.add(d); PL.push(...d.pl); for (const q of d.sg) if (q[3] === 'm' && !q[4]) { if (!NAV.has(q[0])) NAV.set(q[0], []); NAV.get(q[0]).push([naMetre(q[0], net.zu(q[0], q[1])), q[2]]); } }
 const E = net.edges, dl = (e) => E[e].c[E[e].n - 1], sus = (k) => (net.links.get(k) || []).filter((q) => E[q >> 1]);
+/** poloha g v dĺžke hry na skutočné metre hrany (opak net.zc) */
+function naMetre(e, g) { const Q = net.edges[e]; let i = 1; while (i < Q.n - 1 && Q.s[i] < g) i++; return Q.c[i - 1] + (Q.c[i] - Q.c[i - 1]) * (g - Q.s[i - 1]) / (Q.s[i] - Q.s[i - 1] || 1); }
 /** bod na hrane e vo vzdialenosti m od konca k (0 začiatok, 1 koniec) */
 const od = (e, k, m) => { const L = dl(e), p = net.at(e, net.zc(e, k ? L - m : m), {}); return [p.x, p.z]; };
 /** ako ďaleko od výhybky na konci a (k = hrana*2+koniec) je koľaj a po námedzník s koľajou b */
@@ -26,20 +28,23 @@ export function okolie(e, s, dalej) {
     const q = dalej(k); if (q === undefined) { B.push(sm > 0 ? [x - 5, x + 900] : [-x - 900, 5 - x]); break; } // koniec koľaje
     const inde = sus(k).filter((c) => c !== q), sem = sus(q).filter((c) => c !== k); let za = 0, pred = 0; for (const c of inde) za = Math.max(za, namedznik(q, c)); for (const c of sem) pred = Math.max(pred, namedznik(k, c)); if (za || pred) B.push(sm > 0 ? [x - pred, x + za] : [-x - za, pred - x]);
     const f = q >> 1, L = dl(f), dir = (q & 1 ? -1 : 1) * sm; K.push([f, dir, sm > 0 ? x : -x - L]); x += L; k = q ^ 1; } }
-  for (const [f, dir, a] of K) for (const [t, w] of NAV.get(f) || []) { const m = net.zc && t * dl(f), x = a + (dir > 0 ? m : dl(f) - m); if (Math.abs(x) < KON) N[w * dir > 0 ? 0 : 1].push(Math.round(x)); }
+  for (const [f, dir, a] of K) for (const [t, w] of NAV.get(f) || []) { const m = t, x = a + (dir > 0 ? m : dl(f) - m); if (Math.abs(x) < KON) N[w * dir > 0 ? 0 : 1].push(Math.round(x)); }
   return { K, B: spoj(B), N: N.map((q) => q.sort((a, b) => a - b)) };
 }
 // nástupištia podľa štvorcov 200 m
 const PG = new Map(); for (const p of PL) { const q = net.pts(p.p); for (let i = 0; i + 3 < q.length; i += 2) for (const [a, b] of [[q[i], q[i + 2]], [q[i + 1], q[i + 3]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 4)); for (let t = 0; t <= n; t++) { const x = a[0] + (b[0] - a[0]) * t / n, z = a[1] + (b[1] - a[1]) * t / n, k = Math.floor(x / 10) + ',' + Math.floor(z / 10); if (!PG.has(k)) PG.set(k, []); PG.get(k).push([x, z]); } } }
 const priNast = (x, z) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of PG.get((Math.floor(x / 10) + a) + ',' + (Math.floor(z / 10) + b)) || []) if (Math.hypot(q[0] - x, q[1] - z) < 3.4) return true; return false; };
 const nastupiste = (K) => { const X = []; for (const [f, dir, a] of K) for (let m = 0; m < dl(f); m += 4) { const x = a + (dir > 0 ? m : dl(f) - m); if (Math.abs(x) < 450) X.push([x, priNast(...od(f, 0, m))]); } X.sort((a, b) => a[0] - b[0]); const o = []; let l = null; for (const [x, j] of X) { if (!j) continue; if (l && x - l[1] < 14) l[1] = x; else o.push(l = [x, x]); } return o.filter((q) => q[1] - q[0] > 20).sort((a, b) => Math.max(a[0], -a[1], 0) - Math.max(b[0], -b[1], 0) || (b[1] - b[0]) - (a[1] - a[0]))[0] || null; };
-const zaznam = (st, e, s, dalej) => { const o = okolie(e, s, dalej), P = nastupiste(o.K); return [st, r1(s), P ? P.map(Math.round) : 0, o.B.flatMap((q) => q.map(Math.round)), ...o.N]; };
-const Z = {}; let n = 0; for (const [st, S] of net.stations.entries()) for (const q of S.on) { const s = q.s / E[q.e].len * dl(q.e); (Z[q.e] || (Z[q.e] = [])).push(zaznam(st, q.e, s, rovno)); n++; }
+// s v dĺžkach zo sledov: poloha v mierke údajov pomerne k dĺžke hrany v trate.json
+const DL = new Map(); for (const u of js('assets/trate.json').u) for (let k = 2; k < u.length; k += 2) DL.set(u[k] >> 1, u[k + 1]);
+const doSledu = (e, m) => { const Q = E[e], g = net.zc(e, m), H = DL.get(e) || dl(e); if (!Q.ud) return g / Q.len * H; let i = 1; while (i < Q.n - 1 && Q.s[i] < g) i++; return (Q.ud[i - 1] + (Q.ud[i] - Q.ud[i - 1]) * (g - Q.s[i - 1]) / (Q.s[i] - Q.s[i - 1] || 1)) / Q.ud[Q.n - 1] * H; };
+const zaznam = (st, e, s, dalej) => { const o = okolie(e, s, dalej), P = nastupiste(o.K); return [st, r1(s), P ? P.map(Math.round) : 0, o.B.flatMap((q) => q.map(Math.round)), ...o.N, r1(doSledu(e, s))]; };
+const Z = {}; let n = 0; for (const [st, S] of net.stations.entries()) for (const q of S.on) { const s = naMetre(q.e, q.s); (Z[q.e] || (Z[q.e] = [])).push(zaznam(st, q.e, s, rovno)); n++; }
 // porovnanie s vlakmi z poriadku po ich skutočnej ceste
 const T = js('assets/trate.json'), G = js('assets/grafikon.json').tr, V = {}; const sled = (u) => { const o = []; for (let k = 2; k < u.length; k += 2) o.push(u[k]); return o; };
 T.t.forEach((R0, i) => { for (let j = 0; j < R0.length; j++) { const kl = R0[j] + ',' + (R0[j + 1] ?? ''); (V[kl] || (V[kl] = { a: R0[j], b: R0[j + 1], st: G[i][5][3 * (j + 1)], n: 0 })).n++; } });
 const TR = {}, bezN = new Map(), S = { zastaveni: 0, terazPrekaza: 0, poNovomPrekaza: 0, bezNastupista: 0, terazMimoNastupista: 0, poNovomMimoNastupista: 0 }, zle = []; for (const v of Object.values(V)) {
-  const a = T.u[v.a], w = sled(a), z = w[w.length - 1], e = z >> 1, d = z & 1 ? -1 : 1, s = a[1] / 1e4 * dl(e), nx = v.b === undefined ? [] : sled(T.u[v.b]), M = new Map(), cely = nx[0] === z ? [...w, ...nx.slice(1)] : w; // k = hrana*2+opačne
+  const a = T.u[v.a], w = sled(a), z = w[w.length - 1], e = z >> 1, d = z & 1 ? -1 : 1, s = naMetre(e, net.zu(e, a[1] * 10)), nx = v.b === undefined ? [] : sled(T.u[v.b]), M = new Map(), cely = nx[0] === z ? [...w, ...nx.slice(1)] : w; // k = hrana*2+opačne
   for (let i = 0; i + 1 < cely.length; i++) { const p = cely[i], q = cely[i + 1], von = (p >> 1) * 2 + (p & 1 ? 0 : 1), dnu = (q >> 1) * 2 + (q & 1 ? 1 : 0); M.set(von, dnu); M.set(dnu, von); } const skut = zaznam(v.st, e, s, (k) => M.get(k) ?? rovno(k)), q = (Z[e] || []).find((x) => x[0] === v.st);
   const prek = (h, L) => { for (let i = 0; i < skut[3].length; i += 2) { const [x, y] = d > 0 ? [skut[3][i], skut[3][i + 1]] : [-skut[3][i + 1], -skut[3][i]]; if (Math.min(h, y) - Math.max(h - L, x) > 1) return true; } return false; };
   const vyb = [60, 130, 200].some((L) => !q || prek(miestoZastavenia(q, d, L).celo + (q[1] - s) * d, L)) || (skut[2] && !(q && q[2])); if (vyb) TR[v.a + ',' + (v.b ?? '')] = skut; const R1 = vyb ? skut : q, mimo = (h, L) => { if (!skut[2]) return false; const [x, y] = d > 0 ? skut[2] : [-skut[2][1], -skut[2][0]]; return Math.max(0, Math.min(h, y) - Math.max(h - L, x)) < Math.min(L, y - x) - 8; };
