@@ -3,6 +3,9 @@
 // Ďalší závod: riadok v AREALY a jeho misie v DO_AREALU. Cieľ misie v údajoch ostáva najbližšia stanica (server overuje polohu do 2,5 km od nej) a tovar musí mať vykládku v src/miesta-nakladky.js.
 /** e = koľaj v areáli (vedľa nej má byť ďalšia, na nej stojí nakladací stroj), s = metre na nej, kde zastane rušeň, vozne sú za ním; lon, lat = to isté miesto × 1e7; m = koľko metrov je zo stanice; kam, z, pri = do vety; trolej = 1, keď je nad koľajou; k = areál, ku ktorému patrí miesto na zmenu smeru, nevykladá sa na ňom; r = do koľkých metrov od miesta platí zastavenie, inak 250; po = 1: riadok Teraz ráta vzdialenosť po koľaji, vlak sem príde rýchlo */
 export const AREALY = {
+  // drevársky závod Pezinok: koľaje 2988 a 2989 pri halde a cez halu sú slepé, zo stanice sa na ne ide úvraťou na západe (-171). d = rušeň sa díva na slepý koniec, vozne sú za ním pri stenách z kmeňov
+  [-170]: { name: 'Drevársky závod Pezinok', e: 2988, s: 175, d: 1, lon: 172660389, lat: 482758370, m: 705, kam: 'do drevárskeho závodu', vNazve: /$^/, z: 'z areálu drevárskeho závodu', pri: 'pri halde štiepok v drevárskom závode', co: 'Drevársky závod', v: 'v areáli drevárskeho závodu', trolej: 0 },
+  [-171]: { name: 'Pezinok, úvrať vlečky', e: 2976, s: 270, r: 80 /* celý vlak musí byť za výhybkou */, lon: 172579611, lat: 482729118, m: 1240, obrat: 1, kam: 'na úvrať vlečky', vNazve: /$^/, z: 'z úvrate vlečky', pri: 'na úvrati vlečky', co: 'Úvrať vlečky pri Pezinku', v: 'na úvrati vlečky pri Pezinku', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 0 },
   // cementáreň Ladce: vlečka odbočuje zo západného zhlavia, vlak od Púchova prejde stanicou, za ňou zmení smer a vozne tlačí
   [-89]: { name: 'Cementáreň Ladce', e: 7687, s: 150, lon: 182920481, lat: 490328388, m: 1040, kam: 'do cementárne', vNazve: /^$/, z: 'z areálu cementárne', pri: 'pri hadiciach v cementárni', co: 'Areál cementárne', v: 'v areáli cementárne', trolej: 0 },
   [-90]: { name: 'Ladce, západné zhlavie', e: 7749, s: 671, lon: 182821954, lat: 490261896, m: 1050, obrat: 1, kam: '', z: 'zo zhlavia stanice Ladce', pri: 'za stanicou Ladce', co: 'Západné zhlavie stanice Ladce', v: 'za stanicou Ladce', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
@@ -83,9 +86,9 @@ const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hb
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
+const UZ_PLNE = new Set(['hlie1', 'hpez1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
-const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
+const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36], hpez1: [-170, -171] };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
