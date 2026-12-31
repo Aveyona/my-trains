@@ -154,6 +154,8 @@ PEVNE = {
      13104, 13106, 13107, 13108, 13109, 13110, 13111, 13112, 13113, 13114, 13117,
     # vápenka Varín: hubica a posun misie Biele stopy
     11740, 11734, 11733, 11725, 11724, 11743,
+    # Veľké Kostoľany, dozrievareň a stavebný areál
+    5083, 5084, 5085, 5086, 5076, 4215, 4266, 4267, 4269, 4274, 4276, 4272, 4271, 4275, 4281, 4279, 4280, 5077,
     # automobilka v Devínskej Novej Vsi: nakládka áut, vlečka do stanice, rampa pri montáži a koľaj za ňou
     127, 124, 121, 120, 103, 99, 228, 96, 94, 92, 91, 227, 226, 220, 218, 193, 90, 98, 97, 113, 116, 235, 117, 232, 236, 238, 233, 234, 231}
 

@@ -68,10 +68,11 @@ export class Rozhovory {
     daj('jedlo', 'Boli ste už v jedálnom vozni?', () => this.vyber(['Ešte nie, ale tá vôňa ma tam čoskoro dotiahne.', 'Áno, halušky boli výborné.', 'Mám svoje rožky, ale na kávu zájdem.']), !!c.jedalny);
     return e;
   }
-  povie(t) {
+  /** t = veta cestujúceho, ja = čo predtým povedal hráč */
+  povie(t, ja = '') {
     const o = this.o; if (!o) return; const { q, c, C } = o, e = this.h.esc, g = (x) => tvar(x, q.zena, C && C.nazov); o.t = this.t; o.text = g(t); const T = this.temy(q, c, C), n = Math.min(3, T.length), V = [...(this.h.viac ? this.h.viac(o) : [])];
-    for (const [k, ot, a] of T.slice(0, Math.max(0, n - (V.length ? 1 : 0)))) V.push({ t: e(ot), f: () => { q.temy.add(k); this.povie(a()); } });
-    V.push({ t: T.length ? 'Príjemnú cestu' : 'Nebudem vás už rušiť', f: () => this.rozluc() }); this.h.volby.ukaz('rozhovor', { nadpis: e(g(q.p.n[q.zena ? 1 : 0])), pod: q.nal === 'mrzutá' ? 'nemá svoj deň' : q.nal === 'veselá' ? 'v dobrej nálade' : '', text: e(o.text), volby: V });
+    for (const [k, ot, a] of T.slice(0, Math.max(0, n - (V.length ? 1 : 0)))) V.push({ t: e(ot), f: () => { q.temy.add(k); this.povie(a(), ot); } });
+    V.push({ t: T.length ? 'Príjemnú cestu' : 'Nebudem vás už rušiť', f: () => this.rozluc() }); this.h.volby.ukaz('rozhovor', { rec: 1, nadpis: e(g(q.p.n[q.zena ? 1 : 0])), pod: q.nal === 'mrzutá' ? 'nemá svoj deň' : q.nal === 'veselá' ? 'v dobrej nálade' : '', text: ja ? `<span class="ja"><b>Ty:</b> ${e(ja)}<br></span><b>${e(g(q.p.n[q.zena ? 1 : 0]).split(',')[0])}:</b> ${e(o.text)}` : e(o.text), volby: V });
   }
   rozluc() { const o = this.o; if (!o) return; const e = this.h.esc, t = tvar(this.vyber(['Aj vám, dovidenia.', 'Ďakujem, aj vám šťastnú cestu.', 'Bolo mi potešením.', 'Majte sa pekne.']), o.q.zena); this.koniec(); this.h.povedz(e(t)); }
   koniec() { this.o = null; this.h.volby.ukaz('rozhovor', null); }
