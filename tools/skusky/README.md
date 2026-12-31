@@ -93,6 +93,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz` alebo `UZKE=tez` `python3 -I tools/vyhlad-kolaje.py assets/siet`, v Tatrách aj sklon `python3 -I tools/vyhlad-sklon.py assets/siet tez`; spustiť po každom behu `uzkorozchodne.py`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `plan.mjs "Ružomberok" 08:58:00`: koľajový plán stanice v riadení premávky na počítači a mobile, pri Ružomberku aj stavanie cesty, zámky výhybiek a návrat k automatike (asi 20 s). `KROKY=súbor.mjs` pridá vlastné kroky.
+- `server-vymena.mjs <starý program> <nový program> <priečinok so starými údajmi>`: výmena programu servera premávky a návrat, všetko len na tomto počítači (asi 30 s).
+- `server-zhoda.mjs [program]`: stojí a ide vlak na serveri premávky tam, kde v hre? Skúša hotový zostavený program, so starším ukáže rozdiel (asi 8 s).
 - `vyprav-server.mjs`: server premávky bez siete: zmena koľaje automatického vlaku, viac výpravcov naraz (asi 2 s).
 - `plan-vlak.mjs`: kroky pre `plan.mjs` (`KROKY=tools/skusky/plan-vlak.mjs`), automatický vlak prejde stanicou po inej koľaji.
 - `prednost.mjs`: prednosť pri výhybkách pre najväčší podiel v stanici, odovzdanie po dobehnutí cesty. `KROKY=tools/skusky/prednost.mjs node tools/skusky/plan.mjs "Vrútky" 09:00:00`, asi dve minúty. Časť webu skúša `riadenie-gvd.php`.
