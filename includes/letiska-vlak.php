@@ -31,7 +31,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 			return '';
 		}
 	}
-	return 'Odomkne sa kúpou letiska v časti Magnát: ' . MYTN_LETISKA[ $l ]['n'] . '.';
+	return 'Odomkne sa kúpou letiska v časti Moje impérium: ' . MYTN_LETISKA[ $l ]['n'] . '.';
 }, 10, 3 );
 
 /** Misie v spoločnom zozname. */
