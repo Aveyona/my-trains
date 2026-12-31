@@ -1,7 +1,7 @@
 // Športoviská podľa OpenStreetMap (assets/ihriska, vytvára tools/ihriska.py): plocha a čiary sa maľujú do povrchu krajiny,
 // bránky, siete, koše, ploty, tribúny a detské ihriská sú 3D predmety zlúčené po štvorcoch krajiny do dvoch sietí.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { hash2 } from './nature.js';
 
 export const VER = 1;

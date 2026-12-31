@@ -10,6 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'prva-plna-verzia', 'v' => '1.0.0', 't' => 'Prvá plná verzia hry', 'p' => 'Od jednej stanice a holej lúky po trate celého Slovenska: My Trains má prvú plnú verziu.', 'i' => array( 'most-snp', 'Bratislava s Mostom SNP v hre.' ), 'o' => array(
+			'Jazdíš po skutočných tratiach celého Slovenska, sám alebo online s ostatnými hráčmi a vlakmi podľa grafikonu. Začať sa dá pokojnou voľnou jazdou, výcvikom alebo misiou.',
+			'V tejto verzii pribudlo:',
+			array( 'Autá a taxíky pri staniciach s navigáciou po skutočných cestách.', 'Letiská, futbalové štadióny, centrálna banka a kúpele Korytnica v Mojom biznise a obchod medzi hráčmi.', 'Vlastné depo, ku ktorému vedie koľaj priamo z trate.', 'Misie v Handlovej, Čiernej nad Tisou a Čadci, misie letísk, futbalových fanúšikov a historickej Korytničky.', 'Popis a postup krok za krokom pri každej misii.' ),
+			'Plná verzia neznamená koniec. Ďalšie zmeny budú pribúdať a každú nájdeš v denníku zmien.',
+		), 'k' => 'V hlavnom menu ťukni na Hrať. Ak začínaš, choď najprv na Výcvik.', 'vv' => array( '0.619.0', '0.618.0' ) ),
 		array( 's' => 'futbalove-stadiony', 'v' => '0.619.0', 't' => 'Kúp si futbalový štadión', 'p' => 'Dvanásť štadiónov najvyššej ligy zarába za domáce zápasy a ich majitelia môžu na zápasy stavať.', 'i' => array( 'stadiony', 'Štadión pod Dubňom na mape v Mojom biznise.' ), 'o' => array(
 			'Na mape v Mojom biznise nájdeš štadióny od Skalice po Michalovce. Za každý domáci ligový zápas dostaneš osminu ceny štadióna, pri výhre domácich ešte o štvrtinu viac. Peniaze prídu samy, aj keď práve nejazdíš.',
 			'Liga sa hrá podľa skutočného rozpisu a po zimnej prestávke pokračuje 6. februára. Dovtedy sa každý tretí deň hrajú prípravné zápasy a štadióny zarábajú aj z nich, len menej.',
@@ -102,6 +108,7 @@ function mytn_clanky() {
 
 /** Míľniky vývoja: verzia => čo sa ňou začalo. */
 const MYTN_MILNIKY = array(
+	'1.0.0'   => 'Prvá plná verzia hry',
 	'0.610.0' => 'Misie dňa podľa skutočných udalostí',
 	'0.604.0' => 'Vlaky v Tatrách a Čiernohronská železnica',
 	'0.594.0' => 'Hráči si stavajú vlastné depá',

@@ -2,7 +2,7 @@
 // Pôdorys je z OpenStreetMap, výšky lodí a silueta veží z leteckého laserového skenovania, farby striech z leteckých snímok, sloh a farby stien podľa údajov o kostole a fotografií.
 // Súradnice modelu: x = os lode, z = naprieč, y = 0 na teréne; celý model sa natočí o uhol osi.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Plochy, nasviet, vynaraj, dohlad } from './plochy.js';
 import { MEADOW, rng, hash2 } from './nature.js';
 import { zasnez } from './rocne.js';
@@ -53,12 +53,12 @@ function postavInu(q) {
       for (let j = 0; j < 4; j++) { const m = (j + 1) % 4, A3 = new THREE.Vector3(...P[j]), B3 = new THREE.Vector3(...P[m]), C3 = new THREE.Vector3(...Q[m]), D3 = new THREE.Vector3(...Q[j]), g = new THREE.BufferGeometry().setFromPoints([A3, C3, B3, A3, D3, C3]); g.computeVertexNormals(); b.geo(g, j % 2 ? tm : ste); } }
     b.box(X(74.6), 74.6, 0, 4, 4.6, 17.5, ste); // sedlo, cez ktoré idú laná
     kuzel(12.6, 5.2, 76.4, 80.2, fh - 1, 40); kuzel(12.75, 12.45, 80.2, 82, 0x232c34, 40); kuzel(13, 13, 82, 82.7, fh - 1, 40); kuzel(5, 13, 82.7, 84.8, fr - 1, 40); kuzel(4.6, 4.8, 84.8, 87, fh - 1, 24); b.box(-4.3, 87, 0, 6, 4.8, 6, ste);
-    for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; b.box(Math.cos(a) * 12.62, 81.1, Math.sin(a) * 12.62, 0.16, 1.8, 0.14, fh - 1, -a); } b.rod([-4.3, 89, 0], [-4.3, 95, 0], 0.1, 0xd8dcde, 6);
+    for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20; b.box(Math.cos(a) * 12.62, 81.09, Math.sin(a) * 12.62, 0.16, 1.8, 0.14, fh - 1, -a); } b.rod([-4.3, 89, 0], [-4.3, 95, 0], 0.1, 0xd8dcde, 6);
     // laná a priečka pod mostovkou sa pripoja k vozovke v hre; Y = výšky mostovky v bodoch LANA a pri nohách
     G.userData.lana = (Y) => { const c = new Builder(), yv = Y[4]; LANA.slice(0, 4).forEach(([u, , z0, z1], i) => { for (const e of [-1, 1]) c.rod([u, Y[i] - 0.6, e * z0], [X(74.6), 75.4, e * z1], 0.17, la, 6); c.box(u, Y[i] + 0.35, 0, 2.6, 0.9, 1.3, tm); }); c.box(X(yv - 2.7), yv - 2.7, 0, 4.4, 2.4, 2 * Z(yv - 2.7), tm);
       const g = c.build(), o = G.children.find((q) => q.name === 'lana') || new THREE.Mesh(g, materialy().stena); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2).fill(0.013), 2)); if (o.name) { if (o.geometry.attributes.aR) dohlad(g, o.geometry.attributes.aR.array[0]); o.geometry.dispose(); o.geometry = g; } else { o.name = 'lana'; o.castShadow = o.receiveShadow = true; G.add(o); } G.userData.Y = Y; };
     G.userData.lana(LANA.map((q) => q[1]));
-  } else { kuzel(A, A * 1.08, -4, C - 4, ste); kuzel(B, A, C - 4, C, ste); kuzel(B, B, C, D, ste); kuzel(B * 1.02, B * 1.02, D - 2.6, D - 1.2, 0x2c363d); kuzel(B * 1.03, B * 1.03, D, D + 0.5, fr - 1); kuzel(2.6, 2.6, D + 0.5, veze[0][4] / 10, ste, 16); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(Math.cos(a) * A * 1.03, (C - 4) / 2, Math.sin(a) * A * 1.03, 0.5, C - 4, 0.5, fr - 1, -a); } }
+  } else { kuzel(A, A * 1.08, -4, C - 4, ste); kuzel(B, A, C - 4, C, ste); kuzel(B, B, C, D, ste); kuzel(B * 1.02, B * 1.02, D - 2.6, D - 1.2, 0x2c363d); kuzel(B * 1.03, B * 1.03, D, D + 0.5, fr - 1); kuzel(2.6, 2.6, D + 0.5, veze[0][4] / 10, ste, 16); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; b.box(Math.cos(a) * A * 1.03, (C - 4.02) / 2, Math.sin(a) * A * 1.03, 0.5, C - 4.02, 0.5, fr - 1, -a); } }
   const g = b.build(), u = new Float32Array(g.attributes.position.count * 2).fill(0.013); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); const o = new THREE.Mesh(g, k > 1 ? materialy().stenaTma : materialy().stena); o.castShadow = o.receiveShadow = true; G.add(o); G.rotation.y = -uhol / 10 * Math.PI / 180; G.userData.veze = []; return G;
 }
 /** model kostola; q = záznam z údajov, zaklad = hĺbka múrov pod terénom, vráti skupinu (y = 0 na teréne) a miesta veží so zvonmi */

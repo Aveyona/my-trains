@@ -9,7 +9,7 @@ FT = next(iter(Path('/usr/lib').rglob('libfaketimeMT.so.1')), None); assert FT, 
 ja = subprocess.run(['id', '-un'], capture_output=True, text=True).stdout.strip(); shutil.copytree(sys.argv[1], W)
 for f in ('database', 'mu-plugins', 'db.php', 'plugins/my-trains'):
     q = W / 'wp-content' / f; shutil.rmtree(q) if q.is_dir() and not q.is_symlink() else q.unlink(missing_ok=True)
-P = W / 'wp-content/plugins/my-trains'; P.mkdir(parents=True); shutil.copy(R / 'my-trains.php', P); [(P / x).symlink_to(R / x) for x in ('includes', 'data', 'assets')]
+P = W / 'wp-content/plugins/my-trains'; P.mkdir(parents=True); shutil.copy(R / 'my-trains.php', P); [shutil.copytree(R / x, P / x) for x in ('includes', 'data', 'assets')]  # kópia, aby úpravy počas jazdy skúšku nepokazili
 def sql(q, db='wp'): return subprocess.run(['mariadb', '-S', str(S), '-N', '-B', *([db] if db else []), '-e', q], check=True, capture_output=True, text=True).stdout.strip()
 def php(k):
     r = subprocess.run(['php', '-r', "$_SERVER['HTTP_HOST']='x';require $argv[1].'/wp-load.php';" + k, str(W)], capture_output=True, text=True); assert r.returncode == 0, (r.stdout + r.stderr)[-800:]; return r.stdout.strip()

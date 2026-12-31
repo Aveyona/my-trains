@@ -44,7 +44,7 @@ export function paleta(geo, n = 6) {
 export function farbyRusna(m, moje) { const o = {}; for (const f of m.farby || []) o[f.id] = [moje, m.zakladFarby].map((q) => q && q[f.id]).find(jeFarba) || hex(f.diely[0]); return o; }
 /** postavené vlastné rušne podľa kódu, aby sa po zmene vzhľadu prefarbili */
 const ZIVE = new Map();
-export function prekresliRusne(kod) { const S = ZIVE.get(kod); if (S) for (const w of [...S]) { const L = w.deref(); if (L) nafarbi(L, L.mojM); else S.delete(w); } }
+export function prekresliRusne(kod) { const S = ZIVE.get(kod); if (S) for (const w of [...S]) { const L = w.deref(); if (L) { if (L.rozchod) L.rozchod(L.mojM.spec.rozchod); nafarbi(L, L.mojM); } else S.delete(w); } }
 /** lak, nápisy a kresby vlastného rušňa */
 function ozdob(L, m, d) {
   if (!L.nalepky) { L.nalepky = []; const T = [['', L.body], ...(L.par ? [['p', L.par.body]] : [])]; for (const [k, B] of T) { B.updateWorldMatrix(true, true); const I = B.matrixWorld.clone().invert(), D = []; B.traverse((q) => { if (q.isMesh && !q.userData.nalepka && q.geometry.attributes.color && !q.material.isMeshBasicMaterial && !q.material.transparent) D.push([q.geometry, new THREE.Matrix4().multiplyMatrices(I, q.matrixWorld)]); }); const n = nalepka(bok('R' + m.zaklad + k, D)); B.add(n); L.nalepky.push(n); } const mat = new Map(); for (const [, B] of T) B.traverse((q) => { if (!q.isMesh || q.userData.nalepka || !q.material.isMeshStandardMaterial || q.material.transparent || q.material.map) return; if (!mat.has(q.material)) { const c = q.material.clone(); c.userData.zak = [c.roughness, c.metalness]; mat.set(q.material, c); } q.material = mat.get(q.material); }); L.laky = [...mat.values()]; }

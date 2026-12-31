@@ -73,4 +73,4 @@ for i in range(max(N) + 1):
     else:
         H += [v, 1]
 json.dump({'h': H, 'st': [max((N[i] for i in ST[s]), default=0) for s in range(len(ix['st']))]}, open(OUT, 'w'), separators=(',', ':')); print('zápis', os.path.getsize(OUT), 'B')
-hr = [(i, j) for i in N for j in LK[i] if i < j and N[i] and N[j] and N[i] != N[j]]; print('hranice napätí', len(hr))
+hr = [(i, j) for i in N for j in LK[i] if i < j and N[i] and N[j] and N[i] != N[j]]; print('hranice napätí', len(hr)); print('Teraz spusti tools/napatie-useky.py, doplní úseky bez troleja medzi stanicami.')

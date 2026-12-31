@@ -1,7 +1,7 @@
 // Jar, leto a jeseň pri trati: deti mávajú vlaku, na lúkach sú deky s jedlom, pri domoch sa opeká, turisti s batohmi idú popri lese a pri ovciach stojí bača.
 // Miesta aj časy vychádzajú z mapy a zo spoločného času (plan-aut.js), všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), tu sú len veci.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { POC } from './rocne.js';
 import { efekty } from './efekty.js';

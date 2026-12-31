@@ -13,9 +13,9 @@ export const tovar = (p) => [p.dnu.length && 'dováža sa ' + p.dnu.join(', '), 
 
 export class Sypky {
   /** h ako v podiely.js; adresa(k) = adresa rozhrania, chod(karta, miesto) prejde na mapu; zmena() = tabule v krajine sa majú načítať znova */
-  constructor(h) { this.h = h; this.st = ''; this.istota = 0; }
+  constructor(h) { this.h = h; this.st = ''; }
   async otvor(B) {
-    this.B = B; this.istota = 0; B.innerHTML = '<p>Načítavam silá…</p>';
+    this.B = B; B.innerHTML = '<p>Načítavam silá…</p>';
     try { const ine = async (k, p) => { try { return (await this.h.posli(this.h.adresa(k), { akcia: 'stav' }))[p] || []; } catch { return null; } }; /* výpadok fariem alebo baní silá nezastaví */ [this.R, this.F, this.Z, this.I, this.L, this.K, this.T] = await Promise.all([this.h.posli(this.h.url, { akcia: 'stav' }), ine('farmy', 'farmy'), ine('bane', 'bane'), ine('priemysel', 'p'), ine('kupele', 'p'), ine('letiska', 'p'), ine('stadiony', 'p')]); if (this.B === B) this.kresli(); } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   moje(st) { return this.R.ja.find((j) => j.st === st); }
@@ -47,7 +47,7 @@ export class Sypky {
     const { esc } = this.h, N = this.R.nast;
     return `<section class="sy-k"><h3>Silo ${esc(j.st)}</h3><dl class="ps-d"><div><dt>V sile je</dt><dd>${vlakov(j.z)} z ${N.zasoba}</dd></div><div><dt>Ďalší pribudne</dt><dd>${j.dalsi ? 'o ' + cas(j.dalsi) : 'silo je plné'}</dd></div><div><dt>Zarobilo spolu</dt><dd>${suma(j.zar)}</dd></div></dl>
       ${j.j.length ? `<h4>Kto obilie odviezol</h4><ul class="sy-j">${j.j.map(([m, t, e]) => `<li><b>${esc(m)}</b><span>${kedy(t)}</span><em>${suma(e)}</em></li>`).join('')}</ul>` : `<p>Zatiaľ odtiaľto obilie nikto neodviezol. Skús to sám: v ponuke Hrať začni v stanici ${esc(j.st)} s vozňami na obilie.</p>`}
-      <div class="ps-k"><button type="button" data-a="predajs" data-v="${esc(j.st)}">${this.istota === j.st ? 'Naozaj predať' : 'Predať silo'} za ${suma(j.vykup)}</button></div></section>`;
+      <div class="ps-k"><button type="button" data-a="predajs" data-v="${esc(j.st)}">Predať silo za ${suma(j.vykup)}</button></div></section>`;
   }
   kupa(s) {
     const { esc } = this.h, N = this.R.nast, chyba = N.cena - this.h.penaze(); if (this.moje(s.st)) return '<div class="sy-d"><p>Toto silo je tvoje, údaje máš hore.</p></div>'; const V = s.v || [], maj = majiteliaHtml(V, esc) + (V.length && N.jazdec && s.z ? `<p>Keď odtiaľto odvezieš obilie už teraz, dostaneš k odmene o ${N.jazdec} % viac.</p>` : '');
@@ -56,14 +56,13 @@ export class Sypky {
   }
   /** vráti true, keď tlačidlo patrí sýpkam */
   klik(a, v) {
-    if (a !== 'predajs') this.istota = 0;
     if (a === 'symapa') { const [k, id] = v.split('|'); this.h.chod('ma', { k, id }); } else if (a === 'silo') this.vyber(this.st === v ? '' : v, v); else if (a === 'kups') this.posli({ akcia: 'kup', st: v, cena: this.R.nast.cena }, `Silo ${v} je tvoje. Obilie v ňom už čaká na odvoz.`);
-    else if (a === 'predajs') { if (this.istota !== v) { this.istota = v; this.kresli(); const e = [...this.B.querySelectorAll('[data-a=predajs]')].find((q) => q.dataset.v === v); if (e) e.focus(); return true; } const e = this.moje(v).vykup; this.posli({ akcia: 'predaj', st: v, cena: e }, `Silo je predané, na účet prišlo ${suma(e)}.`); } else return false; return true;
+    else if (a === 'predajs') { const e = this.moje(v).vykup; this.posli({ akcia: 'predaj', st: v, cena: e }, `Silo je predané, na účet prišlo ${suma(e)}.`); } else return false; return true;
   }
   vyber(st, naspat) { this.st = st; this.h.hlas(''); this.kresli(); const e = [...this.B.querySelectorAll('[data-a=silo]')].find((q) => q.dataset.v === (naspat || st)); if (e) { e.focus(); e.scrollIntoView({ block: 'nearest' }); } }
   mapka(e) { const g = e.target.closest('.sy-m [data-st]'); if (g) this.vyber(g.dataset.st); }
   async posli(b, ok) {
-    if (this.caka) return; this.caka = 1; this.B.classList.add('caka'); try { this.R = await this.h.posli(this.h.url, b); this.st = ''; this.istota = 0; this.h.prisla(this.R); this.kresli(); this.h.hlas(ok); this.h.hore(); this.h.zmena(); }
+    if (this.caka) return; const kup = b.akcia === 'kup'; if (!(await this.h.potvrd({ co: kup ? 'kúpiť' : 'predať', n: `Silo ${b.st}`, eur: kup ? -b.cena : b.cena }))) return; this.caka = 1; this.B.classList.add('caka'); try { this.R = await this.h.posli(this.h.url, b); this.st = ''; this.h.prisla(this.R); this.kresli(); this.h.hlas(ok); this.h.hore(); this.h.zmena(); }
     catch (e) { this.h.hlas(e.message, 1); this.h.hore(); try { this.R = await this.h.posli(this.h.url, { akcia: 'stav' }); this.kresli(); } catch { /* ostane starý stav */ } } finally { this.caka = 0; this.B.classList.remove('caka'); }
   }
   vstup() { return false; }

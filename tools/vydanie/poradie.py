@@ -2,7 +2,8 @@
 """Poradie súborov na nahratie: python3 tools/vydanie/poradie.py <čo je na webe> <nové> > poradie.txt
 Najprv includes/server.php (ak sa zmenil), nové súbory, potom my-trains.php s novými require a starým číslom (zapísaný ako my-trains.php@číslo, po ňom počkať asi 5 s),
 potom zmenené PHP, údaje, obrázky a zostavený kód, page.php a my-trains.php s novým číslom ako posledné.
-Každé poradie treba vyskúšať: PORADIE=poradie.txt python3 tools/skusky/wordpress.py <WordPress> <čo je na webe> <mu-plugin>"""
+Každé poradie treba vyskúšať: PORADIE=poradie.txt python3 tools/skusky/wordpress.py <WordPress> <čo je na webe> <mu-plugin>
+a python3 tools/skusky/odmena-poradie.py <WordPress> poradie.txt <čo je na webe> <mu-plugin> (misia sa musí dať dokončiť v každom medzistave)"""
 import re, subprocess, sys
 stare, nove = sys.argv[1:3]
 g = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, check=True).stdout
@@ -10,7 +11,7 @@ Z = [l.split('\t') for l in g('diff', '--no-renames', '--name-status', stare, no
 ver = re.search(r"MYTN_VERSION = '([^']+)'", g('show', stare + ':my-trains.php'))[1]
 N = sorted(f for s, f in Z if s == 'A'); M = sorted(f for s, f in Z if s == 'M'); D = [f for s, f in Z if s == 'D']
 if D: print('Zmazané súbory, na webe sa nemusia mazať: ' + ', '.join(D), file=sys.stderr)
-SKOR = ['includes/trasa.php', 'includes/peniaze.php', 'includes/misie.php', 'includes/zmena.php', 'includes/zlato.php', 'includes/banka.php']  # volajú ich nové súbory alebo zmenené PHP
+SKOR = ['includes/spolocne.php', 'includes/trasa.php', 'includes/peniaze.php', 'includes/karci.php', 'includes/misie.php', 'includes/zmena.php', 'includes/zlato.php', 'includes/banka.php', 'includes/vycvik.php']  # volajú ich nové súbory alebo zmenené PHP
 KOD = ['assets/trains.css', 'assets/editor.css', 'assets/modely.js', 'assets/misie.js', 'assets/editor.js', 'assets/trains.js']
 php = lambda f: f.startswith('includes/'); ind = lambda L: sorted(L, key=lambda f: (f.rsplit('/', 1)[0], f.endswith('index.json'), f))
 PRVE = [f for f in ['includes/server.php'] if f in M]  # zapamätá si údaje pre server premávky skôr, než sa zmenia; po ňom počkať asi 20 s

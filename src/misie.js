@@ -55,6 +55,11 @@ const DIESEL_PRE = { osobak: ['754', '757', '750', '749', '735', '736', '810', '
 /** vozidlá na úzkorozchodnú sieť 1,5 kV v Tatrách */
 const UZKE = ['425', '495'];
 export function rusenPre(druh, mam, el = true, rnd = Math.random, d = 1e9) { const mozno = (q) => mam.includes(q) && (!jeVozen(q) || (druh === 'osobak' && d < 7e4)), die = (DIESEL_PRE[druh] && DIESEL_PRE[druh].some((q) => mam.includes(q)) ? DIESEL_PRE[druh].filter((q) => druh !== 'naklad' || d < 7e4 || (q !== '721' && q !== '742' && q !== '771')) : DIESEL).filter((q) => !jeMuv(q)), K = Array.isArray(el) ? el : null; if (K && K.includes(4)) return druh === 'osobak' ? UZKE.filter((q) => mam.includes(q) && (q === '495' || !K.includes(5)))[0] || '' : ''; let v = (druh === 'servis' || (el && !(K && K.includes(0))) ? RUSNE_PRE[druh] : die).filter((q) => mozno(q) && (!K || DIESEL.includes(q) || moze(systemy({ id: q, spec: { electric: true } }), K))); if (!v.length) v = die.filter(mozno); return v.length ? v[rnd() * v.length | 0] : ''; }
+/** rušeň na trasu c: vlastný ostane, za požičaný elektrický dá hra na trať bez jeho troleja iný, väčšinou naftový; R = ponuka rušňov, tu(r) = smie stáť na začiatku */
+export function naTrat(rus, druh, c, R, nap, tu = () => true) {
+  const r = R.find((q) => q.id === rus); if (!nap || !nap.skut() || !c || !r || r.moj || druh === 'servis') return rus; const K = nap.trasa(c.p);
+  return nap.moze(rus, K) ? rus : rusenPre(druh, R.filter((q) => !q.moj && !jeVozen(q.id) && tu(q)).map((q) => q.id), K, () => 0, c.d) || rus;
+}
 export const jeDiesel = (id) => DIESEL.includes(id);
 /** stanice, do ktorých sa dá ísť: uzly SR a väčšie stanice v okolí; vždy kratší z oboch smerov */
 export function ciele(g, stanice, st, tovar) {
