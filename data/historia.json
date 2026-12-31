@@ -1263,6 +1263,57 @@
    ]
   ]
  },
+ "hmen2": {
+  "h": [
+   "Pojazdné meniarne boli skutočné. Železnica mala na koľajniciach náhradné meniarne s výkonom asi 5 megawattov, ktoré sa priviezli tam, kde stálu meniareň opravovali.",
+   "Meniareň v Kráľovej Lehote napája trolej nad hlavnou traťou jednosmerným prúdom 3 000 voltov. V roku 2017 v nej a v Ružomberku opravovali rozvádzače.",
+   "Dnešná jazda a jej úlohy sú v hre vymyslené, pojazdné meniarne aj meniareň v Kráľovej Lehote sú skutočné."
+  ],
+  "z": [
+   [
+    "ŽSR: pevné trakčné zariadenia",
+    "https://www.zsr.sk/o-nas/historia-zeleznic/1945-1992/zeleznicna-technika/pevne-trakcne-zariadenia/"
+   ],
+   [
+    "Zmluvný register: opravy meniarní Kráľova Lehota a Ružomberok (2017)",
+    "https://crz.gov.sk//data/att/3223090_dokument1.pdf"
+   ]
+  ]
+ },
+ "hmen3": {
+  "h": [
+   "Na elektrinu sa medzi Kráľovou Lehotou a Liptovským Mikulášom jazdí od 15. apríla 1955, úsek od Popradu po Kráľovu Lehotu pribudol 28. apríla toho istého roku.",
+   "Trolej je rozdelená na úseky a každý napája iná meniareň. Keď jeden úsek ostane bez prúdu, na ďalšom sa môže jazdiť.",
+   "Dnešná jazda a jej úlohy sú v hre vymyslené, trať a jej elektrifikácia sú skutočné."
+  ],
+  "z": [
+   [
+    "rail.sk: elektrifikácia tratí",
+    "https://www.rail.sk/skhist/elektr.htm"
+   ],
+   [
+    "ŽSR: pevné trakčné zariadenia",
+    "https://www.zsr.sk/o-nas/historia-zeleznic/1945-1992/zeleznicna-technika/pevne-trakcne-zariadenia/"
+   ]
+  ]
+ },
+ "hmen4": {
+  "h": [
+   "Vlak do kopca berie najviac prúdu, preto je pri stúpaniach meniareň najviac zaťažená. Keď je prúdu priveľa, ochrana ju vypne, aby sa neprepálila.",
+   "V Kráľovej Lehote je skutočná vlečka kameňolomu a meniareň napája káblom aj zariadenia na brehu Čierneho Váhu.",
+   "Dnešná jazda a jej úlohy sú v hre vymyslené, stúpanie do Štrby, kameňolom aj meniareň sú skutočné."
+  ],
+  "z": [
+   [
+    "CRZ: kábel z meniarne v Kráľovej Lehote",
+    "https://crz.gov.sk//data/att/3269732_dokument1.pdf"
+   ],
+   [
+    "ŽSR: zoznam vlečiek",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
  "hmon1": {
   "h": [
    "Prvú papiereň v Ružomberku založili v roku 1880 pri rieke Revúca. V roku 1906 k nej pri Váhu pribudla veľká celulózka a papiereň.",
@@ -1327,5 +1378,8 @@
     "https://www.teraz.sk/ekonomika/profil-scp-ruzomberok/43158-clanok.html"
    ]
   ]
- }
+ },
+ "hsvi1": {"h": ["Vlečku do továrne vo Svite slávnostne otvorili 11. novembra 1941.", "V 60. a 70. rokoch tu na tri zmeny naložili a vyložili asi tisíc vagónov mesačne. Vozila sa celulóza, uhlie aj plastový granulát, z ktorého sa robia fólie.", "Že granulát ide práve z Podunajských Biskupíc, a úlohy cestou sú v hre vymyslené. Továreň, silá aj vlečka sú skutočné."], "z": [["Chemosvit: História dopravy v Chemosvite", "https://www.chemosvitgroup.com/strojarska-vyroba-zohrava-dolezitu-ulohu-od-pociatkov-firmy-4/"]]},
+ "hsvi2": {"h": ["Vlečka vo Svite križuje hlavnú cestu I/18. Priecestie stráži osem svetelných výstražníkov, hoci noviny v roku 2024 písali, že po nej vlaky nechodia.", "Od začiatku 50. do konca 80. rokov bola železnica pre továreň najdôležitejšia doprava. Od nej často záviselo, či sa splní mesačný plán.", "Nočný vlak a zhasnuté svetlo sú v hre vymyslené, priecestie aj vlečka sú skutočné."], "z": [["Štandard: Vlečku, ktorou nechodia vlaky, chráni osem výstražníkov", "https://standard.sk/688568/vlecku-ktorou-nechodia-vlaky-chrani-osem-svetelnych-vystraznikov"], ["Chemosvit: História dopravy v Chemosvite", "https://www.chemosvitgroup.com/strojarska-vyroba-zohrava-dolezitu-ulohu-od-pociatkov-firmy-4/"]]},
+ "hsvi3": {"h": ["Továreň vo Svite po železnici suroviny nielen dostávala, ale vlakom posielala do sveta aj svoje výrobky.", "Dnes Chemosvit vyrába hlavne fólie na balenie a pre elektrotechnický priemysel.", "Že fólie vezie vlak práve do Čadce, a uvoľnené kliny pri kotúčoch sú v hre vymyslené."], "z": [["Chemosvit: História dopravy v Chemosvite", "https://www.chemosvitgroup.com/strojarska-vyroba-zohrava-dolezitu-ulohu-od-pociatkov-firmy-4/"], ["Chemosvit Group: O nás", "https://www.chemosvitgroup.com/en/about-us/"]]}
 }

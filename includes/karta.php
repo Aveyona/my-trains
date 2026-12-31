@@ -76,15 +76,16 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT rusen, typ, COUNT(*) n FROM {$wpdb->prefix}mytn_garaz WHERE user_id = %d GROUP BY rusen, typ ORDER BY rusen DESC, n DESC, typ", $uid ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$o['vozidla'][] = array( 'rusen' => (int) $r->rusen, 'nazov' => (string) ( $c[ $r->rusen ? 'r' : 'v' ][ $r->typ ]['n'] ?? $r->typ ), 'n' => (int) $r->n );
 	}
-	$d = function_exists( 'mytn_poz_moje' ) ? mytn_poz_moje( $uid ) : null;
-	if ( $d ) {
+	$P = function_exists( 'mytn_poz_vsetky_moje' ) ? mytn_poz_vsetky_moje( $uid ) : array();
+	foreach ( $P as $d ) {
 		$D = mytn_poz_druhy();
 		$n = array();
 		foreach ( array_count_values( array_column( mytn_poz_objekty( $d ), 't' ) ) as $t => $x ) {
 			$n[] = array( (string) ( $D[ $t ]['n'] ?? $t ), $x );
 		}
-		$o['depo'] = array( 'nazov' => (string) $d->nazov, 'kde' => (string) ( mytn_poz_miesta()[ $d->poz ]['n'] ?? $d->poz ), 'o' => $n );
+		$o['pozemky'][] = array( 'nazov' => (string) $d->nazov, 'kde' => (string) ( mytn_poz_miesta()[ $d->poz ]['n'] ?? $d->poz ), 'o' => $n );
 	}
+	$o['depo'] = $o['pozemky'][0] ?? null; // staršie okno hry ukáže prvý pozemok
 	foreach ( function_exists( 'mytn_pod_vlastnici' ) ? mytn_pod_vlastnici( $uid ) : array() as $st => $q ) {
 		$o['podiely'][] = array( (string) $st, (int) $q[ $uid ][0] );
 	}

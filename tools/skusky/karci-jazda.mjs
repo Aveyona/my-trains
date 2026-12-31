@@ -3,7 +3,7 @@
 // node tools/skusky/karci-jazda.mjs hkarci1 [variácia 0–2] [priečinok na obrázok]   (treba zostavenú hru a playwright, asi 2 až 4 minúty)
 // KURIC=dobry|lenivy druhý hráč je vo vlaku a pumpuje naftu (dobrý pumpuje pod 60 %, lenivý vôbec, vtedy po chvíli prečerpá naftu Fero); v.agregat = najmenej nafty v nádržke, koľkokrát pumpoval hráč a Fero
 // PLAZI=1 vlak v staniciach stojí len takmer (0,004 m/s), zastavenia sa napriek tomu musia započítať; v.rozpis = stav zastávok na konci
-// OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie)
+// OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie), CIEL=stanica (kratšia jazda, overí začiatok dlhej misie)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -30,7 +30,7 @@ const v = await g.evaluate(async ([id, va, voz, st0, LAD, OB, TYP, KURIC, PLAZI]
   await O.vyStart(document.createElement('button'), { ...q, zac: O.vy.st, pridel: 1 }); for (let i = 0; i < 200 && !(O.cp && S.run && S.online); i++) await cak(100); if (!O.cp) return { ...v, chyba: 'jazda sa nezačala' }; if (OB && O.cp.misia) O.cp.misia.ob = OB; if (S.start) M.start.zrus(); M.start.preskoc(); v.model = O.h.rusen(); v.vozne = O.h.vlak.voz.length; v.vlak = [O.cp.cislo, O.cp.mim || '', O.cp.ludia ? 'vezie ľudí' : 'bez cestujúcich', O.poza().vlak]; v.panelLudia = /ľudí/.test(O.panel.innerText); v.rozchod = [M.spec().rozchod, M.net.edges[S.front.e].rz];
   if (PLAZI) { /* vlak vo svahu stojí len takmer, rýchlosť nikdy nie je presne nula */ const f = O.poriadokBezi; O.poriadokBezi = function () { const z = S.v === 0 && S.run && O.cp && O.cp.body[O.cp.i] && S.stopped === O.cp.body[O.cp.i].st; if (z) S.v = 0.004; f.call(this); if (z && S.v === 0.004) S.v = 0; }; }
   M.skBrzdy.h.zap = () => false; let t = performance.now(), d = Date.now(), y0 = '', zas = 0, u0 = null, huk = 0; const d0 = d; performance.now = () => t; Date.now = () => d; const sek = () => Math.round((d - d0) / 1000);
-  for (let i = 0; i < 90000 && O.cp && !(O.cp.misia && O.cp.misia.koniec); i++) {
+  for (let i = 0; i < 200000 && O.cp && !(O.cp.misia && O.cp.misia.koniec); i++) {
     if (KURIC && !M.spol.d) { M.spol.volaj = async (b) => { const e = M.spol.d; if (b.akcia === 'karstoj') { e.karc = Math.max(e.karc, b.i + 1); setTimeout(() => { e.kar |= 1 << b.i; }, 5); } return {}; }; M.spol.d = { s: 8, meno: 'Peter', vediem: 1, rola: 'domino', vovlaku: 1, kar: 0, karc: 0, kark: [], karn: 3, kur: 0, odchody: 0, posl: -1, voz: 0 }; v.agregat = { nadrz: 1, hrac: 0, fero: 0 }; }
     if (KURIC) { const P = M.AGR, K = v.agregat; if (i > 100) { K.nadrz = Math.min(K.nadrz, P.nadrz); } if (P.fero && !K.f) K.fero++; K.f = P.fero; if (i === 200) K.vPolohe = O.poza().kot; if (KURIC === 'dobry' && i % 70 === 0 && P.nadrz < 0.6) { M.spol.d.kur++; K.hrac++; } }
     t += 100; d += 100; M.step(0.1); if (i % 50 === 0) { M.net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await cak(3); } if (i % 50 === 0 || (O.cp.hotovo && i % 5 === 0)) { await cak(1); if (hod() - h0 > (+LAD || 700) * 1000) { v.cas = 'skúška sa nestihla dokončiť'; break; } }
