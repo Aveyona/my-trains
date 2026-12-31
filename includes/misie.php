@@ -540,7 +540,7 @@ function mytn_misia_akcia( $uid, $in ) {
 				return $vl;
 			}
 			$km  = mytn_trasa_cez( $z, $vl['cez'] ?? array(), $c, $km );
-			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_zlatovce_prijat' ) ? mytn_zlatovce_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
+			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_zlatovce_prijat' ) ? mytn_zlatovce_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_vaz_prijat' ) ? mytn_vaz_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
 			if ( $sam ) {
 				return new WP_Error( 'dvaja', $sam, array( 'status' => 409 ) );
 			}
@@ -579,7 +579,8 @@ function mytn_misia_akcia( $uid, $in ) {
 		$strop = fn( $x ) => $now + (int) ( $km / mytn_priemer( $p[2], $x ) * 3600000 * 1.6 ) + 1200000 + $pr * 180000 + ( 'elektraren' === ( $vl['rus'] ?? '' ) ? 1800000 : 0 );
 		$termin = function ( $x ) use ( $strop, $in, $vl, $now, $km ) { // najneskorší uznaný príchod s rušňom, ktorý ide najviac $x km/h
 			$t = min( $strop( $x ), max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
-			return $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t; // misie na čas
+			$t = $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t; // misie na čas
+			return $vl && function_exists( 'mytn_vaz_plan' ) ? mytn_vaz_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t;
 		};
 		$plan = $termin( $vmax );
 		$bez  = $vmax ? $termin( 0 ) : $plan;
@@ -710,6 +711,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	$k    *= $ulohy && count( $ulohy ) === $splne ? MYTN_KROKY_BONUS : 1;
 	$usiel = function_exists( 'mytn_lev_usiel' ) && mytn_lev_usiel( (string) ( $dat['vl'] ?? '' ), $mes, $in ); // vlaková misia letiska: lietadlo už odletelo
 	$k     = $usiel ? min( $k, 1 ) / 3 : $k;
+	$pozde = $mes > 0 && function_exists( 'mytn_vaz_cas' ) && mytn_vaz_cas( (string) ( $dat['vl'] ?? '' ) ) > 0; // misia s väzňami po termíne: bez odmeny, nezapíše sa a dá sa ísť hneď znova
+	$k     = $pozde ? 0 : $k;
+	$bonus = $pozde ? 0 : $bonus;
 	$pred  = mytn_profil( $uid );
 	$jazda = (int) round( $m->peniaze * $k * ( 1 + $pred['priplatok'] / 100 ) );
 	$zakl  = (int) round( $jazda / max( 0.1, (float) ( $dat['na'] ?? 1 ) ) ) + $bonus; // bez násobku obtiažnosti a nočného príplatku: podiel výpravcu a príplatok za zmenu
@@ -719,7 +723,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	$eur   = $jazda + $nocne + $bonus + $nosn;
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
 	$vl    = (string) ( $dat['vl'] ?? '' );
-	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : 0 ); // misia pre dvoch bez práce pomocníka
+	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : ( $pozde ? 4 : 0 ) ); // misia pre dvoch bez práce pomocníka
 	$uz    = ! empty( $dat['op'] ) && ! $nz ? array( 0, 0 ) : mytn_dvaja_dnes( $uid, $vl, $now ); // op = opakovanie na pozvánku, platí sa celé (majiteľ 30. 12.)
 	$cele  = array( $eur, $xp ); // pomocník má odmenu z celej sumy, aj keď vodič časť dostal už pri prvej jazde
 	$eur   = max( 0, $eur - $uz[0] );

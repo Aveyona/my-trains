@@ -36,6 +36,14 @@ await skus('setrit', 'ťah do 6. stupňa', () => __jazda('setrit', 20, () => { M
 await skus('turteplo', 'najviac 45 km/h', () => __jazda('turteplo', 12.5), 'ok');
 await skus('turteplo', 'príde rýchlo a spomalí', () => __jazda('turteplo', (s) => ((s.cas || 0) < 30 ? 27 : 12.5)), 'ok');
 await skus('turteplo', '80 km/h', () => __jazda('turteplo', 22), 'zle');
+const LEO = (dobre) => (s, u, U) => { if (!s.otazka) return; const o = s.otazka, R = MYTN.radioM, x = o.text, z = s.k === 'leohes' ? R.leoB && R.leoB[0] : s.q ? s.q[1] : null; const v = z ? o.tl.indexOf(z) : 0; U.volba(dobre ? v : 1 - v); };
+const PAPIER = (s, u, U) => { if (!s.otazka) return; if (s.st < 3 && s.tep < 72) U.volba(0); else if (s.st > 1 && s.tep > 78) U.volba(1); };
+await g.evaluate(`window.__leo = { dobre: (${LEO})(true), zle: (${LEO})(false), papier: ${PAPIER}, spev: (s, u, U) => { if (s.otazka) U.volba(s.ruch[s.i] ? 1 : 0); }, km: (s, u, U) => { if (s.otazka) U.volba(s.povedal ? 1 : s.otazka.tl.findIndex((t) => /1[34]$/.test(t))); }, prezr: (s, u, U) => { if (s.otazka) U.volba(s.povedal ? 0 : s.otazka.tl.findIndex((t) => /1[34]$/.test(t))); } }`);
+await skus('leoatr', 'drží papier v rozsahu', () => __jazda('leoatr', 20, __leo.papier), 'ok'); await skus('leoatr', 'kúri naplno', () => __jazda('leoatr', 20, (s, u, U) => { if (s.otazka && s.st < 3) U.volba(0); }), 'zle'); await skus('leoatr', 'nič nerobí', () => __jazda('leoatr', 20), 'zle');
+await skus('leohes', 'správne heslo', () => __jazda('leohes', 20, __leo.dobre), 'ok'); await skus('leohes', 'zlé heslo', () => __jazda('leohes', 20, __leo.zle), 'zle');
+for (const k of ['leokm1', 'leokm2']) { await skus(k, 'správne počty', new Function(`return __jazda('${k}', 20, __leo.dobre)`), 'ok'); await skus(k, 'zlé počty', new Function(`return __jazda('${k}', 20, __leo.zle)`), 'zle'); }
+await skus('vazspev', 'prehlušené si dá zopakovať', () => __jazda('vazspev', 20, __leo.spev), 'ok'); await skus('vazspev', 'potvrdí prehlušené', () => __jazda('vazspev', 20, (s, u, U) => { if (s.otazka) U.volba(0); }), 'zle');
+for (const k of ['vazkm', 'vazkm2']) { await skus(k, 'správny kilometer, cudziemu nepovie', new Function(`return __jazda('${k}', 20, __leo.km)`), 'ok'); await skus(k, 'povie ho cudziemu', new Function(`return __jazda('${k}', 20, __leo.prezr)`), 'zle'); }
 await skus('setrit', 'plný ťah', () => __jazda('setrit', 20, () => { MYTN.S.tract = 1; }), 'zle');
 await skus('nosnik', '38 km/h', () => __jazda('nosnik', 10.5), 'ok');
 await skus('nosnik', 'príliš rýchlo', () => __jazda('nosnik', 25), 'zle');

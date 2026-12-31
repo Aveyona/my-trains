@@ -77,19 +77,24 @@ export const AREALY = {
   [-93]: { name: 'Závod na pneumatiky Púchov', e: 7623, s: 300, lon: 183189126, lat: 491026675, m: 1480, r: 190 /* čelo vlaku stojí pri značke, rušeň tlačí zozadu */, kam: 'medzi haly závodu v Púchove', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri vykládke medzi halami', co: 'Závod na pneumatiky', v: 'medzi halami závodu', trolej: 0 },
   [-94]: { name: 'Závod na pneumatiky Púchov, sklad', e: 7628, s: 40, lon: 183218262, lat: 491016513, m: 1350, kam: 'k skladu pneumatík', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri sklade pneumatík', co: 'Sklad pneumatík', v: 'pri sklade pneumatík', trolej: 0, zd: 1, zac: { e: 8222, s: 20, d: -1 } },
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
+  // Leopoldov: liehovar je slepá koľaj na západe stanice (-184), smer sa mení na výťažnej koľaji za severným zhlavím (-185). Vlečka väznice odbočuje z trate na Nitru východne od stanice (-187), od Nitry sa na ňu ide až po zmene smeru v stanici (-188)
+  [-184]: { name: 'Liehovar Leopoldov', e: 4399, s: 20, lon: 177515584, lat: 484419166, m: 1550, kam: 'do liehovaru v Leopoldove', vNazve: /$^/, z: 'z vlečky liehovaru', pri: 'pri stáčaní v liehovare', co: 'Liehovar Leopoldov', v: 'na vlečke liehovaru', trolej: 0, zac: { e: 4399, s: 20, d: -1 } },
+  [-185]: { name: 'Leopoldov, severné zhlavie', e: 4422, s: 300, lon: 177603428, lat: 484523753, m: 1200, obrat: 1, kam: 'na severnú stranu stanice Leopoldov', vNazve: /$^/, z: 'zo severnej strany stanice', pri: 'na severnej strane stanice', co: 'Severná strana stanice Leopoldov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
+  [-187]: { name: 'Väznica Leopoldov', e: 5154, s: 150, lon: 177790422, lat: 484446866, m: 2500, kam: 'k väznici v Leopoldove', vNazve: /$^/, z: 'z vlečky väznice', pri: 'pri bráne na vlečke', co: 'Väznica Leopoldov', v: 'na vlečke pri väznici', trolej: 0, zac: { e: 5154, s: 20, d: -1 } },
+  [-188]: { name: 'Leopoldov, koľaj na zmenu smeru', e: 4464, s: 70, lon: 177594713, lat: 484461592, m: 0, obrat: 1, kam: '', vNazve: /$^/, z: 'zo stanice Leopoldov', pri: 'na koľaji v stanici Leopoldov', co: 'Stanica Leopoldov', v: 'v stanici Leopoldov', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94, hvaz2: -187, hvaz3: -187 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
-const Z_OBRAT = new Set(['hkub2']);
+const Z_OBRAT = new Set(['hkub2', 'hvaz2', 'hvaz3']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
+const UZ_PLNE = new Set(['hlie1', 'hleo1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
-const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
+const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36], hleo1: [-184, -185] };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
-const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93 };
+const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95, hvaz4: -188 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93, hvaz1: -187, hvaz4: -187 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 export const jeOkruh = (id) => !!OKRUHY[id];

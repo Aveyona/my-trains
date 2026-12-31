@@ -139,6 +139,7 @@ require_once MYTN_DIR . 'includes/puchov.php'; // misie pre závod na pneumatiky
 require_once MYTN_DIR . 'includes/vykres.php';
 require_once MYTN_DIR . 'includes/turany.php'; // podnik a misie v areáli Drevina Turany
 require_once MYTN_DIR . 'includes/sucany.php'; // misie z betonárskeho závodu Prefa Sučany
+require_once MYTN_DIR . 'includes/leopoldov.php'; // misie z areálov v Leopoldove a misie s väzňami pre dvoch
 require_once MYTN_DIR . 'includes/kocka-misia.php'; // Prefa Sučany, Kocka číslo sedem
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
