@@ -24,6 +24,8 @@ export function kmene(n, rnd = Math.random) {
   let i = 0; for (const k of mies(L.map((_, j) => j).filter((j) => j !== z), rnd).slice(0, 3)) L[k].m = L[k].l + (i++ ? 0.02 : 0.31); // nevinné odchýlky: raz väčšia, dvakrát len meracie pásmo
   return L;
 }
+/** voľné miesto na rampe medzi stohmi, kam žeriav uloží šesťmetrovú sochu (od, do pozdĺž koľaje) */
+const VOLNE = [-3.4, 24.4];
 /** štyri zväzky pre jeden vozeň, ktoré sa dajú uložiť po dva na každú stranu: l = dĺžka v m, t = hmotnosť v tonách */
 export function zvazky(rnd = Math.random) {
   for (;;) { const a = cele(rnd, 8, 15) / 2, b = OBRYS.dl - a - cele(rnd, 0, 1) / 2, c = cele(rnd, 8, 15) / 2, d = OBRYS.dl - c - cele(rnd, 0, 1) / 2, v = (l) => Math.max(3, Math.round(l * (0.9 + rnd() * 0.7))), B = [a, b, c, d].map((l) => ({ l, t: v(l) })); if (Math.abs(a - c) < 1 && Math.abs(a - d) < 1) continue; if (Math.abs(B[0].t + B[1].t - B[2].t - B[3].t) <= OBRYS.t) return mies(B, rnd); }
@@ -117,7 +119,7 @@ export class Piestany {
   soch(w, q, dt) {
     if (!this.G) return; if (!this.Sg) { const b = new Builder(); socha(b, 0); this.Sg = this.mesh(b); this.G.add(this.Sg); this.Tr = []; for (let i = 0; i < TRAMY.length; i++) { const t = new Builder(); for (const z of [-2.4, 2.4]) t.box(0, 0, z, 1.5, 0.17, 0.26, 0xa98a5c); const m = this.mesh(t); m.visible = false; this.G.add(m); this.Tr.push(m); } }
     const P = this.G.worldToLocal(w.G.localToWorld(new THREE.Vector3(0, 1.42, 0))), y0 = P.y, kr = (q.f === 'caka' ? q.j + Math.min(1, q.cak / 1.5) : q.j) * 0.19, nk = q.f === 'caka' ? 0.085 * Math.min(1, q.cak / 2) : 0; q.nak += (nk - q.nak) * Math.min(1, dt * 3);
-    const t = q.f === 'let' ? q.t : q.f === 'ticho' ? 99 : 0, a = hl(t / 5), o = hl((t - 5) / 6), d = hl((t - 11) / 4), u = P.x + (24.6 - P.x) * o, v = P.z, y = d >= 1 ? PIES_RAMPA.y : (y0 + kr) + a * 3.2 + (PIES_RAMPA.y - y0 - kr - 3.2) * d; this.Sg.position.set(u, y, v); this.Sg.rotation.set(0, o * 0.5, q.nak);
+    const t = q.f === 'let' ? q.t : q.f === 'ticho' ? 99 : 0, a = hl(t / 5), o = hl((t - 5) / 6), d = hl((t - 11) / 4), u = P.x + (24.6 - P.x) * o, v = P.z + (Math.max(VOLNE[0], Math.min(VOLNE[1], P.z)) - P.z) * o, y = d >= 1 ? PIES_RAMPA.y : (y0 + kr) + a * 4.4 + (PIES_RAMPA.y - y0 - kr - 4.4) * d; this.Sg.position.set(u, y, v); this.Sg.rotation.set(0, o * 0.5, q.nak);
     this.Tr.forEach((m, i) => { m.visible = i < q.j; m.position.set(P.x, y0 + 0.08 + i * 0.19, P.z); }); this.hak = [u, y + 1.1, v];
   }
 
@@ -184,7 +186,7 @@ export class Piestany {
   }
   /** autožeriav na rampe: stojí tu už pred príchodom sochy, výložník drží hák nad ňou */
   zeriav() {
-    const g = (this.Z = new THREE.Group()); if (this.zv === undefined) this.zv = -4; const b = new Builder(), F = 0xe8b21e, SK = 0x22303a; b.box(0, 0.95, 0, 2.5, 0.45, 10.4, DK).box(0, 1.35, -0.6, 2.5, 0.35, 8, F).box(0, 1.9, 4.6, 2.5, 1.9, 1.7, F).box(0, 2.3, 5.47, 2.2, 0.8, 0.04, SK).box(-1.26, 2.3, 4.7, 0.04, 0.7, 1, SK).box(1.26, 2.3, 4.7, 0.04, 0.7, 1, SK); for (const z of [-3.9, -2.4, 2.2, 3.7]) for (const e of [-1, 1]) b.rod([e * 0.85, 0.55, z], [e * 1.25, 0.55, z], 0.55, 0x17191a, 20); for (const z of [-4.9, 1]) for (const e of [-1, 1]) b.box(e * 1.7, 0.7, z, 1.6, 0.22, 0.26, F).rod([e * 2.4, 0.06, z], [e * 2.4, 0.9, z], 0.1, OC, 10).box(e * 2.4, 0.04, z, 0.6, 0.08, 0.6, DK); g.add(this.mesh(b));
+    const g = (this.Z = new THREE.Group()); if (this.zv === undefined) this.zv = -4; const b = new Builder(), F = 0xe8b21e, SK = 0x22303a; b.box(0, 0.95, 0, 2.5, 0.45, 10.4, DK).box(0, 1.35, -0.6, 2.5, 0.35, 8, F).box(0, 1.9, 4.6, 2.5, 1.9, 1.7, F).box(0, 2.3, 5.47, 2.2, 0.8, 0.04, SK).box(-1.26, 2.3, 4.7, 0.04, 0.7, 1, SK).box(1.26, 2.3, 4.7, 0.04, 0.7, 1, SK); for (const z of [-3.9, -2.4, 2.2, 3.7]) for (const e of [-1, 1]) b.rod([e * 0.85, 0.55, z], [e * 1.25, 0.55, z], 0.55, 0x17191a, 20); for (const z of [-4.9, 1]) for (const e of [-1, 1]) { const x = e < 0 ? -1.7 : 2.4; b.box(x * 0.71, 0.7, z, Math.abs(x) * 0.67, 0.22, 0.26, F).rod([x, 0.06, z], [x, 0.9, z], 0.1, OC, 10).box(x, 0.04, z, 0.6, 0.08, 0.6, DK); /* pri stohoch sú opery vysunuté menej */ }; g.add(this.mesh(b));
     const t = (this.Zt = new THREE.Group()); t.position.set(0, 1.55, -1.8); g.add(t); { const c = new Builder(); c.rod([0, 0, 0], [0, 0.25, 0], 0.9, DK, 20).box(0, 0.95, -1.4, 2.4, 1.3, 1.9, F).box(-0.85, 1.05, 0.6, 0.75, 1.6, 1.5, SK).box(-0.85, 1.9, 0.6, 0.85, 0.1, 1.6, F); t.add(this.mesh(c)); } { const c = new Builder(); c.box(0, 0, 0.5, 0.5, 0.62, 1, F); this.Zb = this.mesh(c); t.add(this.Zb); const l = new Builder(); l.box(0, -0.5, 0, 0.05, 1, 0.05, DK); this.Zl = this.mesh(l); this.G.add(this.Zl); this.Zl2 = null; } g.position.set(29.6, PIES_RAMPA.y, this.zv); this.G.add(g);
   }
   zeriavKrok() {
