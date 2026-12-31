@@ -23,6 +23,7 @@ import { pridajLadce } from './ladce.js';
 import { pridajStrojarne } from './strojarne.js';
 import { pridajPrekladisko } from './prekladisko.js';
 import { pridajAutomobilku } from './automobilka.js';
+import { pridajKosice } from './kosice-hry.js';
 import { pridajLieh } from './liehovar.js';
 import { pridajPuchov } from './puchov.js';
 import { pridajTurany } from './turany.js';
@@ -225,4 +226,4 @@ export class RadioMisie {
 pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajCukrovar(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype); pridajTsk(RadioMisie.prototype); pridajTrafo(RadioMisie.prototype);
 pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype); pridajSucany(RadioMisie.prototype); pridajOpravovne(RadioMisie.prototype); pridajTeplaren(RadioMisie.prototype);
 pridajRacu(RadioMisie.prototype);
-pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajNoveMesto(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajVkostolany(RadioMisie.prototype); pridajZapad(RadioMisie.prototype); pridajHnojiva(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajAutomobilku(RadioMisie.prototype); pridajLieh(RadioMisie.prototype); pridajTrnavu(RadioMisie.prototype);
+pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajNoveMesto(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajVkostolany(RadioMisie.prototype); pridajZapad(RadioMisie.prototype); pridajHnojiva(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajAutomobilku(RadioMisie.prototype); pridajKosice(RadioMisie.prototype); pridajLieh(RadioMisie.prototype); pridajTrnavu(RadioMisie.prototype);

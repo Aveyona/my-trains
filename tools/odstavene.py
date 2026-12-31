@@ -110,6 +110,8 @@ PEVNE = {
     10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
     19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
+    # Košice: sklad pri Hornáde, južné zhlavie, točňa, misia Stratené číslo
+    19550, 19557, 19678, 19679, 19737, 19739, 19769, 19770, 19786, 19797, 19799, 19865,
     # vlečka píly v Liptovskom Hrádku
     15605, 15608, 15609, 15612, 15607, 15606,
     # Mondi v Ružomberku; hrany ďalších vlečiek vypíše tools/skusky/arealy-volne.mjs
