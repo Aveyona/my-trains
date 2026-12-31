@@ -1,5 +1,5 @@
 // Misia Posledná para v depe Prievidza v prehliadači: páka, rušeň, zakúrenie, točňa, útek, chytenie a návrat do menu. Server je napodobený.
-// node tools/skusky/para-hra.mjs [mobil]   (OBM = číslo obmeny, CAST=scena len obrázky scény, treba zostavenú hru, snímky idú do VYSTUP; BEZ_SNIMOK=1 je rýchlejšie)
+// node tools/skusky/para-hra.mjs [mobil]   (OBM = číslo obmeny, CAST=scena len obrázky scény, CAST=vlak len osobný vlak v stanici, treba zostavenú hru, snímky idú do VYSTUP; BEZ_SNIMOK=1 je rýchlejšie)
 import http from 'node:http';
 import { mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -35,6 +35,7 @@ async function naTocnu() { const r = await g.evaluate(() => { const S = MYTN.S, 
 async function utek() {
   const VOL = +(process.env.VOLNY ?? 1); await g.evaluate((v) => { MYTN.paraM.chceme = v; }, VOL);
   const k = await g.evaluate(() => { const T = MYTN.paraM.h.tocne, N = T.T.K.map((q) => [q.k >> 1, T.meno(q)]); T.naKolaj(T.T.K.find((q) => q.k >> 1 === 9546).k); return N; }); console.log('     koľaje', JSON.stringify(k)); await krok(800, 0.1); ok('točňa je otočená', await g.evaluate(() => !MYTN.paraM.h.tocne.ide), await g.evaluate(() => MYTN.S.v));
+  ok('počas misie nejazdia vlaky z poriadku', await g.evaluate(() => MYTN.ai.volno && !MYTN.ai.V.size), await g.evaluate(() => [MYTN.ai.volno, [...MYTN.ai.V.keys()], MYTN.graf.dnes(Date.now()).length]));
   let r = await jazda(1, 6, '!!U'); ok('polícia zistila útek', await g.evaluate(() => MYTN.paraM.krk === 5), r); console.log('    ', await panel(), '|', await g.evaluate(() => document.querySelector('.mt-toast').textContent.slice(0, 300)));
   r = await jazda(1, 7, 'Math.hypot(M.miestne(M.h.loko.x,M.h.loko.z)[0]-363.7,M.miestne(M.h.loko.x,M.h.loko.z)[1]+509.4)<100'); ok('pred prvou výhybkou', !r.konc && r.st, r); await snim('6-vyhybka'); let q = await paka(0); ok('výhybka na trať', q[1][0] === 1 && !q[1][1], q);
   if (process.env.STOP === "1") { console.log('sila', await g.evaluate(() => { const S = MYTN.S; S.vzd = 8.5; S.brake = 0; S.power = 0.8; S.rev = 1; for (let i = 0; i < 60; i++) MYTN.step(0.05); return JSON.stringify([S.tract, S.F, S.hv, S.bezN, MYTN.SPEC && MYTN.SPEC.force, MYTN.prist && [MYTN.prist.podiel, MYTN.prist.kolaj, MYTN.prist.smyk, MYTN.prist.tm], MYTN.PARA, S.vzd, MYTN.model && MYTN.model.id, MYTN.vlak.loko && [MYTN.vlak.loko.force, MYTN.vlak.mass]]); })); console.log(chyby.slice(0, 2)); await b.close(); srv.close(); process.exit(0); } if (process.env.ZLE === 'vozik') { await krok(4500, 0.1); ok('vozík dobehol stojaci rušeň', await g.evaluate(() => MYTN.paraM.konc === 1), await g.evaluate(() => document.querySelector('.mt-on').innerText.slice(0, 200))); return; }
@@ -60,6 +61,22 @@ if (!process.env.CAST) {
   await utek();
 }
 if (process.env.CAST === 'utek') { await g.evaluate(() => { const M = MYTN.paraM, T = [...MYTN.net.toc.values()].find((q) => q.stanica === 'Prievidza') || [...MYTN.net.toc.values()].sort((a, b) => Math.hypot(a.x - MYTN.loko.x, a.z - MYTN.loko.z) - Math.hypot(b.x - MYTN.loko.x, b.z - MYTN.loko.z))[0]; MYTN.act.von && 0; M.paka = 1; M.krk = 4; const G = M.h.telo(), q = G.localToWorld(G.position.clone().set(-3, 0, 2)); MYTN.peso.x = q.x; MYTN.peso.z = q.z; }); await krok(6); await g.evaluate(() => MYTN.peso.spat('')); await krok(6); await g.evaluate(() => { MYTN.PARA.tlak = 9; MYTN.PARA.voda = 0.7; MYTN.PARA.ohen = 0.7; MYTN.PARA.rucne = 0; }); await naTocnu(); await utek(); }
+// osobný vlak misie: príchod, brzdenie pred človekom, odchod, čakanie počas úteku, uloženie
+if (process.env.CAST === 'vlak') {
+  await g.evaluate(() => { const M = MYTN.paraM; M.S.krok = () => ''; window.HL = []; M.h.rozhlas = (K) => HL.push(K.join(' ')); });
+  const q = () => g.evaluate(() => { const M = MYTN.paraM, V = M.vl, O = V && V.O; return O ? { t: +V.t[0].toFixed(1), st: O.q.st, u: Math.round(O.q.u), v: +(O.q.v * V.r[0]).toFixed(2), r: +V.r[0].toFixed(2), hrany: O.d.L.map((a) => a.e), t1: O.plan.t1, t2: O.plan.t2, t3: O.plan.t3, per: O.plan.per, prvy: O.plan.O.prvy } : null; });
+  const po = (t, naj = 6000) => g.evaluate(([t, naj]) => { const V = MYTN.paraM.vl; let i = 0; for (; i < naj && V.t[0] < t; i++) MYTN.step(0.1); return i; }, [t, naj]);
+  let r = await q(); ok('vlak je postavený', !!r, r); ok('cez stanicu nejde koľajou úteku', !r.hrany.some((e) => [9541, 9542, 9558, 9571, 9572, 9573, 9574, 9575, 9576, 9584, 9586, 9589].includes(e)), r.hrany); const P = r;
+  ok('od koľaje úteku je pri státí dosť ďaleko', await g.evaluate(() => { const M = MYTN.paraM, N = M.h.net, O = M.vl.O, E = N.edges[9575]; let m = 1e9; for (let u = O.plan.uS - O.len; u <= O.plan.uS; u += 4) { const p = O.d.poloha(u), a = N.at(p.e, p.s, {}); for (let s = 0; s < E.len; s += 1) { const b = N.at(9575, s, {}); m = Math.min(m, Math.hypot(a.x - b.x, a.z - b.z)); } } window.ODST = m; return m > 4; }), await g.evaluate(() => ODST));
+  await po(P.prvy + P.t1 - 30); const miesto = await g.evaluate(() => { const M = MYTN.paraM, O = M.vl.O, p = O.d.poloha(O.plan.uS - 45), a = M.h.net.at(p.e, p.s, {}); MYTN.peso.x = a.x; MYTN.peso.z = a.z; return M.miestne(a.x, a.z).map(Math.round); });
+  await krok(500, 0.1); r = await q(); const cl = await g.evaluate(() => { const O = MYTN.paraM.vl.O; return Math.round(O.plan.uS - 45 - O.q.u); }); ok('pred človekom na koľaji zastane', r.st === 1 && Math.abs(r.v) < 0.05 && cl > 1 && cl < 40, [miesto, cl, r]); ok('rozhlas vlak ohlási vopred', (await g.evaluate(() => HL)).some((x) => /Handlová/.test(x)), await g.evaluate(() => HL));
+  ok('hráč nie je zrazený a misia beží', await g.evaluate(() => MYTN.paraM.on === 1 && MYTN.peso.on));
+  await daj(33, 52); await po(P.prvy + P.t1 + 5); r = await q(); ok('keď odstúpi, vlak príde a stojí', r.st === 2, r);
+  const ul = await g.evaluate(() => { const M = MYTN.paraM, d = M.ulozStav(); return d && d.d.vl; }); ok('hodiny vlaku sa ukladajú', Math.abs(ul - r.t) < 0.2, ul);
+  await g.evaluate(() => { MYTN.paraM.vl.krok(0.1, [], true); for (let i = 0; i < 1500; i++) MYTN.paraM.vl.krok(0.1, [], true); }); r = await q(); ok('počas úteku čaká v stanici', r.st === 2, r);
+  await po(P.prvy + P.t3 - 5); r = await q(); ok('inak odíde späť na Handlovú', r.st === 3 && r.v < 0 && r.u < 60, r); await po(P.prvy + P.t3 + 5); r = await q(); const t0 = r.t; await g.evaluate(() => { for (let i = 0; i < 1500; i++) MYTN.paraM.vl.krok(0.1, [], true); }); r = await q(); ok('počas úteku ďalší vlak nepríde', r.st === 0 && Math.abs(r.t - t0) < 0.2, r);
+  await g.evaluate(() => MYTN.paraM.zrus()); await g.waitForTimeout(1500); ok('po misii vlak zmizne', await g.evaluate(() => !MYTN.paraM.vl));
+}
 if (process.env.CAST === 'mapa') console.log(await g.evaluate(() => { const M = MYTN.paraM, N = M.h.net; M.constructor.VECI.length = 0; let o = ''; for (let z = -60; z <= 70; z += 3) { o += String(z).padStart(4) + ' '; for (let x = -66; x <= 70; x += 3) { const [X, Z] = M.svet(x, z), d = N.near(X, Z, 9); o += Math.hypot(x, z) < 13 ? 'o' : M.dom(X, Z, 0.3) ? 'B' : M.uSteny(X, Z, 1.5) ? '#' : d < 1.7 ? '=' : d < 3 ? '-' : d < 4.5 ? ',' : '.'; } o += '\n'; } return o; }));
 if (process.env.CAST === 'cudzie') console.log(await g.evaluate(() => JSON.stringify([MYTN.paraM.cu.length, MYTN.paraM.cuP, MYTN.paraM.cu.map((o) => [o.children.length, o.visible, o.parent && o.parent.type])])));
 if (chyby.length) { zle++; console.log('  CHYBY', chyby.slice(0, 3)); } await b.close(); srv.close(); process.exitCode = zle ? 1 : 0;

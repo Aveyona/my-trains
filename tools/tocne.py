@@ -39,6 +39,7 @@ for t in D:
 try: STARE = json.load(open(KOR + '/assets/tocne.json'))
 except FileNotFoundError: STARE = []
 kde = lambda t: next((i for i, q in enumerate(STARE) if mt([x / 1e7 for x in t['p']], [x / 1e7 for x in q['p']]) < 15), len(STARE))
+von += [q for i, q in enumerate(STARE) if q['s'] == 'Vrútky nákladná stanica' and i not in {kde(t) for t in von}]  # v OSM nie je, robí ju tools/tocna-vrutky.py
 chyba = set(range(len(STARE))) - {kde(t) for t in von}
 if chyba: sys.exit('v nových údajoch chýbajú doterajšie točne: ' + ', '.join(STARE[i]['s'] for i in chyba))
 von.sort(key=lambda t: (kde(t), t['s']))

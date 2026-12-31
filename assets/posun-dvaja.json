@@ -232,7 +232,7 @@
   "t": "Deväť vozňov roztrieď do troch vlakov.",
   "S": [
    {
-    "e": 12560,
+    "e": 12350,
     "voz": [
      "EAN",
      "EAN",
@@ -242,20 +242,20 @@
     ]
    },
    {
-    "e": 12455,
+    "e": 12559,
     "voz": [
      "EAN"
     ]
    },
    {
-    "e": 12444,
+    "e": 12558,
     "voz": [
      "GBQ",
      "GBQ"
     ]
    },
    {
-    "e": 12538,
+    "e": 12504,
     "voz": [
      "TDS"
     ]
@@ -264,67 +264,67 @@
   "K": [
    {
     "a": "vezmi",
-    "e": 12560,
+    "e": 12350,
     "n": 5,
     "t": "Vezmi päť zmiešaných vozňov"
    },
    {
     "a": "odstav",
-    "e": 12470,
+    "e": 12456,
     "n": 2,
     "t": "Odstav dva výsypné vozne"
    },
    {
     "a": "odstav",
-    "e": 12464,
+    "e": 12438,
     "n": 1,
     "t": "Odstav krytý vozeň"
    },
    {
     "a": "vezmi",
-    "e": 12455,
+    "e": 12559,
     "n": 1,
     "t": "Pripoj tretí otvorený vozeň"
    },
    {
     "a": "odstav",
-    "e": 12555,
+    "e": 12451,
     "n": 3,
     "t": "Prvý vlak je hotový, odstav ho"
    },
    {
     "a": "vezmi",
-    "e": 12444,
+    "e": 12558,
     "n": 2,
     "t": "Vezmi dva kryté vozne"
    },
    {
     "a": "vezmi",
-    "e": 12464,
+    "e": 12438,
     "n": 1,
     "t": "Pripoj tretí krytý vozeň"
    },
    {
     "a": "odstav",
-    "e": 12458,
+    "e": 12532,
     "n": 3,
     "t": "Druhý vlak je hotový, odstav ho"
    },
    {
     "a": "vezmi",
-    "e": 12538,
+    "e": 12504,
     "n": 1,
     "t": "Vezmi výsypný vozeň"
    },
    {
     "a": "vezmi",
-    "e": 12470,
+    "e": 12456,
     "n": 2,
     "t": "Pripoj ďalšie dva výsypné vozne"
    },
    {
     "a": "odstav",
-    "e": 12515,
+    "e": 12538,
     "n": 3,
     "t": "Tretí vlak je hotový, odstav ho"
    }
@@ -568,6 +568,398 @@
     "e": 19713,
     "n": 1,
     "t": "Cisternu cez pahorok nepúšťaj, odvez ju na koľaj krokom"
+   }
+  ]
+ },
+ "Košice: točňa": {
+  "st": "Košice",
+  "sam": 1,
+  "n": "Rušeň vzadu v rotunde",
+  "eur": 3000,
+  "xp": 300,
+  "t": "Ráno treba k vlaku rušeň, ktorý stojí za iným. Cez točňu ich v správnom poradí prelož, každý zastav presne na moste a potrebný rušeň odovzdaj načas.",
+  "S": [],
+  "rot": {
+   "T": 3,
+   "von": 19770,
+   "volne": [
+    19678,
+    19679
+   ],
+   "R": [
+    {
+     "r": "731",
+     "n": "731, stojí prvý pri točni",
+     "e": 19769,
+     "s": 200,
+     "d": 1
+    },
+    {
+     "r": "742",
+     "n": "742, stojí na výjazde",
+     "e": 19770,
+     "s": 190,
+     "d": 1
+    },
+    {
+     "r": "754",
+     "n": "754, čaká naň vlak",
+     "e": 19769,
+     "s": 165,
+     "d": 1,
+     "von": 1
+    }
+   ]
+  },
+  "K": [
+   {
+    "a": "rus",
+    "e": 19678,
+    "n": 1,
+    "do": 1200,
+    "t": "Prelož prvý rušeň, ktorý zavadzia",
+    "po": "Strojmajster: Jeden je nabok. Most nechaj tak, k ďalšiemu rušňu sa natočí sám."
+   },
+   {
+    "a": "rus",
+    "e": 19679,
+    "n": 1,
+    "do": 1200,
+    "t": "Prelož druhý rušeň, ktorý zavadzia",
+    "po": "Strojmajster: Cesta von je voľná. Teraz ten, na ktorý čaká vlak."
+   },
+   {
+    "a": "rus",
+    "e": 19770,
+    "n": 1,
+    "do": 1200,
+    "t": "Vyvez potrebný rušeň k výjazdu z depa",
+    "po": "Rušňovodič: Vďaka, preberám ho. Vlak odíde načas."
+   }
+  ]
+ },
+ "Košice: číslo": {
+  "st": "Košice",
+  "volna": 1,
+  "n": "Stratené číslo",
+  "eur": 5000,
+  "xp": 500,
+  "t": "Medzi desiatkami vozňov stojí jeden s liekmi a v zozname má zle opísané číslo. Jeden ho hľadá pešo medzi koľajami podľa stôp z listov, druhý ho posunovacím rušňom vytiahne a pripojí k odchádzajúcemu vlaku.",
+  "hlad": 1,
+  "S": [
+   {
+    "e": 19786,
+    "voz": [
+     "GBQ",
+     "HBB",
+     "GBQ",
+     "HBB",
+     "GBQ"
+    ]
+   },
+   {
+    "e": 19797,
+    "voz": [
+     "GBQ",
+     "HBB",
+     "GBQ",
+     "HBB",
+     "GBQ"
+    ]
+   },
+   {
+    "e": 19799,
+    "voz": [
+     "GBQ",
+     "HBB",
+     "GBQ",
+     "HBB",
+     "GBQ"
+    ]
+   },
+   {
+    "e": 19803,
+    "voz": [
+     "GBQ",
+     "HBB",
+     "GBQ",
+     "HBB",
+     "GBQ"
+    ]
+   }
+  ],
+  "K": [
+   {
+    "a": "najdi",
+    "e": 19786,
+    "n": 1,
+    "t": "Nájdi vozeň s liekmi",
+    "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+   },
+   {
+    "a": "vezmi",
+    "e": 19786,
+    "n": 5,
+    "z": 1,
+    "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+    "po": "Dispečer: Vozeň s liekmi je posledný. Pritlač ho k rannému vlaku."
+   },
+   {
+    "a": "odstav",
+    "e": 19737,
+    "n": 1,
+    "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+    "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+   }
+  ],
+  "var": [
+   {
+    "e": 19786,
+    "p": 4,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19786,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19786,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je posledný. Pritlač ho k rannému vlaku."
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19786,
+    "p": 3,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19786,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19786,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je predposledný. Najprv odlož ten za ním."
+     },
+     {
+      "a": "odstav",
+      "e": 19739,
+      "n": 1,
+      "t": "Odlož posledný vozeň nabok"
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19797,
+    "p": 4,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19797,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19797,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je posledný. Pritlač ho k rannému vlaku."
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19797,
+    "p": 3,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19797,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19797,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je predposledný. Najprv odlož ten za ním."
+     },
+     {
+      "a": "odstav",
+      "e": 19739,
+      "n": 1,
+      "t": "Odlož posledný vozeň nabok"
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19799,
+    "p": 4,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19799,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19799,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je posledný. Pritlač ho k rannému vlaku."
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19799,
+    "p": 3,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19799,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19799,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je predposledný. Najprv odlož ten za ním."
+     },
+     {
+      "a": "odstav",
+      "e": 19739,
+      "n": 1,
+      "t": "Odlož posledný vozeň nabok"
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19803,
+    "p": 4,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19803,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19803,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je posledný. Pritlač ho k rannému vlaku."
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
+   },
+   {
+    "e": 19803,
+    "p": 3,
+    "K": [
+     {
+      "a": "najdi",
+      "e": 19803,
+      "n": 1,
+      "t": "Nájdi vozeň s liekmi",
+      "po": "Dispečer: Našli ho! Teraz poň s rušňom."
+     },
+     {
+      "a": "vezmi",
+      "e": 19803,
+      "n": 5,
+      "z": 1,
+      "t": "Choď po vozne, medzi ktorými je ten s liekmi",
+      "po": "Dispečer: Vozeň s liekmi je predposledný. Najprv odlož ten za ním."
+     },
+     {
+      "a": "odstav",
+      "e": 19739,
+      "n": 1,
+      "t": "Odlož posledný vozeň nabok"
+     },
+     {
+      "a": "odstav",
+      "e": 19737,
+      "n": 1,
+      "t": "Pritlač vozeň s liekmi na koľaj ranného vlaku",
+      "po": "Vlakvedúci: Lieky máme, môžeme ísť."
+     }
+    ]
    }
   ]
  }

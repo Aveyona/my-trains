@@ -77,7 +77,7 @@ vR=uRM*w;
 const frag = () => `#ifdef RIEKA
 ${PRUD_GLSL}
 #endif
-uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uMok,uPrsi; uniform vec2 uSn; varying vec3 vW;
+uniform vec3 uSun,uSunC,uZen,uHor; uniform float uT,uNight,uSvet,uMok,uPrsi; uniform vec2 uSn; varying vec3 vW;
 #ifdef POLE
 uniform highp sampler2DArray uD,uMask,uP; varying float vL;
 #define tD(q) texture(uD,vec3(q,vL))
@@ -115,7 +115,7 @@ vec3 vietor(vec2 p,float ds){ vec3 o=vec3(0.0); vec2 q=p+vec2(mtN(p*0.045),mtN(p
  return o; }
 void main(){
  float mk=tK(vU*1.04-0.02), okr=smoothstep(0.22,0.42,mk); if(okr<0.02||vE<0.0) discard;
- float breh=tD(vU).r*24.0, hl=breh*0.17+0.1, ds=length(vW-cameraPosition); vec3 vd=(vW-cameraPosition)/ds; float t=uT, jem=1.0-smoothstep(30.0,260.0,ds), sila=mix(1.0,0.28,smoothstep(60.0,900.0,ds))*(1.0+uMok*0.5)*smoothstep(-0.5,5.0,breh+1.5);
+ float breh=tD(vU).r*24.0; okr*=smoothstep(-0.2,1.4,breh); /* mäkký okraj bez zúbkov */ float hl=breh*0.17+0.1, ds=length(vW-cameraPosition); vec3 vd=(vW-cameraPosition)/ds; float t=uT, jem=1.0-smoothstep(30.0,260.0,ds), sila=mix(1.0,0.28,smoothstep(60.0,900.0,ds))*(1.0+uMok*0.5)*smoothstep(-0.5,5.0,breh+1.5);
 #if VK >= 2
  float e=0.14+ds*0.0022;
 #else
@@ -140,7 +140,7 @@ void main(){
 #if VK >= 2
  if(uPrsi>0.01&&ds<60.0){ vec2 kv=kruhy(p,t,uPrsi)+kruhy(p*1.7+31.0,t*1.15,uPrsi)*0.7; N=normalize(N+vec3(kv.x,0.0,kv.y)*0.95*smoothstep(60.0,18.0,ds)); } // kruhy od kvapiek dažďa
 #endif
- vec3 R=reflect(vd,N); R.y=abs(R.y); float f=0.022+0.978*pow(1.0-max(dot(-vd,N),0.0),5.0), den=1.0-uNight*0.93;
+ vec3 R=reflect(vd,N); R.y=abs(R.y); float f=0.022+0.978*pow(1.0-max(dot(-vd,N),0.0),5.0), den=uSvet; // vlastná farba vody, dna a peny svieti len toľko, koľko svetla dopadá na zem
  vec3 sk=mix(uHor,uZen,pow(clamp(R.y,0.0,1.0),0.55));
 #if VK >= 1
  sk=mix(sk,vec3(0.035,0.055,0.032)*den,(1.0-smoothstep(0.02,0.16,R.y+0.05*(mtN(vW.xz*0.02+R.xz*4.0)-0.5)))*0.62); // breh a stromy na obzore
@@ -183,13 +183,13 @@ export function siet(V, ox, oz, C, svet, mask) {
   if (!ix.length) return null; for (let j = 0; j < 208; j++) for (let i = 0; i < 208; i++) { let m = -99; for (const s of V.S) m = Math.max(m, s.D[(j + OK - 4) * V.N + i + OK - 4]); if (V.prud && V.prud.LV.length && m > 0) m = plytcina(V.prud.LV, ox + i - 3.5, oz + j - 3.5, m); Q[j * 208 + i] = Math.max(0, Math.min(255, m / 24 * 255)); }
   const t = new THREE.DataTexture(Q, 208, 208, THREE.RedFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('ae', new THREE.Float32BufferAttribute(ae, 1)); g.setIndex(ix);
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(V.prud), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: t }, uMask: { value: mask } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k]; m.uniforms.uPrsi = POC.uPrsi;
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(V.prud), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: t }, uMask: { value: mask } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uSvet', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k]; m.uniforms.uPrsi = POC.uPrsi;
   if (V.prud) { m.uniforms.uP = { value: V.prud.t }; m.uniforms.uV = { value: vlnky() }; }
   const o = new THREE.Mesh(g, m); o.renderOrder = -1; o.userData.rieka = !!V.prud; o.userData.hy = y0 / pocet; o.userData.pd = Q; o.userData.pp = V.prud ? V.prud.t.image.data : null; o.userData.uprac = () => { g.dispose(); t.dispose(); m.dispose(); if (V.prud) V.prud.t.dispose(); }; return o;
 }
 /** materiál pre viac hladín naraz: hĺbka D, brehy M a prúd P sú vo vrstvách textúr */
 export function vodaPole(rieka, svet, D, M, P) {
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(rieka, true), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: D }, uMask: { value: M } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k]; m.uniforms.uPrsi = POC.uPrsi;
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag(), defines: definy(rieka, true), transparent: true, depthWrite: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uD: { value: D }, uMask: { value: M } } }); Object.assign(m.uniforms, VODA.u); for (const k of ['uSun', 'uSunC', 'uZen', 'uHor', 'uT', 'uNight', 'uSvet', 'uMok', 'uSn', 'uRok', 'uKraj']) m.uniforms[k] = svet[k]; m.uniforms.uPrsi = POC.uPrsi;
   if (rieka) { m.uniforms.uP = { value: P }; m.uniforms.uV = { value: vlnky() }; } return m;
 }
 /** voda bez odrazu krajiny (pomalší počítač) */

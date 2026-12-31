@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: skutočné rušňové depá na kúpu. To isté depo si môže kúpiť viac hráčov, každý za plnú cenu. Depo nezarába: kto ho má, začína voľnú jazdu priamo z jeho haly ( src/vyjazd.js ).
- * Kupuje sa celé depo v stanici so všetkými halami. Zoznam je v data/depa-predaj.json ( tools/depa-predaj.py ), kľúč depa sa nesmie zmeniť.
+ * Kupuje sa celé depo v stanici so všetkými halami. Depo s vlastným menom ( d ) nie je v stanici, lr = 1 je len pre rušne bez vozňov. Zoznam je v data/depa-predaj.json ( tools/depa-predaj.py ), kľúč depa sa nesmie zmeniť.
  * Pozemky hráčov ( druh depo ) sú v includes/pozemky.php a s týmto nesúvisia. Misie, výcvik a začiatok v stanici kúpené depo nepotrebujú.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -76,12 +76,12 @@ function mytn_rdp_vykup( $r, $n ) {
 	return (int) floor( $r->plat * $n['vykup'] / 100 );
 }
 
-/** Pre hru: zamok a stanice, v ktorých má hráč depo. Neprihlásený ( 0 ) nemá žiadne. */
+/** Pre hru: zamok a mená dep hráča ( stanica alebo vlastné meno d ). Neprihlásený ( 0 ) nemá žiadne. */
 function mytn_rdp_cfg( $uid ) {
 	global $wpdb;
 	$D = mytn_rdepa();
 	$M = $uid ? (array) $wpdb->get_col( $wpdb->prepare( 'SELECT rdepo FROM ' . mytn_rdp_tab() . ' WHERE user_id = %d', $uid ) ) : array(); // phpcs:ignore WordPress.DB
-	return array( 'zamok' => mytn_rdp_nast()['zamok'], 'moje' => array_values( array_filter( array_map( fn( $id ) => $D[ $id ]['st'] ?? '', $M ) ) ) );
+	return array( 'zamok' => mytn_rdp_nast()['zamok'], 'moje' => array_values( array_filter( array_map( fn( $id ) => $D[ $id ]['d'] ?? $D[ $id ]['st'] ?? '', $M ) ) ) );
 }
 
 /** Stav pre hráča: p = depá; ja = je moje, v = majitelia [ meno, som to ja ]; cfg = to isté, čo dostane hra pri načítaní. */
@@ -91,11 +91,12 @@ function mytn_rdp_stav( $uid ) {
 	foreach ( mytn_rdp_prehlad() as $r ) {
 		$K[ $r->rdepo ][] = $r;
 	}
+	$mis = mytn_mj_karty(); // čo kúpa odomkne
 	$o = array();
 	foreach ( mytn_rdepa() as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
 		$r   = current( array_filter( $V, fn( $q ) => (int) $q->user_id === (int) $uid ) );
-		$o[] = array( 'id' => $id, 'cena' => $n[ 'cena_' . $id ], 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ) ) + ( $r ? array( 'plat' => (int) $r->plat, 'vykup' => mytn_rdp_vykup( $r, $n ) ) : array() ) + $b;
+		$o[] = array( 'id' => $id, 'cena' => $n[ 'cena_' . $id ], 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ) ) + ( $r ? array( 'plat' => (int) $r->plat, 'vykup' => mytn_rdp_vykup( $r, $n ) ) : array() ) + ( isset( $mis[ 'rdepo:' . $id ] ) ? array( 'misie' => $mis[ 'rdepo:' . $id ] ) : array() ) + $b;
 	}
 	return array( 'p' => $o, 'zap' => $n['zap'], 'zamok' => $n['zamok'], 'vykup' => $n['vykup'], 'cfg' => mytn_rdp_cfg( $uid ) );
 }
@@ -116,7 +117,7 @@ function mytn_rdp_rest( WP_REST_Request $q ) {
 	$n   = mytn_rdp_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'rdepo', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_rdp_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
+	$ok  = fn() => mytn_rdp_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) ) + mytn_mj_ponuka( $uid ); // kúpa odomkne misie, predaj ich skryje
 	if ( 'stav' === $a ) {
 		return mytn_rdp_stav( $uid );
 	}

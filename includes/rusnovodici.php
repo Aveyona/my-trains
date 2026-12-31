@@ -15,7 +15,7 @@ const MYTN_RV_MEDZE = array( 'zap' => array( 0, 1 ), 'n' => array( 2, 20 ), 'okn
 const MYTN_RV_DEN = 86400000;
 
 /** Čo smie so zákazom jazdy online: dokončiť vyšetrovanie a skončiť, čo beží. Všetko ostatné, aj nové akcie, je zakázané. */
-const MYTN_RV_SMIE = array( 'cheat', 'zrusit', 'havaria', 'vysetri', 'zrazkazac', 'zrazka', 'zrazkautek', 'autovlak', 'podvlakom', 'poskod', 'zamzrus', 'zmenakoniec', 'spolnie', 'spolodchod', 'spolkoniec', 'preteky' );
+const MYTN_RV_SMIE = array( 'cheat', 'zrusit', 'havaria', 'vysetri', 'zrazkazac', 'zrazka', 'zrazkautek', 'autovlak', 'podvlakom', 'poskod', 'zamzrus', 'zmenakoniec', 'spolnie', 'spolpozvanka', 'spolodchod', 'spolkoniec', 'preteky' );
 
 function mytn_rv_install() {
 	global $wpdb;
@@ -114,14 +114,17 @@ function mytn_rv_priepustka( $uid, $d, $now ) {
 	return $n < $p['n'] ? array( 'n' => $p['n'] - $n, 'z' => (int) $p['n'] ) : null;
 }
 
-/** Doplní stav z mytn_tresty(): s výnimkou alebo priepustkou je preukaz platný. zk = zákaz, pp = priepustka, vy = výnimka, pr = treba preskúšanie vo výcviku (includes/dychova-skuska.php), zi = čaká žiadosť, sp = neprečítané správy. */
+/** Doplní stav z mytn_tresty(): s výnimkou alebo priepustkou je preukaz platný. zk = zákaz, pp = priepustka, vy = výnimka, pr = treba preskúšanie vo výcviku (includes/dychova-skuska.php), ps = treba povolenie vyšetrovne (includes/psychiatria.php), zi = čaká žiadosť, sp = neprečítané správy. */
 function mytn_rv_stav( $uid, $o, $now ) {
 	$d = mytn_rv( $uid );
 	if ( mytn_rv_vynimka( $d, $now ) ) {
 		$o['s']  = 0;
 		$o['vy'] = array( 'do' => (int) $d['vy']['do'] );
-	} elseif ( $o['s'] || mytn_presk_treba( $uid ) ) {
+	} elseif ( $o['s'] || mytn_rv_skuska( $uid ) ) {
 		$p = mytn_rv_priepustka( $uid, $d, $now );
+		if ( ! $p && mytn_psych_treba( $uid ) ) {
+			$o['ps'] = 1; // do povolenia vyšetrovne nevedie žiadny vlak
+		}
 		if ( ! $p && mytn_presk_treba( $uid ) ) {
 			$o['pr'] = 1; // preukaz sa vráti až po preskúšaní
 		}
@@ -143,12 +146,17 @@ function mytn_rv_stav( $uid, $o, $now ) {
 	return $o;
 }
 
+/** Preukaz sa nevráti sám, treba preskúšanie alebo vyšetrenie. */
+function mytn_rv_skuska( $uid ) {
+	return mytn_presk_treba( $uid ) || mytn_psych_treba( $uid );
+}
+
 /** Čaká žiadosť na správcu? Keď medzitým trest vypršal alebo ho správca zrušil, už nie je o čom rozhodovať. */
 function mytn_rv_caka( $uid, $d, $now ) {
 	if ( ! $d['zi'] || 'caka' !== $d['zi']['stav'] ) {
 		return false;
 	}
-	return 'zakaz' === $d['zi']['co'] ? (bool) mytn_rv_zakaz( $uid, $now ) : mytn_tresty_stav( $uid )['s'] > $now || mytn_presk_treba( $uid );
+	return 'zakaz' === $d['zi']['co'] ? (bool) mytn_rv_zakaz( $uid, $now ) : mytn_tresty_stav( $uid )['s'] > $now || mytn_rv_skuska( $uid );
 }
 
 function mytn_rv_zakaz_chyba( $b ) {
@@ -170,6 +178,9 @@ function mytn_rv_po_treste( $uid, $co, $r, $nove, $now ) {
 	}
 	if ( ! $nove ) {
 		return;
+	}
+	if ( $r['tb']['b'] >= MYTN_TB_MAX ) {
+		mytn_psych_predvolaj( $uid, $now ); // povinné vyšetrenie, includes/psychiatria.php
 	}
 	$n         = mytn_rv_nast();
 	$d['st']   = array_values( array_filter( $d['st'], function ( $t ) use ( $now, $n ) {
@@ -298,7 +309,7 @@ function mytn_rv_poziadaj( $uid, $text, $now ) {
 	$text = mb_substr( trim( sanitize_textarea_field( $text ) ), 0, 500 );
 	$d    = mytn_rv( $uid );
 	$t    = mytn_tresty( $uid, 0, $now );
-	$co   = mytn_rv_zakaz( $uid, $now ) ? 'zakaz' : ( $t['s'] || ! empty( $t['pr'] ) ? 'preukaz' : '' );
+	$co   = mytn_rv_zakaz( $uid, $now ) ? 'zakaz' : ( $t['s'] || ! empty( $t['pr'] ) || ! empty( $t['ps'] ) ? 'preukaz' : '' );
 	if ( ! $co ) {
 		return $zle( 'Preukaz máš platný, nie je o čo žiadať.' );
 	}
@@ -346,6 +357,7 @@ function mytn_rv_odomkni( $uid, $now ) {
 	$d['pp'] = null;
 	mytn_rv_uloz( $uid, $d );
 	mytn_presk_zrus( $uid );
+	mytn_psych_zrus( $uid );
 }
 
 /**
@@ -386,14 +398,14 @@ function mytn_rv_zasah( $uid, $kto, $co, $in, $now ) {
 			mytn_rv_zapis( $uid, $kto, $co, ( 'schval' === $co ? 'Žiadosť schválená, ' . ( $zak ? 'môžeš znova jazdiť online.' : 'preukaz máš späť.' ) : 'Žiadosť zamietnutá.' ), $text );
 			return 'schval' === $co ? 'Žiadosť je schválená.' : 'Žiadosť je zamietnutá.';
 		case 'odomkni':
-			if ( ! $poz && ! mytn_presk_treba( $uid ) ) {
+			if ( ! $poz && ! mytn_rv_skuska( $uid ) ) {
 				return $zle( 'Tento hráč nemá pozastavený preukaz.' );
 			}
 			mytn_rv_odomkni( $uid, $now );
 			mytn_rv_zapis( $uid, $kto, $co, 'Správca ti vrátil preukaz.', $text );
 			return 'Preukaz je odomknutý.';
 		case 'priepustka':
-			if ( ! $poz && ! mytn_presk_treba( $uid ) ) {
+			if ( ! $poz && ! mytn_rv_skuska( $uid ) ) {
 				return $zle( 'Priepustka má zmysel len pri pozastavenom preukaze.' );
 			}
 			$j = 'jazdy' === ( $in['jed'] ?? '' );

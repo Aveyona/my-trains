@@ -49,7 +49,7 @@ export function navod(t) {
   if (d === 'odchod') {
     const o = t.h.online(); if (S.emerg) return { co: `Povoľ rýchlobrzdu${kl('X')}.`, preco: 'Rýchlobrzda drží celý vlak.', zle: 1 };
     if (o && o.zakaz()) return { co: 'Ešte stoj, odchod nie je povolený. Počkaj na zelenú.', preco: 'Keď príde čas odchodu, výpravca ti dá zelenú. ' + (rucna ? 'Potom začni pumpovať.' : 'Potom odbrzdi a pridaj ťah.'), cakaj: 1 };
-    if (rucna && Math.abs(S.v) < 0.1) return { co: dotyk ? 'Ťukaj na tlačidlo Zaber vpravo dole.' : 'Stláčaj W, zaberáš do páky.', preco: 'Brzda sa prvým záberom povolí sama. Zaberaj vždy, keď je tvoja rukoväť hore, ukazuje to značka v žltom poli.' };
+    if (rucna && Math.abs(S.v) < 0.1) return { co: dotyk ? 'Ťukaj na tlačidlo Zaber vpravo dole.' : 'Stláčaj medzerník, zaberáš do páky.', preco: 'Brzda sa prvým záberom povolí sama. Zaberaj vždy, keď je tvoja rukoväť hore, ukazuje to značka v žltom poli.' };
     if (S.brake > 0) return { co: dotyk ? 'Stiahni ľavú páku Brzda celkom dolu na nulu.' : 'Drž W, kým páka Brzda vľavo dole neklesne na nulu.', preco };
     if (!S.power) return { co: dotyk ? 'Potiahni pravú páku Ťah hore, stačí na 2 alebo 3.' : 'Pridaj ťah: stlač W dva alebo trikrát.', preco: 'Ťah rozbehne vlak. Ťažký vlak sa rozbieha pomaly.' };
     return { co: rucna ? 'Výborne, drezina sa rozbieha.' : 'Výborne, vlak sa rozbieha. Ťah pridávaj postupne.', preco: '', cakaj: 1 };

@@ -20,7 +20,7 @@ const MYTN_MISIE = array(
 
 /** Rušne pomalšie ako 100 km/h => najvyššia rýchlosť. Zoznam porovnáva s modelmi hry tools/skusky/casy.mjs. */
 const MYTN_POMALE = array(
-	'banik' => 10, 'drezina' => 25, 'u37' => 35, 'elektraren' => 40, '3202' => 50, 't47' => 50, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
+	'banik' => 10, 'drezina' => 25, 'u37' => 60, 'elektraren' => 40, '3202' => 50, 't47' => 60, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
 	'730' => 80, '731' => 80, '721' => 80, '110' => 80, '210' => 80, '810' => 80, '811' => 80, '425' => 80, '495' => 80, '812' => 88,
 	'742' => 90, '735' => 90, '736' => 90, '770' => 90, '771' => 90, '181' => 90, '183' => 90, '813' => 90, '8131' => 90,
 );
@@ -233,7 +233,7 @@ function mytn_pri_stanici( $uid, $c, $now ) {
 	global $wpdb;
 	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$d = $h ? json_decode( $h->data, true ) : null;
-	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= 2.5;
+	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= ( $c['r'] ?? 2.5 );
 }
 
 add_action( 'rest_api_init', function () {
@@ -409,17 +409,29 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
 		return mytn_pomoc_rest( $uid, $in, $now );
 	}
+	if ( 'lispod' === $a && function_exists( 'mytn_listky_rest' ) ) {
+		return mytn_listky_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_res_rest' ) && in_array( $a, array( 'resinfo', 'resziadaj', 'resodp' ), true ) ) {
 		return mytn_res_rest( $uid, $in, $now );
 	}
+	if ( 'pokr' === $a ) {
+		return mytn_pokr_rest( $uid, $in, $now );
+	}
 	if ( 0 === strpos( $a, 'bm' ) ) {
 		return mytn_bm_rest( $uid, $in, $now );
 	}
 	if ( in_array( $a, array( 'parazac', 'paraprid', 'paranoc', 'paraprec', 'parachyt', 'parautek' ), true ) ) {
 		return mytn_para_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'vykzac', 'vykprid', 'vyknoc', 'vykprec', 'vykchyt', 'vykutek' ), true ) ) {
+		return mytn_vykres_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'kockazac', 'kockaprid', 'kockanoc', 'kockaprec', 'kockachyt', 'kockautek' ), true ) ) {
+		return mytn_kocka_rest( $uid, $in, $now );
 	}
 	if ( 0 === strpos( $a, 'drez' ) ) {
 		return mytn_drez_rest( $uid, $in, $now );
@@ -429,6 +441,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( 'zilnav' === $a ) {
 		return mytn_zilina_navadz( $uid, $in, $now );
+	}
+	if ( 'kvstav' === $a ) {
+		return mytn_kv_rest( $uid, $in, $now );
 	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
@@ -442,10 +457,13 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_lod_rest' ) && 'lodlistok' === $a ) {
 		return mytn_lod_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_kufor_rest' ) && in_array( $a, array( 'kufstav', 'kufzac', 'kufvlak', 'kufhotovo', 'kufchyt', 'kufkoniec', 'kufhlas', 'kuftip' ), true ) ) {
+		return mytn_kufor_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi' ), true ) ) {
+	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi', 'taximiesta' ), true ) ) {
 		return mytn_auto_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
@@ -534,7 +552,7 @@ function mytn_misia_akcia( $uid, $in ) {
 				return $vl;
 			}
 			$km  = mytn_trasa_cez( $z, $vl['cez'] ?? array(), $c, $km );
-			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
+			$sam = ( function_exists( 'mytn_kv_prijat' ) ? mytn_kv_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_zlatovce_prijat' ) ? mytn_zlatovce_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_vaz_prijat' ) ? mytn_vaz_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_varin_prijat' ) ? mytn_varin_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
 			if ( $sam ) {
 				return new WP_Error( 'dvaja', $sam, array( 'status' => 409 ) );
 			}
@@ -568,17 +586,21 @@ function mytn_misia_akcia( $uid, $in ) {
 			}
 		}
 		mytn_spol_misia( $uid, $now, $vl ? (string) $in['vlastna'] : '' );
+		if ( $vl && function_exists( 'mytn_kv_zac' ) ) {
+			mytn_kv_zac( $uid, (string) $in['vlastna'], $now );
+		}
 		$pr   = 'servis' === $druh ? max( 0, min( 4, (int) ( $in['prace'] ?? 0 ) ) ) : 0; // počet pracovísk na trati
 		$vmax = mytn_vmax( ! empty( $vl['rus'] ) ? $vl['rus'] : ( $in['rus'] ?? '' ) );
 		$strop = fn( $x ) => $now + (int) ( $km / mytn_priemer( $p[2], $x ) * 3600000 * 1.6 ) + 1200000 + $pr * 180000 + ( 'elektraren' === ( $vl['rus'] ?? '' ) ? 1800000 : 0 );
 		$termin = function ( $x ) use ( $strop, $in, $vl, $now, $km ) { // najneskorší uznaný príchod s rušňom, ktorý ide najviac $x km/h
 			$t = min( $strop( $x ), max( $now + (int) ( $km / 160 * 3600000 ), (int) ( $in['plan'] ?? 0 ) ) );
-			return $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t; // misie na čas
+			$t = $vl ? mytn_far_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t; // misie na čas
+			return $vl && function_exists( 'mytn_vaz_plan' ) ? mytn_vaz_plan( (string) $in['vlastna'], $in['plan'] ?? 0, $now, $t, $x ) : $t;
 		};
 		$plan = $termin( $vmax );
 		$bez  = $vmax ? $termin( 0 ) : $plan;
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $bez < $plan ? array( 'vm' => $vmax, 'bez' => $bez ) : array() ) + ( empty( $vl['op'] ) ? array() : array( 'op' => 1 ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) + mytn_kup_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => $druh, 'zac' => $z, 'ciel' => $c, 'km' => $km, 'plan' => $plan, 'start' => $now, 'vypravca' => $vy !== $uid ? $vy : 0, 'peniaze' => $eur, 'xp' => $xp, 'data' => wp_json_encode( array( 'prace' => $pr, 'sk' => mytn_rozhodca_teraz( $uid, $now ) ) + ( $bez < $plan ? array( 'vm' => $vmax, 'bez' => $bez ) : array() ) + ( empty( $vl['op'] ) ? array() : array( 'op' => 1 ) ) + ( $vl ? array( 'vl' => (string) $in['vlastna'] ) + mytn_mj_data( $uid, (string) $in['vlastna'] ) + ( empty( $in['va'] ) ? array() : array( 'va' => (int) $in['va'] ) ) : array() ) + ( $nas ? array( 'ob' => $ob, 'na' => $nas ) : array() ) + ( empty( $in['noc'] ) ? array() : array( 'noc' => $now ) ) + ( function_exists( 'mytn_syp_misia' ) ? mytn_syp_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) : array() ) + mytn_prm_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) + mytn_kup_misia( $druh, (string) ( $in['co'] ?? '' ), $z, $c ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 		$id = (int) $wpdb->insert_id;
 		if ( $pl ) {
 			$zn = 'naklad' === $druh && ! empty( $in['nasyp'] ) ? 1.15 : 1;
@@ -637,6 +659,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( ! mytn_smie_odmenu( $uid ) ) {
 		return new WP_Error( 'misia', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
+	}
+	if ( mytn_zrazka_otvorena( $uid, $now ) ) { // 503: hra to o chvíľu skúsi znova
+		return new WP_Error( 'zrazka', 'Vyšetrovanie zrážky sa ešte neskončilo.', array( 'status' => 503 ) );
 	}
 	// overenie: posledná poloha pri cieli a primeraný čas jazdy
 	$dm = json_decode( (string) $m->data, true ); // misia s koncom v areáli závodu, includes/magnezitka.php
@@ -704,6 +729,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	$k    *= $ulohy && count( $ulohy ) === $splne ? MYTN_KROKY_BONUS : 1;
 	$usiel = function_exists( 'mytn_lev_usiel' ) && mytn_lev_usiel( (string) ( $dat['vl'] ?? '' ), $mes, $in ); // vlaková misia letiska: lietadlo už odletelo
 	$k     = $usiel ? min( $k, 1 ) / 3 : $k;
+	$pozde = $mes > 0 && function_exists( 'mytn_vaz_cas' ) && mytn_vaz_cas( (string) ( $dat['vl'] ?? '' ) ) > 0; // misia s väzňami po termíne: bez odmeny, nezapíše sa a dá sa ísť hneď znova
+	$k     = $pozde ? 0 : $k;
+	$bonus = $pozde ? 0 : $bonus;
 	$pred  = mytn_profil( $uid );
 	$jazda = (int) round( $m->peniaze * $k * ( 1 + $pred['priplatok'] / 100 ) );
 	$zakl  = (int) round( $jazda / max( 0.1, (float) ( $dat['na'] ?? 1 ) ) ) + $bonus; // bez násobku obtiažnosti a nočného príplatku: podiel výpravcu a príplatok za zmenu
@@ -713,14 +741,22 @@ function mytn_misia_akcia( $uid, $in ) {
 	$eur   = $jazda + $nocne + $bonus + $nosn;
 	$xp    = (int) round( $m->xp * $k ) + $prace * 50 + (int) round( $ludia / 10 );
 	$vl    = (string) ( $dat['vl'] ?? '' );
-	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : 0 ); // misia pre dvoch bez práce pomocníka
-	$uz    = ! empty( $dat['op'] ) && ! $nz ? array( 0, 0 ) : mytn_dvaja_dnes( $uid, $vl, $now ); // op = opakovanie na pozvánku, platí sa celé (majiteľ 30. 12.)
+	$nz    = mytn_dvaja_nezapise( $uid, $vl, $now ) ?: ( $usiel ? 3 : ( $pozde ? 4 : 0 ) ); // misia pre dvoch bez práce pomocníka
+	$uz    = ! empty( $dat['op'] ) && ! $nz ? array( 0, 0 ) : mytn_dvaja_dnes( $uid, $vl, $now, (int) ( $dat['mj'] ?? 0 ) ); // op = opakovanie na pozvánku, platí sa celé (majiteľ 30. 12.)
+	$kv    = function_exists( 'mytn_kv_ciel' ) ? mytn_kv_ciel( $uid, $vl, $eur, $xp, $now ) : null; // dva vlaky dvoch hráčov, includes/kosice-dvaja.php
+	if ( $kv ) {
+		list( $eur, $xp ) = $kv;
+		$zakl = $eur ? $zakl : 0;
+	}
 	$cele  = array( $eur, $xp ); // pomocník má odmenu z celej sumy, aj keď vodič časť dostal už pri prvej jazde
 	$eur   = max( 0, $eur - $uz[0] );
 	$xp    = max( 0, $xp - $uz[1] );
 	$zakl  = $uz[0] ? min( $zakl, $eur ) : $zakl;
-	if ( ! $wpdb->update( $t, array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp, 'hod' => max( 1, $hod['b'] ), 'data' => wp_json_encode( ( $nz ? array( 'nz' => 1 ) : array() ) + array( 'h' => array( mytn_cele( $in['hod']['trh'] ?? 0, 0, 99 ) + mytn_cele( $in['hod']['em'] ?? 0, 0, 99 ), $mes, $ludia ) ) + ( is_array( $dat ) ? $dat : array() ) ) ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d', '%d', '%s' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+	if ( ! $wpdb->update( $t, array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp, 'hod' => max( 1, $hod['b'] ), 'data' => wp_json_encode( ( $nz || ! empty( $far['sam'] ) ? array( 'nz' => 1 ) : array() ) + array( 'h' => array( mytn_cele( $in['hod']['trh'] ?? 0, 0, 99 ) + mytn_cele( $in['hod']['em'] ?? 0, 0, 99 ), $mes, $ludia ) ) + ( is_array( $dat ) ? $dat : array() ) ) ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d', '%d', '%s' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
 		return new WP_Error( 'misia', 'Misia už bola započítaná.', array( 'status' => 409 ) );
+	}
+	if ( ! $nz ) {
+		mytn_mj_zapis( (int) ( $dat['mj'] ?? 0 ), $vl );
 	}
 	if ( $pln ) {
 		$wpdb->update( $t, array( 'km' => (int) $m->km ), array( 'id' => $m->id ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
@@ -776,5 +812,5 @@ function mytn_misia_akcia( $uid, $in ) {
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return ( $karci || $panc || $vojna || $kory || $fan || $cier || $cadca || $handl || $zachr ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + array( 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'korytnica' => $kory, 'fan' => $fan, 'cierna' => $cier, 'cadca' => $cadca, 'handlova' => $handl, 'zachrana' => $zachr, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ?? 'let' ) : null, 'uz' => $uz[0], 'plan' => $pln ? array( 'ok' => $pln['ok'], 'chyba' => $pln['chyba'], 'nestal' => $pln['ok'] ? $pln['nestal'] : 0 ) : null, 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'kupele' => $kup, 'nosnost' => $nosn, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return ( $karci || $panc || $vojna || $kory || $fan || $cier || $cadca || $handl || $zachr || ! empty( $dat['mj'] ) || 'den' === ( mytn_misie_hlavne()[ $vl ]['opak'] ?? '' ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + ( $kv ? array( 'kv' => $kv[2] ) : array() ) + array( 'zrazky' => $dat['zr'] ?? array(), 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'korytnica' => $kory, 'fan' => $fan, 'cierna' => $cier, 'cadca' => $cadca, 'handlova' => $handl, 'zachrana' => $zachr, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ?? 'let' ) : null, 'uz' => $uz[0], 'plan' => $pln ? array( 'ok' => $pln['ok'], 'chyba' => $pln['chyba'], 'nestal' => $pln['ok'] ? $pln['nestal'] : 0 ) : null, 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'kupele' => $kup, 'nosnost' => $nosn, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

@@ -51,15 +51,15 @@ export function useky(land, tiles, ox, oz, C) {
 
 /** zareže úseky do mriežky výšok g (m × m bodov, krok st, prvý bod x0, z0) */
 export function zarez(S, g, m, x0, z0, st) {
-  const lo = new Float32Array(m * m).fill(-1e9), hi = new Float32Array(m * m).fill(1e9), bd = new Float32Array(m * m).fill(1e9), by = new Float32Array(m * m);
+  const lo = new Float32Array(m * m).fill(-1e9), hi = new Float32Array(m * m).fill(1e9), bd = new Float32Array(m * m).fill(1e9), by = new Float32Array(m * m), sv = new Float32Array(m * m), sy = new Float32Array(m * m);
   for (const [ax, az, ay, bx, bz, yb, w] of S) {
     const FL = w + 0.7 + st * 0.6, D = FL + DOSAH, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, i0 = Math.max(0, Math.ceil((Math.min(ax, bx) - D - x0) / st)), i1 = Math.min(m - 1, Math.floor((Math.max(ax, bx) + D - x0) / st)), j0 = Math.max(0, Math.ceil((Math.min(az, bz) - D - z0) / st)), j1 = Math.min(m - 1, Math.floor((Math.max(az, bz) + D - z0) / st));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const x = x0 + i * st, z = z0 + j * st, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), d = Math.hypot(ax + dx * k - x, az + dz * k - z); if (d > D) continue;
-      const q = j * m + i, y = ay + (yb - ay) * k, r = d - FL, e = r <= 0 ? 0 : r * 0.95 + Math.max(0, r - DOSAH * 0.6) * 2; if (d - FL < bd[q]) { bd[q] = d - FL; by[q] = y; } if (y - e > lo[q]) lo[q] = y - e; if (y + e < hi[q]) hi[q] = y + e;
+      const q = j * m + i, y = ay + (yb - ay) * k, r = d - FL, e = r <= 0 ? 0 : r * 0.95 + Math.max(0, r - DOSAH * 0.6) * 2; if (d - FL < bd[q]) { bd[q] = d - FL; by[q] = y; } if (r <= 0) { const v = 1 / (Math.max(0, d - w) + 0.05) ** 2; sv[q] += v; sy[q] += v * y; } if (y - e > lo[q]) lo[q] = y - e; if (y + e < hi[q]) hi[q] = y + e;
     }
   }
-  for (let q = 0; q < g.length; q++) { if (bd[q] > 1e8) continue; if (bd[q] <= 0) g[q] = by[q]; else if (lo[q] > hi[q]) g[q] = (lo[q] + hi[q]) / 2; else g[q] = Math.max(lo[q], Math.min(hi[q], g[q])); }
+  for (let q = 0; q < g.length; q++) { if (bd[q] > 1e8) continue; if (bd[q] <= 0) { const y = sy[q] / sv[q]; g[q] = Math.abs(y - by[q]) < 0.6 ? y : by[q]; } /* medzi dvomi pásmi diaľnice prechádza výška plynule, inak by sa striedala po bodoch siete a okraj by bol vlnitý */ else if (lo[q] > hi[q]) g[q] = (lo[q] + hi[q]) / 2; else g[q] = Math.max(lo[q], Math.min(hi[q], g[q])); }
 }
 
 /** podjazdy sa zarežú ešte raz po násypoch trate: vozovka ostane rovná, svah násypu sa skončí na jej kraji; pod koľajou mimo mosta sa nič nemení */
@@ -67,4 +67,49 @@ export function zarezPodjazdy(S, g, m, x0, z0, st, segs) {
   const P = S.filter((s) => s[7]); if (!P.length) return; const T = segs.filter((s) => !s[6]), bd = new Float32Array(m * m).fill(1e9), by = new Float32Array(m * m);
   for (const [ax, az, ay, bx, bz, yb, w] of P) { const FL = w + 0.7 + st * 0.6, D = FL + 9, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9; for (let j = Math.max(0, Math.ceil((Math.min(az, bz) - D - z0) / st)); j <= Math.min(m - 1, Math.floor((Math.max(az, bz) + D - z0) / st)); j++) for (let i = Math.max(0, Math.ceil((Math.min(ax, bx) - D - x0) / st)); i <= Math.min(m - 1, Math.floor((Math.max(ax, bx) + D - x0) / st)); i++) { const x = x0 + i * st, z = z0 + j * st, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), d = Math.hypot(ax + dx * k - x, az + dz * k - z) - FL, q = j * m + i; if (d < bd[q]) { bd[q] = d; by[q] = ay + (yb - ay) * k; } } }
   for (let q = 0; q < g.length; q++) { const r = bd[q]; if (r > 9) continue; if (r <= 0) { g[q] = by[q]; continue; } const h = by[q] + r * 1.15; if (g[q] <= h) continue; const x = x0 + (q % m) * st, z = z0 + Math.floor(q / m) * st; if (T.some((s) => { const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < 3.4; })) continue; g[q] = h; }
+}
+
+/** Nájazdy na úrovňové priecestia: cesta stúpa ku koľaji rovnomerne, zárez alebo násyp trate v nej neurobia schod.
+ *  Vráti strany nájazdov [os cesty s vzdialenosťou od koľaje, výška vozovky v každom bode, dĺžka, polovica šírky]. Výška závisí len od mapy, preto na seba štvorce nadväzujú. */
+const SKLON = 0.12, DO = 44, KRK = 2;
+export function* najazdyPriecesti(land, tiles, ox, oz, C) {
+  let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.5; // po kúskoch, aby obraz nestál
+  const M = DO + 10, D = land.segs(ox - M, oz - M, ox + C + M, oz + C + M).filter((s) => !s[6]), O = new Map(), F = []; if (!D.length) return [];
+  for (const t of tiles) for (const f of t.transportation || []) if (f.t === 2 && !f.b && !f.pe && ROADS[f.c] >= 2.5 && f.x1 > ox - M && f.x0 < ox + C + M && f.z1 > oz - M && f.z0 < oz + C + M) F.push(f);
+  for (const f of F) for (const r of f.r) for (let i = 2; i < r.length; i += 2) {
+    if (dost()) { yield; t0 = performance.now(); }
+    const x0 = r[i - 2], z0 = r[i - 1], dx = r[i] - x0, dz = r[i + 1] - z0, l = Math.hypot(dx, dz); if (l < 0.01) continue; const ax = Math.min(x0, r[i]), bx = Math.max(x0, r[i]), az = Math.min(z0, r[i + 1]), bz = Math.max(z0, r[i + 1]); if (bx < ox - M || ax > ox + C + M || bz < oz - M || az > oz + C + M) continue;
+    for (const s of D) {
+      if (Math.max(s[0], s[2]) < ax || Math.min(s[0], s[2]) > bx || Math.max(s[1], s[3]) < az || Math.min(s[1], s[3]) > bz) continue;
+      const ex = s[2] - s[0], ez = s[3] - s[1], q = dx * ez - dz * ex, sin = Math.abs(q) / (l * Math.hypot(ex, ez) || 1e-9); if (sin < 0.26) continue; const k = ((s[0] - x0) * ez - (s[1] - z0) * ex) / q, u = ((s[0] - x0) * dz - (s[1] - z0) * dx) / q; if (k < 0 || k > 1 || u < 0 || u > 1) continue;
+      const x = x0 + dx * k, z = z0 + dz * k, y = s[4] + (s[5] - s[4]) * u;
+      for (const g of [-1, 1]) {
+        const V = [[x, z, 0]], bol = [r]; let px = x, pz = z, tx = dx / l * g, tz = dz / l * g, d0 = 0, n = g > 0 ? i : i - 2, c1 = r, h = g;
+        for (let p = 0; d0 < DO && p < 400; p++) { if (n < 0 || n >= c1.length) { const e = bol.length < 7 ? pokracuj(tiles, px, pz, tx, tz, bol) : null; if (!e) break; c1 = e[0]; h = e[2]; n = e[1] + 2 * h; bol.push(c1); continue; } const c = Math.hypot(c1[n] - px, c1[n + 1] - pz); if (c > 0.01) { tx = (c1[n] - px) / c; tz = (c1[n + 1] - pz) / c; const e = Math.min(KRK - (d0 % KRK) || KRK, c, DO - d0); px += tx * e; pz += tz * e; d0 += e; V.push([px, pz, d0]); if (e < c - 1e-6) continue; } n += 2 * h; }
+        const kl = Math.round(x) + ',' + Math.round(z) + ',' + Math.round(Math.atan2(dz * g, dx * g) * 2), st = O.get(kl); if (!st || st[2] < d0) O.set(kl, [V, bol, d0, y, sin, sirka(f) / 2]); // tá istá cesta je v susedných dlaždiciach dvakrát
+      }
+    }
+  }
+  const o = []; for (const [V0, bol, d0, y, sin, w] of O.values()) {
+    if (!V0.some((p) => p[0] > ox - 14 && p[0] < ox + C + 14 && p[1] > oz - 14 && p[1] < oz + C + 14)) continue;
+    if (dost()) { yield; t0 = performance.now(); } let L = d0; // po križovatku s inou hlavnejšou cestou, tá si svoju výšku nechá
+    for (const a of F) { if (!autom(a) || a.x0 > V0[0][0] + DO || a.x1 < V0[0][0] - DO || a.z0 > V0[0][1] + DO || a.z1 < V0[0][1] - DO) continue; for (const c of a.r) { if (bol.includes(c)) continue; for (let j = 2; j < c.length; j += 2) { const X = c[j] - c[j - 2], Z = c[j + 1] - c[j - 1], l2 = X * X + Z * Z || 1e-9; if (Math.min(c[j - 2], c[j]) > V0[0][0] + DO || Math.max(c[j - 2], c[j]) < V0[0][0] - DO || Math.min(c[j - 1], c[j + 1]) > V0[0][1] + DO || Math.max(c[j - 1], c[j + 1]) < V0[0][1] - DO) continue; for (const p of V0) { if (p[2] < 4 || p[2] >= L) continue; const K = Math.max(0, Math.min(1, ((p[0] - c[j - 2]) * X + (p[1] - c[j - 1]) * Z) / l2)); if (Math.hypot(c[j - 2] + X * K - p[0], c[j - 1] + Z * K - p[1]) < 1.5) L = p[2]; } } } }
+    const V = V0.filter((p) => p[2] <= L + 0.01), n = V.length, A = 2.4 / sin; if (L < A + 4) continue;
+    const T = []; for (const p of V) { T.push(p[2] <= A ? y - 0.06 : land.mosty ? land.mosty.ter(p[0], p[1]) : land.demGrid(p[0], p[1], 1, 2)[0]); if (dost()) { yield; t0 = performance.now(); } } const G = Math.max(SKLON, Math.abs(T[n - 1] - T[0]) / (L - A) * 1.05), H = []; if (G > 0.35) continue; // prudký svah z mapy výšok sa rovnomerným nájazdom nevyrieši
+    for (let a = 0; a < n; a++) { if (V[a][2] <= A) { H.push(y - 0.06); continue; } let hi = -1e9, lo = 1e9; for (let b = 0; b < n; b++) { const e = G * Math.abs(V[a][2] - V[b][2]); if (T[b] - e > hi) hi = T[b] - e; if (T[b] + e < lo) lo = T[b] + e; } let v = (hi + lo) / 2; const e0 = G * (V[a][2] - A), e1 = G * (L - V[a][2]); v = Math.max(T[0] - e0, Math.min(T[0] + e0, v)); H.push(Math.max(T[n - 1] - e1, Math.min(T[n - 1] + e1, v))); }
+    o.push([V, H, L, w]);
+  }
+  return o;
+}
+/** zapíše nájazdy do mriežky výšok; pod koľajou, na moste a pri budove sa nič nemení (stop) */
+export function* zarezPriecesti(S, g, m, x0, z0, st, segs, stop) {
+  if (!S.length) return; let t0 = performance.now(); const dost = () => performance.now() - t0 > 1.5; const n = m * m, sh = new Float32Array(n), sv = new Float32Array(n), R = new Float32Array(n).fill(1e9); let je = false;
+  for (const [V, H, L, w] of S) { const FL = w + 0.7 + st * 0.6, D = FL + 9, B = new Map(); for (let v = 1; v < V.length; v++) {
+    if (dost()) { yield; t0 = performance.now(); }
+    const [ax, az, pa] = V[v - 1], [bx, bz, pb] = V[v], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9; for (let j = Math.max(0, Math.ceil((Math.min(az, bz) - D - z0) / st)); j <= Math.min(m - 1, Math.floor((Math.max(az, bz) + D - z0) / st)); j++) for (let i = Math.max(0, Math.ceil((Math.min(ax, bx) - D - x0) / st)); i <= Math.min(m - 1, Math.floor((Math.max(ax, bx) + D - x0) / st)); i++) {
+      const x = x0 + i * st, z = z0 + j * st, k = ((x - ax) * dx + (z - az) * dz) / l2; if ((v === 1 && k < 0) || (v === V.length - 1 && k > 1)) continue; const K = Math.max(0, Math.min(1, k)), d = Math.hypot(ax + dx * K - x, az + dz * K - z), q = j * m + i, b = B.get(q); if (d > D || (b && b[0] <= d)) continue; const p = pa + (pb - pa) * K; B.set(q, [d, H[v - 1] + (H[v] - H[v - 1]) * K, p, 1 - doStratena(p, L - Math.min(8, L * 0.4), L)]);
+    } }
+    for (const [q, [d, h, p, f]] of B) { const r = Math.max(0, d - FL), W = 1 / (1 + p) / (1 + r * r), e = r * 0.9 + Math.max(0, r - 5) * 1.5, t = Math.max(h - e, Math.min(h + e, g[q])); sh[q] += W; sv[q] += W * (g[q] + (t - g[q]) * f); if (r < R[q]) R[q] = r; je = true; } }
+  if (!je) return; const T = segs.filter((s) => s[6] !== 2);
+  for (let q = 0; q < n; q++) { if (!sh[q]) continue; const v = sv[q] / sh[q]; if (Math.abs(v - g[q]) < 0.01) continue; if (dost()) { yield; t0 = performance.now(); } const x = x0 + (q % m) * st, z = z0 + Math.floor(q / m) * st; if (T.some((s) => { if (Math.min(s[0], s[2]) > x + 5 || Math.max(s[0], s[2]) < x - 5 || Math.min(s[1], s[3]) > z + 5 || Math.max(s[1], s[3]) < z - 5) return false; const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z) < 4; }) || stop(x, z)) continue; g[q] = v; }
 }

@@ -1,0 +1,313 @@
+{
+ "hlavne": {
+  "hnms1": {
+   "nazov": "Voda siaha k stanici",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Nové Mesto nad Váhom",
+   "ciel": "Trenčianske Bohuslavice",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "vrecia s obilím",
+   "rus": "",
+   "supr": "",
+   "poc": "zamracene",
+   "t": "August 1925. Váh sa vylial a voda siaha až k stanici. V sklade pri trati je obilie z celej žatvy a do rána by zmoklo. Vyvez ho po zaplavenej koľaji. Druhý hráč ide pred rušňom s tyčou a meria, či je voda ešte dosť plytká.",
+   "z": "Obilie je v suchu a chlieb bude. Na stene stanice ostala po vode čiara a na tvojom rušni tiež.",
+   "zz": "Obilie je v Trenčianskych Bohuslaviciach. Pár vriec navlhlo, zjedia ich sliepky.",
+   "eur": 6000,
+   "xp": 550,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "nvoda1",
+    "nvoda2",
+    "nvoda3"
+   ],
+   "var": [
+    {
+     "n": "Mokrý vozeň",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "nvoda1",
+      "nvoda2",
+      "xsnm11"
+     ]
+    }
+   ]
+  },
+  "hnms2": {
+   "nazov": "Vlak ako návnada",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Čachtice",
+   "ciel": "Trenčianske Bohuslavice",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "seno pod plachtami",
+   "rus": "",
+   "supr": "",
+   "poc": "jasno",
+   "t": "Máj 1938. Po Čachtickej spojke má prejsť tajný vojenský transport a v Novom Meste sedí na lavičke špión. Ty vezieš pod plachtami len seno. Dymom, pískaním a dlhým státím v stanici ho zamestnaj, kým skutočný vlak neprejde.",
+   "z": "Špión poslal domov podrobnú správu o vlaku so senom. Dostal za ňu pokarhanie.",
+   "zz": "Seno je v cieli. Špión čosi zahliadol, no v zošite má väčšinou kresby tvojho komína.",
+   "eur": 6500,
+   "xp": 600,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "nnavnada",
+    "xsnm21"
+   ],
+   "var": [
+    {
+     "n": "Seno trčí",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "nnavnada",
+      "xsnm22"
+     ]
+    }
+   ]
+  },
+  "hnms3": {
+   "nazov": "Vlak, ktorý klíči",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Nové Mesto nad Váhom",
+   "ciel": "Veľké Kostoľany",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "jačmeň",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do Veľkých Kostolian, kde čaká rušeň zo sladovne, a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri.",
+   "z": "Jačmeň prevzala sladovňa a klíči už len tam, kde má. Kvetinárstvo si pýtalo dva vozne späť.",
+   "zz": "Jačmeň je vo Veľkých Kostoľanoch. Z jedného vozňa ho museli najprv pokosiť.",
+   "eur": 4500,
+   "xp": 420,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xsnm31",
+    "nklici",
+    "xsnm32"
+   ],
+   "var": [
+    {
+     "n": "Tráva na streche",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xsnm31",
+      "nklici",
+      "xsnm33"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xsnm11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Mokrý vozeň",
+   "kto": "Skladník",
+   "stoj": 30,
+   "t": "Stojte ešte chvíľu. Z jedného vozňa kvapká, vrecia v ňom musíme prikryť, kým ich voda nezničí.",
+   "u": "Stoj, hľadá sa vozeň, do ktorého natiekla voda.",
+   "stoji": "Hľadá sa mokrý vozeň a vrecia sa prikrývajú plachtou.",
+   "konce": [
+    "Vrecia sú prikryté."
+   ]
+  },
+  "xsnm21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Delá zo sena",
+   "kto": "Dôstojník",
+   "stoj": 30,
+   "t": "Ešte stojte, špión sa pozerá. Upravte plachty, nech to pod nimi vyzerá ako delá.",
+   "u": "Stoj, upravujú sa plachty na vozňoch.",
+   "stoji": "Pod plachtami vznikajú delá zo sena.",
+   "konce": [
+    "Delá zo sena sú hotové."
+   ]
+  },
+  "xsnm22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Seno trčí",
+   "kto": "Dôstojník",
+   "stoj": 30,
+   "t": "Stojte! Z jedného vozňa trčí seno. Schovajte ho, kým sa špión obráti stranu v zošite.",
+   "u": "Stoj, schováva sa seno.",
+   "stoji": "Hľadá sa vozeň, z ktorého trčí seno.",
+   "konce": [
+    "Seno nevidno."
+   ]
+  },
+  "xsnm31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zrno sa potí",
+   "kto": "Agronóm",
+   "stoj": 30,
+   "t": "Jačmeň je teplý a potí sa. Zastav v najbližšej stanici, treba ho prehrabať.",
+   "u": "Zastav v stanici, prehrabe sa jačmeň.",
+   "stoji": "Jačmeň vo vozňoch sa prehrabáva lopatou.",
+   "konce": [
+    "Jačmeň sa ochladil."
+   ]
+  },
+  "xsnm32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Najmokrejší vozeň",
+   "kto": "Agronóm",
+   "stoj": 30,
+   "t": "Jeden vozeň klíči rýchlejšie než ostatné. Zastav v najbližšej stanici, zmeriame vlhkosť.",
+   "u": "Zastav v stanici, zmeria sa vlhkosť jačmeňa.",
+   "stoji": "Meria sa vlhkosť vo vozňoch.",
+   "konce": [
+    "Najmokrejší vozeň sa suší."
+   ]
+  },
+  "xsnm33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Tráva na streche",
+   "kto": "Agronóm",
+   "stoj": 30,
+   "t": "Zo strechy vozňa rastie tráva a na lúke pri trati si ju už všimla koza. Zastav v najbližšej stanici, ostriháme ju.",
+   "u": "Zastav v stanici, ostrihá sa tráva.",
+   "stoji": "Zo strechy vozňa sa strihá tráva.",
+   "konce": [
+    "Vozeň je ostrihaný."
+   ]
+  }
+ }
+}

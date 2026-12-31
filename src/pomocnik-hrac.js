@@ -20,6 +20,7 @@ export const POSTAVY = {
   vozmajster: ['vozmajster', { ...ZAKLAD, hore: 0xd8641a, ciapka: 0xe0b52a }], veterinar: ['veterinár', { ...ZAKLAD, hore: 0xe8ecec, dole: 0x3f5a4a, ciapka: 0 }], strazca: ['strážca zlata', { ...ZAKLAD, hore: 0x20262e, dole: 0x1a1f26, ciapka: 0x20262e }],
   pomocnik: ['pomocník', { ...ZAKLAD, hore: 0xe8741a, ciapka: 0xf0f0ea }], sprievodca: ['sprievodca', { ...ZAKLAD, hore: 0x1d2b4a, dole: 0x1a2238, ciapka: 0x1d2b4a, uniforma: 1, civil: 0 }], strelec: ['strelec', { ...ZAKLAD, hore: 0x4b5a3a, dole: 0x3a442e, ciapka: 0x4b5a3a }],
   usporiadatel: ['usporiadateľ', { ...ZAKLAD, hore: 0xe0c52a, ciapka: 0 }], tunelar: ['pomocník z Handlovej', { ...ZAKLAD, hore: 0x33424f, ciapka: 0xe0b52a }],
+  vapenkar: ['vápenkár', { ...ZAKLAD, hore: 0xe9e6dc, dole: 0x8a8f92, ciapka: 0xf0f0ea }], agent: ['tajný agent', { ...ZAKLAD, hore: 0x4a4236, dole: 0x2a2622, ciapka: 0x3a342a }], stopar: ['stopár', { ...ZAKLAD, hore: 0xe8741a, dole: 0x2f3a33, ciapka: 0x2f3a33 }], dozorca: ['dozorca', { ...ZAKLAD, hore: 0x2f4638, dole: 0x24332a, ciapka: 0x2f4638 }],
 };
 
 /** chôdza po zemi a nástupišti: prevzatá od rušňovodiča, do vlaku sa nastupuje cez HracPomocnik a postava sa kreslí tam */
@@ -56,7 +57,7 @@ export class HracPomocnik {
 
   // ---------------------------------------------------------------- začiatok a koniec
   zacni(d) {
-    const { S, touch, klaves, toast, app } = this.h; this.zap = 1; this.von = 0; this.praca = null; this.rola = d.rola; if (this.o) { this.o.c.g.removeFromParent(); this.o.d.removeFromParent(); this.o = null; } this.naPalube(); app.dataset.view = S.view;
+    const { S, touch, klaves, toast, app } = this.h; this.zap = 1; this.von = 0; this.praca = null; this.rola = d.rola; this.daleko = d.rola === 'stopar' ? 160 : 0; if (this.o) { this.o.c.g.removeFromParent(); this.o.d.removeFromParent(); this.o = null; } this.naPalube(); app.dataset.view = S.view;
     toast(`Ideš vo vlaku ako <b>${POSTAVY[d.rola][0]}</b> a ovládaš vlastnú postavu. ${touch ? 'Kruhom vľavo dole chodíš, ťahaním sa rozhliadaš a prácu urobíš tlačidlom v paneli.' : `<b>W A S D</b> chodíš, myšou sa rozhliadaš, <b>${klaves()}</b> vystúpiš, nastúpiš a urobíš prácu.`} Kam ísť, ukáže žltá šípka.`);
   }
   skonci() { if (!this.zap) return; const { S, app } = this.h; if (this.von) { this.von = 0; S.view = 1; } this.zap = 0; this.praca = null; this.akcia = this.ine = null; this.pon = {}; this.daleko = 0; S.hr = null; app.classList.remove('mt-postava'); if (this.S3) this.S3.visible = false; if (this.o) { this.o.c.g.visible = false; this.o.d.removeFromParent(); } this.h.zmena(); }

@@ -10,7 +10,9 @@ $z = json_decode( file_get_contents( MYTN_DIR . 'data/misie-magnezitka.json' ), 
 $H = mytn_misie_clean( $z );
 update_option( 'mytn_misie_moje', $H );
 over( 'tri misie a ich úlohy prešli celé', array( 3, count( $z['bocne'] ), array_column( $z['hlavne'], 't' ), array_column( $z['bocne'], 't' ) ), array( count( $H['hlavne'] ), count( $H['bocne'] ), array_column( $H['hlavne'], 't' ), array_column( $H['bocne'], 't' ) ) );
-over( 'konce a začiatky', array( array( 'Košice', 'Haniska pri Košiciach' ), array( 'Lubeník', 'Košice' ), array( 'Košice', 'Košice' ) ), array_values( array_map( fn( $m ) => array( $m['zac'], $m['ciel'] ), $H['hlavne'] ) ) );
+over( 'konce a začiatky', array( array( 'Košice', 'Haniska pri Košiciach' ), array( 'Čečejovce', 'Košice' ), array( 'Košice', 'Košice' ) ), array_values( array_map( fn( $m ) => array( $m['zac'], $m['ciel'] ), $H['hlavne'] ) ) );
+over( 'bez areálu sa nedá prijať', true, is_wp_error( mytn_misia_rest( new WP_REST_Request( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $z['hlavne']['hmag2']['druh'], 'zac' => mytn_stanica_index( 'Lubeník' ), 'ciel' => mytn_stanica_index( 'Košice' ), 'co' => $z['hlavne']['hmag2']['co'], 'vlastna' => 'hmag2', 'plan' => time() * 1000 + 9e6 ) ) ) ) );
+podnik( 'magnezitka' );
 $ms = fn() => (int) round( microtime( true ) * 1000 );
 over( 'počet hráčov v zozname', array( 1, 1, 2 ), array_column( array_column( apply_filters( 'mytn_misie_stanic', array() ), null, 'n' )['Magnezitka Ťahanovce']['m'] ?? array(), 'hraci' ) );
 $prijmi = function ( $id ) use ( $z ) { $m = $z['hlavne'][ $id ]; $r = rest( array( 'akcia' => 'prijat', 'nova' => 1, 'druh' => $m['druh'], 'zac' => mytn_stanica_index( $m['zac'] ), 'ciel' => mytn_stanica_index( $m['ciel'] ), 'co' => $m['co'], 'vlastna' => $id, 'plan' => time() * 1000 + 9e6 ) ); return is_wp_error( $r ) ? $r->get_error_message() : $r['id']; };

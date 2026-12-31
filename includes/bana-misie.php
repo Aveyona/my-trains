@@ -62,10 +62,14 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 	$on = $d ? (int) $d['s'] : 0;
 	$b  = mytn_bm_bana( $id );
 	if ( ! mytn_ban_ma( $uid, $b['bana'] ) && ! ( $on && mytn_ban_ma( $on, $b['bana'] ) ) ) {
-		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Môj biznis, vo dvojici stačí, že ju má jeden z vás.';
+		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Moje impérium, vo dvojici stačí, že ju má jeden z vás.';
 	}
 	if ( '' !== $m['po'] && ! isset( mytn_bm_stav( $uid )['s'][ $m['po'] ] ) && ! ( $on && isset( mytn_bm_stav( $on )['s'][ $m['po'] ] ) ) ) {
 		return 'Najprv splň misiu ' . mytn_bm_misie()[ $m['po'] ]['n'] . '.';
+	}
+	$v = mytn_bm_pokus( $uid, $id, $now );
+	if ( mytn_mj_dnes( $v, 'bm-' . $id ) ) {
+		return $v === (int) $uid ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : 'Hráč, ktorý má baňu, ju má dnes už splnenú. Znova pôjde po polnoci.';
 	}
 	if ( $zoznam ) {
 		return '';
@@ -74,6 +78,14 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho do misie.';
 	}
 	return $m['hraci'][1] > 1 && $d && $d['vodic'] !== $uid ? 'Misiu začína ten, kto vedie vlak. Keď ju spustí, pripojíš sa k nemu.' : '';
+}
+
+/** Komu sa ráta denný pokus: majiteľovi bane, ktorý vedúceho pozval, inak vedúcemu, a keď baňu nemá, jeho druhému hráčovi. */
+function mytn_bm_pokus( $uid, $id, $now ) {
+	$d  = mytn_bm_dvojica( $uid, $now );
+	$on = $d ? (int) $d['s'] : 0;
+	$b  = mytn_bm_bana( $id )['bana'];
+	return $on && mytn_ban_ma( $on, $b ) && ( mytn_spol_znova( $uid, $now ) || ! mytn_ban_ma( $uid, $b ) ) ? $on : (int) $uid;
 }
 
 /** Koľko misia zaplatí hráčovi: plná odmena je raz, potom štvrtina raz za deň. */
@@ -115,9 +127,9 @@ function mytn_bm_uloz( $uid, $d ) {
 	update_user_meta( $uid, 'mytn_bm_ide', $d );
 }
 
-/** Po časti príbehu pod zemou sa otvorí nočný vlak. Ponuka sa ráta pre prihláseného, druhý hráč ju dostane, keď si odmenu vyzdvihne. */
-function mytn_bm_dalsia( $uid, $id ) {
-	return 'vozik' === $id && get_current_user_id() === (int) $uid ? mytn_zlato_ponuka( $uid ) : array();
+/** Nová ponuka po misii: dnes je už splnená a po časti príbehu pod zemou sa otvorí nočný vlak. Ponuka sa ráta pre prihláseného, druhý hráč ju dostane, keď si odmenu vyzdvihne. */
+function mytn_bm_dalsia( $uid ) {
+	return get_current_user_id() === (int) $uid ? mytn_zlato_ponuka( $uid ) : array();
 }
 
 /** Vyplatí splnenú misiu jednému hráčovi. */
@@ -138,7 +150,7 @@ function mytn_bm_vyplat( $uid, $d, $pok, $now ) {
 	update_user_meta( $uid, 'mytn_bm', $s );
 	mytn_pripis( $uid, $xp, 0, 0, false, 'bana', false ); // založí aj herný účet
 	$ma = $eur > 0 && mytn_na_ucet( $uid, $eur, 'uloha', 'Misia bane: ' . $m['n'], 'bm:' . $uid . ':' . $d['id'] . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
-	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + mytn_bm_dalsia( $uid, $d['id'] );
+	$o  = array( 'eur' => $ma ? $eur : 0, 'xp' => $xp, 'prvy' => $prvy ? 1 : 0, 'pok' => $pok ) + mytn_bm_dalsia( $uid );
 	$o  = (array) apply_filters( 'mytn_bana_vyplata', $o, $uid, $d );
 	return $o + array( 'profil' => mytn_profil( $uid ), 'bm' => mytn_bm_cfg( $uid ) );
 }
@@ -178,7 +190,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		$ob = mytn_obtiaznosti() ? (string) ( $in['obt'] ?? '' ) : '';
 		$ob = isset( mytn_obtiaznosti()[ $ob ] ) ? $ob : '';
 		$on = $x && mytn_bm_misie()[ $id ]['hraci'][1] > 1 ? (int) $x['s'] : 0;
-		$d  = array( 'id' => $id, 'z' => $now, 'ob' => $ob, 'p' => $on, 'vedie' => 1, 'k' => 0, 'kc' => $now, 'ev' => array() );
+		$d  = array( 'id' => $id, 'z' => $now, 'ob' => $ob, 'p' => $on, 'vedie' => 1, 'k' => 0, 'kc' => $now, 'ev' => array(), 'mj' => mytn_bm_pokus( $uid, $id, $now ) );
 		mytn_bm_uloz( $uid, $d );
 		update_user_meta( $uid, 'mytn_bm', array( 'posl' => array( $id => $now ) ) + mytn_bm_stav( $uid ) ); // rozohratá misia pre reštart
 		if ( $on ) {
@@ -251,6 +263,7 @@ function mytn_bm_rest( $uid, $in, $now ) {
 		}
 		$pok = mytn_bm_pre( $uid, $d, $now )['pok'];
 		delete_user_meta( $uid, 'mytn_bm_ide' );
+		mytn_mj_zapis( (int) ( $q['mj'] ?? 0 ), 'bm-' . $d['id'] );
 		$o = mytn_bm_vyplat( $uid, $d, $pok, $now );
 		if ( $d['p'] ) { // druhý hráč dostane svoju odmenu hneď a hra mu ju ukáže pri najbližšej správe
 			$e = mytn_bm_ide( (int) $d['p'], $now );
@@ -270,7 +283,7 @@ function mytn_bm_odovzdaj( $uid ) {
 	$o = get_transient( 'mytn_bm_o_' . $uid );
 	if ( is_array( $o ) ) {
 		delete_transient( 'mytn_bm_o_' . $uid );
-		return array( 'hotovo' => $o + mytn_bm_dalsia( $uid, $o['id'] ?? '' ) );
+		return array( 'hotovo' => $o + mytn_bm_dalsia( $uid ) );
 	}
 	return null;
 }
@@ -282,12 +295,12 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$n   = mytn_ban_nast();
 	$S   = array();
 	foreach ( mytn_bm_misie() as $id => $q ) {
-		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
+		$S[ mytn_bm_bana( $id )['bana'] ][] = array( 'id' => 'bm-' . $id, 'n' => $q['n'], 't' => $q['t'], 'hraci' => $q['hraci'][1], 'eur' => array( (int) round( $q['eur'] * min( $ob ) ), (int) round( $q['eur'] * max( $ob ) ) ), 'druh' => 'pribeh', 'pod' => mytn_bm_preco( $uid, $id, $now, true ), 'dnes' => mytn_mj_dnes( mytn_bm_pokus( $uid, $id, $now ), 'bm-' . $id ), 'hot' => isset( mytn_bm_stav( $uid )['s'][ $id ] ) ? 1 : 0 );
 	}
 	$o = (array) $o;
 	foreach ( $S as $b => $m ) {
 		$volna = $n['zap'] && ! mytn_ban_ma( $uid, $b );
-		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
+		$o[]   = array( 'st' => MYTN_BANE[ $b ]['zel'], 'n' => 'Misie zlatej bane', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! mytn_ban_ma( $uid, $b ), 'kup' => $volna ? array( 'bana', $b, $n[ 'cena_' . $b ], 0 ) : null, 'm' => $m );
 	}
 	return $o;
 } );

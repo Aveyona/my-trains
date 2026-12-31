@@ -30,7 +30,7 @@ export const ULOHY = {
 };
 /** pomocník bez vlastnej práce v príbehu dostane všetko; ostatní len to, čo v ich úlohách ešte nie je */
 export const STANICNE = ['zar', 'spr', 'vyh', 'brz', 'nal', 'sve', 'preh'];
-export const VLASTNE = { vozmajster: ['vyh'], veterinar: ['vyh'], strazca: ['vyh'], strelec: ['vyh'], tunelar: ['vyh'] };
+export const VLASTNE = { vozmajster: ['vyh'], veterinar: ['vyh'], strazca: ['vyh'], strelec: ['vyh'], tunelar: ['vyh'], vapenkar: ['vyh'], agent: ['vyh'], stopar: ['vyh'], dozorca: ['vyh'] };
 /** ktorú prácu prinesie udalosť na trati alebo v stanici (kľúče UDALOSTI zo src/udalosti.js) */
 export const Z_UDALOSTI = { strom: 'strom', kamene: 'kam', lavina: 'sneh', priecestie: 'aut', iskry: 'isk', dymrus: 'dym', balik: 'zas', pasovane: 'col' };
 /** úloha pre zastávku: tá, ktorá tu má zmysel a robila sa najmenej ráz. o = { prva = prvá stanica, voz = počet vozňov, dlzka = m, vyh = je výhybka?, bolo = { druh: koľkokrát } } */

@@ -618,7 +618,7 @@ function mytn_obchod_rest( WP_REST_Request $q ) {
 			return $zle( 'Ponuku sa nepodarilo uložiť. Skús to o chvíľu znova.', 500 );
 		}
 		if ( $iny ) {
-			mytn_rv_zapis( $iny, 0, 'obchod', mytn_obch_meno( $uid ) . ( 'predaj' === $typ ? ' ti ponúka: ' : ' chce od teba kúpiť: ' ) . $popis . ' za ' . mytn_rv_eur( $cena ) . '. Odpovedz v Mojom biznise na karte Obchod.' );
+			mytn_rv_zapis( $iny, 0, 'obchod', mytn_obch_meno( $uid ) . ( 'predaj' === $typ ? ' ti ponúka: ' : ' chce od teba kúpiť: ' ) . $popis . ' za ' . mytn_rv_eur( $cena ) . '. Odpovedz v časti Moje impérium na karte Obchod.' );
 		}
 		return $ok();
 	}
@@ -636,7 +636,7 @@ function mytn_obchod_rest( WP_REST_Request $q ) {
 			return $zle( $x );
 		}
 		mytn_rv_zapis( (int) $r->kto, 0, 'obchod', mytn_obch_meno( $uid ) . ( $kup ? ' od teba kúpil: ' : ' ti predal: ' ) . $r->popis . ' za ' . mytn_rv_eur( (int) $r->cena ) . '.' );
-		$m = 'stanica' === $r->druh || isset( mytn_obch_dalsie()[ $r->druh ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) : array(); // podiel môže otvoriť misie
+		$m = in_array( $r->druh, array( 'stanica', 'priemysel' ), true ) || isset( mytn_obch_dalsie()[ $r->druh ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) : array(); // podiel môže otvoriť misie
 		return $ok( array( 'zmena' => $r->druh ) + $m );
 	}
 	return $zle( 'Neznáma akcia.', 400 );

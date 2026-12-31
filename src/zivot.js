@@ -11,7 +11,7 @@ export class Zivot {
   /** najbližší človek na dosah: { d, q, typ, meno } */
   najdi() {
     const { peso: p, ces, neh, zasah, vypravca, sprievodca } = this.h; let n = null; const skus = (q, typ, meno) => { if (!q || q.koniec || q.skry || q.hotovy || q.voz || q.x === undefined) return; const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < DOSAH && Math.abs(q.y - p.y) < 1.7 && (!n || d < n.d)) n = { d, q, typ, meno }; };
-    for (const q of ces.L) if (q.stav !== 'dnu' && q.stav !== 'vystup') skus(q, 'cestujuci', 'Cestujúci'); for (const q of ces.chodci.L) skus(q, q.zas ? 'zastavka' : 'chodec', q.zas ? 'Na zastávke' : 'Okoloidúci'); skus(vypravca.q, 'vypravca', 'Výpravca'); skus(sprievodca.q, 'sprievodca', 'Sprievodca');
+    for (const q of ces.L) if (q.stav !== 'dnu' && q.stav !== 'vystup') skus(q, 'cestujuci', 'Cestujúci'); for (const q of ces.chodci.L) skus(q, q.zas ? 'zastavka' : 'chodec', q.zas ? 'Na zastávke' : 'Okoloidúci'); skus(vypravca.q, 'vypravca', 'Výpravca'); skus(sprievodca.vidno, 'sprievodca', 'Sprievodca');
     const M = { policia: 'Policajt', zachranka: 'Záchranár', hasici: 'Hasič', colnici: 'Colník', odtah: 'Odťahová služba' }; for (const z of [zasah, ...neh.vsetky()]) if (z.G) for (const c of z.L) if (M[z.tim]) skus(c, z.tim, M[z.tim]); return n;
   }
   /** kláves L pri človeku */

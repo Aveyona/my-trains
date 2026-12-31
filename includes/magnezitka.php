@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie z areálu bývalej Magnezitky v Ťahanovciach (data/misie-magnezitka.json, história v data/historia.json).
- * Sú otvorené všetkým. Prvé dve idú samostatne aj vo dvojici, Hore na úvrať je len pre dvoch (MYTN_OPRAVAR_DVAJA v includes/opravar.php). Druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Odomkne ich kúpa areálu, každá ide raz za deň (includes/misie-majetok.php). Prvé dve idú samostatne aj vo dvojici, Hore na úvrať je len pre dvoch (MYTN_OPRAVAR_DVAJA v includes/opravar.php). Druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,5 +29,5 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	return $o;
 } );
 
-/** Koniec v areáli je od stanice Košice ďalej než 2,5 km, preto sa príchod overuje pri ňom: id => stanica podľa mytn_stanice_siet(). */
-const MYTN_AREAL_KONIEC = array( 'hmag2' => array( 'Magnezitka Ťahanovce', 212604804, 487498182 ), 'hmag3' => array( 'Magnezitka Ťahanovce', 212606768, 487522527 ) );
+/** Koniec v areáli je od stanice Košice ďalej než 2,5 km, preto sa príchod overuje pri ňom: id => stanica podľa mytn_stanice_siet(). Trenčín a Zlatovce sú od seba len 2 km, r = do koľkých km od konca musí vlak byť, aby sa misia nevyplatila už na začiatku. */
+const MYTN_AREAL_KONIEC = array( 'hmag2' => array( 'Magnezitka Ťahanovce', 212604804, 487498182 ), 'hmag3' => array( 'Magnezitka Ťahanovce', 212606768, 487522527 ), 'hkub1' => array( 'Dolné depo pri Trenčíne', 180758194, 488878400 ), 'hkub3' => array( 'Trenčín-Zlatovce', 180227447, 489006446, 'r' => 1.2 ), 'htep1' => array( 'Tepláreň Košice', 212720743, 486948873 ), 'htep3' => array( 'Tepláreň Košice', 212714126, 486989017 ) );

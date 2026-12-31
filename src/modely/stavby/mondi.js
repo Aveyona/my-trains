@@ -1,4 +1,4 @@
-// Komín 204 m papierne Mondi SCP v Ružomberku podľa verejných fotografií. Poloha a výška sú z OpenStreetMap a sedia s laserovým meraním. Haly, kotolne a nádrže kreslí mondi-areal.js. Osi: x = východ, z = juh.
+// Komíny 204 m a 120 m papierne Mondi SCP v Ružomberku podľa verejných fotografií. Poloha a výška vyššieho sú z OpenStreetMap a sedia s laserovým meraním. Haly, kotolne a nádrže kreslí mondi-areal.js. Osi: x = východ, z = juh.
 import * as THREE from 'three';
 import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
@@ -25,4 +25,12 @@ export const komin204 = {
   nazov: 'Komín Mondi SCP 204 m', druh: 'továrenský komín', p: P0, os: [1, 0], podlazia: 1, nm: 484, dominanta: 14000, zem: 0,
   casti: [[-5.4, 5.4, -5.4, 5.4]], obrys: stvorec(5.6),
   postav() { const q = novy(); q.G.add(dymKomina(0, 204, 0, 2.9)); q.G.add(cervene(q.b, [[198, 3.3, 1], [150, 3.7, 1], [106, 4, 0]])); komin(q.b, 0, 0, 204, 5.3, 3.2, [[195, 204, CE], [190, 195, BI], [185.5, 190, CE], [181, 185.5, BI], [176.5, 181, CE], [161, 176.5, BI], [156.5, 161, CE], [152, 156.5, BI], [147.5, 152, CE], [117, 147.5, BI], [112.5, 117, CE], [108, 112.5, BI], [103.5, 108, CE], [99, 103.5, BI], [94.5, 99, CE]], [60, 106, 150, 198]); return { ...q, svetla: [] }; },
+};
+
+/** druhý komín: že stojí, potvrdil majiteľ hry; miesto je z pôvodného modelu a je odhad (na leteckej snímke z roku 2018 tam komín nie je) */
+export const komin120 = {
+  nazov: 'Komín Mondi SCP 120 m', druh: 'továrenský komín', p: [Math.round(P0[0] - 243.5 / 73000 * 1e7), Math.round(P0[1] + 65 / 111200 * 1e7)], os: [1, 0], podlazia: 1, nm: 481, dominanta: 9000, zem: 0,
+  casti: [[-3.4, 3.4, -3.4, 3.4]], obrys: stvorec(3.6),
+  postav() { const q = novy(), { b } = q; komin(b, 0, 0, 120, 3.3, 1.75, [[113, 120, CE], [108, 113, BI], [103, 108, CE], [60, 103, 0xc9c8c1], [55, 60, CE], [50, 55, BI], [45, 50, CE]], [52, 112]); q.G.add(dymKomina(0, 120, 0, 1.45, 4.5, 23, 78), cervene(b, [[112, 1.8, 1], [52, 2.4, 0]])); // dymí menej ako hlavný
+    return { ...q, svetla: [] }; },
 };
