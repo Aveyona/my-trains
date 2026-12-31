@@ -17,9 +17,9 @@ export const pokojna = (s) => Math.abs(s.w || 0) < 0.22 && Math.abs(s.w1 || 0) <
 const LINKY = [[3551, 3432, 3430], [3552, 3435, 3434]];
 /** tien: dĺžka vlaku vedľa, odkiaľ pokiaľ sa ide, koľko sekúnd smie byť hráč vidieť, kde vlak zastaví a na ako dlho, kde ostane stáť */
 export const TIEN = { L: 178, usek: [[60, 2650], [3000, 5000]], vid: 12, stop: 4300, stoji: 25, koniec: 5450 };
-const RYCH = [[700, 40], [1300, 55], [1900, 35], [2700, 50], [3500, 45], [4150, 55], [9e9, 40]];
+const RYCH = [[700, 30], [1300, 40], [1900, 25], [2700, 38], [3500, 30], [4150, 40], [9e9, 30]]; /* požičaný parný rušeň hráča ide najviac 50 km/h a rozbieha sa pomaly */
 /** rýchlosť v m/s, akou chce vlak vedľa ísť na metri q */
-export function ciel(q, stal) { let v = RYCH.find((r) => q < r[0])[1] / 3.6; for (const s of [stal ? 0 : TIEN.stop, TIEN.koniec]) if (s && q < s + 5) v = Math.min(v, q >= s - 0.5 ? 0 : Math.sqrt(0.6 * (s - q)) + 0.15); return v; }
+export function ciel(q, stal) { let v = RYCH.find((r) => q < r[0])[1] / 3.6; for (const s of [stal ? 0 : TIEN.stop, TIEN.koniec]) if (s && q < s + 5) v = Math.min(v, q >= s - 0.5 ? 0 : Math.sqrt(0.36 * (s - q)) + 0.15); return v; }
 
 /** závej: úsekov, dĺžka úseku v metroch, sekúnd kopania na úsek, na akú vzdialenosť treba pristaviť vlak, najväčšia rýchlosť */
 export const SNEH = { n: 5, m: 18, s: 13, pri: 15, naraz: 12, lim: 10, miesta: { tsksneh1: { e: 3317, s: 1200 }, tsksneh2: { e: 3313, s: 1300 } } };
@@ -34,7 +34,7 @@ let tvary = null;
 
 /** povrch záveja: najvyšší nad koľajnicami, pozdĺž jemne zvlnený */
 function zavejTvar(m, i) {
-  const U = 9, V = 14, P = [], I = [], h = (u, v) => Math.max(0.02, 1.75 * Math.exp(-((v + 0.5) / 2.9) ** 2) * (0.82 + 0.18 * Math.sin((u + i * m) * 0.55 + v * 0.8)));
+  const U = 9, V = 14, P = [], I = [], h = (u, v) => Math.max(0.02, 1.75 * Math.exp(-(((v + 0.5) / 2.9) ** 2)) * (0.82 + 0.18 * Math.sin((u + i * m) * 0.55 + v * 0.8)));
   for (let a = 0; a <= U; a++) for (let b = 0; b <= V; b++) { const u = m * a / U, v = -6.5 + 13 * b / V; P.push(v, h(u, v) - 0.3, -u); } for (let a = 0; a < U; a++) for (let b = 0; b < V; b++) { const q = a * (V + 1) + b, r = q + V + 1; I.push(q, q + 1, r, q + 1, r + 1, r); }
   const o = P.length / 3; for (let b = 0; b <= V; b++) P.push(P[b * 3], -0.6, 0); for (let b = 0; b < V; b++) I.push(o + b, o + b + 1, b, o + b + 1, b + 1, b); /* čelo záveja */ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
@@ -83,7 +83,7 @@ export function pridajTsk(P) {
   P.tienPrec = function () { if (this.tien) { this.h.scene.remove(this.tien.G); this.tien = null; } };
   P.tienIde = function (dt) {
     const t = this.tien, { S, net, center } = this.h; if (!S.run || S.sleduj || S.havaria || t.L.some((e) => !net.edges[e])) return this.tienPrec(); const p = t.V[t.V.length >> 1][0].position; if (Math.hypot(p.x - center.x, p.z - center.z) > 1600) return this.tienPrec(); if (!t.ide) return;
-    if (!t.stal && t.q >= TIEN.stop - 1 && t.v < 0.2 && (t.stoj += dt) > TIEN.stoji) t.stal = 1; const c = ciel(t.q, t.stal); t.c = c; t.v = c > t.v ? Math.min(c, t.v + 0.2 * dt) : Math.max(c, t.v - 0.45 * dt); if (t.v > 0) { t.q += t.v * dt; this.tienKresli(); }
+    if (!t.stal && t.q >= TIEN.stop - 1 && t.v < 0.2 && (t.stoj += dt) > TIEN.stoji) t.stal = 1; const c = ciel(t.q, t.stal); t.c = c; t.v = c > t.v ? Math.min(c, t.v + Math.min(0.12, 0.6 / Math.max(1, t.v)) * dt) : Math.max(c, t.v - 0.25 * dt); if (t.v > 0) { t.q += t.v * dt; this.tienKresli(); }
   };
   const tien = (i) => {
     P['z_tsktien' + (i + 1)] = function () { const M = this.kPrameni('tsktien' + (i + 1)); if (!M) return null; const { net } = this.h; return { ...M, a: net.at(M.e, M.s, {}), y: net.y(M.e, M.s), vid: 0, bezD: 1, t: i ? 'Vlak vedľa čoskoro spomalí a zastaví. Drž sa stále vedľa neho a zastav spolu s ním, hliadky sú aj ďalej pri trati.' : `O ${kde(M.d)} stojí na vedľajšej koľaji dlhý nákladný vlak. Rozbehne sa, keď ho dobehneš. Drž sa celý čas presne vedľa neho, hliadky ťa cez neho neuvidia.` }; };
@@ -91,13 +91,13 @@ export function pridajTsk(P) {
       const L = LINKY.find((q) => !q.includes(s.e)); if (!this.tien) this.tienStart(L, TIEN.usek[i][0] + TIEN.L + 40); const o = {}, b = {}; for (const q of i ? [3700, 4350, 4800] : [900, 1700, 2450]) { this.tienBod(L, q, o); this.tienBod(LINKY.find((x) => x !== L), q, b); const l = Math.hypot(o.x - b.x, o.z - b.z) || 1, k = 6.5 / l; this.clovek(s, o.x + (o.x - b.x) * k, o.z + (o.z - b.z) * k, o.y, { hore: 0x6d6a55, dole: 0x57543f, ciapka: 0x57543f }, { nastroj: (B) => B.box(0, -0.72, 0, 0.14, 0.2, 0.14, 0xd9a516) }).cakaj(1e6, 'hlada'); } // hliadka s lampou za vlakom
     };
     P['k_tsktien' + (i + 1)] = function (s, dt, v) {
-      const { S, net } = this.h, F = S.front && this.tienQ(S.front.e, S.front.s), t = this.tien, kon = TIEN.usek[i][1]; if (F === null || F === undefined || F === false) { if (s.bol) this.hotovo(null, 'Vlak odišiel z trate na Cífer, hliadky sú inde.'); else s.txt = 'Pokračuj na trať smerom na Cífer.'; return; } s.bol = 1;
+      const { S } = this.h, F = S.front && this.tienQ(S.front.e, S.front.s), t = this.tien, kon = TIEN.usek[i][1]; if (F === null || F === undefined || F === false) { if (s.bol) this.hotovo(null, 'Vlak odišiel z trate na Cífer, hliadky sú inde.'); else s.txt = 'Pokračuj na trať smerom na Cífer.'; return; } s.bol = 1;
       if (!t) { if (F > kon) return this.hotovo(null, 'Vlak vedľa už odišiel.'); s.txt = `Dlhý vlak stojí na vedľajšej koľaji o ${kde(TIEN.usek[i][0] - F)}.`; s.nav = { lim: 40 }; return; }
-      const zad = F - this.h.dlzka(), zt = t.q - TIEN.L; if (!t.ide) { if (F > zt + 10) { t.ide = 1; s.t1 = this.T; } else { s.txt = `Dlhý vlak stojí na vedľajšej koľaji, jeho koniec je o ${kde(zt - F)}. Dobehni ho najviac 40 km/h.`; s.nav = { lim: 40 }; return; } } s.t1 = s.t1 ?? this.T;
-      const pred = F - t.q, za = zt - zad, von = Math.max(pred, za), skryty = von <= 0; if (skryty) { s.bolS = 1; s.vid = Math.max(0, s.vid - dt / 4); } else if (s.bolS || this.T - s.t1 > 35) s.vid += dt * (1 + von / 60);
+      const zad = F - this.h.dlzka(), zt = t.q - TIEN.L; if (!t.ide) { if (F > zt + 10) { t.ide = 1; s.t1 = this.T; } else { s.txt = `Dlhý vlak stojí na vedľajšej koľaji, jeho koniec je o ${kde(zt - F)}. Dobehni ho najviac 20 km/h, potom sa pohne.`; s.nav = { lim: zt - F > 250 ? 40 : 20 }; return; } } s.t1 = s.t1 ?? this.T;
+      const pred = F - t.q, za = zt - zad, von = Math.max(pred, za), skryty = von <= 0; if (skryty) { s.bolS = 1; s.vid = Math.max(0, s.vid - dt / 4); } else if (s.bolS || this.T - s.t1 > 70) s.vid += dt * (1 + von / 60);
       if (s.vid >= TIEN.vid) return this.hotovo(false, 'Hliadka zbadala vlak bez povolenia. Nikto nestrieľal, len ťa zdržali a spísali. Náklad ide ďalej, ale už o ňom vedia.');
-      const kt = Math.round(t.v * 3.6), zmena = t.c < t.v - 0.4 ? ' Vlak vedľa brzdí!' : t.c > t.v + 0.8 ? ' Vlak vedľa zrýchľuje.' : ''; s.pod = Math.min(1, s.vid / TIEN.vid); s.nav = { lim: Math.max(10, kt + (pred > 0 ? -5 : za > 0 ? 12 : 4)) };
-      s.txt = (pred > 0 ? `Trčíš o ${m1(pred)} dopredu, spomaľ!` : za > 0 ? `${s.bolS ? 'Zaostávaš' : 'Vojdi celý vedľa vlaku, chýba'} ${s.bolS ? 'o ' : ''}${m1(za)}${s.bolS ? ', pridaj!' : '.'}` : `Si v tieni, vlak vedľa ide ${kt} km/h.`) + zmena; void net;
+      const kt = Math.round(t.v * 3.6), cs = Math.min(t.c, ciel(t.q + t.v * 10, t.stal)), cz = Math.max(t.c, ciel(t.q + t.v * 5, t.stal)), zmena = t.c < t.v - 0.4 ? ' Vlak vedľa brzdí!' : cs < t.v - 0.4 ? ` Vlak vedľa o chvíľu ${cs < 2 ? 'zastaví' : `spomalí na ${Math.round(cs * 3.6)} km/h`}.` : t.c > t.v + 0.4 ? ' Vlak vedľa zrýchľuje.' : cz > t.v + 0.8 ? ' Vlak vedľa o chvíľu zrýchli.' : '', chyba = t.q - (TIEN.L - this.h.dlzka()) / 2 - F; /* kladné = hráč je za stredom vlaku */ s.pod = Math.min(1, s.vid / TIEN.vid); s.nav = { lim: Math.max(8, Math.round(Math.min(t.v, cs + 1.5) * 3.6 + Math.max(-10, Math.min(12, chyba / 4)))) };
+      s.txt = (pred > 0 ? `Trčíš o ${m1(pred)} dopredu, spomaľ!` : za > 0 ? `${s.bolS ? 'Zaostávaš' : 'Vojdi celý vedľa vlaku, chýba'} ${s.bolS ? 'o ' : ''}${m1(za)}${s.bolS ? ', pridaj!' : '.'}` : `Si v tieni, vlak vedľa ide ${kt} km/h.`) + zmena;
       if (t.v < 0.05 && t.q > TIEN.stop - 20 && skryty) { s.txt = 'Vlak vedľa stojí. Stoj aj ty, o chvíľu sa znova pohne.'; s.nav = { stoj: s.txt }; } if (t.q >= kon) this.hotovo(true, i ? 'Hliadky sú za vami a nikto si nič nevšimol. Do Cífera je to už len kúsok.' : 'Prvé hliadky sú za vami. Pre nich išiel okolo len jeden vlak.');
     };
   };

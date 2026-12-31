@@ -2440,5 +2440,69 @@
  "htur1": {"h": ["Štvorrámová píla bola srdcom nového závodu, ktorý v Turanoch vyrastal od roku 1940.", "V zozname vlečiek ŽSR má stanica Turany vlečku s prípojom na koľaji 7. Že je to práve tá pri areáli Dreviny, je náš úsudok.", "Výkres a jeho cesta do múzea v Martine sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"], ["Zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
  "htur2": {"h": ["Dvere sa v Turanoch naozaj vyrábajú. V areáli bývalej Dreviny ich od mája 2002 robí firma Nová Drevina.", "V roku 1987 mal podnik Drevina sedem závodov a tri a pol tisíca zamestnancov.", "Hotel v Žiline, 117 dverí a hádka o tie posledné sú v hre vymyslené. Či dvere niekedy vozil vlak, sa nám zistiť nepodarilo."], "z": [["Nová Drevina", "https://www.novadrevina.sk/"], ["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
  "htur3": {"h": ["Píla v Turanoch vyhorela v lete 1914 a v roku 1964 oheň zničil v závode tri haly.", "Piliny dokážu tlieť dlho a potichu. Vzduch oheň rozdúchava, preto sa uhasí až vtedy, keď sa piliny prehrabú a polejú.", "Vozeň s tlejúcimi pilinami je v hre vymyslený, oba požiare sú skutočné."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
- "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]}
+ "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]},
+ "htsk1": {
+  "h": [
+   "Vianočné kapry sa v Trnave naozaj predávajú z miestnych rybníkov, napríklad spod Budmeríc a Dolian.",
+   "Voda v neplnej cisterne sa pri brzdení prevalí dopredu a potlačí celý vlak. Rušňovodiči s tým musia rátať aj v skutočnosti.",
+   "Jazda kaprov vlakom, tečúca cisterna aj mačka výpravcu sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "SITA: vianočné kapry v Trnave z miestnych rybníkov",
+    "https://sita.sk/nasvidiek/vianocne-kapry-v-trnave-pochadzaju-z-lokalnych-rybnikov-zakaznik-ma-okrem-povodu-zarucenu-aj-cerstvost-foto/"
+   ],
+   [
+    "vlaky.net: železničná stanica Trnava",
+    "https://www.vlaky.net/trate/objekt/532/zeleznicna-stanica-trnava/"
+   ]
+  ]
+ },
+ "htsk2": {
+  "h": [
+   "Nová stanica v Trnave sa otvorila 17. novembra 1989. Stará, postavená v roku 1896, slúžila ďalej až do jari 1992.",
+   "Obe budovy stáli asi 400 metrov od seba a mesto malo viac než dva roky dve stanice naraz.",
+   "Sťahovanie hodín do Cífera a Pezinka aj hodinár sú v hre vymyslení."
+  ],
+  "z": [
+   [
+    "vlaky.net: Ako sa staničná budova v Trnave za 30 rokov zmenila",
+    "https://www.vlaky.net/zeleznice/spravy/7599-Ako-sa-stanicna-budova-v-Trnave-za-30-rokov-zmenila/"
+   ],
+   [
+    "Železničná stanica Trnava, dejiny a fotografie",
+    "https://nazirkfoto.sk/trnava/zeleznicna-stanica-trnava/"
+   ]
+  ]
+ },
+ "htsk3": {
+  "h": [
+   "V novembri 1918 sa o Trnavu naozaj bojovalo. Československé jednotky z nej 13. novembra ustúpili a 23. novembra obsadili stanicu.",
+   "Na stanici vtedy našli aj tri vagóny munície a pancierový vlak. Udalosti pripomína pamätná tabuľa.",
+   "Tajná jazda do Cífera v tieni iného vlaku je v hre vymyslená."
+  ],
+  "z": [
+   [
+    "Bojiská na Slovensku: Trnava 1918",
+    "https://mino55.blog.pravda.sk/2026/03/29/bojiska-na-slovensku-trnava-1918/"
+   ],
+   [
+    "Mesto Trnava: novembrové udalosti 1918 a pamätná tabuľa na stanici",
+    "https://www.trnava.sk/sk/aktualita/pohnute-novembrove-udalosti-ktore-v-trnave-sprevadzali-vznik-ceskoslovenskej-republiky-bude-opat-pripominat-pamatna-tabula-na-stanici?p=true"
+   ]
+  ]
+ },
+ "htsk4": {
+  "h": [
+   "Koncom decembra 1923 zavialo trať z Trnavy do Kútov. Vlak číslo 919 uviazol medzi Jablonicou a Smolenicami.",
+   "Záveje mali až dva metre a trať odhadzovalo 260 robotníkov. Uviazol aj snehový pluh.",
+   "Vlak so zásobami zo skladov v Trnave je v hre vymyslený a silvestrovský prípitok tiež."
+  ],
+  "z": [
+   [
+    "vlaky.net: Železničná trať Trnava – Kúty, história a súčasnosť",
+    "https://www.vlaky.net/zeleznice/spravy/000573-Zeleznicna-trat-Trnava-Kuty-historia-a-sucasnost/"
+   ]
+  ]
+ }
 }

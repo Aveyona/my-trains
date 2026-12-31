@@ -1,0 +1,34 @@
+// Misie z dielne vozňov a skladov v Trnave bez prehliadača: voda v cisterne, jazda v tieni vlaku, záveje a rozpisy jázd cez miesta, kde vlak mení smer. node tools/skusky/tsk.mjs
+import { build } from 'esbuild'; import path from 'node:path'; import { readFileSync } from 'node:fs';
+globalThis.matchMedia = () => ({ matches: false }); const R = path.resolve(import.meta.dirname, '../..'), J = (f) => JSON.parse(readFileSync(path.join(R, f), 'utf8'));
+const o = await build({ stdin: { contents: "export * from './src/tsk.js'; export * from './src/tsk-ulohy.js'; export { Net } from './src/net.js'; export { doArealu, AREALY } from './src/mondi.js'; export * as THREE from 'three';", resolveDir: R }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'error' }), { pridajTsk, voda, pokojna, vedlaMinuty, Net, doArealu, AREALY, THREE } = await import('data:text/javascript;base64,' + Buffer.from(o.outputFiles[0].contents).toString('base64'));
+let zle = 0; const ok = (n, v, x = '') => { if (!v) zle++; console.log(v ? 'ok ' : 'ZLE', n, typeof x === 'string' ? x : JSON.stringify(x)); };
+const idx = J('assets/siet/index.json'), net = new Net(idx, '', ''); net.setOrigin({ lat: 483662000, lon: 175790000 }); net.pridajTocne = () => {}; for (const [n] of idx.c) net.add(J(`assets/siet/${n}.json`));
+{ // voda: prudké brzdenie vyšplechne, brzdenie na etapy nie
+  const brzdi = (a, na, pauza) => { const s = {}; let v = 60 / 3.6, t = 0, max = 0; while (v > 30 / 3.6 && t < 400) { const b = pauza && t % (na + pauza) >= na ? 0 : a; voda(s, 0.1, -b); v -= b * 0.1; t += 0.1; max = Math.max(max, Math.abs(s.w)); } let k = 0; while (!pokojna(s) && k < 200) { voda(s, 0.1, 0); k += 0.1; } return { von: s.von || 0, t: Math.round(t), max: +max.toFixed(2), pokoj: Math.round(k) }; };
+  const p = brzdi(0.7, 1, 0), e = brzdi(0.25, 6, 8); ok('prudké brzdenie vodu vyšpliecha', p.von > 0, p); ok('brzdenie na etapy vodu udrží', !e.von, e); ok('voda sa upokojí do minúty', p.pokoj < 60 && e.pokoj < 60);
+}
+ok('odchýlka od celej minúty', vedlaMinuty(59000) === -1 && vedlaMinuty(61500) === 1.5 && vedlaMinuty(0) === 0);
+class Chod { cakaj() { return this; } chod() { return this; } zrus() { return this; } }
+/** jazda po hrane e od s smerom sm; ria(s, v, S) vráti želanú rýchlosť v km/h */
+function jazda(uloha, zac, cesta, ria, dlzka = 45, cas = 1500) {
+  class P { krok() {} clovek(s) { (s.C ||= []).push(new Chod()); return new Chod(); } bod() { return [0, 0]; } kPrameni() { return null; } hotovo(ok, text) { this.s.vys ||= { ok, text }; } }
+  pridajTsk(P.prototype); const p = new P(), S = { v: 0, dist: 0, run: 1 }, center = { x: 0, z: 0 }, Q = []; let d0 = 0; cesta.forEach(([e, sm], i) => { const L = net.edges[e].len, from = i ? (sm > 0 ? 0 : L) : zac, len = sm > 0 ? L - from : from; Q.push({ e, sign: sm, from, len, d0 }); d0 += len; });
+  p.T = 0; p.h = { S, net, center, scene: new THREE.Scene(), snd: { hit() {}, beep() {} }, dlzka: () => dlzka, vlak: () => null, trat: { h: { celo: () => ({ l: 1 }), koniec: () => 1e5 } } }; const kde = (d) => { const q = Q.find((x) => d < x.d0 + x.len) || Q.at(-1); return { e: q.e, s: q.from + (d - q.d0) * q.sign, d: q.sign }; }; net.ahead = () => { const c = kde(S.dist), i = Q.findIndex((q) => q.e === c.e); return Q.slice(i).map((q, k) => (k ? { ...q, d0: q.d0 - S.dist } : { ...q, from: c.s, len: q.len - (S.dist - q.d0), d0: 0 })); };
+  S.front = kde(0); const s = (p.s = p['z_' + uloha]()); if (!s) return { zle: 'nedá sa začať' }; s.D0 = 0; p['s_' + uloha] && p['s_' + uloha](s); const kon = s.d; let naj = 0, txt = '';
+  for (; p.T < cas && !s.vys;) { const dt = 0.1; p.T += dt; const chce = ria(s, S, p, S.dist) / 3.6; S.v = chce > S.v ? Math.min(chce, S.v + Math.min(0.25, 1 / Math.max(1, S.v)) * dt) : Math.max(chce, S.v - 0.3 * dt); S.dist += S.v * dt; S.front = kde(S.dist); const x = net.at(S.front.e, S.front.s, {}); center.x = x.x; center.z = x.z; p.krok(dt); p['k_' + uloha](s, dt, S.v, kon - S.dist); naj = Math.max(naj, S.v * 3.6); txt = s.txt; }
+  return { vys: s.vys, t: Math.round(p.T), d: Math.round(S.dist), naj: Math.round(naj), von: s.von || 0, vid: +(s.vid || 0).toFixed(1), k: s.k, txt, p };
+}
+const kr = (r) => ({ ...r, p: undefined }), C1 = [[3551, -1], [3432, -1], [3430, -1]], C2 = [[3552, -1], [3435, -1], [3434, -1]], hlas = (s, S, p) => { if (s.nav && s.nav.stoj) return 0; return s.nav && s.nav.lim ? Math.min(s.nav.lim, 60) : 40; };
+for (const [n, C] of [['vpravo', C1], ['vľavo', C2]]) {
+  const L = net.edges[C[0][0]].len, a = jazda('tsktien1', L * 0.5, C, hlas); ok(`tieň 1, hráč ${n}, ide podľa panela`, a.vys && a.vys.ok, kr(a)); ok('hliadky a vlak vedľa sú v scéne', a.p && a.p.tien && a.p.tien.V.length > 10);
+  const z = jazda('tsktien1', L * 0.5, C, (s, S, p) => (p.tien && p.tien.ide ? 12 : 40)); ok('kto zaostane, toho vidia', z.vys && z.vys.ok === false, kr(z)); const r = jazda('tsktien1', L * 0.5, C, () => 70); ok('kto predbehne, toho vidia', r.vys && r.vys.ok === false, kr(r));
+  { const b = net.edges[C[1][0]].len, q = jazda('tsktien2', net.edges[C[2][0]].len, [C[2]], hlas); ok(`tieň 2, hráč ${n}, aj so spoločným zastavením`, q.vys && q.vys.ok && b > 0, kr(q)); }
+}
+for (const [i, e, s, sm] of [[1, 3317, 1200, -1], [2, 3313, 1300, 1]]) {
+  const dobre = jazda('tsksneh' + i, s - sm * 700, [[e, sm]], (q, S, p, d) => { const h = 700 - d + q.k * 18; if (q.k >= 5) return 12; if (q.kop) return 0; return h > 400 ? 40 : h > 100 ? 20 : h > 14 ? 8 : 0; }); ok(`závej ${i}: ľudia ho prekopú a vlak prejde`, dobre.vys && dobre.vys.ok, kr(dobre)); const n = jazda('tsksneh' + i, s - sm * 700, [[e, sm]], () => 40); ok(`závej ${i}: rýchly vlak sa zaborí`, n.vys && n.vys.ok === false, kr(n)); const kr0 = jazda('tsksneh' + i, s - sm * 700, [[e, sm]], (q, S, p, d) => (700 - d > 120 ? 30 : 5), 45, 300); ok(`závej ${i}: kto príde krokom až k snehu, toho sneh zastaví a ľudia kopú`, kr0.vys && kr0.vys.ok && kr0.t > 200, kr(kr0));
+}
+{ const mk = (km) => { const B = [{ st: 1, k: 2, d: 0, pr: 0, od: 6e4, zast: true }, { st: 2, k: 2, d: km * 1000, pr: 6e5, od: 6e5, zast: true }]; return { body: B, prace: [{ typ: 'nakladka', i: 0 }, { typ: 'vykladka', i: 1 }] }; }, T = { htsk1: [1, -131, -130], htsk2: [-131, 2], htsk3: [-132, -133, 2], htsk4: [-132, -133, 2] };
+  for (const [id, t] of Object.entries(T)) { const c = mk(12); doArealu(c, id); ok(`${id}: rozpis ide cez správne miesta`, JSON.stringify(c.body.map((b) => b.st)) === JSON.stringify(t) && c.body.every((b, i) => !i || (b.d >= c.body[i - 1].d && b.pr >= c.body[i - 1].pr)) && c.prace[1].i === t.length - 1, c.body.map((b) => [b.st, Math.round(b.d), b.uvrat ? 'uvrať' : ''])); } }
+for (const n of [-130, -131, -132, -133]) { const A = AREALY[n], x = net.at(A.e, A.s, {}), d = Math.hypot(net.X(A.lon) - x.x, net.Z(A.lat) - x.z); ok(`${A.name} leží na svojej koľaji`, d < 3, d.toFixed(1) + ' m'); }
+console.log(zle ? 'CHYBY: ' + zle : 'bez chýb'); process.exit(zle ? 1 : 0);
