@@ -527,3 +527,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Riadenie premávky zapnuté počas čakania na server: `riadit-sync.mjs`, bez hry, hneď.
 - Pohľad vo vlaku spoza chrbta: `pohlad-vlak.mjs [priečinok]`, vlastný vlak, motorový vozeň a cudzí vlak, asi dve minúty.
 - Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
+- `misie-dlzka.py` (asi 7 minút) spočíta dĺžku jazdy a kroky príbehu všetkých misií, `misie-dlzka-tabulka.py dlzka.json tabulka.md` z toho doplní tabuľku misií a zoznam misií nad 30 minút. Pri zmene trasy misie pustiť pre jej id a pozrieť, či nepribudla nad 30 minút.
