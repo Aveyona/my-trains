@@ -41,7 +41,7 @@ require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, k
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
 require_once MYTN_DIR . 'includes/policia-zbran.php'; // služobná zbraň, vyšetrovanie výstrelov, pokuty a zákaz práce
 require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
-require_once MYTN_DIR . 'includes/rdepa.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
+require_once MYTN_DIR . 'includes/rdepa.php'; // rušňové depá na kúpu
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
