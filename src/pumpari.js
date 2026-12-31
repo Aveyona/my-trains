@@ -48,7 +48,7 @@ export class Rytmus {
 const CAKA = 60; // s, po ktorých prácu za parťáka dokončí hra
 
 export class Pumpari {
-  /** h = { S, spol, udal, volby, snd, toast, esc, scene, net, I, zver, zvierata, spec(), loko, look, app, touch, telo() = plošina, cab(), peso(), ces, start(), drzi(akcia) = drží kláves?, klaves(akcia) = jeho názov, zamok() = páka je zamknutá, volno(), zmena() } */
+  /** h = { S, spol, udal, volby, snd, toast, esc, scene, net, I, zver, zvierata, spec(), loko, look, app, touch, telo() = plošina, cab(), peso(), ces, start(), drzi(akcia) = drží kláves?, klaves(akcia) = jeho názov, zamok() = páka je zamknutá, nocna() = beží nočná misia vo Vrútkach, volno(), zmena() } */
   constructor(h) { this.h = h; this.t = 0; this.n = 0; this.k = ''; this.r = new Rytmus(); this.tR = -1e9; this.pos = 0; this.v = this.p = this.w = 1; this.o = null; this.u = 0; this.onS = 0; this.riz = 0; this.ax = 0; this.pad = null; this.panel(); }
   get d() { const d = this.h.spol.d; return d && d.rola === 'pumpar' ? { ...d, kar: d.dr || 0, karc: d.drc || 0, kark: d.drk || {} } : null; }
   async posli(b) { if (this.ide) return; this.ide = 1; try { await this.h.spol.volaj(b); } finally { this.ide = 0; } }
@@ -65,7 +65,7 @@ export class Pumpari {
   }
   get dreziny() { return !!this.h.spec().rucna; }
   /** je hráč teraz na spoločnej drezine? */
-  get spolu() { const d = this.d, { S } = this.h; return !!d && S.run && this.dreziny && (d.vediem ? !S.sleduj && !!this.h.spol.druhy() : S.sleduj === d.s); }
+  get spolu() { const d = this.d, { S } = this.h; return !!d && S.run && !this.h.nocna() && this.dreziny && (d.vediem ? !S.sleduj && !!this.h.spol.druhy() : S.sleduj === d.s); }
   /** posledná jazda je v noci pre oboch */
   hodina() { const d = this.d; return d && d.dm === 'hdrez3' && this.spolu ? NOC : null; }
   /** je hráč na ceste drezinou, sám alebo s parťákom? */

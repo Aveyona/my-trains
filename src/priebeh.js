@@ -5,7 +5,9 @@ import { TYP, variacie, nastav, jazda, kroky, peso, BANA } from './priebeh-misie
 import { najdiTrasu, novaSiet, Trasa } from './priebeh-trasa.js';
 import { PosunSim } from './priebeh-posun.js';
 import { BanskaOs } from './bana-os.js';
-import { DrezinaMisia, LON, LAT, C as COS, D as SIN, KRYTY, SMER, OD } from './drezina-misia.js';
+import { DrezinaMisia, LON, LAT, C as COS, D as SIN } from './drezina-misia.js';
+import { KRYTY, SMER } from './drezina-miesta.js';
+const OD = 330; // m úteku, ktoré ukáže prehľad
 import { Straznici, OBT_HLIADKY } from './straznici.js';
 import { Vlak } from './vlak.js';
 import { VAGONY } from './modely/vagony/index.js';
