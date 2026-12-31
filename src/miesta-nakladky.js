@@ -17,6 +17,7 @@
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
+//      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -87,6 +88,9 @@ pneumatiky n: Púchov=závod na pneumatiky
 stroje v: Púchov=závod na pneumatiky
 drevo v: Turany=Drevina
 dvere n: Turany=Drevina
+banány v: Veľké Kostoľany=dozrievareň
+štrk v: Veľké Kostoľany=stavebný areál
+oceľové profily v: Veľké Kostoľany=stavebný areál
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany']) };
