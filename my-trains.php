@@ -164,6 +164,7 @@ require_once MYTN_DIR . 'includes/dynamitka.php'; // misie z chemickej továrne 
 require_once MYTN_DIR . 'includes/teplaren-nm.php'; // misie z teplárne pri Novom Meste
 require_once MYTN_DIR . 'includes/leopoldov.php'; // misie z areálov v Leopoldove a misie s väzňami pre dvoch
 require_once MYTN_DIR . 'includes/policia-pokuty.php'; // pokuty, odobratie preukazu, oddelenie a námietky
+require_once MYTN_DIR . 'includes/kufor.php'; // misia Kufor, ktorý nie je môj (Čierna nad Tisou)
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
