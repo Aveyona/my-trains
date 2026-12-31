@@ -12,6 +12,7 @@ import { rozbehni, slova } from './navod-nakladky.js';
 import { dotyk } from './telefon.js';
 import { Stopy } from './stopy.js';
 import { POSUN_MISIE } from './posun-misie.js';
+import { nastavMisieStanic } from './misie-stanic.js';
 
 /** stanice, z ktorých posunovač nakladá na násypke */
 export const STANICE_S_NASYPKOU = [...new Set(NASYPKY.map((m) => m.stanica))];
@@ -146,7 +147,7 @@ export class Posun {
   /** čo má vidieť stopár v misii Biele stopy */
   stav() { return this.u && this.u.sp ? this.stopy.preDruheho(this.u) : null; }
   async prihlas() { const u = this.u; if (!this.h.api) return; try { const r = await this.h.api({ akcia: 'posunzac', ...(u.misia ? { misia: u.misia } : {}), stanica: this.h.stanicaI(), vozne: Math.max(...u.kroky.filter((k) => k.n).map((k) => k.n), u.sady.reduce((a, q) => a + q.voz.length, 0)), kroky: u.kroky.length }); if (this.u !== u) return; u.id = r.id; u.eur = r.peniaze; u.xp = r.xp; if (u.hotovo) this.odmena(); } catch (e) { u.bez = e.message; } }
-  async odmena() { const u = this.u; if (!u.id || u.posl) return; u.posl = 1; for (let i = 0; i < 4 && this.u === u; i++) try { u.r = await this.h.api({ akcia: 'posunhotovo', id: u.id, narazy: u.narazy }); break; } catch (e) { u.bez = e.message; if (e.status) break; await new Promise((z) => setTimeout(z, 3000)); } if (this.u === u) this.zaver(); }
+  async odmena() { const u = this.u; if (!u.id || u.posl) return; u.posl = 1; for (let i = 0; i < 4 && this.u === u; i++) try { u.r = await this.h.api({ akcia: 'posunhotovo', id: u.id, narazy: u.narazy }); nastavMisieStanic(u.r.misieStanic); break; } catch (e) { u.bez = e.message; if (e.status) break; await new Promise((z) => setTimeout(z, 3000)); } if (this.u === u) this.zaver(); }
   zaver() {
     const u = this.u, K = u.kroky.find((k) => k.naloz !== undefined), D = K && NAKLAD[NASYPKY[K.naloz].naklad]; if (D && this.h.odvoz && this.h.api && !u.O && (u.r || u.bez)) { u.O = 1; this.O = this.h.odvoz.ponuky(u.sady[0].voz, D.n); } const O = D && u.O ? this.O || [] : []; const { esc } = this.h, m = Math.floor(u.cas / 60), s = String(Math.floor(u.cas % 60)).padStart(2, '0'), r = u.r; this.vypis('Hotovo', `Čas ${m}:${s}, spojení ${u.spoje}, tvrdých nárazov ${u.narazy}.${u.narazy ? ' K vozňom choď najviac 5 km/h.' : ' Pekná práca.'}${u.limit ? (u.cas <= u.limit ? ` ${u.tx ? u.tx[1] : 'Stihol si to pred začiatkom zmeny'}.` : ` ${u.tx ? u.tx[2] : 'Zmena už začala'}, odmena je polovičná.`) : ''}<br>${u.odt && r ? `Trať je voľná. Vozne ostali hráčovi ${esc(u.meno)}, dostane o tom správu.<br>` : ''}` + (r && r.bez ? 'Bez odmeny: ' + esc(r.bez) : r ? `Odmena <b>${suma(r.peniaze)}</b> a <b>${r.xp} XP</b>.${r.nova ? ` Nová úroveň ${r.profil.uroven}!` : ''}${r.noveOdznaky.length ? ' Nový odznak: ' + r.noveOdznaky.map((q) => esc(ODZNAKY[q] || q)).join(', ') + '.' : ''}${r.spol && r.spol.podiel ? ` ${esc(r.spol.meno)} dostane ${suma(r.spol.jeho)}.` : ''}` : u.bez ? 'Bez odmeny: ' + esc(u.bez) : u.id ? 'Pripisujem odmenu…' : this.h.api ? '' : 'Peniaze a XP dostanú prihlásení hráči.') + (O.length ? `<br>Vozne sú naložené (${D.n}). Kam ich odvezieš?` : ''), true, O);
   }

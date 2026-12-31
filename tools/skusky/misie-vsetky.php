@@ -31,6 +31,7 @@ update_user_meta( 1, 'mytn_drez', array( 'u' => 1 ) );
 update_user_meta( 1, 'mytn_vykres', array( 'u' => 1 ) );
 $wpdb->insert( mytn_sta_tab(), array( 'stadion' => array_key_first( MYTN_STADIONY ), 'user_id' => 1, 'cas' => 1 ) );
 foreach ( array_keys( MYTN_LETISKA ) as $l ) { $wpdb->insert( 'wp_mytn_letiska', array( 'letisko' => $l, 'user_id' => 1, 'cas' => 1 ) ); }
+podnik(); // všetky areály a depá, ktoré odomykajú misie
 $H = mytn_misie_moje()['hlavne'];
 echo 'misií: ', count( $H ), "\n";
 $poloha = function ( $s, $q = null ) use ( $wpdb, $st, $ms ) { // $q = koniec v areáli mimo stanice
@@ -76,6 +77,7 @@ foreach ( $H as $id => $m0 ) {
 		$c  = $ciel( $m, $z );
 		if ( $z < 0 || $c < 0 ) { $zle_( $me, 'chýba stanica alebo cieľ' ); continue; }
 		$wpdb->query( "UPDATE wp_mytn_misie SET koniec = koniec - 172800000 WHERE stav = 'hotova'" ); // akoby to bolo predvčerom
+		update_user_meta( 1, 'mytn_mj', array() );
 		$wpdb->query( "DELETE FROM wp_mytn_misie WHERE data LIKE '%\"vl\":\"$id\"%'" );
 		$dva = '' !== $roly( $id ); $dvojica( $id, 0 ); $poloha( $z );
 		if ( ! $dva ) { mytn_spol_koniec( 1, $ms() ); }
@@ -110,7 +112,7 @@ foreach ( $H as $id => $m0 ) {
 		$z2 = $akc( array( 'akcia' => 'zrusit', 'id' => $a3['id'] ) );
 		if ( ! is_wp_error( $z2 ) || 'hotova' !== $wpdb->get_var( 'SELECT stav FROM wp_mytn_misie WHERE id = ' . $a3['id'] ) ) { $zle_( $me, 'splnená sa dá zrušiť' ); }
 		$poloha( $z ); if ( $dva ) { $dvojica( $id, 0 ); }
-		$a4 = $akc( $b ); $ma = 'vzdy' === $m0['opak'] || ! empty( $h['nezap'] );
+		$a4 = $akc( $b ); $ma = ( 'vzdy' === $m0['opak'] && ! mytn_mj_viazana( $id ) ) || ! empty( $h['nezap'] );
 		if ( $ma === is_wp_error( $a4 ) ) { $zle_( $me, "opakovanie ({$m0['opak']}): " . ( $ch( $a4 ) ?: 'dovolené' ) ); }
 		if ( $vypis ) { echo "$me {$a3['km']} km, {$a3['peniaze']} €, vyplatené ", $po[0] - $pr[0], ' €', $dva ? ', dvaja' : '', empty( $h['nezap'] ) ? '' : ', nezapísaná', getenv( 'ROZPIS' ) ? ' ' . json_encode( array_filter( array_diff_key( $h, array( 'profil' => 1, 'hod' => 1, 'hlavne' => 1, 'misieStanic' => 1 ) ) ), JSON_UNESCAPED_UNICODE ) : '', "\n"; }
 		$n++;

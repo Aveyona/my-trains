@@ -53,7 +53,7 @@ function mytn_posun_zac( $uid, $in, $now ) {
 		return new WP_Error( 'posun', 'Táto misia sa hrá v stanici ' . $p['st'] . '.', array( 'status' => 400 ) );
 	}
 	if ( $p && mytn_posun_misia_dnes( $uid, $p['id'], $now ) ) {
-		return new WP_Error( 'posun', 'Odmenu za túto misiu si už dnes dostal, zajtra bude znova.', array( 'status' => 409 ) );
+		return new WP_Error( 'posun', mytn_mj_preco( $uid, $p['id'] ), array( 'status' => 409 ) );
 	}
 	if ( mytn_posun_dnes( $uid, $now ) >= MYTN_POSUN_DENNE ) {
 		return new WP_Error( 'posun', 'Dnes máš zaplatených už ' . MYTN_POSUN_DENNE . ' posunov, ďalší je bez odmeny.', array( 'status' => 409 ) );
@@ -62,7 +62,7 @@ function mytn_posun_zac( $uid, $in, $now ) {
 	$k = max( 2, min( 3, (int) ( $in['kroky'] ?? 2 ) ) );
 	$o = $p ? array( $p['eur'], $p['xp'] ) : mytn_posun_odmena( $v, $k );
 	$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'user_id' => $uid, 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
-	$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => 'posun', 'zac' => $s, 'ciel' => $s, 'start' => $now, 'peniaze' => $o[0], 'xp' => $o[1], 'data' => wp_json_encode( array( 'v' => $v, 'k' => $k ) + ( $p ? array( 'vl' => $p['id'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+	$wpdb->insert( $t, array( 'user_id' => $uid, 'druh' => 'posun', 'zac' => $s, 'ciel' => $s, 'start' => $now, 'peniaze' => $o[0], 'xp' => $o[1], 'data' => wp_json_encode( array( 'v' => $v, 'k' => $k ) + ( $p ? array( 'vl' => $p['id'] ) + mytn_mj_data( $uid, $p['id'] ) : array() ) ) ), array( '%d', '%s', '%d', '%d', '%d', '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$id = (int) $wpdb->insert_id;
 	if ( $p && ! empty( $p['rola'] ) && function_exists( 'mytn_spol_nastav' ) ) { // druhý hráč dostane prácu z tejto misie a začína od prvej úlohy
 		mytn_spol_nastav( $uid, $now, $p['rola'] );
@@ -89,9 +89,10 @@ function mytn_posun_hotovo( $uid, $m, $in, $now ) {
 	if ( ! $wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'hotova', 'koniec' => $now, 'peniaze' => $eur, 'xp' => $xp ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s', '%d', '%d', '%d' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
 		return new WP_Error( 'posun', 'Posun už bol započítaný.', array( 'status' => 409 ) );
 	}
+	mytn_mj_zapis( (int) ( $d['mj'] ?? 0 ), (string) ( $d['vl'] ?? '' ) );
 	$pred = mytn_profil( $uid );
 	mytn_pripis( $uid, $xp, $eur, 0, false, 'posun', true );
 	$sp = $p && ! empty( $p['rola'] ) && function_exists( 'mytn_spol_odmena' ) && $p['rola'] === ( mytn_spol( $uid, $now )['rola'] ?? '' ) ? mytn_spol_odmena( $uid, $eur, $xp, 0, $now, $p['id'] ) : null;
 	$po = mytn_profil( $uid );
-	return array( 'spol' => $sp, 'peniaze' => $eur, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return array( 'spol' => $sp, 'peniaze' => $eur, 'xp' => $xp, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) ) + ( empty( $d['mj'] ) ? array() : mytn_mj_ponuka( $uid ) );
 }
