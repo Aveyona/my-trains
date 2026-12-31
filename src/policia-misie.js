@@ -91,7 +91,7 @@ export class PoliciaMisie {
   pesi(k) {
     const { h } = this, p = h.peso(); if (!p.on || p.vo || p.auto) return; if (!this.bod) { this.bod = this.miesto(k.u); if (!this.bod) return h.volby.ukaz('polm', null); this.postav(this.bod); }
     const d = Math.hypot(p.x - this.bod.x, p.z - this.bod.z), E = { t: 'Zrušiť misiu', f: () => this.zrus() }; if (this.O || this.ide) return; if (d < 5 && performance.now() > (this.znova || 0)) return this.otazka();
-    const u = Math.atan2(-(this.bod.x - p.x), -(this.bod.z - p.z)) - h.look.yaw, s = Math.atan2(Math.sin(u), Math.cos(u)), kam = Math.abs(s) < 0.5 ? 'rovno pred tebou' : Math.abs(s) > 2.5 ? 'za tebou' : s > 0 ? 'vľavo' : 'vpravo'; h.volby.ukaz('polm', { nadpis: h.esc(this.r.n), pod: `${this.i + 1} z ${this.r.kroky.length}`, text: `<b>Teraz:</b> ${h.esc(this.text())} Je to ${Math.round(d)} m, ${kam}.`, volby: [E] });
+    if (this.kruh) this.kruh.visible = d < 15; /* kruh pomôže až zblízka, svedka si hráč nájde sám */ const u = Math.atan2(-(this.bod.x - p.x), -(this.bod.z - p.z)) - h.look.yaw, s = Math.atan2(Math.sin(u), Math.cos(u)), kam = Math.abs(s) < 0.5 ? 'rovno pred tebou' : Math.abs(s) > 2.5 ? 'za tebou' : s > 0 ? 'vľavo' : 'vpravo'; h.volby.ukaz('polm', { nadpis: h.esc(this.r.n), pod: `${this.i + 1} z ${this.r.kroky.length}`, text: `<b>Teraz:</b> ${h.esc(this.text())} Je to ${d < 15 ? 'hneď' : d < 60 ? 'kúsok' : 'ďalej'} ${kam}.`, volby: [E] });
   }
   /** svedok a svetelný kruh na mieste, kam má hráč prísť */
   postav(b) {
