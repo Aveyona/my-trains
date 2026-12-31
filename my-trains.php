@@ -113,6 +113,7 @@ require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spiš
 require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
 require_once MYTN_DIR . 'includes/kysak.php'; // misie okolo výrobne nosníkov v Kysaku
 require_once MYTN_DIR . 'includes/hricov.php'; // misie do terminálu a Prefy pri Hornom Hričove
+require_once MYTN_DIR . 'includes/depa-trencin.php'; // misie z rušňových dep pri Trenčíne
 require_once MYTN_DIR . 'includes/magnezitka.php'; // misie z areálu bývalej Magnezitky v Ťahanovciach
 require_once MYTN_DIR . 'includes/rampova.php'; // misie z Traťových dielní Rampová v Košiciach
 require_once MYTN_DIR . 'includes/zilina.php'; // misie okolo papierne a teplárne v Žiline
@@ -132,6 +133,13 @@ require_once MYTN_DIR . 'includes/para-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/zlatovce-silo.php'; // misie do sila a výrobne krmív v Zlatovciach
+require_once MYTN_DIR . 'includes/liehovar.php'; // misie pre liehovar v Trenčíne-Zlatovciach
+require_once MYTN_DIR . 'includes/puchov.php'; // misie pre závod na pneumatiky v Púchove
+require_once MYTN_DIR . 'includes/vykres.php';
+require_once MYTN_DIR . 'includes/turany.php'; // podnik a misie v areáli Drevina Turany
+require_once MYTN_DIR . 'includes/sucany.php'; // misie z betonárskeho závodu Prefa Sučany
+require_once MYTN_DIR . 'includes/kocka-misia.php'; // Prefa Sučany, Kocka číslo sedem
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
