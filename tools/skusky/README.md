@@ -272,6 +272,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `vycvik.mjs`: to isté v okne prehliadača s obrázkami. `node tools/skusky/vycvik.mjs /tmp/obr`, pol minúty; `HRA=1` overí aj tlačidlo v zostavenej hre.
 - `vycvik-kniha.mjs`: každá strana učebnice na šiestich obrazovkách, či má kresbu a zhrnutie a či nič nepretečie. `node tools/skusky/vycvik-kniha.mjs /tmp/kniha pomoc6` odfotí vymenované strany, `HAROK=1` všetky kresby. Asi 15 sekúnd, bez servera.
 - `trenazer.mjs`: trenažér v kabíne z učebnice. Robot odjazdí päť cvičení dobre aj zle a overí, že sa vráti pôvodný vlak, denná doba aj uložená jazda. `CAST=1`, `2`, `3` sa dajú pustiť naraz, spolu asi minúta. `CAST=4` skúša obrazovku načítania pred cvičením a skúšobnou jazdou, bez grafickej karty trvá niekoľko minút.
+- `skuska-vrutky.mjs`: skúšobná komisia vo Vrútkach. Prihláška vo Výcviku, tlačidlo do stanice, označené vlaky v ponuke Hrať online a vchod do skúšobnej miestnosti. Asi 2 minúty.
 - `znacky.mjs`: zoznam značiek a návestí v učebnici, každý 3D model, otáčanie, kapitola a test. `node tools/skusky/znacky.mjs /tmp/obr`, asi minúta, `MOBIL=1` telefón.
 - `cvicny-rusen.php`: cvičný rušeň za celý výcvik, raz na účet, nepredajný. `php tools/skusky/cvicny-rusen.php`, sekunda.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
