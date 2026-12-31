@@ -1562,5 +1562,10 @@
     "https://www.rettenmeier.com/en/company/locations/liptovsky-hradok"
    ]
   ]
- }
+ },
+ "vykres": {"h": ["Pozemok na pílu v Turanoch prenajali v roku 1874 a naplno sa tu rezalo od roku 1887. V lete 1914 píla vyhorela.", "Nový závod s veľkou štvorrámovou pílou stavali od roku 1940. Od roku 1948 sa volá Drevina.", "Areál aj jeho zrúcaná kotolňa sú skutočné. Výkres píly, strážnici a nočná výprava sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur1": {"h": ["Štvorrámová píla bola srdcom nového závodu, ktorý v Turanoch vyrastal od roku 1940.", "V zozname vlečiek ŽSR má stanica Turany vlečku s prípojom na koľaji 7. Že je to práve tá pri areáli Dreviny, je náš úsudok.", "Výkres a jeho cesta do múzea v Martine sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"], ["Zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
+ "htur2": {"h": ["Dvere sa v Turanoch naozaj vyrábajú. V areáli bývalej Dreviny ich od mája 2002 robí firma Nová Drevina.", "V roku 1987 mal podnik Drevina sedem závodov a tri a pol tisíca zamestnancov.", "Hotel v Žiline, 117 dverí a hádka o tie posledné sú v hre vymyslené. Či dvere niekedy vozil vlak, sa nám zistiť nepodarilo."], "z": [["Nová Drevina", "https://www.novadrevina.sk/"], ["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur3": {"h": ["Píla v Turanoch vyhorela v lete 1914 a v roku 1964 oheň zničil v závode tri haly.", "Piliny dokážu tlieť dlho a potichu. Vzduch oheň rozdúchava, preto sa uhasí až vtedy, keď sa piliny prehrabú a polejú.", "Vozeň s tlejúcimi pilinami je v hre vymyslený, oba požiare sú skutočné."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]}
 }
