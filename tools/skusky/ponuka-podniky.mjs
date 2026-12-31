@@ -1,0 +1,7 @@
+// Ponuka bežných misií do stanice každého podniku (data/priemysel.json) nesmie spadnúť, ani keď podnik prijíma tovar len z misií. Spustenie: node tools/skusky/ponuka-podniky.mjs
+import { build } from 'esbuild'; import path from 'node:path'; import { readFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
+const R = path.resolve(import.meta.dirname, '../..'), von = '/tmp/ponuka-podniky.mjs'; await build({ entryPoints: [path.join(R, 'src/misie.js')], bundle: true, format: 'esm', platform: 'node', outfile: von, logLevel: 'error' });
+const nic = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4e6) : nic), apply: () => nic, construct: () => nic, set: () => true }); globalThis.document ??= nic; globalThis.window ??= globalThis; globalThis.localStorage ??= nic;
+const { ponukaMisii } = await import(pathToFileURL(von)), P = JSON.parse(readFileSync(path.join(R, 'data/priemysel.json'))).p; let zle = 0;
+for (const p of P) { const C = Array.from({ length: 40 }, (_, i) => ({ ciel: i + 1, d: 9000 + i * 4500, p: [], nz: 0 })); let ch = '', n = 0; try { for (let i = 0; i < 400; i++) n += ponukaMisii(C, 'nakladny', ['754', '742', '771'], () => true, Math.random, { z: 'Iná stanica', meno: (i) => (i === 1 ? p.st : 'Ďalšia'), supravy: [] }).length; } catch (e) { ch = e.stack.split('\n').slice(0, 3).join(' '); } if (ch || !n) zle++; console.log(ch || !n ? '  ZLE' : '  ok ', p.n, ch || n); }
+console.log(zle ? 'CHYBY: ' + zle : 'bez chýb'); process.exitCode = zle ? 1 : 0;
