@@ -3,6 +3,7 @@
 # env: VER verzia, N krátke číslo, Z main my-trains na webe, MT commit my-trains, HM main hedlajner-my, HC commit pomocníka, HV nové číslo pomocníka, NAZOV názov verzie, TXT text do commitu
 for x in VER N Z MT HM HC HV NAZOV TXT; do [ -n "${!x}" ] || { echo "chýba $x"; exit 1; }; done; VE=${VER//./\\.}
 D=${NASTROJE:-$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")}; # priečinok s nástrojmi a zoznamami poradia, inak ten, v ktorom leží tento skript
+export NASTROJE=$D
 cd ${KDE:-/f/_Webs/Hedlajner/my-trains}; T=plugins/my-trains; P=$D/poradie$N.txt; S=$D/sl$N.txt
 for r in . ../hedlajner-my; do [ -z "$(git -C $r status --porcelain)" ] && [ "$(git -C $r branch --show-current)" = main ] || { echo nečistý strom $r; exit 1; }; git -C $r fetch -q origin; done
 [ "$(git rev-parse --short=8 origin/main)" = $Z ] && [ "$(git -C ../hedlajner-my rev-parse --short=8 origin/main)" = $HM ] || { echo main sa pohol; exit 1; }
@@ -25,6 +26,8 @@ git commit -qam "My Trains $VER: $NAZOV
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" && git push -q origin HEAD:main || exit 1; git status -sb | head -1; git log -1 --format='%h %s'
 rm -f $S*; node $D/sleduj.mjs $S & : > $D/up.txt
 bash $D/naweb.sh $VER $Z "$TXT" | grep -v "^[MA]  "; date +%T; sleep 25; touch $S.stop; wait
-grep MISM $D/up.txt; bash $D/suhrn.sh $S $VER; node $D/premavka.mjs; echo "očakávaný odtlačok $(py -3 $D/odtlacok.py HEAD)"
+grep MISM $D/up.txt; bash $D/suhrn.sh $S $VER
+M=../hedlajner-my/tools/premavka-stav.mjs; [ -f $M ] && node $M || echo "stav servera premávky neoverený, chýba $M alebo server neodpovedá" # adresa servera je len v súkromnom repozitári
+echo "očakávaný odtlačok $(py -3 $D/odtlacok.py HEAD)"
 for u in https://mytrains.hedlajner.sk/novinky "https://hedlajner.sk/wp-json/my-trains/v1/noviny?co=sk" https://hedlajner.sk/wp-admin/admin-ajax.php https://hedlajner.sk/; do curl -s -L -o /dev/null -w "%{http_code} %{time_total} $u\n" "$u"; done
 cd ../hedlajner-my; py -3 -X utf8 $D/zvysky.py
