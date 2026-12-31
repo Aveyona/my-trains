@@ -25,6 +25,7 @@ import { OCELIARNE } from './oceliarne.js';
 import { SVIT_AREAL } from './svit-areal.js';
 import { TATRY_STAVBY } from './tatry.js';
 import { TEPLAREN_KOSICE } from './teplaren-kosice.js';
+import { TURANY_AREAL } from './turany-areal.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, ...OCELIARNE, ...SVIT_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, ...OCELIARNE, ...SVIT_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...TURANY_AREAL];
