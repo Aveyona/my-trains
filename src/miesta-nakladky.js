@@ -7,12 +7,14 @@
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
+//      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
+//      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
 drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské lesy Dobšiná; Dunajská Streda=Lesy SR; Jasov=Lesy Svätého Huberta; Kriváň=Lesy SR; Lietavská Lúčka=Lesy SR; Lipovník=Lesy SR; Lučenec=Lesy SR; Malá Lodina=Mestské lesy Košice; Michalovce=Lesy SR; Mníšek nad Hnilcom=Lesy SR; Muráň=Lesy SR; Nitrianske Pravno=Lesy SR; Nižná Slaná=Lesy SR; Nováky=Lesy SR; Polomka=Lesy SR; Heľpa=Lesy SR; Považská Bystrica=Lesy SR; Príbovce-Rakovo=Lesy SR; Radvaň nad Laborcom=Lesy SR; Revúca=Lesy SR; Rimavská Baňa=Lesy SR; Rimavská Sobota=Lesy SR; Ružomberok=Lesy SR; Sečovce=Lesy SR; Slanec=Lesy SR; Švedlár=Lesy SR; Topoľčany=Lesy SR; Topoľčianky=Lesy SR; Trenčianska Turná=Lesy SR; Trnovec nad Váhom=Lesy SR; Udavské=Lesy SR; Veľké Kozmálovce=Lesy SR; Veľké Uherce=Lesy SR; Vígľaš=Lesy SR; Vranov nad Topľou=Lesy SR; Vrútky=Lesy SR
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
-štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom; Bytča=štrkopiesky
+štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom
 štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
 dolomit n: Kostoľany nad Hornádom=Carmeuse
 dolomit v: Haniska pri Košiciach=U. S. Steel
@@ -53,6 +55,11 @@ sutina v: Haniska pri Košiciach=Železničné stavby
 magnezit n: Lubeník=Slovenské magnezitové závody
 magnezit v: Košice=Magnezitka Ťahanovce
 štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
+drevo n: Košice=sklad pri Hornáde
+štrk v: Košice=sklad pri Hornáde
+papier n: Žilina osobná stanica=papiereň Žilina
+debny so strojmi n: Žilina osobná stanica=Celulózka
+toaletný papier n: Žilina osobná stanica=papiereň Žilina
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };

@@ -4,11 +4,15 @@ $JA = 1;
 function get_current_user_id() { return $GLOBALS['JA']; }
 function wp_rand( $a, $b ) { return mt_rand( $a, $b ); }
 require __DIR__ . '/server-zaklad.php';
-foreach ( array( 'sprievodca', 'dvaja', 'ocel', 'menaren', 'mondi', 'krmiva', 'silo', 'svit', 'pila', 'kysak', 'magnezitka', 'kostolany', 'pila', 'krompachy' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
+foreach ( array( 'sprievodca', 'dvaja', 'ocel', 'menaren', 'mondi', 'krmiva', 'silo', 'svit', 'pila', 'kysak', 'rampova', 'kosice-nakladna', 'zilina', 'srot', 'magnezitka', 'kostolany', 'krompachy' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
 update_user_meta( 2, 'mytn_vycvik_spr_skuska', 1 );
 if ( function_exists( 'mytn_online_install' ) ) { mytn_online_install(); }
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_spravy (id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT)' );
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_hraci (user_id INTEGER PRIMARY KEY, data TEXT, cas INT, rezim TEXT)' );
+// misie areálov patria majiteľovi podniku (pole mis v data/priemysel.json), preto obaja hráči podniky s misiami vlastnia
+$wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_priemysel (podnik TEXT, user_id INT, plat INT DEFAULT 0, cas INT DEFAULT 0, od INT DEFAULT 0, zar INT DEFAULT 0, vlaky INT DEFAULT 0, PRIMARY KEY (podnik, user_id))' );
+preg_match_all( '/"id": "(\w+)", "mis": \[/', file_get_contents( MYTN_DIR . 'data/priemysel.json' ), $pm );
+foreach ( $pm[1] as $p ) { foreach ( array( 1, 2 ) as $u ) { $wpdb->insert( 'wp_mytn_priemysel', array( 'podnik' => $p, 'user_id' => $u, 'plat' => 1, 'cas' => 1, 'od' => 1 ) ); } }
 $pos = 0;
 while ( $r = fgets( STDIN ) ) {
 	$q    = json_decode( $r, true );
@@ -27,8 +31,8 @@ while ( $r = fgets( STDIN ) ) {
 		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 		$o = array( 'ok' => true );
 	} elseif ( 'karci' === $a ) { // skúška karci.mjs: dvojica Karči a Domino s misiou id a variáciou va
-		update_option( 'mytn_misie_moje', mytn_misie_clean( json_decode( file_get_contents( MYTN_DIR . ( str_starts_with( $b['id'], 'hpil' ) ? 'data/misie-pila.json' : ( str_starts_with( $b['id'], 'hkro' ) ? 'data/misie-krompachy.json' : ( str_starts_with( $b['id'], 'hzach' ) ? 'data/misie-zachrana.json' : ( preg_match( '/^h(hut|men|mon|krm|spv|svi|kys|kos|kro|mag)/', $b['id'], $sb ) ? 'data/misie-' . array( 'hut' => 'ocel', 'men' => 'menaren', 'mon' => 'mondi', 'krm' => 'krmiva', 'spv' => 'silo', 'svi' => 'svit', 'kys' => 'kysak', 'mag' => 'magnezitka', 'kro' => 'krompachy', 'kos' => 'kostolany' )[ $sb[1] ] . '.json' : ( preg_match( '/^hkarci[56]$/', $b['id'] ) ? 'data/misie-laznicky.json' : ( str_starts_with( $b['id'], 'hcad' ) ? 'data/misie-cadca.json' : ( str_starts_with( $b['id'], 'hcie' ) ? 'data/misie-cierna.json' : ( str_starts_with( $b['id'], 'hzvo' ) ? 'data/misie-zvolen.json' : ( str_starts_with( $b['id'], 'hhan' ) ? 'data/misie-handlova.json' : ( str_starts_with( $b['id'], 'hmik' ) ? 'data/misie-mikulas.json' : 'data/misie-karci.json' ) ) ) ) ) ) ) ) ) ) ), true ) ) );
-		$d = array( 'vodic' => 1, 'rola' => preg_match( '/^h(mik|zvo|cie|cad|hut|men|mon|krm|spv|svi|pil|kys|kos|kro|mag)/', $b['id'] ) ? 'vozmajster' : ( str_starts_with( $b['id'], 'hhan' ) ? 'tunelar' : 'domino' ), 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
+		update_option( 'mytn_misie_moje', mytn_misie_clean( json_decode( file_get_contents( MYTN_DIR . ( str_starts_with( $b['id'], 'hpil' ) ? 'data/misie-pila.json' : ( str_starts_with( $b['id'], 'hkro' ) ? 'data/misie-krompachy.json' : ( str_starts_with( $b['id'], 'hzach' ) ? 'data/misie-zachrana.json' : ( preg_match( '/^h(hut|men|mon|krm|spv|svi|kys|kos|kro|mag|ram|kna|zil|byt)/', $b['id'], $sb ) ? 'data/misie-' . array( 'hut' => 'ocel', 'men' => 'menaren', 'mon' => 'mondi', 'krm' => 'krmiva', 'spv' => 'silo', 'svi' => 'svit', 'kys' => 'kysak', 'byt' => 'srot', 'zil' => 'zilina', 'kna' => 'kosice-nakladna', 'ram' => 'rampova', 'mag' => 'magnezitka', 'kro' => 'krompachy', 'kos' => 'kostolany' )[ $sb[1] ] . '.json' : ( preg_match( '/^hkarci[56]$/', $b['id'] ) ? 'data/misie-laznicky.json' : ( str_starts_with( $b['id'], 'hcad' ) ? 'data/misie-cadca.json' : ( str_starts_with( $b['id'], 'hcie' ) ? 'data/misie-cierna.json' : ( str_starts_with( $b['id'], 'hzvo' ) ? 'data/misie-zvolen.json' : ( str_starts_with( $b['id'], 'hhan' ) ? 'data/misie-handlova.json' : ( str_starts_with( $b['id'], 'hmik' ) ? 'data/misie-mikulas.json' : 'data/misie-karci.json' ) ) ) ) ) ) ) ) ) ) ), true ) ) );
+		$d = array( 'vodic' => 1, 'rola' => preg_match( '/^h(mik|zvo|cie|cad|hut|men|mon|krm|spv|svi|pil|kys|kos|kro|mag|ram|kna|zil|byt)/', $b['id'] ) ? 'vozmajster' : ( str_starts_with( $b['id'], 'hhan' ) ? 'tunelar' : 'domino' ), 'od' => $now, 'cis' => 5, 'st' => array(), 'voz' => 0 );
 		mytn_spol_uloz( 1, array( 's' => 2 ) + $d );
 		mytn_spol_uloz( 2, array( 's' => 1 ) + $d );
 		$wpdb->query( 'DELETE FROM wp_mytn_misie' );
