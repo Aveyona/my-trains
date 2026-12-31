@@ -269,7 +269,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 		if ( mytn_pd( $uid, $now ) || mytn_spol( $uid, $now ) ) {
 			return $zle( 'Už máš rozohranú inú misiu.' );
 		}
-		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) {
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0, mytn_tresty( $uid, 0, $now )['ps'] ?? 0 ) ) ) {
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		mytn_pd_uloz( array( 'id' => (int) ( $now % 2000000000 ), 'st' => $st, 'p' => $uid, 'v' => $uid, 'i' => 0, 'f' => 2, 'od' => $now, 't' => $now, 'r' => 0, 'c' => array() ) );
@@ -311,7 +311,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			mytn_spol_sprava( $uid, $v, 'pdnie', '', -1, $now );
 			return array( 'ok' => true );
 		}
-		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0, mytn_tresty( $uid, 0, $now )['ps'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		if ( empty( $M[ $p->text ]['K'] ) || ! mytn_pd_vlastni( $v, $p->text ) ) { // podiel mohol medzitým predať
