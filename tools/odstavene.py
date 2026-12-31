@@ -104,6 +104,8 @@ def suprava_nakladna(r, nap, L):
 
 # koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
 PEVNE = {
+    # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
+    10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
     19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
     # vlečka píly v Liptovskom Hrádku
@@ -129,7 +131,9 @@ PEVNE = {
     # terminál a Prefa pri Hornom Hričove
     9320, 9321, 10160, 10161, 10162, 10163, 10164, 10170, 10171, 10172, 10173, 10176, 10177, 9309, 9310, 9311, 9312, 9313, 9314, 9391, 9392, 9393, 9398,
     # strojársky areál v Považskej Bystrici
-    *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392}
+    *range(8333, 8364), *range(8367, 8371), 8380, 8382, 8388, 8389, 8390, 8392,
+    # sklad dreva Považská Bystrica
+    8623, 8625, 8624, 8371, 8373, 8372, 8375, 8377, 8378}
 
 
 def vynechane():
