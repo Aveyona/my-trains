@@ -404,6 +404,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `okolie-zvuk.cjs priečinok [scéna …]`: ukážky ozveny húkačky (rovina, údolie, mesto), zvukov stanice a noci, vypíše oneskorenie a silu odrazov.
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
 - `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.
+- `elektraren-zvuk.cjs priečinok [k alebo v]`: motor Karčiho elektrárne od naštartovania po plný ťah, z kabíny a zvonku. Na porovnanie `HLASY=` iný hlasy.js a `OT=550:1800`.
 - `hermes-chat.php`: výpravca Hermes v chate: rozoznanie otázok a príkazov, práva správcu, potvrdenie, strop AI, reporty a komentáre, na kóde servera s napodobneným chatom. `php tools/skusky/hermes-chat.php`, sekunda.
 - `dennik.php` a `dennik.mjs`: novinky, články, denník zmien, údaje pre základný kameň a novinky v hlavnom menu. `php tools/skusky/dennik.php /tmp/novinky && node tools/skusky/dennik.mjs /tmp/novinky`, pol minúty.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.

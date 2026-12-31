@@ -85,6 +85,20 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', mytn_karci_nafta( $o, $n ), false );
 }, 21 );
 
+/** Elektráreň má podľa filmu malý benzínový motor (majiteľ 31. 12. 2026): v textoch misií sa nafta zmení na benzín, úlohy, trasy ani odmeny nie. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_karci_benzin' ) || ! get_option( 'mytn_karci_nafta' ) || ! function_exists( 'mytn_misie_moje' ) ) {
+		return;
+	}
+	$n = json_decode( (string) file_get_contents( MYTN_DIR . 'data/karci-benzin.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$o = mytn_misie_moje();
+	if ( ! is_array( $n ) || ! isset( $o['hlavne']['hkarci1'], $o['hlavne']['hzach1'] ) ) {
+		return;
+	}
+	update_option( 'mytn_karci_benzin', 1 );
+	update_option( 'mytn_misie_moje', mytn_karci_nafta( $o, $n ), false );
+}, 22 );
+
 function mytn_karci_stav( $uid ) {
 	$d = $uid ? get_user_meta( $uid, 'mytn_karci', true ) : array();
 	$d = is_array( $d ) ? $d : array();
