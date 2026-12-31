@@ -5,6 +5,7 @@ import { znelka, zahraj, GONG } from './znelky.js';
 import { OZVENA } from './miesta.js';
 import { veta, vlakSlovom, novy } from './hlasenia.js';
 import { kolajZastavky, kolajHrany, zmenaKolaje, casTabule } from './stanicne-hodiny.js';
+import { bezOsobnej } from './bez-osobnej.js';
 const DOSAH = 350;
 
 export class Rozhlas {
@@ -42,7 +43,7 @@ export class Rozhlas {
   krok(dt) {
     if ((this.t += dt) < 0.5) return; const D = this.t; this.t = 0; const { S, net, snd, cam } = this.h; if (!S.run || !S.ready || S.havaria || (S.sleduj && !S.vezie) || !snd.c) return;
     for (const k of ['stan', 'vlak']) if (this.hra[k]) this.hra[k].gain.setTargetAtTime(this.sila(k), snd.c.currentTime, 0.2);
-    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
+    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0 && !bezOsobnej(net.stations[st])) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
   }
   stanica(st, now) {
     const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
@@ -62,7 +63,7 @@ export class Rozhlas {
     }
   }
   vlak(now, dt) {
-    const { S, net, center } = this.h, cp = this.h.cp(), v = Math.abs(S.v), L = this.vl, i = cp ? cp.body.findIndex((q, k) => k >= cp.i && q.zast) : -1, b = i >= 0 ? cp.body[i] : null, q = this.h.dalsia(), st = b ? b.st : cp ? -1 : q ? q.i : -1; if (cp && cp.zav) return;
+    const { S, net, center } = this.h, cp = this.h.cp(), v = Math.abs(S.v), L = this.vl, i = cp ? cp.body.findIndex((q, k) => k >= cp.i && q.zast) : -1, b = i >= 0 ? cp.body[i] : null, q = this.h.dalsia(), st = b ? b.st : cp ? -1 : q && !bezOsobnej(net.stations[q.i]) ? q.i : -1; if (cp && cp.zav) return;
     if (v < 0.05 && S.stopped < 0) { L.st = (L.st || 0) + dt; if (L.st > 40 && !L.pov && L.siel) { L.pov = 1; this.daj('vlak', ['stoji'], now + 20000); } } else if (v > 4) { if (L.pov) { L.pov = 0; this.daj('vlak', ['dakuj'], now + 20000); } L.st = 0; L.siel = 1; } else if (v < 0.05) { L.st = 0; L.siel = 0; }
     if (cp && cp.hotovo && v < 0.05) { if (L.kon !== cp) { L.kon = cp; this.daj('vlak', ['kon'], now + 30000); } return; } if (st < 0) return; const s = net.stations[st], d = q && q.i === st ? q.d : Math.hypot(s.x - center.x, s.z - center.z), k = (cp ? cp.cislo + '.' + i : 'v') + '.' + st, N = '@' + s.name; if (L.k !== k) { L.k = k; L.nas = L.bl = 0; }
     if (cp && !L.nas && v > 7 && S.stopped < 0) { L.nas = 1; if (d > 2200) this.daj('vlak', [...(cp.i === 1 && this.raz('vit' + cp.cislo, now) ? ['vitaj'] : []), 'nasl', N], now + 40000); }

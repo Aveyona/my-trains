@@ -474,7 +474,7 @@ function mytn_pod_stanice() {
 	$o = array();
 	foreach ( mytn_pod_priemer() as $st => $q ) {
 		$h   = $d['u'][ $st ] ?? array();
-		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => (int) array_sum( array_map( 'array_sum', $h ) ), 'z' => (int) round( mytn_pod_zisk( $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $n ) + mytn_pod_hrac_zisk( $h, $q, $n )[0] ), 'c' => mytn_pod_cena( $q, $n, (string) $st ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() ) + ( MYTN_POD_ZLATO === (string) $st ? array( 'zl' => array( $n['zlmisie'], $n['zlvlak'] ) ) : array() );
+		$o[] = array( 'n' => (string) $st, 'v' => array_map( fn( $x ) => round( $x, 1 ), $q ), 'h' => (int) array_sum( array_map( 'array_sum', $h ) ), 'z' => (int) round( mytn_pod_zisk( $q, $n ) ), 'y' => (int) round( mytn_pod_zisk( $d['v'][ $st ] ?? array( 0, 0, 0, 0 ), $n ) + mytn_pod_hrac_zisk( $h, $q, $n )[0] ), 'c' => mytn_pod_cena( $q, $n, (string) $st ), 'p' => $V[ $st ] ?? 0 ) + ( isset( mytn_pod_misijne()[ $st ] ) ? mytn_pod_misie_von( $st, $n ) : array() ) + ( MYTN_POD_ZLATO === (string) $st ? array( 'zl' => array( $n['zlmisie'], $n['zlvlak'] ) ) : array() ) + ( mytn_bez_osobnej( $st ) ? array( 'bez' => 1 ) : array() ); // bez = osobné vlaky tu nestoja, podiely sa už nepredávajú, kúpené ostávajú
 	}
 	return $o;
 }
@@ -569,6 +569,9 @@ function mytn_pod_rest( WP_REST_Request $q ) {
 		}
 		if ( ! $P ) {
 			return $zle( 'Táto stanica nie je v ponuke.' );
+		}
+		if ( mytn_bez_osobnej( $st ) ) {
+			return $zle( 'Osobné vlaky v tejto stanici nestoja, preto sa ďalšie podiely nepredávajú. Čo máš, to ti ostáva.' );
 		}
 		if ( $e !== $c * $ks ) {
 			return $zle( $ks . ' % stojí ' . $eur( $c * $ks ) . '. Potvrď kúpu znova.' );
