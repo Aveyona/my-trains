@@ -430,3 +430,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `JS=tools/kontrola-stoziare.js R=250 python3 tools/kontrola.py výstup.json [diel/počet] [šírka,dĺžka …]`: stromy, ktorých koruna prechádza stožiarom, bránou, lampou, návestidlom alebo vysielačom. Bez miest prejde všetky stanice, asi 10 s na miesto.
 - `miesto-obr.py výstup.jpg šírka,dĺžka [diaľka] [sklon] [otočenie]`: obrázok miesta, `KOR=` iná kópia hry na porovnanie pred a po zmene.
 - `editor-korytnica.py`: Korytnička v Map editore (koľaje, stanice, hľadanie, kúpele, misie) pre správcu, návštevníka a po vypnutí. Asi 2 minúty.
+- `zver-vlaky.mjs`: zver neprebehne cez vozne, tisíce pokusov na rovnej trati bez prehliadača (asi 5 sekúnd). `zver-vlaky-hra.mjs ["Liptovský Hrádok"]`: to isté v hre s jazdou po trati, `JS=/cesta/trains.js` porovná inú zostavu hry.
