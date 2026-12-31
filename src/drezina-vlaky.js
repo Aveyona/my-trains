@@ -10,10 +10,10 @@ import { kolajHrany } from './stanicne-hodiny.js';
 import { OSOBNY, POSUN, POSUNOVAC, PlanOsobny, PlanPosun } from './drezina-plan.js';
 
 const KROK = 4, VID = [420, 210], med = (x, a, b) => Math.max(a, Math.min(b, x));
-/** dráha po koľaji od bodu staníc cez body na západ; u = metre od začiatku */
-class Draha {
+/** dráha po koľaji od bodu staníc (alebo od koľaje { e, s, d }) cez body na západ; u = metre od začiatku */
+export class Draha {
   constructor(m, od, cez) {
-    const net = m.h.net, k = m.kolaj(...od); if (!k || k.m > 8) return; let K = [k.e * 2 + (k.d > 0 ? 0 : 1)]; for (const b of cez) { const q = kBodu(net, K[K.length - 1], ...m.svet(...b)); if (!q) return; K = K.concat(q.slice(1)); }
+    const net = m.h.net, k = od.e ? od : m.kolaj(...od); if (!k || k.m > 8 || !net.edges[k.e]) return; let K = [k.e * 2 + (k.d > 0 ? 0 : 1)]; for (const b of cez) { const q = kBodu(net, K[K.length - 1], ...m.svet(...b)); if (!q) return; K = K.concat(q.slice(1)); }
     this.net = net; let d0 = 0; const L = K.map((key, i) => { const e = key >> 1, sg = key & 1 ? 1 : -1, E = net.edges[e], from = i ? (sg > 0 ? 0 : E.len) : k.s, len = sg > 0 ? E.len - from : from, q = { e, sg, from, len, d0 }; d0 += len; return q; }); this.dlzka = d0; this.L = L; this.B = []; for (let u = 0; u < d0; u += KROK) { const p = this.poloha(u), q = net.at(p.e, p.s, {}); this.B.push([q.x, q.z, m.miestne(q.x, q.z)[0]]); }
   }
   poloha(u) { const L = this.L; u = med(u, 0.1, this.dlzka - 0.5); let i = L.length - 1; while (i && L[i].d0 > u) i--; const q = L[i]; return { P: L.slice(Math.max(0, i - 8), i + 1).map((x) => [x.e, x.sg]), e: q.e, s: q.from + q.sg * (u - q.d0), d: q.sg }; }
