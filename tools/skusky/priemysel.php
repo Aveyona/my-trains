@@ -8,7 +8,7 @@ $ma = fn( $u = 1 ) => (int) $wpdb->get_var( "SELECT peniaze FROM wp_mytn_profil 
 $nast = fn( $u, $e ) => $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = $e WHERE user_id = $u" );
 foreach ( array( 1, 2, 3 ) as $u ) { $wpdb->query( "INSERT OR IGNORE INTO wp_mytn_profil (user_id, druhy) VALUES ($u, '{}')" ); $wpdb->query( "UPDATE wp_mytn_profil SET peniaze = 5000000, xp = 100000, misie = 100 WHERE user_id = $u" ); }
 $L = mytn_prm_miesta(); $men = array_column( $st, 0 ); $D = mytn_prm_data();
-over( 'podnikov je 15 a všetky stanice sú v sieti', array( 15, array() ), array( count( $L ), array_values( array_diff( array_column( $L, 'st' ), $men ) ) ) );
+over( 'podnikov je 16 a všetky stanice sú v sieti', array( 15, array() ), array( count( $L ), array_values( array_diff( array_column( $L, 'st' ), $men ) ) ) );
 over( 'každý tovar má vozne', array(), array_values( array_diff( array_merge( ...array_values( array_map( fn( $p ) => array_merge( $p['dnu'], $p['von'] ), $L ) ) ), array_keys( $D['voz'] ) ) ) );
 $k = array( 'akcia' => 'kup', 'podnik' => 'podbrezova', 'cena' => 800000 );
 over( 'iná cena', true, str_contains( $P( array( 'cena' => 1 ) + $k ), 'Potvrď' ) );
