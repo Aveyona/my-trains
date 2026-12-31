@@ -1,4 +1,4 @@
-// Naftový agregát elektrárne: spustenie prvkami v kabíne krok za krokom, rozjazd, úbytok nafty, ručná pumpa, dynamo a dym.
+// Benzínový agregát elektrárne: spustenie prvkami v kabíne krok za krokom, rozjazd, úbytok benzínu, ručná pumpa, dynamo a dym.
 // node tools/skusky/agregat.mjs [priečinok na obrázky]   (treba zostavenú hru, playwright a php; trvá asi minútu)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -32,6 +32,6 @@ const P = await g.evaluate(async () => {
   return { L, ot: Math.round(M.start.prist.h.ot()), hv: S.hv, vzd: +S.vzd.toFixed(1) };
 }); over('spustenie prvkami v kabíne', P, !!P.L && P.L.length > 8 && !P.L.some((q) => /NEP/.test(q)) && P.ot > 400);
 const J = await g.evaluate(async () => { const M = MYTN, { S, prv } = M, AGR = M.start.prist.agr, n = (k) => { for (let i = 0; i < k; i++) { S.bdel = 0; M.step(0.05); } }, o = {}; S.brake = 0; S.rucka = 0; S.rev = 1; S.power = 6; n(600); o.po30s = +(S.v * 3.6).toFixed(1); o.ot = Math.round(M.start.prist.h.ot()); o.teplota = Math.round(AGR.teplota); prv.klik('dynamo'); o.dynamo = prv.popis('dynamo')[1]; AGR.nadrz = 0.05; AGR.pump = 0; prv.klik('pumpa'); o.pumpa = prv.popis('pumpa')[1]; n(120); o.nadrz = prv.popis('palivo')[1]; o.sud = prv.popis('sud')[1]; o.voda = prv.popis('voda')[1]; S.power = 0; S.brake = 8; n(100); o.brzda5s = [+(S.v * 3.6).toFixed(1), S.cyl, S.vzd, S.brake, M.spec().mass, M.start.h.vlak()].join('/'); n(900); o.stoji = +(S.v * 3.6).toFixed(1); prv.klik('motorvyp'); n(100); o.vyp = prv.popis('motorvyp')[1]; prv.klik('motorzap'); n(100); o.zap = prv.popis('motorzap')[1]; return o; });
-over('jazda na naftu', J, J.po30s > 8 && J.dynamo === 'beží' && J.stoji === 0 && J.vyp === 'stojí' && parseInt(J.nadrz) >= 6);
+over('jazda na benzín', J, J.po30s > 8 && J.dynamo === 'beží' && J.stoji === 0 && J.vyp === 'stojí' && parseInt(J.nadrz) >= 6);
 if (kam) { await g.evaluate(async () => { const M = MYTN; M.setHour(11); M.S.view = 1; M.S.brake = 0; M.S.power = 7; M.look.dist = 8; M.look.oy = 0.75; M.look.op = 0.1; document.querySelectorAll('.mt-help').forEach((q) => { q.hidden = true; }); for (let i = 0; i < 70; i++) { M.step(0.05); if (i > 40) { M.draw(); await new Promise((r) => setTimeout(r, 90)); } } }); await g.screenshot({ path: `${kam}/agregat-jazda.png` }); }
 console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1);
