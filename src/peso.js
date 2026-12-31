@@ -48,12 +48,13 @@ export class Peso {
     if (!this.cest()) vlak({ typ: 'moj', v: S.v, flip: S.flip }, this.h.vlak, this.h.loco(), this.h.spec());
     for (const [id, g] of ai.V) if (g.ok && !g.vrak) vlak({ typ: 'ai', id, g, v: g.v || 0, cislo: (g.T && g.T.cislo) || 'vlak', flip: 1, rus: g.L.model && g.L.model.id }, g.V, g.L, g.V.loko);
     if (on) for (const [id, g] of on.duchovia) { const q = on.hraci.find((x) => x.id === id); if (q && g.V.H) vlak({ typ: 'hrac', id, g, q, v: q.d.v || 0, cislo: q.meno, flip: q.d.f || 1, rus: q.d.rus || '350' }, g.V, g.L, g.V.loko); }
+    if (this.h.misia) for (const q of this.h.misia()) vlak({ typ: 'misia', id: q.id, v: q.v, cislo: 'vlak', flip: 1 }, q.V, q.L, q.V.loko); // vlaky nočnej misie, nenastupuje sa do nich
     for (const V of spr.vsetky) V.voz.forEach((w, i) => daj({ typ: 'odst', id: V.id, V, v: 0, G: w.G, L: w.z.len / 2, w, car: i + 1, rusen: Vlak.jeRusen(w.t.m.id) ? w.t.m.id : '' }));
     return o;
   }
   miestne(q, x = this.x, z = this.z) { return q.G.worldToLocal(v.set(x, q.G.position.y, z)); }
   /** vozidlo, do ktorého sa dá z tohto miesta nastúpiť */
-  pri() { let n = null; for (const q of this.L) { if (Math.abs(q.G.position.y - this.y) > 2.8) continue; const m = this.miestne(q), b = Math.max(0, Math.abs(m.x) - 1.45), k = Math.max(0, Math.abs(m.z) - q.L); if (b > DOSAH || k > 1.2) continue; const d = b + k * 2; if (!n || d < n.d) n = { q, d, x: m.x, z: m.z }; } return n; }
+  pri() { let n = null; for (const q of this.L) { if (q.typ === 'misia' || Math.abs(q.G.position.y - this.y) > 2.8) continue; const m = this.miestne(q), b = Math.max(0, Math.abs(m.x) - 1.45), k = Math.max(0, Math.abs(m.z) - q.L); if (b > DOSAH || k > 1.2) continue; const d = b + k * 2; if (!n || d < n.d) n = { q, d, x: m.x, z: m.z }; } return n; }
   osobny(q) { return q.car ? !q.w.t.m.nakl && q.car <= q.V.osob : !!(q.lok && q.spec.osob); }
 
   // ---------------------------------------------------------------- zem pod nohami
