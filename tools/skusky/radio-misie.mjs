@@ -40,6 +40,15 @@ const MOSTJ = (s, u) => { const n = s.nav || {}, c = [30, 9, 25, 46][s.f - 1] / 
 if (!kus || kus.includes('mosttest')) over('most je na ceste', kus ? await g.evaluate(async () => { const M = MYTN, S = M.S, R = M.radioM; R.zrus(); M.udal.reset(); for (let t = 0; t < 400; t++) { S.v = 15; M.step(0.4); await new Promise((r) => setTimeout(r, 8)); const m = R.kPrameni('mosttest'); if (m && m.d < 900) { window.__zac = { P: M.vlak.P.map((p) => ({ ...p })), e: S.front.e, s: S.front.s, d: S.front.d }; return true; } } return false; }) : true);
 await skus('mosttest', 'tri prejazdy, vždy rýchlejšie', (f) => __jazda('mosttest', eval(f)), 'ok', String(MOSTJ));
 await skus('mosttest', 'prirýchly prvý prejazd', (f) => { const v = eval(f); return __jazda('mosttest', (s, u) => (s.f === 2 && !s.stoji ? 12 : v(s, u))); }, 'zle', String(MOSTJ));
+// strojársky areál v Považskej Bystrici
+await g.evaluate(() => { window.__pst = (s) => { /* správna odpoveď na otázku v misiách zo strojárskeho areálu */ const o = s.otazka, x = o.text, q = s.o; let a = ''; if (s.k === 'pstpocet') { const C = [s.h, s.voz, 3], p = x.match(/pripočítaj (\d)/); a = p ? C.map((n) => n + +p[1]).join(' ') : String(C[/HALA/.test(x) ? 0 : /debien/.test(x) ? 1 : 2]); } else if (s.k === 'pstzel1') a = 'Väčšie kolesá, ' + q.f; else if (s.k === 'pstzel2') a = `${q.k}, pesnička ${q.p}`; else a = `väčšie kolesá, ${q.f}, ${q.k}`; return o.tl.indexOf(a); }; });
+for (const k of ['pstzel1', 'pstzel2', 'pstlist']) { await skus(k, 'platná objednávka', (q) => __jazda(q, 20, (s, u, U) => { if (s.otazka) U.volba(__pst(s)); }), 'ok', k); await skus(k, 'stará objednávka', (q) => __jazda(q, 20, (s, u, U) => { if (s.otazka) U.volba(1 - __pst(s)); }), 'zle', k); }
+await skus('pstrych1', 'rovnomerná rýchlosť', () => __jazda('pstrych1', 15), 'ok');
+await skus('pstrych1', 'prirýchlo', () => __jazda('pstrych1', 24), 'zle');
+await skus('pstrych2', 'teplé ložisko, pomaly', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 10.5); }, 'ok');
+await skus('pstrych2', 'teplé ložisko, prirýchlo', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 16); }, 'zle');
+await skus('pstsvetlo', 'tri bliknutia', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (/hotovo \d z/.test(s.txt) && ++n % 12 === 0) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'ok');
+await skus('pstsvetlo', 'priveľa bliknutí', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (++n % 8 === 0 && s.d < 850) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'zle');
 await skus('foto', '40 km/h', () => __jazda('foto', (s) => (s.d > 300 ? 25 : 11.1)), 'ok');
 await skus('foto', 'príliš rýchlo', () => __jazda('foto', 25), 'zle');
 await g.evaluate(() => MYTN.setHour(23)); await skus('klud', 'potichu', () => { MYTN.radioM.h.hod = () => 23; return __jazda('klud', (s) => (s.d > 1000 ? 25 : 15)); }, 'ok');

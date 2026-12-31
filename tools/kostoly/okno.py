@@ -13,6 +13,6 @@ for k in Z:
     for l in Z[k]:
         v=E.get((k,l[0][:-4])) if l[0].endswith('.tif') else None
         if not v or not (v[4]<=x<v[4]+2500 and v[5]-2000<y<=v[5]): continue
-        q=[k,l,v[4]-v[0]/2,v[5]-v[3]/2,v[0]];im=Q.pas(k,l,q,{'k':[(x,y+d) for d in range(-ry,ry+1,80)],'b':{}})
+        q=[k,l,v[4]-v[0]/2,v[5]-v[3]/2,v[0]];im=Q.pas(k,l,q,{'k':[(x+e,y+d) for d in range(-ry,ry+1,80) for e in ({0}|set(range(-rx,rx+1,80)))],'b':{}})
         if im is None: im=cv2.imdecode(np.frombuffer(Q.clen(k,l),np.uint8),1)
         a,b=int((x-q[2])/q[4]),int((q[3]-y)/q[4]);r,w=int(ry/q[4]),int(rx/q[4]);cv2.imwrite(W+n+'.jpg',im[max(0,b-r):b+r,max(0,a-w):a+w],[1,92]);print('snímka',q[4],'m na bod')
