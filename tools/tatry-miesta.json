@@ -813,7 +813,8 @@
 "logia",
 "f4f1e8"
 ]
-]
+],
+"potoky": 1
 },
 "tpo": {
 "n": "Tatranská Polianka",
@@ -979,7 +980,8 @@
 "hraz",
 "f3ead2"
 ]
-]
+],
+"potoky": 1
 },
 "nle": {
 "n": "Nová Lesná",
@@ -1115,5 +1117,64 @@
 "f2ead6"
 ]
 ]
+},
+"popr": {
+"n": "Popradské Pleso",
+"p": [
+49.1258,
+20.075
+],
+"nm": 1260,
+"nie": [],
+"mena": [],
+"potoky": 1,
+"pas": 70
+},
+"dan": {
+"n": "Danielov dom",
+"p": [
+49.119,
+20.169
+],
+"nm": 1010,
+"nie": [],
+"mena": [
+[
+49.1194,
+20.167,
+"Danielov dom",
+"hraz",
+"f3ead2"
+]
+],
+"potoky": 1
+},
+"lie": {
+"n": "Tatranský Lieskovec",
+"p": [
+49.0935,
+20.065
+],
+"nm": 970,
+"nie": [
+[
+49.08971,
+20.07163,
+14
+]
+],
+"mena": [],
+"pas": 80
+},
+"sum": {
+"n": "Veľký Šum",
+"p": [
+49.1195,
+20.111
+],
+"nm": 1150,
+"nie": [],
+"mena": [],
+"pas": 70
 }
 }
