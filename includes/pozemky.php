@@ -57,7 +57,7 @@ function mytn_poz_miesta() {
 
 /** Ceny, výhody a vypínače; správca ich mení na stránke Stavby hráčov. */
 function mytn_poz_nast() {
-	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'ceny' => array(), 'promile' => 8, 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
+	$zaklad = array( 'stavat' => 1, 'vidiet' => 1, 'ceny' => array(), 'hala' => 60, 'sklad' => 10, 'vykup' => 70, 'spolu' => 15, 'c' => array(), 'bez' => array() );
 	$o      = get_option( 'mytn_pozemky_nast', array() );
 	$o      = array_merge( $zaklad, is_array( $o ) ? array_intersect_key( $o, $zaklad ) : array() );
 	foreach ( mytn_poz_druhy() as $k => $d ) {
@@ -72,14 +72,6 @@ function mytn_poz_nast() {
 /** Cena pozemku podľa miesta, starý pozemok bez prípojky má cenu svojho mesta. */
 function mytn_poz_cena( $poz ) {
 	return (int) ( mytn_poz_nast()['ceny'][ mytn_poz_miesta()[ $poz ]['m'] ?? '' ] ?? 0 );
-}
-
-const MYTN_POZ_NAJMENEJ = 500; // eur denne, toľko zarábala kancelária na starých lacných pozemkoch
-
-/** Denný príjem z kancelárie v eurách: podiel zo zaplatenej ceny pozemku, aj po bezplatnom presune. Bez $plat z dnešnej ceny pozemku. Rovnaký výpočet je v denne() v src/depo-pravidla.js. */
-function mytn_poz_denne( $poz, $plat = null ) {
-	$pm = mytn_poz_nast()['promile'];
-	return $pm > 0 ? max( MYTN_POZ_NAJMENEJ, (int) round( ( null === $plat ? mytn_poz_cena( $poz ) : (int) $plat ) * $pm / 1000 ) ) : 0;
 }
 
 /** Dá sa pozemok kúpiť? Staré pozemky bez prípojky (star) sa už nepredávajú. */
@@ -186,30 +178,6 @@ function mytn_poz_opravy( $uid, $znova = false ) {
 	return $p[ $uid ];
 }
 
-/** Denný príjem z kancelárie po dokončenej jazde online, najviac raz za deň. Vráti pripísané eurá. */
-function mytn_poz_prijem( $uid ) {
-	global $wpdb;
-	$r   = mytn_poz_moje( $uid );
-	$den = wp_date( 'Y-m-d' );
-	$eur = $r ? mytn_poz_denne( $r->poz, $r->plat ) : 0;
-	if ( ! $r || $eur <= 0 || $r->prijem === $den || ! mytn_poz_ma( $r, 'kanc' ) ) {
-		return 0;
-	}
-	$wpdb->update( mytn_poz_tab(), array( 'prijem' => $den ), array( 'id' => (int) $r->id ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
-	if ( ! mytn_na_ucet( $uid, $eur, 'depo', 'Denný príjem z depa', 'depo-' . $uid . '-' . $den ) ) { // kľúč s dňom nepustí druhú výplatu ani po predaji a novej kúpe
-		return 0;
-	}
-	$viac = mytn_poz_zivy( $r ) ? mytn_zivy( $eur, 0, $uid ) - $eur : 0;
-	return $eur + ( $viac > 0 && mytn_na_ucet( $uid, $viac, 'depo', 'Depo využil živý hráč', 'depo-hraci-' . $uid . '-' . $den ) ? $viac : 0 );
-}
-
-/** Začal alebo skončil včera v stanici pri tomto depe dokončenú jazdu iný živý hráč? Skúšobné účty sa nerátajú. */
-function mytn_poz_zivy( $r ) {
-	global $wpdb;
-	$i = array_search( mytn_poz_miesta()[ $r->poz ]['m'] ?? '', array_column( mytn_stanice_siet(), 0 ), true );
-	return false !== $i && null !== $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_misie WHERE stav = 'hotova' AND koniec >= %d AND koniec < %d AND (zac = %d OR ciel = %d) AND user_id <> %d" . mytn_bez_testerov() . ' LIMIT 1', mytn_polnoc( 1 ), mytn_polnoc(), $i, $i, $r->user_id ) ); // phpcs:ignore WordPress.DB
-}
-
 /** Rohy objektu na pozemku v metroch. */
 function mytn_poz_rohy( $o ) {
 	$d = mytn_poz_druhy()[ $o['t'] ];
@@ -281,7 +249,7 @@ function mytn_poz_meno( $uid ) {
 
 /** Vlastné depo pre hru. */
 function mytn_poz_von( $r ) {
-	return $r ? array( 'poz' => $r->poz, 'nazov' => $r->nazov, 'rev' => (int) $r->rev, 'plat' => (int) $r->plat, 'skry' => (int) $r->skry, 'dnes' => $r->prijem === wp_date( 'Y-m-d' ), 'o' => mytn_poz_objekty( $r ) ) : null;
+	return $r ? array( 'poz' => $r->poz, 'nazov' => $r->nazov, 'rev' => (int) $r->rev, 'plat' => (int) $r->plat, 'skry' => (int) $r->skry, 'o' => mytn_poz_objekty( $r ) ) : null;
 }
 
 /** Všetky depá pre krajinu, verejné: p pozemok, n názov, m majiteľ, o objekty [ druh, x, z, otočenie, vozidlá ]. Predané vozidlá sa vynechajú. */

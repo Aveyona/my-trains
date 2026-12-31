@@ -18,7 +18,7 @@ over( 'ten istý hráč druhýkrát nie', array( 'Toto silo je už tvoje.', 9500
 over( 'verejný zoznam: dve mená, bez údajov o účte', array( 'v', 2, false ), array( 'v', count( array_column( mytn_syp_vsetky(), null, 'st' )[ $S ]['v'] ), array_column( mytn_syp_vsetky(), null, 'st' )[ $S ]['v'][0][1] ) );
 $P( array( 'akcia' => 'predaj', 'st' => $S, 'cena' => 25000 ), 2 ); over( 'druhý predal, prvému silo ostalo', array( null, true ), array( mytn_syp_silo( $S, 2 ), (bool) mytn_syp_silo( $S, 1 ) ) );
 $P( array( 'st' => 'Galanta' ) + $k );
-over( 'tretie silo nejde', array( 'Jeden hráč môže mať najviac 2 silá.', 900000 ), array( $P( array( 'st' => 'Malacky' ) + $k ), $ma() ) );
+$r = $P( array( 'st' => 'Malacky' ) + $k ); over( 'počet síl nie je obmedzený', array( 3, 850000 ), array( count( $r['ja'] ?? array() ), $ma() ) ); $P( array( 'akcia' => 'predaj', 'st' => 'Malacky', 'cena' => 25000 ) ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 900000 WHERE user_id = 1' );
 
 // údaj do misie: len náklad, len obilie, len zo sila a len tam, kde sa vykladá
 $z = array_search( $S, $men, true ); $c = array_search( 'Trnava', $men, true ); $x = array_search( 'Štrba', $men, true );

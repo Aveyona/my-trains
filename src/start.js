@@ -3,6 +3,7 @@ import { bezKlaves, dotyk } from './telefon.js';
 import * as THREE from 'three';
 import { Rozjazd } from './rozjazd.js';
 import { priloz } from './kotol.js';
+import { pumpuj } from './agregat.js';
 import { navod } from './start-navod.js';
 
 /** kroky, ktoré majú zmysel až s naloženým vlakom tesne pred odchodom, v tomto poradí */
@@ -44,11 +45,11 @@ export class Start {
   zrus() { const { S } = this.h; this.K = null; this.druha = null; this.nap.k = null; this.bezi = false; this.bezPreskoc = false; this.poHot = null; this.T1 = this.T1 || Date.now(); Object.assign(S, { start: null, riad: 1, zb: 1, zbv: 1, hv: true, vent: 1, vzd: this.tl || 8.6 }); if (!S.rev) S.rev = 1; this.el.hidden = this.r.hidden = true; this.app.classList.remove('mt-startuje'); clearTimeout(this.tR); }
   /** to isté okno ukazuje aj nápovedu k rozjazdu (src/rozjazd.js); postup = spúšťanie rušňa */
   okno(on, postup = false) { if (this.k && !postup) return; const q = this.q; this.nap.k = null; this.bezi = false; this.el.classList.toggle('rada', !postup); this.nz = ''; q('[data-co]').hidden = q('[data-w]').hidden = !postup; if (!postup) this.el.dataset.s = ''; q('[data-z]').hidden = q('i').hidden = !postup; if (!postup) q('ol').hidden = true; q('[data-u]').hidden = q('[data-x]').hidden = false; q('[data-x]').textContent = postup ? 'Preskočiť' : 'Zavrieť'; if (on && !this.el.parentNode) this.app.append(this.el, this.r); this.el.hidden = !on; if (!on) this.r.hidden = true; this.app.classList.toggle('mt-startuje', on); }
-  preskoc() { if (this.bezPreskoc) return; this.h.S.light = 1; this.zrus(); this.h.toast('Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
+  preskoc() { if (this.bezPreskoc) return; this.h.S.light = 1; this.zrus(); this.h.toast(this.spec && this.spec().rucna ? 'Drezina je pripravená, začni pumpovať.' : 'Rušeň je pripravený. Odbrzdi a pridaj ťah.', 'ok'); this.h.hud(); }
   kresli() { const k = this.k; if (!k) return; const q = this.q; q('[data-n]').textContent = k.nazov; q('[data-c]').textContent = (this.i + 1) + ' z ' + this.K.length; q('[data-p]').textContent = bezKlaves(k.popis); this.rada(); q('[data-u]').disabled = this.bezi || k.druh === 'odchod' || k.druh === 'navestidlo' || k.druh === 'cakaj'; [...q('ol').children].forEach((l, i) => { l.className = i < this.i ? 'ok' : i === this.i ? 'teraz' : ''; }); }
   /** jednoduchý návod ku kroku, mení sa podľa toho, čo hráč práve robí */
   rada() { const n = navod(this), z = n.co + '|' + n.preco; if (z === this.nz) return; this.nz = z; const q = this.q; q('[data-co]').textContent = n.co; q('[data-w]').textContent = n.preco ? 'Prečo: ' + n.preco : ''; this.el.dataset.s = n.zle ? 'zle' : n.cakaj ? 'cakaj' : ''; }
-  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (!this.k || this.k.druh === 'odchod') this.dokoncene(); if (this.i >= this.K.length) { const D = this.druha; this.zrus(); this.druha = D; this.h.toast(D ? 'Rušeň je spustený. Teraz sa vlak nakladá, čo máš robiť, píše panel Nakládka vľavo. Na odchod sa pripravíš potom.' : this.h.online() ? 'Rušeň ide. Čo robiť ďalej, píše panel misie vľavo.' : 'Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
+  dalej() { const { snd } = this.h; this.i++; this.t = 0; this.bezi = false; snd.beep(1250, 0.07, 0.07); if (!this.k || this.k.druh === 'odchod') this.dokoncene(); if (this.i >= this.K.length) { const D = this.druha; this.zrus(); this.druha = D; this.h.toast(D ? 'Rušeň je spustený. Teraz sa vlak nakladá, čo máš robiť, píše panel Nakládka vľavo. Na odchod sa pripravíš potom.' : this.h.online() ? (this.spec && this.spec().rucna ? 'Drezina ide.' : 'Rušeň ide.') + ' Čo robiť ďalej, píše panel misie vľavo.' : this.spec && this.spec().rucna ? 'Drezina ide, šťastnú cestu.' : 'Rušeň je spustený, šťastnú cestu.', 'ok'); } else this.kresli(); }
   /** spustí aktuálny krok; vráti false, keď sa spustiť nedá */
   spusti() {
     const { S, snd } = this.h, k = this.k; if (!k || this.bezi) return; const on = () => { this.bezi = true; this.t = 0; this.kresli(); };
@@ -56,7 +57,7 @@ export class Start {
       case 'riadenie': snd.click(0.6); snd.beep(900, 0.09, 0.08); S.riad = 1; on(); break;
       case 'zberac': S.zb = 1; snd.puff(0.2, 1.6); on(); break;
       case 'vysielacka': this.ohlas(); on(); break;
-      case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
+      case 'skuska': if (k.prvok === 'pumpa') { pumpuj(); snd.hit(0.12, 210); on(); break; } snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
       case 'motor': S.hv = true; if (this.spec && this.spec().para) { priloz(); snd.hit(0.14, 180); } else { snd.beep(620, 0.1, 0.07); snd.hit(0.28, 60); } on(); break;
       case 'para': snd.click(0.4); snd.puff(0.1, 1.2); on(); break;
       case 'hv': S.hv = true; snd.hit(0.25, 80); on(); break;

@@ -101,6 +101,7 @@ function mytn_vlast_tabulky() {
 		'priemysel' => array( 'mytn_prm_tab', 'podnik' ),
 		'kupele'    => array( 'mytn_kup_tab', '' ),
 		'letisko'   => array( 'mytn_let_tab', 'letisko' ),
+		'kupalisko' => array( 'mytn_kpa_tab', 'kupalisko' ),
 		'stadion'   => array( 'mytn_sta_tab', 'stadion' ),
 		'farma'     => array( 'mytn_far_tab', 'farma' ),
 		'vozidlo'   => array( fn() => $wpdb->prefix . 'mytn_garaz', 'id' ),
