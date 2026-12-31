@@ -1,6 +1,6 @@
-// Výkres z roku 1940: v noci v areáli bývalej Dreviny v Turanoch hráč podľa opisu nájde starý výkres píly, prejde s ním cez celý areál k vlečke a potichu odíde s rušňom.
+// Výkres z roku 1940: v noci v areáli bývalej Dreviny v Turanoch hráč podľa opisu nájde starý výkres píly, prejde s ním k vlečke a potichu odíde s rušňom.
 // Hliadka, rozhovory, dvojica, karty aj kreslenie sú spoločné s misiou Posledná para (src/para-misia.js). Odmenu a pokutu určuje server (includes/vykres.php), do múzea vezie výkres misia htur1.
-// Areál je skutočný (src/modely/stavby/turany-areal.js), strážnici, veci na dvore a výkres sú vymyslené. Osi misie: x na východ, z na juh od stredu areálu; miesta sú zapísané v osiach hál u, v (pootočené o 19,1°).
+// Areál je skutočný (src/modely/stavby/turany-areal.js), strážnici, veci na dvore a výkres sú vymyslené. Osi misie: x na východ, z na juh od stredu areálu; výkres je najviac asi 30 sekúnd behu od začiatku aj od rušňa; miesta sú zapísané v osiach hál u, v (pootočené o 19,1°).
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Straznici, OBT_HLIADKY, REC } from './straznici.js';
@@ -16,30 +16,30 @@ const P = (u, v) => [u * CA - v * SA, u * SA + v * CA];
 export const VLECKA = { e: 13157, s: 272 }, TICHO = 10;
 /** predmety na dvore (ako v src/para-misia.js); výkres je vždy pri jednom z nich */
 export const VECI = [
-  { d: 'debny', u: 13, v: 168, l: 3.2, w: 1.4, v0: 1.7, t: 'za debnami pri západnej stene zrúcanej kotolne', o: [0, -1.5] },
-  { d: 'sudy', u: 27, v: 206, l: 2.6, w: 1.8, v0: 1, t: 'pri sudoch medzi zrúcanou kotolňou a halou bez strechy', o: [-0.2, 1.6] },
-  { d: 'podvaly', u: 48, v: 246, l: 3.4, w: 1.5, v0: 1.7, t: 'za stohom trámov v južnej časti haly, z ktorej ostali len stĺpy a nosníky', o: [0, 1.5] },
-  { d: 'bubon', u: 66, v: 232, l: 2, w: 1.4, v0: 1.8, t: 'za veľkým dreveným bubnom na kábel, hneď na východ od haly bez strechy', o: [0, -1.5] },
-  { d: 'debny', u: 80, v: 176, l: 3.2, w: 1.4, v0: 1.7, t: 'za debnami medzi zrúcanou kotolňou a východnými dielňami', o: [0, 1.5] },
-  { d: 'sudy', u: 20, v: 126, l: 2.6, w: 1.8, v0: 1, t: 'pri sudoch na dvore severne od zrúcanej kotolne', o: [0.2, 1.6] },
-  { d: 'podvaly', u: -14, v: 158, l: 3.4, w: 1.5, v0: 1.7, t: 'za stohom trámov na prázdnom dvore západne od zrúcanej kotolne', o: [0, -1.5] },
-  { d: 'budka', u: 8, v: 90, l: 2.6, w: 2.6, v0: 2.7, t: 'za plechovou búdkou uprostred dvora, v polovici cesty k veľkým halám', o: [0, 2] },
-  // len úkryty na ceste k vlečke
-  { d: 'debny', u: -38, v: -72, l: 3.2, w: 1.4, v0: 1.7 }, { d: 'podvaly', u: -76, v: -120, l: 3.4, w: 1.5, v0: 1.7 }, { d: 'sudy', u: -76, v: -192, l: 2.6, w: 1.8, v0: 1 }, { d: 'debny', u: -47, v: -236, l: 3.2, w: 1.4, v0: 1.7 }, { d: 'debny', u: -44, v: 50, l: 3.2, w: 1.4, v0: 1.7 },
+  { d: 'debny', u: -42, v: -120, l: 3.2, w: 1.4, v0: 1.7, t: 'za debnami pri dlhej západnej stene veľkej haly', o: [-0.3, -1.6] },
+  { d: 'sudy', u: -46, v: -165, l: 2.6, w: 1.8, v0: 1, t: 'pri sudoch v kúte medzi veľkou halou a jej vyššou časťou', o: [-0.2, 1.6] },
+  { d: 'podvaly', u: -66, v: -208, l: 3.4, w: 1.5, v0: 1.7, t: 'za stohom trámov severne od vyššej časti veľkej haly', o: [0, -1.5] },
+  { d: 'bubon', u: -22, v: -228, l: 2, w: 1.4, v0: 1.8, t: 'za veľkým dreveným bubnom na kábel pri severnej stene veľkej haly', o: [0, 1.5] },
+  { d: 'debny', u: -92, v: -140, l: 3.2, w: 1.4, v0: 1.7, t: 'za debnami uprostred voľnej plochy západne od veľkej haly', o: [0, 1.5] },
+  { d: 'sudy', u: -118, v: -187, l: 2.6, w: 1.8, v0: 1, t: 'pri sudoch na západnom okraji voľnej plochy', o: [0.2, 1.6] },
+  { d: 'podvaly', u: -84, v: -182, l: 3.4, w: 1.5, v0: 1.7, t: 'za stohom trámov na voľnej ploche západne od vyššej časti veľkej haly', o: [0, 1.5] },
+  { d: 'budka', u: -98, v: -222, l: 2.6, w: 2.6, v0: 2.7, t: 'za plechovou búdkou v severozápadnom rohu areálu', o: [0, 2] },
+  // len úkryty
+  { d: 'debny', u: -47, v: -240, l: 3.2, w: 1.4, v0: 1.7 }, { d: 'debny', u: -112, v: -128, l: 3.2, w: 1.4, v0: 1.7 }, { d: 'sudy', u: -82, v: -158, l: 2.6, w: 1.8, v0: 1 }, { d: 'podvaly', u: -124, v: -214, l: 3.4, w: 1.5, v0: 1.7 }, { d: 'debny', u: -66, v: -108, l: 3.2, w: 1.4, v0: 1.7 },
 ].map(({ u, v, v0, ...q }) => { const [x, z] = P(u, v); return { ...q, x, z, v: v0 }; });
 const SKRYSE = VECI.filter((q) => q.t);
 /** trasy strážnikov v osiach hál: [u, v, koľko stojí, smer pohľadu du, dv]; prvých n podľa obtiažnosti */
 export const TRASY = [
-  [[6, 146, 3, 1, 0.6], [9, 205, 4, 1, 0], [24, 236, 3, 0.5, 1]],
-  [[-28, -232, 4, 0.6, -1], [0, -238, 3, -1, -0.4], [-46, -214, 3, 0, 1]],
-  [[-42, 28, 3, 0, 1], [-42, -48, 3, 0, -1], [-66, -48, 4, -1, 0], [-42, -44, 3, 1, 0]],
-  [[-8, 126, 3, 1, 0], [30, 124, 3, 0, 1], [62, 126, 4, -1, 0]],
-  [[74, 148, 3, 0, 1], [76, 204, 4, -1, 0], [64, 206, 3, 0, 1]],
-  [[0, 62, 3, 0, 1], [2, 112, 3, 1, 0], [34, 78, 4, -0.5, -1]],
-  [[-82, -100, 3, 0, -1], [-82, -178, 4, 0, -1], [-68, -212, 3, 1, 0]],
-  [[-48, 62, 3, 0, 1], [-48, 112, 4, 1, 0]],
+  [[-50, -106, 3, 0, 1], [-52, -172, 4, 0, -1], [-72, -164, 3, -1, 0]],
+  [[-30, -244, 4, 0.6, -1], [-4, -240, 3, 0.4, -1], [-46, -226, 3, -1, 0.4]],
+  [[-100, -120, 3, -1, 0.3], [-104, -172, 4, 0, -1], [-76, -140, 3, 1, 0]],
+  [[-70, -214, 3, 0, -1], [-92, -210, 3, -1, 0], [-76, -194, 4, 0, 1]],
+  [[-126, -170, 3, 0, 1], [-126, -206, 4, 0, -1], [-108, -196, 3, 1, 0]],
+  [[-74, -116, 3, 1, 0], [-96, -100, 3, -1, 0], [-76, -92, 4, 0, 1]],
+  [[-52, -216, 3, -1, 0], [-22, -221, 4, 0, -1], [-60, -228, 3, 0, -1]],
+  [[-122, -142, 3, -1, 0], [-96, -150, 4, 1, 0], [-108, -164, 3, 0, -1]],
 ].map((R) => R.map(([u, v, t, a, b]) => [...P(u, v), t, ...P(a, b)]));
-const POCET = { lahka: 4, normalna: 6, narocna: 8 }, ZAC = P(4, 262);
+const POCET = { lahka: 4, normalna: 6, narocna: 8 }, ZAC = P(-136, -118);
 const STRAZ = { ob: { hore: 0x1f2a3a, dole: 0x20242b, ciapka: 0x1f2a3a, uniforma: 0 }, plecia: 0x8a9096, chrbat: 'STRÁŽ' };
 const HLAS = { stoj: ['Stoj! Kto je tam?', 'Stáť! Vidím ťa!'], videli: ['Je tam niekto?', 'Hej, kto je tam?'], poculi: ['Počul si to?', 'Čo to bolo?'], stratil: ['Kam zmizol?', 'Niekde tu musí byť.'], nic: ['Asi kuna. Tie sa tu množia.', 'Nič. Len plech na streche.'], dorozpraval: ['Tak ja idem zase strážiť. Dobrú noc.', 'No nič, musím na svoje miesto.'] };
 const OTAZKY = [['Viete, že tu strážim starý papier?', ['Papier? A je na ňom aspoň niečo pekné?', 1], ['Viem. Kedy končíte?', -1], ['Aha.', 0]], ['Vy ste odtiaľto, z Turian?', ['Zo Sučian, chodím sem na vlaky.', 1], ['Som tu len na návšteve.', 1], ['Prečo sa pýtate?', -1]], ['Moja babka robila v Drevine. Doma máme samé dvere.', ['Vraj ich tu robili naozaj dobre.', 1], ['A okná nemáte?', 1], ['To musí byť prievan.', -1]]];
@@ -55,13 +55,13 @@ export class VykresMisia extends ParaMisia {
   miestne(x, z) { const { net } = this.h; return [x - net.X(LON), z - net.Z(LAT)]; }
 
   // ---------------------------------------------------------------- začiatok
-  uvod() { this.h.radio('Kresliarka Anna', `Volám sa Anna a v Drevine som kreslila celý život. Ráno zo zrúcanej časti všetko vyvezú na skládku, aj výkres veľkej píly z roku 1940. Nikto mi neverí, že tam ešte je. Schovala som ho ${this.V.t}. Rušeň ťa čaká na vlečke na severnom konci areálu.`); if (this.dvaja) this.h.toast(`<b>${this.h.esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri výkrese a pri rušni tu niet.`); }
+  uvod() { this.h.radio('Kresliarka Anna', `Volám sa Anna a v Drevine som kreslila celý život. Ráno všetko z dvora vyvezú na skládku, aj výkres veľkej píly z roku 1940. Nikto mi neverí, že tam ešte je. Schovala som ho ${this.V.t}. Rušeň ťa čaká na vlečke na severnom konci areálu.`); if (this.dvaja) this.h.toast(`<b>${this.h.esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri výkrese a pri rušni tu niet.`); }
   uvodDruhy() { this.h.radio('Kresliarka Anna', `Pomôž hráčovi ${this.meno} nájsť môj výkres. Je ${this.V.t}. Pri ňom aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom.`); }
   get nazovMisie() { return 'Výkres z roku 1940'; }
   get miesta() { return [VECI, SKRYSE, TRASY, ZAC, VLECKA]; }
   async zacni(bok = 0) {
     this.V = SKRYSE[this.va * 5 % SKRYSE.length]; const { e, s } = VLECKA;
-    await this.h.postav(() => { const E = this.h.net.edges[e]; return E && E.x ? { P: [[e, -1]], e, s, d: -1 } : null; }, () => [...this.svet(ZAC[0] + bok, ZAC[1] + bok / 2), this.uhol(P(0.35, -1))], HODINA);
+    await this.h.postav(() => { const E = this.h.net.edges[e]; return E && E.x ? { P: [[e, -1]], e, s, d: -1 } : null; }, () => [...this.svet(ZAC[0] + bok, ZAC[1] + bok / 2), this.uhol(P(1, -0.6))], HODINA);
     this.priprav(); Object.assign(this, { par: null, zas: 0, rec: null, mier: 0, zasluha: 0, ziad: [0, 0, 0], ziadV: 0, ja: null, on: 1, krk: 1, paka: 0, cas: 0, tP: 0, hluk: 0, konc: 0, ox: undefined, bol: 0, pos: null });
     if (!(this.cfg && this.cfg.u) && !this.pokr) this.navod(); if (this.dvaja) this.spoj();
   }
@@ -112,7 +112,7 @@ export class VykresMisia extends ParaMisia {
   panel() {
     if (this.rec) return this.panelReci(); const p = this.h.peso(), { volby, touch, esc } = this.h, on = esc(this.meno || ''), na = !p.on, K = [], L = this.h.loko; let t, x = this.pasik();
     if (this.krk === 1) { const pri = Math.hypot(p.x - this.kp[0], p.z - this.kp[1]) < 1.9; t = pri ? 'Výkres leží pri tebe. Stlač Vziať výkres.' : `Nájdi výkres. Anna ho schovala ${this.V.t}. Choď krokom${touch ? '' : ' (W)'}, beh je počuť, a vyhýbaj sa svetlu bateriek.${this.par ? ' Stráži ho strážnik: jeden z vás sa s ním dá do reči, druhý vezme výkres.' : ''}`; if (pri) K.push(['Vziať výkres', () => this.vezmi()]); this.ponukniRec(K); }
-    else if (this.krk === 2) { const pri = this.priRusni(p.x, p.z); t = pri && this.strazeny ? `Toto je tvoj rušeň. ${on} musí zabaviť strážnika, potom môžeš vyliezť.` : pri ? 'Toto je tvoj rušeň. Stlač Vyliezť na rušeň.' : `Prejdi s výkresom k rušňu na vlečke. Je ${this.kam(p, L.x, L.z)}. Popri veľkých halách sa ide po ich západnej strane.`; this.ponukniRec(K); if (pri && !this.strazeny) K.push(['Vyliezť na rušeň', () => p.spat('')]); }
+    else if (this.krk === 2) { const pri = this.priRusni(p.x, p.z); t = pri && this.strazeny ? `Toto je tvoj rušeň. ${on} musí zabaviť strážnika, potom môžeš vyliezť.` : pri ? 'Toto je tvoj rušeň. Stlač Vyliezť na rušeň.' : `Prejdi s výkresom k rušňu na vlečke. Je ${this.kam(p, L.x, L.z)}. Vyššiu časť veľkej haly obíď zo západnej strany.`; this.ponukniRec(K); if (pri && !this.strazeny) K.push(['Vyliezť na rušeň', () => p.spat('')]); }
     else if (!na) { t = 'Vráť sa na rušeň.'; if (this.priRusni(p.x, p.z)) K.push(['Vyliezť na rušeň', () => p.spat('')]); }
     else { const k = Math.abs(this.h.S.v) * 3.6, H = this.h.vlak().H, d = H && H.e === VLECKA.e ? Math.max(0, H.s) : 0; t = k > TICHO ? `Ideš nahlas! Spomaľ na ${TICHO} km/h.` : `Povoľ brzdu, pridaj trochu výkonu a potichu odíď z vlečky. Choď najviac ${TICHO} km/h, ostáva ${Math.round(d / 10) * 10} m.`; x = `<span class="dr-p ${this.hluk > 0.66 ? 'zle' : this.hluk > 0.3 ? 'poz' : ''}"><i style="width:${Math.round(this.hluk * 20) * 5}%"></i></span><small>${this.hluk > 0.3 ? 'Strážnici ťa počujú' : 'Hluk rušňa'}</small>`; if (k < 0.2) K.push(['Zoskočiť', () => p.von(), 1]); }
     K.push(['Návod', () => this.navod(), 1]); volby.ukaz('vyk', { nadpis: 'Výkres z roku 1940', pod: `krok ${this.krk} z 3`, text: `<b>Teraz:</b> ${t}${x}`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
