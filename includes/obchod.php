@@ -257,12 +257,6 @@ function mytn_obch_miesto( $druh, $vec, $ks, $uid ) {
 	if ( ( 'sypka' === $druh && mytn_syp_silo( $vec, $uid ) ) || ( 'bana' === $druh && mytn_ban_riadok( $vec, $uid ) ) ) {
 		return 'bana' === $druh ? 'Kupujúci už túto baňu má.' : 'Kupujúci už toto silo má.';
 	}
-	if ( 'priemysel' === $druh && $kolko( mytn_prm_tab() ) >= mytn_prm_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac podnikov, koľko sa dá (' . mytn_prm_nast()['najviac'] . ').';
-	}
-	if ( 'sypka' === $druh && $kolko( mytn_syp_tab() ) >= mytn_syp_nast()['najviac'] ) {
-		return 'Kupujúci už má najviac síl, koľko sa dá (' . mytn_syp_nast()['najviac'] . ').';
-	}
 	if ( 'vozidlo' === $druh && $kolko( $wpdb->prefix . 'mytn_garaz' ) >= MYTN_GARAZ_MAX ) {
 		return 'Kupujúci má plné depo, zmestí sa doň ' . MYTN_GARAZ_MAX . ' vozidiel.';
 	}
