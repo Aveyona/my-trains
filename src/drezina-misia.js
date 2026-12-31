@@ -62,14 +62,14 @@ export class DrezinaMisia {
   get podpis() { return (this.pp ||= odtlacok(KLUCE, TRASY, ZAC, DREZINA, VETVY, KRYTY)); }
   ulozStav() {
     if (!this.on) return this.bezi ? undefined : null; if (this.konc || !this.S || !this.NA) return undefined; const { net, S } = this.h, p = this.h.peso(), N = this.NA, z = (o, k) => Object.fromEntries(k.map((q) => [q, o[q]]));
-    return { z: this.z, d: { ...z(this, ['va', 'krk', 'kluc', 'paka', 'cas', 'u', 'vet', 'povodna', 'preh', 'prevoz', 'zasluha', 'chP', 'mojCh', 'mier', 'zas']), mier: this.rec ? 6 : this.mier, pes: p.on ? p.uloz() : null, pos: this.pos ? miesto(net, this.pos[0], this.pos[1]) : null, v: this.vedie ? S.v : 0, br: S.brake, em: S.emerg ? 1 : 0, N: z(N, ['st', 't', 'u', 'v', 'vetva', 'cas', 'roz']), S: strazUloz(net, this.S), vl: this.vl ? [...this.vl.t] : null } };
+    return { z: this.z, d: { ...z(this, ['va', 'krk', 'kluc', 'paka', 'cas', 'u', 'vet', 'povodna', 'preh', 'prevoz', 'zasluha', 'chP', 'mojCh', 'mier', 'zas']), mier: this.rec ? 6 : this.mier, pes: p.on ? p.uloz() : null, pos: this.pos ? miesto(net, this.pos[0], this.pos[1]) : null, v: this.vedie ? S.v : 0, br: S.brake, em: S.emerg ? 1 : 0, N: z(N, ['st', 't', 'u', 'v', 'vetva', 'cas', 'roz']), S: strazUloz(net, this.S), vl: this.vl ? [...this.vl.t, this.vl.pod] : null } };
   }
   async pokracuj(d, r, hrubo) {
     this.bezi = 1; try {
       this.vedie = r.vedie; this.z = this.vyzvany = r.z; this.ob = r.ob || 'normalna'; this.dvaja = false; this.meno = r.druhy || ''; this.va = Math.min(KLUCE.length - 1, d.va); this.videl = 1; await this.zacni(); const { S, net } = this.h, p = this.h.peso();
       if (d.kluc) { this.kluc = 1; this.krk = 2; this.kl.visible = this.zk.visible = false; } this.zasluha = d.zasluha || 0; this.chP = d.chP; this.mojCh = d.mojCh;
       if (!hrubo) {
-        const za = d.krk === 3 || d.u > 0.5; Object.assign(this, { krk: d.krk, paka: d.paka, cas: d.cas, mier: d.mier, prevoz: d.prevoz }); if (d.zas && this.vedie) this.strazi(); strazVrat(net, this.S, d.S); this.vyh(d.povodna); if (d.preh) { this.preh = 1; this.T.postav(1 - d.povodna); } Object.assign(this.NA, d.N); if (this.vl && Array.isArray(d.vl)) { this.vl.t = d.vl.slice(0, 2); this.vl.stav(); }
+        const za = d.krk === 3 || d.u > 0.5; Object.assign(this, { krk: d.krk, paka: d.paka, cas: d.cas, mier: d.mier, prevoz: d.prevoz }); if (d.zas && this.vedie) this.strazi(); strazVrat(net, this.S, d.S); this.vyh(d.povodna); if (d.preh) { this.preh = 1; this.T.postav(1 - d.povodna); } Object.assign(this.NA, d.N); if (this.vl && Array.isArray(d.vl)) { this.vl.t = d.vl.slice(0, 2); this.vl.pod = d.vl[2] || 0; this.vl.stav(); } // vlaky v stanici idú ďalej, polohy sú z hodín
         if (za) { this.u = d.u; this.vet = d.vet ?? this.T.vetva; this.h.vlak().zPolohy(this.T.poloha(this.u, this.vet)); this.h.locs(); }
         if (d.pes) this.h.pesVrat(d.pes); else if (this.vedie) { p.spat(''); Object.assign(S, { v: d.v || 0, brake: d.br, emerg: !!d.em }); } if (d.pos) { const [x, y] = svetom(net, d.pos); this.pos = [x, y, p.on ? p.y : this.h.loko.y, 0]; } this.bol = p.on ? 1 : 0; this.ox = undefined; this.h.dokresli();
       }
