@@ -1,5 +1,5 @@
 // Domino a ľudia v Karčiho misiách: Domino sedí na zadnej plošine elektrárne, prikladá do kotla a pri úlohe vystúpi, obíde kolesá alebo naloží drevo a vráti sa.
-// Keď hrá sám Karči, Domina vedie hra. Vo dvojici je Dominom druhý hráč: od miesta k miestu ide sám a vodič vidí, čo práve robí (počet hotových krokov posiela server, includes/karci.php).
+// Keď hrá sám Karči, Domina vedie hra. Vo dvojici je Dominom druhý hráč: chodí vlastnou postavou z tretej osoby (src/domino-hrac.js) a vodič vidí, kde je a čo robí (poloha hr v stave dvojice; keď nepríde, vedie Domina hra podľa počtu hotových krokov).
 // Miesta sú v súradniciach elektrárne: x doprava, z dozadu; x vonkajších miest sa otočí na stranu, na ktorej je nástupište.
 import * as THREE from 'three';
 import { Clen, POZY } from './clen.js';
@@ -11,6 +11,8 @@ import { DOMINO } from './karci.js';
 import { zachranaPraca, ZACHRANA_LUDIA } from './zachrana-ulohy.js';
 import { menovka } from './spoluhraci.js';
 import { vodic, miestoVodica } from './vodic.js';
+import { HracDomino } from './domino-hrac.js';
+import { pozaZ } from './domino-poloha.js';
 
 const ODEV = { hore: 0x7a3b2e, dole: 0x2f3b4c, topanky: 0x2a211b, ciapka: 0x4a3d30, vlasy: 0x3a281a, plet: 0xe0ae8a, uniforma: 0, civil: 1, sem: 0.42 }, F = 0.78, RY = 1.9, DOM = MIESTA.domino;
 const KOLESA = [[1.5, 1.2, 'klaci', 2], [1.5, -1.2, 'klaci', 2], [-1.5, -1.2, 'klaci', 2], [-1.5, 1.2, 'klaci', 2]], KOPA = [1.95, 4.1], SCHOD = [0.55, 3.35];
@@ -49,21 +51,21 @@ const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), v = new THREE.Vector3(
 let NAKLAD = null; const naklad = (laz) => { const b = new Builder(); if (laz) b.box(0, 0, 0, 0.42, 0.16, 0.28, 0x8a7a63).box(0, 0.13, 0, 0.38, 0.14, 0.24, 0x4a7a3c); else for (let i = 0; i < 3; i++) b.rod([-0.24, i % 2 * 0.09, i * 0.09 - 0.09], [0.24, i % 2 * 0.09, i * 0.09 - 0.09], 0.05, 0x7a5c3f, 8); return new THREE.Mesh(b.build(), (NAKLAD ||= new THREE.MeshLambertMaterial({ vertexColors: true }))); };
 
 export class Domino {
-  /** h = { S, scene, ces, cam, land, loco(), cab(), rus(), on(), udal, spol(), karci(), mim(d) = vedie sledovaný vlak elektráreň?, peso(), chodza() = [dopredu, doprava] } */
-  constructor(h) { this.h = h; this.T = 0; this.L = []; this.kopa = null; this.d = null; this.vn = null; this.nast = 0; this.pohlad = 0; }
+  /** h = { S, scene, ces, cam, land, loco(), cab(), rus(), on(), udal, spol(), karci(), mim(d) = vedie sledovaný vlak elektráreň?, peso(), chodza() = [dopredu, doprava], beh(), volno() = menu je zavreté, noc(), look, touch, klaves(), toast, zmena() = kurzor a klávesy podľa pohľadu } */
+  constructor(h) { this.h = h; this.T = 0; this.L = []; this.kopa = null; this.d = null; this.vn = null; this.nast = 0; this.hrac = new HracDomino(this); }
   // ---------------------------------------------------------------- čo sa deje
   /** stav misie: { key, i, p = hotové kroky, stoji, ja = Domino som ja, druhy = meno druhého hráča, prik = prikladá sa } alebo null */
   stav() {
     const { S } = this.h, on = this.h.on(), s = this.h.spol(), d = s && s.d && s.d.rola === 'domino' ? s.d : null, K = this.h.karci(); if (!on || !S.run || !S.online && !S.sleduj || this.h.rus() !== 'elektraren') return null;
-    if (S.sleduj) {
+    if (S.sleduj) { /* druhý hráč aj pozorovateľ */
       const q = on.hraci.find((x) => x.id === S.sleduj); if (!q || !this.h.mim(q.d)) return null; const k = q.d.kot || [], typ = Math.floor((k[3] || 0) / 40), ja = !!(d && !d.vediem && d.s === S.sleduj); if (!ja) return { key: '', p: 0, stoji: 0, typ, prik: 0 };
-      const key = K.d && K.k ? K.k.replace(/\d$/, '') : ''; return { key: PRACA[key] ? key : '', p: K.n, stoji: 1, ja: 1, st: q.d.stoji, prik: performance.now() - (K.tP || -1e9) < 6000 };
+      const key = K.d && K.k ? K.k.replace(/\d$/, '') : ''; return { key: PRACA[key] || key === 'zavprud' ? key : '', p: K.n, n: DOMINO[key] ? DOMINO[key][2] : 0, stoji: 1, ja: 1, st: q.d.stoji, prik: performance.now() - (K.tP || -1e9) < 6000 };
     }
     if (!on.cp || !on.cp.mim) return null; const u = this.h.udal.u, key = u && PRACA[u.k] ? u.k : '', st = !!key && u.faza === 'stoji', P = this.h.karci().h.kotol.PARA, o = { key, stoji: st, st: key ? u.st : -1, d: key ? u.d : 1e9, prik: P.prik > 0 && !S.start };
-    if (d && d.vediem && s.druhy()) { o.druhy = d.meno; const i = K.teraz(); o.p = st && i >= 0 && d.karp && d.karp[0] === i ? d.karp[1] : st && i < 0 ? 99 : 0; } else o.p = st ? Math.min(99, Math.floor(u.g / Math.max(1, u.treba * 0.86) * DOMINO[key][2]) + 1) : 0; return o;
+    if (d && d.vediem && s.druhy()) { o.druhy = d.meno; o.hr = d.vovlaku && Array.isArray(d.hr) && d.hr.length === 6 ? d.hr : null; const i = K.teraz(); o.p = st && i >= 0 && d.karp && d.karp[0] === i ? d.karp[1] : st && i < 0 ? 99 : 0; } else o.p = st ? Math.min(99, Math.floor(u.g / Math.max(1, u.treba * 0.86) * DOMINO[key][2]) + 1) : 0; return o;
   }
   /** pre ostatných hráčov, ktorí vlak len vidia: 1 = Domino obchádza kolesá, 2 = robí pri zadnej plošine, 3 = vnútri */
-  get typ() { const s = this.s; if (!s || !s.key || !s.stoji) return 0; const q = PRACA[s.key][0]; return typeof q[0] === 'string' ? 3 : q === KOLESA[0] ? 1 : 2; }
+  get typ() { const s = this.s; if (s && s.hr) return s.hr[0] === 2 ? 2 : s.hr[0] ? 3 : 0; if (!s || !s.key || !s.stoji) return 0; const q = PRACA[s.key][0]; return typeof q[0] === 'string' ? 3 : q === KOLESA[0] ? 1 : 2; }
   /** o koľko viac alebo menej lazníčok sedí, než hovoria splnené úlohy: tie, čo práve nastúpili alebo vystúpili */
   get rozdiel() { return this.nast; }
   /** koľko svadobčanov sa vezie: 1 = babka a krstný, 2 = harmonikár, 3 = všetci */
@@ -81,7 +83,12 @@ export class Domino {
   /** vnútorný pohyb: miesto k */
   vnutri(k) { const D = this.d; if ((D.ciel || D.kde) === k) return; D.U = kDnu(D.kde, k); D.ciel = k; }
   /** krok úlohy j ako zoznam miest */
-  krokUlohy(key, j) { const q = PRACA[key][Math.min(j, PRACA[key].length - 1)]; return typeof q[0] === 'string' || typeof q[0] === 'number' ? [q] : q; }
+  krokUlohy(key, j) { if (key === 'zavprud') return [this.priecestie(j)]; const q = PRACA[key][Math.min(j, PRACA[key].length - 1)]; return typeof q[0] === 'string' || typeof q[0] === 'number' ? [q] : q; }
+  /** miesta druhého hráča pri priecestí, pred ktorým vlak stojí: k vlaku bližší okraj cesty, z oboch strán koľaje */
+  priecestie(j) {
+    if (this.pc === undefined) { let n = null; for (const c of this.h.ces.world.crossings) { const p = this.lok(c.x, c.z), l = Math.hypot(...p); if (Math.abs(p[0]) < 25 && l < 200 && l > 4 && (!n || l < n[2])) n = [...p, l]; } this.pc = n; }
+    const c = this.pc || [0, -9], k = c[1] < 0 ? 1 : -1, x = j === 1 ? -2.6 : 2.6; return [c[0] + x, c[1] + k * (j ? 3.4 : 5), ['praca', 'mava', 'mava', 'mava'][Math.min(3, j)], 1.4, 1];
+  }
   vonku(key, j) { return typeof this.krokUlohy(key, j)[0][0] === 'number'; }
   zarad(key, j, rob = 1) {
     const D = this.d, c = D.c, s = this.sm; let p = D.konc || this.lok(c.x, c.z); for (const [x0, z, poza, t, nes] of this.krokUlohy(key, j)) { const x = x0 * s, i = key.startsWith('xlaz') ? 1 : 0; if (nes) c.robi(() => { D.br[i].visible = true; }); for (const q of okolo(p, [x, z])) { const w = this.W(q[0], q[1]); c.chod(w.x, w.z, RY); if (nes) c.U[c.U.length - 1].poza = 'nesie'; } p = [x, z]; if (nes) c.robi(() => { D.br[i].visible = false; }); if (rob) { const a = this.W(x, z), b = this.W(Math.abs(x) > 1.4 && Math.abs(z) < 2 ? 0 : x > 0 || s > 0 ? x - s : x + 1, z); c.cakaj(t, poza, Math.atan2(-(b.x - a.x), -(b.z - a.z))); } }
@@ -90,36 +97,42 @@ export class Domino {
   von() { const D = this.d, w = this.W(0, 3.35); D.von = 1; D.konc = [0, 3.35]; D.c.zrus(); D.c.na(w.x, w.z, w.y); D.c.a = Math.atan2(-(w.x - this.W(0, 2).x), -(w.z - this.W(0, 2).z)); D.kde = D.ciel = 'von'; D.U = []; }
   dnu() { const D = this.d; D.von = 0; D.c.zrus(); D.c.g.visible = false; D.br.forEach((m) => { m.visible = false; }); D.kde = D.ciel = 'von'; [D.x, D.z] = DNU.von; D.a = 0; D.idDnu = 0; this.vnutri('sed'); }
   sadni() { const D = this.d; D.von = 0; D.c.zrus(); D.c.g.visible = false; D.br.forEach((m) => { m.visible = false; }); D.kde = D.ciel = 'sed'; D.U = []; D.x = DOM.x; D.z = DOM.z; D.a = DOM.ry; D.idDnu = 0; }
-  /** druhý hráč: je pri mieste, kde sa robí ďalší krok? */
-  naMieste(key, n) { const D = this.d; if (!this.vonku(key, n)) return true; if (!D || !D.von || !D.c.volny) return false; const q = this.krokUlohy(key, n)[0], p = this.lok(D.c.x, D.c.z); return Math.hypot(p[0] - q[0] * this.sm, p[1] - q[1]) < 1.3; }
-  /** druhý hráč: pošle Domina na miesto ďalšieho kroku */
-  chodNa(key, n) { const D = this.d; if (!D) return; this.chce = [key, n]; }
+  /** miesto vnútri: [x, z, natočenie] */
+  vnutro(k) { return [...DNU[k], OTOC[k]]; }
   krokDomina(s, dt) {
-    const D = this.d || this.novy(), { S } = this.h, ide = Math.abs(S.v) > 0.3; if (ide && (D.von || (D.ciel === 'von' && D.kde !== 'sed'))) this.sadni();
-    const key = s.stoji && !ide ? s.key : '', vonku = key && this.vonku(key, 0); if (key !== D.key) { D.key = key; D.j = 0; this.chce = null; if (key) this.sm = this.strana(); }
+    const D = this.d || this.novy(), { S } = this.h, ide = Math.abs(S.v) > 0.3; if (s.ja) { if (s.key !== D.key) { D.key = s.key; this.pc = undefined; if (s.key) this.sm = this.strana(); } this.hrac.krok(s, dt); this.meno(s, D); return; } this.hrac.skonci(); D.skry = 0; if (s.hr) return this.krokDruheho(s, dt, ide); if (ide && (D.von || (D.ciel === 'von' && D.kde !== 'sed'))) this.sadni();
+    const key = s.stoji && !ide ? s.key : '', vonku = key && this.vonku(key, 0); if (key !== D.key) { D.key = key; D.j = 0; if (key) this.sm = this.strana(); }
     if (key && vonku) {
       if (!D.von) { this.vnutri('von'); if (D.kde === 'von' && !D.U.length) this.von(); }
-      else if (s.ja) { // Domino som ja: chodím sám, práca sa odohrá po stlačení tlačidla
-        if (D.j < s.p) { D.konc = null; const q = this.krokUlohy(key, D.j); for (const m of q.slice(0, 1)) D.c.cakaj(Math.min(1.3, m[3]), m[2]); if (q.length > 1) this.zarad2(key, D.j); D.j++; }
-        else if (this.chce && this.chce[0] === key && D.c.volny) { D.konc = null; const q = this.krokUlohy(key, this.chce[1])[0]; for (const e of okolo(this.lok(D.c.x, D.c.z), [q[0] * this.sm, q[1]])) { const w = this.W(e[0], e[1]); D.c.chod(w.x, w.z, 2.1); } this.chce = null; }
-        else if (D.c.volny) this.peso(dt);
-      } else while (D.j < Math.min(s.p, DOMINO[key][2])) this.zarad(key, D.j++);
+      else while (D.j < Math.min(s.p, DOMINO[key][2])) this.zarad(key, D.j++);
     } else if (D.von) { if (!D.idDnu) { D.idDnu = 1; const c = D.c; c.zrus(); D.br.forEach((m) => { m.visible = false; }); for (const q of okolo(this.lok(c.x, c.z), [0, 3.35])) { const w = this.W(q[0], q[1]); c.chod(w.x, w.z, 2.2); } } else if (D.c.volny) this.dnu(); }
     else this.vnutri(key ? this.krokUlohy(key, 0)[0][0] : s.typ === 3 || s.prik ? 'kotol' : 'sed');
     // pohyb vnútri
     let kr = 0; if (!D.von && D.U.length) { const [x, z] = DNU[D.U[0]], dx = x - D.x, dz = z - D.z, l = Math.hypot(dx, dz), k = Math.min(l, 1.5 * dt); if (l > 0.01) { D.x += dx / l * k; D.z += dz / l * k; D.a += uhol(Math.atan2(-dx, -dz) - D.a) * Math.min(1, dt * 9); kr = 1; } if (l - k < 0.03) D.kde = D.U.shift(); }
     else if (!D.von) D.a += uhol((D.kde === 'sed' ? DOM.ry : OTOC[D.kde] ?? D.a) - D.a) * Math.min(1, dt * 8);
-    D.w += (kr - D.w) * Math.min(1, dt * 8); D.f += dt * kr * 6; D.sedi = !D.von && D.kde === 'sed' && !D.U.length ? 1 : 0; const g = D.g, R = S.view === 0 && !S.rv ? this.h.cab().scene : this.h.loco().body; if (g.parent !== R) R.add(g); g.visible = !D.von && !D.sedi;
-    if (g.visible) { const Q = g.children, Z = (g.userData.zaklad ||= Q.slice(0, 6).map((o) => o.position.clone())); for (let i = 0; i < 6; i++) { Q[i].position.copy(Z[i]); Q[i].rotation.set(0, 0, 0); } g.position.set(D.x, F, D.z); g.rotation.set(0, D.a, 0); g.userData.hyb(D.f, D.w, this.T); if (!D.U.length && OTOC[D.kde] !== undefined) POZY.praca(g, this.T); }
+    D.w += (kr - D.w) * Math.min(1, dt * 8); D.f += dt * kr * 6; D.sedi = !D.von && D.kde === 'sed' && !D.U.length ? 1 : 0; this.kresliDnu(!D.U.length && OTOC[D.kde] !== undefined ? 'praca' : 'volny');
     D.c.g.visible = !!D.von; if (D.von) D.c.krok(dt, this.T); this.meno(s, D);
   }
-  /** nesenie nákladu k vlaku po stlačení tlačidla */
-  zarad2(key, j) { const D = this.d, q = this.krokUlohy(key, j)[1], x = q[0] * this.sm, i = key.startsWith('xlaz') ? 1 : 0, w = this.W(x, q[1]); D.c.robi(() => { D.br[i].visible = true; }); D.c.chod(w.x, w.z, RY); D.c.U[D.c.U.length - 1].poza = 'nesie'; D.c.robi(() => { D.br[i].visible = false; }); }
-  /** voľná chôdza druhého hráča klávesmi, v smere pohľadu kamery; cez elektráreň sa prejsť nedá a od vlaku ďalej než 14 m nejde */
-  peso(dt) {
-    const [f, r] = this.h.chodza(), D = this.d; if (!f && !r) return; const c = this.h.cam, a = Math.atan2(D.c.x - c.position.x, D.c.z - c.position.z), l = Math.hypot(f, r), dx = (Math.sin(a) * f - Math.cos(a) * r) / l, dz = (Math.cos(a) * f + Math.sin(a) * r) / l, X = D.c.x + dx * 0.25, Z = D.c.z + dz * 0.25, p = this.lok(X, Z);
-    if ((Math.abs(p[0]) < 1.25 && p[1] > -2.9 && p[1] < 3.1) || Math.hypot(...p) > 14) return; D.c.zrus(); D.c.chod(X, Z, 2.1);
+  /** postava vo vlaku */
+  kresliDnu(poza) {
+    const D = this.d, { S } = this.h, g = D.g, R = S.view === 0 && !S.rv ? this.h.cab().scene : this.h.loco().body; if (g.parent !== R) R.add(g); g.visible = !D.von && !D.sedi && !D.skry;
+    if (g.visible) { const Q = g.children, Z = (g.userData.zaklad ||= Q.slice(0, 6).map((o) => o.position.clone())); for (let i = 0; i < 6; i++) { Q[i].position.copy(Z[i]); Q[i].rotation.set(0, 0, 0); } g.position.set(D.x, F, D.z); g.rotation.set(0, D.a, 0); g.userData.hyb(D.f, D.w, this.T); (POZY[poza] || POZY.volny)(g, this.T); }
   }
+  /** vodič vidí druhého hráča: poloha hr chodí každé dve až tri sekundy, medzi nimi postava dôjde na posledné známe miesto */
+  krokDruheho(s, dt, ide) {
+    const D = this.d, c = D.c, [kde, x, z, a, p, nes] = s.hr, poza = pozaZ(p), K = s.hr.join(), nova = K !== D.hk; D.hk = K; D.U = []; { const u = this.h.udal.u, sc = u && u.sc; if (sc && sc.kto === 'Domino') for (const q of sc.C || []) q.g.visible = false; } /* na priecestí stojí druhý hráč sám */ D.kde = D.ciel = 'chodba'; if (s.key !== D.key) { D.key = s.key; if (s.key) this.sm = this.strana(); } D.j = s.key ? s.p + nes + 1 : 0; let kr = 0;
+    if (D.von && (ide || kde !== 2)) { if (ide || D.idDnu > 1) { this.sadni(); D.kde = 'chodba'; D.x = 0; D.z = 2.5; } else if (!D.idDnu) { D.idDnu = 1; c.zrus(); for (const q of okolo(this.lok(c.x, c.z), [0, 3.35])) { const w = this.W(q[0], q[1]); c.chod(w.x, w.z, 2.8); } c.robi(() => { D.idDnu = 2; }); } }
+    else if (!D.von && kde === 2 && !ide) { this.von(); D.idDnu = 0; D.hk = ''; }
+    if (D.von) {
+      if (kde === 2 && nova) { D.idDnu = 0; const o = this.lok(c.x, c.z), C = okolo(o, [x, z]); let l = 0, q0 = o; for (const q of C) { l += Math.hypot(q[0] - q0[0], q[1] - q0[1]); q0 = q; } if (l > 0.15) { c.zrus(); const r = Math.max(1.4, Math.min(5, l / 2)); if (l > 40) { const w = this.W(x, z); c.na(w.x, w.z, w.y); } else for (const q of C) { const w = this.W(q[0], q[1]); c.chod(w.x, w.z, r); if (nes) c.U[c.U.length - 1].poza = 'nesie'; } } }
+      if (kde === 2 && c.volny) c.cakaj(0.3, poza || (nes ? 'nesie' : 'volny'), a + this.uholVlaku()); c.g.visible = true; c.krok(dt, this.T); D.sedi = 0; D.f = 0;
+    } else {
+      const sed = !kde, X = sed ? DOM.x : kde === 2 ? 0 : x, Z = sed ? DOM.z : kde === 2 ? 2.5 : z, dx = X - D.x, dz = Z - D.z, l = Math.hypot(dx, dz), k = Math.min(l, Math.max(1.3, l) * dt); if (l > 0.03) { D.x += dx / l * k; D.z += dz / l * k; D.a += uhol(Math.atan2(-dx, -dz) - D.a) * Math.min(1, dt * 9); kr = 1; } else D.a += uhol((sed ? DOM.ry : a) - D.a) * Math.min(1, dt * 8); D.sedi = sed && l < 0.1 ? 1 : 0; c.g.visible = false;
+    }
+    D.w += (kr - D.w) * Math.min(1, dt * 8); D.f += dt * kr * 6; const br = D.br[(s.key || '').startsWith('xlaz') ? 1 : 0], O = D.von ? c.g : D.g; if (nes && br.parent !== O) O.add(br); D.br.forEach((m) => { m.visible = !!nes && m === br; }); this.kresliDnu(kr ? 'volny' : poza || (nes ? 'nesie' : 'volny')); this.meno(s, D);
+  }
+  okolo(a, b) { return okolo(a, b); }
+  uholVlaku() { const e = this.h.loco().body.matrixWorld.elements; return Math.atan2(e[8], e[10]); }
   /** menovka druhého hráča nad Dominom */
   meno(s, D) { const t = s.druhy || ''; if (D.mt !== t) { D.mt = t; if (D.m) { D.m.removeFromParent(); D.m.material.map.dispose(); D.m.material.dispose(); D.m = null; } if (t) D.m = menovka(t); } if (!D.m) return; const O = D.von ? this.h.scene : this.h.loco().body; if (D.m.parent !== O) O.add(D.m); if (D.von) D.m.position.set(D.c.x, D.c.y + 1.98, D.c.z); else D.m.position.set(D.x, F + (D.sedi ? 1.7 : 1.98), D.z); }
 
@@ -148,16 +161,13 @@ export class Domino {
   karci(s) { const B = this.h.loco().body, { S } = this.h; let m = B.userData.karci; if (s && !m && !this.h.loco().vodic) { m = B.userData.karci = vodic(3 - 1); m.position.set(...miestoVodica('elektraren')); B.add(m); } if (m) m.visible = !!s && !(this.h.peso() && this.h.peso().on) && !(S.view === 0); }
 
   krok(dt) {
-    this.T += dt; const s = (this.s = this.stav()); if (!s) { this.h.karci().h.kotol.PARA.dom = 0; if (this.pv !== undefined) { this.h.S.view = this.pv; this.h.app.dataset.view = this.pv; this.pv = undefined; } if (this.d) { const D = this.d; if (D.von || D.U.length) this.sadni(); D.g.visible = false; if (D.m) this.meno({}, D); } if (this.L.length) this.ludiaPrec(); this.hk = ''; if (this.kopa) this.kopa.visible = false; if (this.bola) { this.bola = 0; this.karci(null); } return; }
+    this.T += dt; const s = (this.s = this.stav()); if (!s) { this.h.karci().h.kotol.PARA.dom = 0; if (this.d) { const D = this.d; if (D.von || D.U.length) this.sadni(); D.g.visible = false; if (D.m) this.meno({}, D); } if (this.L.length) this.ludiaPrec(); this.hrac.skonci(); this.hk = ''; if (this.kopa) this.kopa.visible = false; if (this.bola) { this.bola = 0; this.karci(null); } return; }
     this.bola = 1; this.krokDomina(s, dt); this.h.karci().h.kotol.PARA.dom = this.h.S.sleduj ? 0 : this.typ;
-    { const { S, app } = this.h, von = s.ja && this.d.von, pohl = (n) => { S.view = n; app.dataset.view = n; }; if (von) { if (this.pv === undefined) this.pv = S.view; if (S.view !== 1) pohl(1); } else if (this.pv !== undefined) { pohl(this.pv); this.pv = undefined; } } /* druhý hráč vonku sa vidí spoza chrbta, po návrate má svoj pohľad */
     this.krokLudi(s, dt); this.krokKopy(s); if (this.B !== this.h.loco().body || (this.tk = (this.tk || 0) - dt) < 0) { this.B = this.h.loco().body; this.tk = 0.3; this.karci(s); }
   }
   /** sedí Domino práve na plošine? null = v tomto vlaku nie je */
-  get sedi() { const u = this.h.udal.u; if (u && u.sc && u.sc.kto === 'Domino') return false; /* práve stojí na priecestí */ return this.s && this.d ? !!this.d.sedi : null; }
-  /** kamera druhého hráča, keď pracuje vonku: za jeho chrbtom, tak aby medzi ním a kamerou nestál vlak */
-  kamera(cam, dt = 1 / 60) {
-    const D = this.d, s = this.s; if (!s || !s.ja || !D || !D.von) { this.pohlad = 0; return false; } const p = this.lok(D.c.x, D.c.z), l = Math.hypot(p[0], p[1]) || 1, sx = Math.abs(p[0]) > 1.3 ? Math.sign(p[0]) : 0, w = this.W(p[0] + (sx ? sx * 3.4 : p[0] / l * 1.5 + 0.8), p[1] + (p[1] > 0 ? 2.6 : -2.6)), k = this.pohlad ? Math.min(1, dt * 2.2) : 1, y = Math.max(D.c.y + 2, this.h.land.y(w.x, w.z, -99) + 1.2);
-    const c = (this.kam ||= new THREE.Vector3()); if (k === 1) c.set(w.x, y, w.z); else c.lerp(v.set(w.x, y, w.z), k); this.pohlad = 1; cam.position.copy(c); cam.lookAt(D.c.x, D.c.y + 1.1, D.c.z); cam.fov = 55; return true;
-  }
+  get sedi() { const u = this.h.udal.u; if (u && u.sc && u.sc.kto === 'Domino' && !(this.s && this.s.hr)) return false; /* práve stojí na priecestí */ return this.s && this.d ? !!this.d.sedi : null; }
+  /** ovládam práve druhého hráča z tretej osoby? */
+  get pohlad() { return this.hrac.zap && this.hrac.pohlad ? 1 : 0; }
+  kamera(cam) { return this.hrac.kamera(cam); }
 }
