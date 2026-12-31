@@ -36,6 +36,7 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
