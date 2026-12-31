@@ -373,6 +373,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'kamene' === $a ) {
+		return mytn_kamene_prec( $uid, $in, $now );
+	}
 	if ( 'servisak' === $a ) {
 		return mytn_servisak( $uid, $in, $now );
 	}
@@ -424,6 +427,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'kurpriloz' === $a ) {
 		return mytn_kuric_rest( $uid, $now );
 	}
+	if ( 'zilnav' === $a ) {
+		return mytn_zilina_navadz( $uid, $in, $now );
+	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
 	}
@@ -432,6 +438,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec', 'cescas' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_lod_rest' ) && 'lodlistok' === $a ) {
+		return mytn_lod_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
@@ -630,7 +639,8 @@ function mytn_misia_akcia( $uid, $in ) {
 		return new WP_Error( 'misia', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
 	}
 	// overenie: posledná poloha pri cieli a primeraný čas jazdy
-	if ( ! mytn_pri_stanici( $uid, $st[ (int) $m->ciel ], $now ) ) {
+	$dm = json_decode( (string) $m->data, true ); // misia s koncom v areáli závodu, includes/magnezitka.php
+	if ( ! mytn_pri_stanici( $uid, ( defined( 'MYTN_AREAL_KONIEC' ) ? MYTN_AREAL_KONIEC[ (string) ( $dm['vl'] ?? '' ) ] ?? null : null ) ?? $st[ (int) $m->ciel ], $now ) ) {
 		return new WP_Error( 'misia', 'Vlak ešte nie je v cieľovej stanici.', array( 'status' => 409 ) );
 	}
 	$pln = function_exists( 'mytn_plan_over' ) ? mytn_plan_over( $uid, $m->id ) : null;

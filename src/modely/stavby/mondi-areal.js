@@ -56,19 +56,19 @@ export function vetrak(b, [x0, x1, z0, z1, h, g, n, osU]) { kv(b, x0, x1, g - 2,
 
 let CELA = null, BOKY = null;
 /** drevo v kopách: na dlhých stranách vidno čelá kmeňov, inde kôru */
-function drevo() {
+export function drevo() {
   if (CELA) return [BOKY, CELA]; const p = (w, h, fn) => { const q = document.createElement('canvas'); q.width = w; q.height = h; fn(q.getContext('2d')); const t = new THREE.CanvasTexture(q); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }; let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
   const a = p(256, 256, (e) => { e.fillStyle = '#2b2119'; e.fillRect(0, 0, 256, 256); for (let j = -1; j < 11; j++) for (let i = -1; i < 11; i++) { const x = (i + (j & 1 ? 0.5 : 0)) * 25.6 + R() * 5, y = j * 24 + R() * 5, r = 9.5 + R() * 4.5, l = 58 + R() * 18; e.fillStyle = '#4a3a2b'; e.beginPath(); e.arc(x, y, r + 1.6, 0, 7); e.fill(); e.fillStyle = `hsl(${32 + R() * 8},${34 + R() * 14}%,${l}%)`; e.beginPath(); e.arc(x, y, r, 0, 7); e.fill(); e.fillStyle = `hsl(28,36%,${l - 14}%)`; e.beginPath(); e.arc(x, y, r * 0.3, 0, 7); e.fill(); } });
   const k = p(128, 128, (e) => { e.fillStyle = '#6b5a48'; e.fillRect(0, 0, 128, 128); for (let i = 0; i < 12; i++) { const x = i * 10.67; e.fillStyle = `hsl(${26 + R() * 10},${14 + R() * 14}%,${32 + R() * 24}%)`; e.fillRect(x, 0, 9, 128); e.fillStyle = 'rgba(20,14,10,.75)'; e.fillRect(x + 9, 0, 1.7, 128); } });
   const m = (t) => zasnez(new THREE.MeshLambertMaterial({ map: t }), 'drevo', 0.8, MEADOW); CELA = m(a); BOKY = m(k); return [BOKY, CELA];
 }
 /** rady kôp dreva ako jedna sieť; w = [x, z, uhol, výška, zem] */
-function kopy(W) {
+export function kopy(W) {
   const g = new THREE.BoxGeometry(7, 1, 4.3), M = drevo(), uv = g.attributes.uv; for (let i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * (i < 8 ? 1.4 : 2.3), uv.getY(i) * 1.1); const o = new THREE.InstancedMesh(g, [M[0], M[0], M[0], M[0], M[1], M[1]], W.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   g.clearGroups(); g.addGroup(0, 24, 0); g.addGroup(24, 12, 4); W.forEach(([x, z, u, h, y], i) => { o.setMatrixAt(i, m.compose(t.set(x, y + h / 2 - 0.2, z), q.setFromAxisAngle(e, -u * PI / 180), s.set(0.97, h + 0.4, 1))); const n = ((x * 7 + z * 13) % 9 + 9) % 9 / 9; o.setColorAt(i, c.setRGB(0.78 + n * 0.22, 0.76 + n * 0.2, 0.72 + n * 0.2)); }); o.computeBoundingSphere(); o.castShadow = o.receiveShadow = true; return o;
 }
 /** kopa štiepky z mriežky po 6 m */
-function stiepka(b, [x, z, n, m, g, H]) { const y = (i, j) => H[j * (n + 1) + i] / 10; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const h = [y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)]; if (Math.max(...h) < 0.5) continue; const A = (p, q) => [x + (i + p) * 6, g + y(i + p, j + q) - 0.15, z + (j + q) * 6], c = [0xb89968, 0xae8f60, 0xc0a274][(i * 7 + j * 3) % 3]; b.tri(A(0, 1), A(1, 1), A(1, 0), c); b.tri(A(0, 1), A(1, 0), A(0, 0), c); } }
+export function stiepka(b, [x, z, n, m, g, H]) { const y = (i, j) => H[j * (n + 1) + i] / 10; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const h = [y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)]; if (Math.max(...h) < 0.5) continue; const A = (p, q) => [x + (i + p) * 6, g + y(i + p, j + q) - 0.15, z + (j + q) * 6], c = [0xb89968, 0xae8f60, 0xc0a274][(i * 7 + j * 3) % 3]; b.tri(A(0, 1), A(1, 1), A(1, 0), c); b.tri(A(0, 1), A(1, 0), A(0, 0), c); } }
 
 /** spevnené plochy, ktoré mapa nemá: okolie novej haly a sklady dreva; osi areálu */
 const DVORY = { 0: [[[-898, -196], [-622, -196], [-622, -68], [-898, -68]], [[-612, -196], [-444, -196], [-444, -106], [-612, -106]], [[-374, -152], [-50, -152], [-50, -106], [-374, -106]]], 1: [[[545, 16], [952, 16], [952, 221], [545, 221]], [[666, -100], [985, -118], [985, 14], [666, 14]], [[752, -262], [930, -210], [930, -158], [752, -222]], [[570, -96], [664, -96], [664, -66], [570, -66]], [[336, -192], [480, -192], [480, -116], [336, -116]]] };

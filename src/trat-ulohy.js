@@ -27,7 +27,7 @@ const CATY = {
   uzovka: { typ: 'trolej', t: ODPRATANIE, trolej: 1, kto: 'Vedúci čaty', r: 'Vidíme vás, stojte. Napätie je vypnuté, ideme na rebrík.', praca: 'Čata opravuje trolej. Stoj, kým nezapnú napätie.', pred: 'opravou troleja', este: 'čata je ešte na rebríku', zle: 'Nezastavil si včas a čata musela z rebríka. Opravu dokončí iný vlak.' },
 };
 export const STOJKY = Object.keys(CATY);
-const kamen = (i) => { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k), f = 0.82 + 0.3 * Math.abs(Math.sin(x * 5.1 + i) * Math.cos(z * 4.3 + y * 3.7 + i * 2)); P.setXYZ(k, x * f, y * f * 0.8, z * f); } g.computeVertexNormals(); return g; };
+export const kamen = (i) => { const g = new THREE.IcosahedronGeometry(1, 1), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k), f = 0.82 + 0.3 * Math.abs(Math.sin(x * 5.1 + i) * Math.cos(z * 4.3 + y * 3.7 + i * 2)); P.setXYZ(k, x * f, y * f * 0.8, z * f); } g.computeVertexNormals(); return g; };
 
 export class TratUlohy {
   /** h = { S, I, scene, net, world, land, cars, ces, snd, center, celo(smer), stanice(), huka(), radio(kto, text), dlzka() = metre od čela po koniec vlaku, praca = h pre Praca } */

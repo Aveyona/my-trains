@@ -1,0 +1,480 @@
+{
+ "hlavne": {
+  "hlad1": {
+   "nazov": "Cement pre Oravskú priehradu",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Ladce",
+   "ciel": "Tvrdošín",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "cement",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Na Orave vyrastá priehrada a betón sa nesmie prestať liať. V Ladciach ti pod silami naplnia cisterny cementom. Vlak je ťažký a za Kraľovanmi ťa čaká stúpanie, preto sa rozbiehaj zľahka a brzdi včas.",
+   "z": "Cement je na Orave a múr priehrady rastie ďalej. Starý betonár ti ukázal miesto, kde bude ten tvoj.",
+   "zz": "Cement prišiel neskôr, betonári zatiaľ pripravili debnenie na ďalší kus múru.",
+   "eur": 9000,
+   "xp": 700,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xlad11",
+    "xlad12"
+   ],
+   "var": [
+    {
+     "n": "Upchaté potrubie",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xlad13",
+      "xlad12"
+     ]
+    }
+   ]
+  },
+  "hlad2": {
+   "nazov": "Falošný výpravca",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Ladce",
+   "ciel": "Nové Mesto nad Váhom",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "cement",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Vezieš vzácny hlinitanový cement, ktorý stvrdne za jediný deň, a niekto oň veľmi stojí. Na vysielačke sa ozýva hlas, ktorý sa vydáva za výpravcu a chce ťa odlákať na slepú koľaj. Pravého spoznáš podľa kontrolnej otázky. Zapamätaj si: stavať sa začalo 25. júna 1889, prvý cement vyšiel 9. februára 1890, hlinitanový sa vyrába od roku 1932 a vápenec je z lomu Butkov.",
+   "z": "Vlak došiel celý. Falošný výpravca čakal na slepej koľaji a dočkal sa len polície.",
+   "zz": "Vlak došiel, no hlas z vysielačky sa ešte nenašiel. Nabudúce si každého over.",
+   "eur": 5000,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "ladvyp1",
+    "xlad21",
+    "ladvyp2"
+   ],
+   "var": [
+    {
+     "n": "Cudzie číslo na plombe",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "ladvyp1",
+      "xlad22",
+      "ladvyp2"
+     ]
+    }
+   ]
+  },
+  "hlad3": {
+   "nazov": "Najstarší cestujúci",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Ladce",
+   "ciel": "Žilina osobná stanica",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "cement",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "K rušňu pribehol profesor s balíkom v prikrývke. Je v ňom skamenelý amonit z lomu Butkov, má vyše sto miliónov rokov a musí byť v Žiline ešte dnes. Profesor si sadá k tebe a tvrdí, že jeho spoločník má nárok na zľavu pre dôchodcov.",
+   "z": "Amonit je v Žiline bez škrabanca. Profesor mu kúpil aj spiatočný lístok.",
+   "zz": "Amonit prišiel neskoro, no po sto miliónoch rokov mu na hodine nezáleží.",
+   "eur": 3500,
+   "xp": 350,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xlad31",
+    "xlad32"
+   ],
+   "var": [
+    {
+     "n": "Amonit na výlete",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xlad33",
+      "xlad32"
+     ]
+    }
+   ]
+  },
+  "hlad4": {
+   "nazov": "Reč lampáša",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Púchov",
+   "ciel": "Ladce",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "prázdne cisterny na cement",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Pre dvoch hráčov. Cementáreň potrebuje v noci prázdne cisterny a v areáli nejde vysielačka. Vodič tlačí vozne na vlečku a cestu pred nimi nevidí. Druhý hráč mu ju ukazuje lampášom: hore a dole znamená choď, zo strany na stranu pomaly, kruh znamená stoj.",
+   "z": "Cisterny stoja presne pri hadiciach a nepadlo jediné slovo. Majster si lampáš zavesil nad stôl.",
+   "zz": "Cisterny sú v areáli. Chvíľu to trvalo, no lampáš nikdy nekričí.",
+   "eur": 4000,
+   "xp": 400,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xlad41",
+    "ladlamp"
+   ],
+   "var": [
+    {
+     "n": "Hmla nad vlečkou",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xlad42",
+      "ladlamp"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xlad11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Veká na cisternách",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Do cementu sa nesmie dostať voda. V najbližšej stanici zastav, skontrolujú sa veká na cisternách.",
+   "u": "Zastav v stanici, skontrolujú sa veká.",
+   "stoji": "Doťahujú sa veká na cisternách.",
+   "konce": [
+    "Veká držia, cement ostane suchý."
+   ]
+  },
+  "xlad12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Horúce brzdy",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Vlak je ťažký a brzdy sa v klesaní zohriali. V najbližšej stanici zastav, treba nájsť horúce koleso.",
+   "u": "Zastav v stanici, zmerajú sa kolesá.",
+   "stoji": "Meria sa teplota kolies.",
+   "konce": [
+    "Koleso vychladlo a brzda je povolená."
+   ]
+  },
+  "xlad13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Upchaté potrubie",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Na jednej cisterne ostal pri plnení cement v potrubí a začína tvrdnúť. V najbližšej stanici zastav, treba ho prefúknuť.",
+   "u": "Zastav v stanici, prefúkne sa potrubie.",
+   "stoji": "Prefukuje sa potrubie na cisterne.",
+   "konce": [
+    "Potrubie je čisté, na Orave sa cisterna vyprázdni bez problémov."
+   ]
+  },
+  "xlad21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Plomby na vozňoch",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Pri vlaku vraj niekto chodil s kliešťami. V najbližšej stanici zastav, treba prezrieť plomby.",
+   "u": "Zastav v stanici, prezrú sa plomby.",
+   "stoji": "Prezerajú sa plomby na cisternách.",
+   "konce": [
+    "Prestrihnutá plomba je vymenená, cement nikto nevzal."
+   ]
+  },
+  "xlad22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Cudzie číslo",
+   "kto": "Vozmajster",
+   "stoj": 30,
+   "t": "Číslo jednej plomby nesedí s papiermi. V najbližšej stanici zastav, treba to prekontrolovať.",
+   "u": "Zastav v stanici, porovnajú sa čísla.",
+   "stoji": "Porovnávajú sa čísla plomb.",
+   "konce": [
+    "Len preklep v papieroch. Je opravený a podpísaný."
+   ]
+  },
+  "xlad31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Pohodlie pre amonita",
+   "kto": "Profesor",
+   "stoj": 30,
+   "t": "Môj spoločník nadskakuje na každej výhybke. V najbližšej stanici zastavte plynulo, treba ho lepšie zabaliť.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Profesor balí amonita do prikrývky.",
+   "konce": [
+    "Amonit leží v mäkkom a netrasie sa."
+   ]
+  },
+  "xlad32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Sprievodca hľadal v tabuľke vek. Končila sa pri stovke, tak zľavu dal a amonitovi zasalutoval."
+   ],
+   "volba": [
+    "Sprievodca nevie, čo so skamenelinou starou sto miliónov rokov. Čo mu poradíš?",
+    [
+     "Uznať zľavu pre dôchodcu",
+     20,
+     1
+    ],
+    [
+     "Je to batožina"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zľava pre dôchodcu",
+   "kto": "Sprievodca",
+   "stoj": 30,
+   "t": "Počul som, že na rušni cestuje niekto bez lístka. V najbližšej stanici zastavte, prídem ho skontrolovať.",
+   "u": "Zastav v stanici, príde sprievodca.",
+   "stoji": "Sprievodca si nasadzuje okuliare a prezerá si amonita.",
+   "konce": [
+    "Sprievodca napísal na lístok: batožina, vek neuvedený. Profesor sa urazil za oboch."
+   ]
+  },
+  "xlad33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 1,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Stratený spoločník",
+   "kto": "Profesor",
+   "stoj": 30,
+   "t": "Nepanikárte, ale amonit sa skotúľal pod sedadlo. V najbližšej stanici zastavte plynulo, musíme ho nájsť.",
+   "u": "Zastav plynulo, bez rýchlobrzdy.",
+   "stoji": "Profesor hľadá amonita pod sedadlom.",
+   "konce": [
+    "Amonit je nájdený. Vraj sa len chcel pozrieť na motor."
+   ]
+  },
+  "xlad41": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Skúška lampáša",
+   "kto": "Vozmajster",
+   "stoj": 25,
+   "t": "V areáli nejde vysielačka, dohovoríme sa lampášom. Zastav na trati, treba ho pripraviť a vyskúšať.",
+   "u": "Zastav a počkaj, kým sa vyskúša lampáš.",
+   "stoji": "Pripravuje sa lampáš.",
+   "konce": [
+    "Lampáš svieti jasne. Hore a dole je choď, zo strany na stranu pomaly, kruh je stoj."
+   ]
+  },
+  "xlad42": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lampáš do hmly",
+   "kto": "Vozmajster",
+   "stoj": 25,
+   "t": "Nad vlečkou leží hmla a lampáš slabo svieti. Zastav na trati, treba vyčistiť sklo a doplniť olej.",
+   "u": "Zastav a počkaj, kým sa vyčistí lampáš.",
+   "stoji": "Čistí sa sklo lampáša.",
+   "konce": [
+    "Lampáš je vidno aj v hmle. Hore a dole je choď, zo strany na stranu pomaly, kruh je stoj."
+   ]
+  }
+ }
+}
