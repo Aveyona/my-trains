@@ -233,7 +233,7 @@ function mytn_pri_stanici( $uid, $c, $now ) {
 	global $wpdb;
 	$h = $wpdb->get_row( $wpdb->prepare( "SELECT data, cas FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
 	$d = $h ? json_decode( $h->data, true ) : null;
-	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= 2.5;
+	return $d && $now - (int) $h->cas <= 40000 && mytn_vzd( $d['x'], $d['y'], $c[1] / 1e7, $c[2] / 1e7 ) <= ( $c['r'] ?? 2.5 );
 }
 
 add_action( 'rest_api_init', function () {

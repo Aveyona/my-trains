@@ -16,6 +16,8 @@ export const AREALY = {
   [-86]: { name: 'Kovohuty Krompachy', e: 18322, s: 215, lon: 208718213, lat: 489216661, m: 1100, kam: 'do huty v Krompachoch', vNazve: /^$/, z: 'z areálu huty', pri: 'na konci vlečky v hute', co: 'Areál huty', v: 'v areáli huty', veta: 'Zastavil si na konci vlečky.', trolej: 0 },
   [-87]: { name: 'Kovohuty Krompachy', e: 18305, s: 112, lon: 208783077, lat: 489220127, m: 500, r: 150, kam: 'k peci', vNazve: /^$/, z: 'z areálu huty', pri: 'pri peci v areáli huty', co: 'Areál huty', v: 'v areáli huty pri peci', trolej: 0 },
   [-88]: { name: 'Kovohuty Krompachy', e: 18306, s: 14, lon: 208762220, lat: 489221110, m: 450, r: 150, spoj: 1, kam: '', vNazve: /^$/, z: 'z areálu huty', pri: 'pri uviaznutých vozňoch', co: 'Areál huty', v: 'v areáli huty pri uviaznutých vozňoch', veta: 'Pred vagónmi stoja vozne s meďou.', trolej: 0 },
+  // Dolné depo pri Trenčíne: rušeň stojí tesne pred halou v lese, zo stanice Trenčín sa sem ide rovno; do Trenčianskej Teplej treba v Trenčíne zmeniť smer
+  [-117]: { name: 'Dolné depo pri Trenčíne', e: 5878, s: 80, lon: 180758194, lat: 488878400, m: 1870, kam: 'do dolného depa', vNazve: /./, z: 'z dolného depa', pri: 'pri dolnom depe', co: 'Dolné depo pri Trenčíne', v: 'pri dolnom depe', trolej: 0, zac: { e: 5878, s: 80, d: 1 } },
   [-7]: { name: 'Mondi SCP Ružomberok', e: 14645, s: 420, lon: 193338650, lat: 490820111, m: 1800, kam: 'do papierne v Ružomberku', vNazve: /papiern/, z: 'z areálu papierne', pri: 'pri vykládke v papierni', co: 'Areál papierne', v: 'v areáli papierne', trolej: 0 },
   // silo je pri koľaji 18099 asi v metri 190; vlečka odbočuje zo západného zhlavia, preto vlak zo stanice najprv vytiahne vozne za výhybku (-22) a k silu ich zatlačí
   [-21]: { name: 'Obilné silo Spišské Vlachy', e: 18099, s: 150, lon: 207993700, lat: 489358800, m: 700, r: 170, kam: 'do sila v Spišských Vlachoch', vNazve: /sil[oa]/, z: 'od sila', pri: 'pri vykládke v sile', co: 'Obilné silo', v: 'pri obilnom sile', trolej: 0 },
@@ -33,11 +35,13 @@ export const AREALY = {
   [-85]: { name: 'Magnezitka, horná hala', e: 19268, s: 190, lon: 212606768, lat: 487522527, m: 210, r: 60, kam: 'k hornej hale Magnezitky', vNazve: /$^/, z: 'od hornej haly', pri: 'pri vykládke pri hornej hale', co: 'Horná hala Magnezitky', v: 'pri hornej hale', trolej: 0, zem: -1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hkub2: -117, hkub3: -117 };
+/** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
+const Z_OBRAT = new Set(['hkub2']);
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hkub1: -117 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160 };
 export const jeOkruh = (id) => !!OKRUHY[id];
@@ -83,6 +87,7 @@ function zAreal(cp, n, o) {
 function zArealu(cp, id) {
   const st = arealZaciatku(id); if (!st) return; cp.zArealu = st; const { m } = AREALY[st], B = cp.body, a = B[0], T = m / 5 * 1000; for (const b of B) b.d += m; for (const p of cp.prace) if (p.i) p.i++;
   for (let i = 1; i < B.length; i++) { B[i].pr += T; B[i].od += T; } B.unshift({ ...a, st, d: 0, zast: true }); Object.assign(a, { pr: a.od + T, od: a.od + T, zast: false, stav: '' });
+  cp.miesta = [st]; if (Z_OBRAT.has(id)) { Object.assign(a, { zast: true, uvrat: true, okr: 250, musi: 1, od: a.pr + 2 * MIN }); for (const b of B.slice(2)) { b.pr += 2 * MIN; b.od += 2 * MIN; } }
 }
 /** areál z rozpisu jazdy, pri ktorom vlak práve je a kde stroj stojí na zemi; null = stroj ide po susednej koľaji */
 export function arealNaZemi(cp, st, x, z) { for (const n of cp ? [cp.zArealu, cp.vlecka] : []) if (n && AREALY[n].zem && Math.hypot(st[n].x - x, st[n].z - z) < 700) return AREALY[n]; return null; }
