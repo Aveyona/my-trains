@@ -422,6 +422,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `kocka-misia.php`: misia Kocka číslo sedem na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/kocka-misia.php`, sekunda.
 - `kocka-hra.mjs`: celá misia v prehliadači od dvora po Vrútky, asi 5 minút. `HLUK=1` skúša chytenie, `CAST=scena` len dvor, `CAST=den` dvor cez deň, `BEZ_SNIMOK=1` rýchlejšie.
 - `kocka-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
+- Misie z Leopoldova: `php tools/skusky/leopoldov.php` (misie s väzňami sám nezačnú, termín, odmena načas a po termíne), jazdy `SADA=vaznica OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hvaz1` až `hvaz4` a `SADA=leopoldov … hleo1` až `hleo3`, úlohy vysielačky `K=leoatr,leohes,leokm1,leokm2,vazspev,vazkm,vazkm2` v `radio-misie.mjs`.
 - Misie Prefy Sučany s nákladom: `LAD=520 SADA=sucany OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hsuc2`, pre `hsuc3` `STANICA=Martin`.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
 - `vlastne-znacky.php`: nahratie, schválenie a zamietnutie vlastnej značky, výber vzhľadu do misií a pole `vz` v polohe vlaku na kóde servera. `php tools/skusky/vlastne-znacky.php`, sekunda.

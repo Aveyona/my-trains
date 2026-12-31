@@ -1,4 +1,4 @@
-// Kde pri vlaku robí pomocník svoju prácu v misiách pre dvoch (vozmajster, veterinár, strážca zlata, usporiadateľ, pomocník z Handlovej). Miesta používa src/pomocnik-hrac.js, texty sú v súboroch *-ulohy.js.
+// Kde pri vlaku robí pomocník svoju prácu v misiách pre dvoch (vozmajster, veterinár, strážca zlata, usporiadateľ, pomocník z Handlovej, dozorca). Miesta používa src/pomocnik-hrac.js, texty sú v súboroch *-ulohy.js.
 // Bez grafiky, aby sa dali skúšať samostatne. Miesto je { car, u, dnu } : car 0 = rušeň, 1.. = vozeň, −1 = posledný; u = −1 predok až 1 koniec vozidla; dnu = vo vozni; typ 'celo' = pred čelom, 'tunel' = pri stene tunela.
 import { CIELE } from './strelec-ulohy.js';
 
@@ -29,6 +29,7 @@ export const MIESTO = {
   xpez21: K0, xpez22: K0, xpez23: K0, xpez31: V1, xpez32: V1, xpez33: V1,
   xtur11: K0, xtur12: K1, xtur21: 'vozne', xtur22: 'vozne', xtur23: V1, xtur24: V1, xtur31: V1, xtur32: 'vozne', xtur33: [V1, V1, V2, V2], xtur41: V1, xtur42: V1, xtur43: V1,
   xsuc21: 'vozne', xsuc22: V2, xsuc23: 'vozne', supas1: CELO, supas2: CELO,
+  xleo21: V1, xleo22: V1, xleo31: 'vozne', xleo32: V1, xleo33: V1, xleo34: V2, xvaz11: 'vozne', xvaz12: 'vozne', xvaz13: 'vozne', xvaz21: [V2, V2, V3, V3], xvaz22: V2, xvaz23: 'vozne', xvaz31: V1, xvaz32: [K1, V1, V1, V2], xvaz33: 'vozne', xvaz41: V2, xvaz42: [V2, V3, V3, V3], xvaz43: V2,
   xvar11: 'spoj', xvar12: 'vozne', xvar13: 'spoj', xvar14: 'vozne', xvar15: 'spoj', xvar16: 'vozne', xvar17: V1, xvar21: 'cestujuci', xvar22: [I(1, 0.6), DV(1), DV(1)], xvar31: 'vozne', xvar32: 'vozne', xvar41: 'vozne', xvar42: [V1, V2, V2, V1], xvar43: V1, hub1: HUB(1), hub2: HUB(2), hub3: HUB(3), hub4: HUB(4), hub5: HUB(5), hub6: HUB(6),
   xrac11: [V1, POSL, POSL], xrac12: 'vozne', xrac21: V2, xrac22: 'vozne', xrac31: [V1, V2, V2, V1], racfarby: [V1, V2, V3, M(4), M(5), M(6)],
   xdyn41: V1, xdyn42: V1, dynkable: V1, nmtkon1: CELO, nmtkon2: CELO, nmtkon3: CELO,

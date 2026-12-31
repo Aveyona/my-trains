@@ -19,6 +19,7 @@
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
 //      Sklad hnojív v Trenčianskych Bohuslaviciach: vlečka je v [1] (Agropodnik Trnava), prečerpávanie tovaru do nádrží na jej konci je na snímkach z roku 2009 (vlaky.net, objekt 1600). Že sa sem vozilo hnojivo zo Šale, je úsudok. Vlečka výrobcu je v [1] pri stanici Trnovec nad Váhom.
+//      Leopoldov: vlečka k liehovaru je v starom programe rozvoja mesta, vlečka väznice na vlaky.net (objekt 1115). Bioetanol z kukurice opisuje enviroportal.sk 316263. Čo sa dnes po vlečkách naozaj vozí, je úsudok.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevársky závod Pezinok: vlečka stanice Pezinok je v [1] (km 18,490 a 19,235). Že vedie do bývalého drevokombinátu a že po nej ide guľatina dnu a dosky von, je úsudok.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
@@ -123,6 +124,12 @@ dvere n: Turany=Drevina
 transformátory n: Bratislava-Rača=závod na transformátory
 transformátorový olej v: Bratislava-Rača=závod na transformátory
 zvitky plechu v: Bratislava-Rača=závod na transformátory
+kukurica v: Leopoldov=liehovar
+lieh n: Leopoldov=liehovar
+obilie v: Leopoldov=obilné silá
+zásoby v: Leopoldov=sklad väznice
+stavebný materiál v: Leopoldov=dielne väznice
+výrobky dielní n: Leopoldov=dielne väznice
 vápno n: Varín=Dolvap
 vápenec n: Varín=Dolvap
 vápno a múka v: Varín=Dolvap
