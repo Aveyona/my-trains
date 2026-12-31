@@ -146,7 +146,7 @@ const SVETLO = { xkar13: 0, xkar43: 1, ...ZACHRANA_SVETLO };
 const CAKA = 90, CAKA_PES = 180, CAKA_STR = 180, CAKA_USP = 240; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie, plný vlak čaká na hlásenie usporiadateľa
 
 /** úlohy samotného rušňovodiča, server ich druhému hráčovi neráta (mytn_karci_ulohy v includes/karci.php) */
-const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'potichu', 'drotvoz']);
+const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'ctpostrk', 'ctlampa', 'ctdiviak', 'ctdisp', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'drotvoz', 'tichy', 'pena', 'vrucisla', 'vruspanok', 'vrupomaly', 'vruskuska', 'vrubrzda', 'vkom1', 'vkom2', 'vkom3', 'vkon1', 'vkon2', 'vkon3', 'turteplo']); /* rovnaký zoznam ako mytn_karci_ulohy v includes/karci.php, inak sa druhému hráčovi posunie poradie úloh; stráži to tools/skusky/karci.mjs */
 /** text úlohy, ktorú si vedie vlastná trieda (váha, banány); posl = čo sa stalo naposledy, vtedy sa úvodná veta neopakuje */
 const textVaz = (V, t) => `<b>Teraz:</b> ${V.posl && (!V.nadpis || V.text.startsWith(V.posl)) ? '' : (V.posl || t) + ' '}${V.text}`;
 const VIETOR = 'xbun14'; // terč, ktorý sa kýve
