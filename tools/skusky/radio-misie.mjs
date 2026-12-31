@@ -49,6 +49,14 @@ await skus('pstrych2', 'teplé ložisko, pomaly', () => { MYTN.radioM.volby = { 
 await skus('pstrych2', 'teplé ložisko, prirýchlo', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 16); }, 'zle');
 await skus('pstsvetlo', 'tri bliknutia', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (/hotovo \d z/.test(s.txt) && ++n % 12 === 0) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'ok');
 await skus('pstsvetlo', 'priveľa bliknutí', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (++n % 8 === 0 && s.d < 850) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'zle');
+await skus('dvojca', 'správny kontajner', () => __jazda('dvojca', 20, (s, u, U) => { if (s.otazka) U.volba(s.ok < s.zle ? 1 : 0); }), 'ok');
+await skus('dvojca', 'pravý kontajner', () => __jazda('dvojca', 20, (s, u, U) => { if (s.otazka) U.volba(s.ok < s.zle ? 0 : 1); }), 'zle');
+await skus('nenapad', 'ako vždy', () => __jazda('nenapad', 25), 'ok');
+await skus('nenapad', 'trúbi', () => { MYTN.radioM.priecestie = () => false; return __jazda('nenapad', 25, (s, u, U, t) => { __huk = Math.floor(t) % 4 === 0 ? 1 : 0; }); }, 'zle');
+await skus('nenapad', 'stojí', () => __jazda('nenapad', (s, u, t) => (t > 60 ? 0 : 25)), 'zle');
+await skus('kacky', 'zľahka', () => __jazda('kacky', 25), 'ok');
+await skus('kacky', 'jedno prudké brzdenie', () => __jazda('kacky', 25, (s, u, U, t) => { window.__em = t > 60 && t < 63; if (t > 70 && !s.K) U.volba(9); }), 'ok');
+await skus('kacky', 'stále prudko', () => __jazda('kacky', 25, (s, u, U, t) => { window.__em = Math.floor(t) % 6 < 2; }), 'zle'); await g.evaluate(() => { window.__em = false; });
 await skus('foto', '40 km/h', () => __jazda('foto', (s) => (s.d > 300 ? 25 : 11.1)), 'ok');
 await skus('foto', 'príliš rýchlo', () => __jazda('foto', 25), 'zle');
 await g.evaluate(() => MYTN.setHour(23)); await skus('klud', 'potichu', () => { MYTN.radioM.h.hod = () => 23; return __jazda('klud', (s) => (s.d > 1000 ? 25 : 15)); }, 'ok');

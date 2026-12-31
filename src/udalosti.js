@@ -11,6 +11,8 @@ import { OTAZKA, chory, vyber, krok as krokChory, treba, dobre, veta } from './c
 import { bezOsobnej } from './bez-osobnej.js';
 
 /** po koľkých metroch trasy príde n-tý krok misie (od 0); K = { d: dĺžka trasy, L: kroky }. To isté ukazuje priebeh misie v Map editore. */
+/** úlohy s prekladačom: robia sa pri druhej časti vlaku, nie cestou */
+const PO_SPOJENI = ['xkon31', 'xkon33'];
 export const miestoKroku = (K, n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2);
 /** kde: stanica = najbližšia vhodná stanica, trat = mimo stanice, hned = čo najskôr kdekoľvek, areal = po vyložení v areáli závodu (src/mondi.js); stoj = sekundy státia; lim = najvyššia rýchlosť; plyn = bez prudkého brzdenia; do = koľko sekúnd je na príchod navyše
     scena = úloha na trati (text = požičaná scéna inej úlohy, pracuje = kto v nej pracuje), miesto a priebeh rieši src/trat-ulohy.js, @ v texte je vzdialenosť; chory = chorý cestujúci (src/chory.js);
@@ -74,6 +76,9 @@ export const UDALOSTI = {
   ladvyp1: { n: 'Hlas na vysielačke', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Mením vám cestu, odbočte na vedľajšiu koľaj.', u: 'Over si, či volá pravý výpravca.', konce: ['Cesta je bezpečná.'] },
   ladvyp2: { n: 'Hlas na vysielačke', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Výpravca', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Mením vám cestu, odbočte na vedľajšiu koľaj.', u: 'Over si, či volá pravý výpravca.', konce: ['Cesta je bezpečná.'] },
   ladlamp: { n: 'Reč lampáša', v: 'vs', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav pred bránou cementárne, ďalej ťa povedie lampáš.', u: 'Zastav pred bránou a sleduj lampáš.', konce: ['Cesta k hadiciam je voľná.'] },
+  dvojca: { n: 'Ktorý je falošný', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Colníci', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Dva kontajnery majú rovnaké číslo. Jeden je falošný.', u: 'Vypočítaj poslednú číslicu.', konce: ['Falošný kontajner je odhalený.'] },
+  nenapad: { n: 'Nenápadná jazda', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Colníci', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlak niekto sleduje. Choďte ako vždy.', u: 'Netrúb, nestoj a nemeškaj.', konce: ['Nikto si nič nevšimol.'] },
+  kacky: { n: 'Kačičky na trati', v: 'nak', bocna: 1, vl: 1, radio: 1, vaha: 0, bezc: 1, kto: 'Vozmajster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Povraz na dverách dlho nevydrží. Nebrzdite prudko.', u: 'Brzdi zľahka.', konce: ['Kačičky sú spočítané.'] },
   svpriec: { n: 'Cez hlavnú cestu', v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, bezc: 1, kto: 'Závod', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Vlečka križuje hlavnú cestu. Zatrúb a choď najviac 10 km/h.', u: 'Zatrúb a prejdi cestu najviac 10 km/h.', konce: ['Celý vlak je za cestou.'] },
   // misie Traťových dielní Rampová, src/rampova.js
   ...Object.fromEntries([1, 2, 3].map((i) => ['mostdiel' + i, { n: ['Prvý diel mosta', 'Druhý diel mosta', 'Posledný diel mosta'][i - 1], v: 'nak', bocna: 1, vl: 1, radio: 1, miesto: 1, vaha: 0, kto: 'Majster', kde: 'trat', stoj: 0, eur: 0, xp: 80, body: 20, t: 'Zastav pri značke, žeriav položí diel mosta.', u: 'Zastav pri značke a počkaj na žeriav.', konce: ['Diel mosta leží.'] }])),
@@ -131,6 +136,7 @@ export class Udalosti {
       if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
       if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
     }
+    if (PO_SPOJENI.includes(uk.k)) { /* príde na prekladisku hneď po spojení oboch častí vlaku (src/druha-cast.js) */ if (K.spojene && !this.vys && this.h.zap(1)) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
