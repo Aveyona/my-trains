@@ -176,9 +176,15 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 
 ## Nahrávky ľudí a psov (src/nahravky.js)
 - Majiteľ 30. 12. 2026: umelá vrava a štekot zneli otrasne, schválil všetkých sedem nahrávok. Sú v assets/nahravky, výroba tools/nahravky/priprav.py, zdroje v THIRD-PARTY.md.
-- Veľká stanica (`snd.miesta.vel` aspoň 2) má halu plnú ľudí, menšia ľudí vonku, vozeň tichý rozhovor a od polovice obsadených miest plný vozeň. Kde sa mení jedno na druhé, je náš odhad.
+- Vzdialený ruch v pozadí (src/nahravky.js): veľká stanica (`snd.miesta.vel` aspoň 2) má halu plnú ľudí, menšia ľudí vonku, vozeň tichý rozhovor a od polovice obsadených miest plný vozeň. Kde sa mení jedno na druhé, je náš odhad.
 - Štekot najviac raz za 25 s (v noci pes odpovie skôr), každý pes má jeden z troch hlasov.
 - Vypnuté ostávajú počítané rozhovory, smiech a deti pri domoch: zoznam `VYPNUTE` v src/hlasy-zvierat.js. Zapnúť len so skutočnými nahrávkami, ktoré majiteľ schváli.
+
+## Ľudia v stanici (src/stanica-ludia.js)
+- Majiteľ 31. 12. 2026: hlasy ľudí v stanici boli moc umelé. Nové ukážky vypočul („zvuky su lepsie“).
+- Hlasy idú od dvojíc, ktoré stoja do 2,6 m od seba, najviac tri rozhovory naraz (v noci menej a tichšie). Muž a žena podľa postavy, posledných deväť viet sa neopakuje, slová sú poprehadzované, aby sa im nerozumelo. Hlasy sú zo zahraničných nahrávok, slovenské s voľnou licenciou sa nenašli.
+- Kroky, kolieska kufra, dvere a dážď na streche sú nahrávky namiesto počítaných zvukov. Výroba `tools/nahravky/stanica.py`, časy viet a krokov sú v tabuľkách HOVOR a KROKY, pri novej výrobe ich treba prepísať.
+- Vzdialenosti, hlasitosť a nočné stlmenie sú náš odhad. Skúška `tools/skusky/stanica-zvuk.cjs`.
 
 ## Herňa Disrespect
 - Majiteľ 30. 12. 2026: v herni má byť ticho a pokoj, okrem jemných zvukov hry sa smú ozývať len hlásenia vlakov zo stanice. Ruch baru ani hudba sa nerobí.
