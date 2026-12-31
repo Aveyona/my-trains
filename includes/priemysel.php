@@ -2,6 +2,7 @@
 /**
  * My Trains: priemyselné podniky hráčov (oceliareň, rafinéria, automobilky, cementárne…). Zoznam aj s cenami je v data/priemysel.json, číta ho aj hra (src/sypky.js, src/biznis.js).
  * Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu. Jeden hráč môže mať, koľko podnikov chce, aj všetky. Každý má svoj riadok, zásobu, zárobok aj predaj. Majiteľ dostane peniaze za každý vlak hráča, ktorý odvezie tovar z podniku ( von ) alebo mu dovezie surovinu ( dnu ). Za iného živého hráča je suma vyššia ( mytn_zivy v includes/biznis.php ).
+ * Meniareň ( el ) nemá tovar, platí za každý vlak s elektrickým rušňom, ktorý prejde jej stanicou.
  * Zásoba bráni zneužitiu rovnako ako pri silách: najviac `zasoba` vlakov, jeden pribudne každých `dopln` hodín, stĺpec od = čas, od ktorého sa ráta.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,6 +16,9 @@ const MYTN_PRM_CISLA = array(
 	'jazdec'  => array( 'Rušňovodič dostane k odmene navyše (%)', 0, 100, 10 ),
 	'vykup'   => array( 'Pri predaji sa vráti (%)', 0, 100, 50 ),
 );
+
+/** Elektrické rušne a jednotky, ktoré jazdia pod trolejom 3 kV; rovnako SYSTEMY v src/napatie.js (stráži tools/skusky/priemysel.php). */
+const MYTN_PRM_EL = array( '110', '130', '131', '140', '162', '163', '181', '183', '350', '361', '362', '363', '381', '383', '193', '1932', '1933', '1934', '1935', '460', '660', '661', '671' );
 
 function mytn_prm_tab() {
 	global $wpdb;
@@ -141,6 +145,39 @@ function mytn_prm_misia( $druh, $co, $z, $c ) {
 	return $o ? array( 'pm' => $t . ':' . implode( ',', $o ) ) : array();
 }
 
+/** Traťové dielne ( servis ), ktorým zaplatí servisný vlak: oprava trate alebo misia z dielní, ktorá sa v ich stanici začína alebo končí. */
+function mytn_prm_servis( $druh, $vl, $z, $c ) {
+	if ( 'servis' !== $druh && ! ( defined( 'MYTN_RAMPOVA' ) && in_array( $vl, MYTN_RAMPOVA, true ) ) ) {
+		return array();
+	}
+	$men = array_column( mytn_stanice_siet(), 0 );
+	return array_keys( array_filter( mytn_prm_miesta(), fn( $p ) => ! empty( $p['servis'] ) && in_array( $p['st'], array( $men[ $z ] ?? '', $men[ $c ] ?? '' ), true ) ) );
+}
+
+/** Meniarne, ktorým zaplatí vlak s rušňom $rus z $z do $c: rušeň je elektrický a trasa vedie cez ich stanicu. */
+function mytn_prm_prud( $rus, $z, $c ) {
+	$o = array();
+	if ( ! in_array( preg_replace( '/^([a-z0-9]+?)q[0-9a-z]{1,8}$/', '$1', $rus ), MYTN_PRM_EL, true ) ) {
+		return $o;
+	}
+	$men = null;
+	foreach ( mytn_prm_miesta() as $id => $p ) {
+		if ( empty( $p['el'] ) || ! mytn_prm_riadky( $id ) ) { // bez majiteľa netreba hľadať trasu
+			continue;
+		}
+		$men = $men ?? array_column( mytn_stanice_siet(), 0 );
+		$s   = array_search( $p['st'], $men, true );
+		if ( false === $s || $z === $c ) {
+			continue;
+		}
+		$cez = ( $z === $s ? 0 : mytn_trasa_km( $z, $s ) ) + ( $c === $s ? 0 : mytn_trasa_km( $s, $c ) );
+		if ( $cez <= mytn_trasa_km( $z, $c ) + 2 ) { // km sú zaokrúhlené
+			$o[] = $id;
+		}
+	}
+	return $o;
+}
+
 /**
  * Dokončená misia: každý kúpený podnik na jej začiatku alebo konci zaplatí každému svojmu majiteľovi, ktorý má voľné miesto pre vlak, rušňovodič dostane jeden príplatok. Volá sa po overení príchodu.
  * $hotova = nakládka aj vykládka sú dokončené, $eur = odmena rušňovodiča. Vráti null alebo array( p = [ názov, je jeho, € pre majiteľa ], pr príplatok ).
@@ -148,20 +185,24 @@ function mytn_prm_misia( $druh, $co, $z, $c ) {
 function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 	global $wpdb;
 	$q = explode( ':', is_array( $dat ) && is_string( $dat['pm'] ?? null ) ? $dat['pm'] : '' );
-	if ( 2 !== count( $q ) || ! $hotova || mytn_cheat( $uid ) || in_array( (int) $uid, mytn_testeri(), true ) ) {
+	if ( mytn_cheat( $uid ) || in_array( (int) $uid, mytn_testeri(), true ) ) {
 		return null;
 	}
-	$voz = array_values( mytn_prm_data()['voz'] )[ (int) $q[0] ] ?? '';
 	$p   = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d", $uid ) ), true ); // phpcs:ignore WordPress.DB
-	if ( '' === $voz || ! preg_grep( '/^(' . $voz . ')/', array_filter( (array) ( $p['voz'] ?? array() ), 'is_string' ) ) ) {
-		return null; // vo vlaku nie je vozeň na tento tovar
+	$voz = 2 === count( $q ) && $hotova ? array_values( mytn_prm_data()['voz'] )[ (int) $q[0] ] ?? '' : '';
+	$tov = '' !== $voz && preg_grep( '/^(' . $voz . ')/', array_filter( (array) ( $p['voz'] ?? array() ), 'is_string' ) ) ? explode( ',', $q[1] ) : array(); // vo vlaku musí byť vozeň na tento tovar
+	$ser = mytn_prm_servis( (string) $m->druh, is_array( $dat ) ? (string) ( $dat['vl'] ?? '' ) : '', (int) $m->zac, (int) $m->ciel );
+	$ids = array_merge( $tov, $ser, mytn_prm_prud( (string) ( $p['rus'] ?? '' ), (int) $m->zac, (int) $m->ciel ) );
+	if ( ! $ids ) {
+		return null;
 	}
 	$n   = mytn_prm_nast();
 	$now = time();
 	$t   = mytn_prm_tab();
 	$krk = $n['dopln'] * 3600;
 	$o   = array();
-	foreach ( explode( ',', $q[1] ) as $id ) {
+	$pre = null; // podnik, pre ktorý sa viezol tovar, len za ten je príplatok
+	foreach ( $ids as $id ) {
 		foreach ( isset( mytn_prm_miesta()[ $id ] ) ? ( mytn_prm_riadky( $id )[ $id ] ?? array() ) : array() as $r ) {
 			$e = mytn_zivy( $n[ 'vlak_' . $id ], $uid, $r->user_id );
 			// jeden vlak zo zásoby jedným príkazom, aby dva vlaky naraz nevzali to isté miesto
@@ -169,15 +210,16 @@ function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 				continue;
 			}
 			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t}_jazdy (misia, podnik, user_id, kto, cas, eur) VALUES (%d, %s, %d, %d, %d, %d)", $m->id, $id, $r->user_id, $uid, $now, $e ) ); // phpcs:ignore WordPress.DB
-			mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', 'Vlak s nákladom: ' . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id . '-' . (int) $r->user_id );
+			mytn_na_ucet( (int) $r->user_id, $e, 'priemysel', ( in_array( $id, $tov, true ) ? 'Vlak s nákladom: ' : ( in_array( $id, $ser, true ) ? 'Servisný vlak: ' : 'Elektrický vlak: ' ) ) . mytn_prm_miesta()[ $id ]['n'], 'priemysel-' . (int) $m->id . '-' . $id . '-' . (int) $r->user_id );
 			$o[] = array( mytn_prm_miesta()[ $id ]['n'], (int) $r->user_id === (int) $uid, $e );
+			$pre = $pre ?? ( in_array( $id, $tov, true ) ? mytn_prm_miesta()[ $id ]['n'] : null );
 		}
 	}
 	if ( ! $o ) {
 		return null;
 	}
-	$pr = (int) round( $eur * $n['jazdec'] / 100 );
-	if ( ! mytn_na_ucet( $uid, $pr, 'jazda', 'Príplatok za náklad pre podnik hráča: ' . $o[0][0], 'priemyselj-' . (int) $m->id ) ) {
+	$pr = null === $pre ? 0 : (int) round( $eur * $n['jazdec'] / 100 );
+	if ( $pr && ! mytn_na_ucet( $uid, $pr, 'jazda', 'Príplatok za náklad pre podnik hráča: ' . $pre, 'priemyselj-' . (int) $m->id ) ) {
 		$pr = 0;
 	}
 	return array( 'p' => $o, 'pr' => $pr );
@@ -330,7 +372,7 @@ function mytn_admin_priemysel() {
 	$n = mytn_prm_nast();
 	?>
 		<h2>Priemyselné podniky</h2>
-		<p>Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu.</p>
+		<p>Ten istý podnik si môže kúpiť viac hráčov, každý za plnú cenu a s vlastným zárobkom. Zarobí za každý vlak hráča, ktorý odvezie jeho tovar alebo mu dovezie surovinu. Meniareň zarobí za vlak s elektrickým rušňom, ktorý prejde jej stanicou. Traťové dielne zarobia za servisný vlak, ktorý sa v ich stanici začína alebo končí.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_prm_nast">
 			<?php wp_nonce_field( 'mytn_prm_nast' ); ?>

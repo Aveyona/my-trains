@@ -137,6 +137,9 @@ def vystup():
             if r < 1 or r > 60 or h > 45: st[k, 'nejasné'] += 1; continue
             NA.append([*p, int(round(h * 10)), int(round(r * 10)), 1 if k == 'plynojem' else 0, 1 if t.get('building') else 0])
         st[k] += 1
+    # Svit: laser zachytil paru nad vežou (47 m, naozaj 35 m), dva rady ventilátorov nie sú chladiace veže a výfuky kogenerácie nie sú murovaný komín, kreslí ich src/modely/stavby/svit-areal.js
+    # Považská Bystrica: komín 201 m sa od augusta 2016 búral (TASR), laser zachytil ešte 170 m
+    BEZ = ([18418139, 49117602], [20189914, 49058792], [20187777, 49057222], [20179955, 49054854]); K, C = ([q for q in L if q[:2] not in BEZ] for L in (K, C)); C = [[20187310, 49057080, 35, *q[3:]] if q[:2] == [20187266, 49057103] else q for q in C]
     json.dump({'k': K, 'c': C, 'n': NA, 'z': Z, 'd': DP, 'p': PO}, open(TU + '/../assets/priemysel.json', 'w'), separators=(',', ':')); print(st)
 
 

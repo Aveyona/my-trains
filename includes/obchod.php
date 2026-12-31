@@ -85,7 +85,7 @@ function mytn_obchod_nast() {
 
 /** Herné meno pre iných hráčov. */
 function mytn_obch_meno( $uid ) {
-	return mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč';
+	return (int) $uid ? ( mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč' ) : 'Zrušený účet';
 }
 
 // ---------------------------------------------------------------- kto smie
@@ -659,7 +659,7 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/obchod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_obchod_rad' ) );
 } );
 
-add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča zaniknú, hotové prevody ostanú v zázname
+add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča hneď zaniknú, záznamy potom zmaže includes/ucet-zmaz.php
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_obch_tab() . " SET stav = 'zrus', koniec = %d WHERE stav = 'ide' AND (kto = %d OR komu = %d)", time(), $uid, $uid ) ); // phpcs:ignore WordPress.DB
 } );

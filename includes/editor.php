@@ -240,6 +240,12 @@ add_action( 'rest_api_init', function () {
 	) );
 } );
 
+/** Korytnička v editore: koľaje a kúpele vidno, keď je zapnutá, rovnako ako v hre. Správca vidí aj jej stanice s menami, hoci kúpele nevlastní; ostatní len vtedy, keď im patria. */
+function mytn_editor_korytnica( $spravca ) {
+	$k = function_exists( 'mytn_korytnica_cfg' ) ? mytn_korytnica_cfg( get_current_user_id() ) : array( 'zap' => 0, 'ma' => 0 );
+	return $spravca && $k['zap'] ? array( 'ma' => 1 ) + $k : $k;
+}
+
 function mytn_editor_render() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
@@ -263,6 +269,7 @@ function mytn_editor_render() {
 		'mapa'     => mytn_mapa_cfg(),
 		'mapy'     => mytn_mapy_url(),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( 0 ) : array(), // 0 = podmienky, ako ich vidí nový hráč
+		'korytnica' => mytn_editor_korytnica( $spravca ),
 		'nonce'    => $spravca ? wp_create_nonce( 'wp_rest' ) : '',
 		'loginUrl' => is_user_logged_in() ? '' : mytn_login_url( mytn_editor_url() ),
 		'hraUrl'   => mytn_url(),

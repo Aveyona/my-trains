@@ -199,6 +199,8 @@ function mytn_vlast_kusy() {
 		'kupele' => array( 'karta' => 'kupele', 'zal' => 'Kúpele', 'n' => 'Kúpele', 'naj' => 'kúpele', 'to' => array( 'Tieto', 'tvoje', 'ich' ), 'pr' => 'mytn_kup_prehlad', 'k' => 'kupele', 'co' => defined( 'MYTN_KUP_MIEST' ) ? MYTN_KUP_MIEST : array() ),
 		'letisko' => array( 'karta' => 'letiska', 'zal' => 'Letiská', 'n' => 'Letisko', 'naj' => 'letisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_let_prehlad', 'k' => 'letisko', 'co' => defined( 'MYTN_LETISKA' ) ? MYTN_LETISKA : array() ),
 		'kupalisko' => array( 'karta' => 'kupaliska', 'zal' => 'Kúpaliská', 'n' => 'Kúpalisko', 'naj' => 'kúpalisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_kpa_prehlad', 'k' => 'kupalisko', 'co' => defined( 'MYTN_KUPALISKA' ) ? MYTN_KUPALISKA : array() ),
+		'rdepo' => array( 'karta' => 'rdepa', 'zal' => 'Rušňové depá', 'n' => 'Depo', 'naj' => 'rušňové depo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_rdp_prehlad', 'k' => 'rdepo', 'co' => function_exists( 'mytn_rdepa' ) ? mytn_rdepa() : array() ),
+		'urad'      => array( 'karta' => 'urad', 'zal' => 'Dopravný úrad', 'n' => 'Areál', 'naj' => 'areál', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_ur_prehlad', 'k' => 'urad', 'co' => defined( 'MYTN_URAD' ) ? MYTN_URAD : array() ),
 		'stadion' => array( 'karta' => 'stadiony', 'zal' => 'Štadióny', 'n' => 'Štadión', 'naj' => 'štadión', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_sta_prehlad', 'k' => 'stadion', 'co' => defined( 'MYTN_STADIONY' ) ? array_map( fn( $q ) => array( 'n' => $q['n'] . ', ' . $q['m'] ) + $q, MYTN_STADIONY ) : array() ),
 		'farma' => array( 'karta' => 'farmy', 'zal' => 'Farmy', 'n' => 'Farma', 'naj' => 'farmu', 'to' => array( 'Túto', 'tvoju', 'ju' ), 'pr' => 'mytn_far_prehlad', 'k' => 'farma', 'co' => defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() ),
 		'vozidlo' => array( 'karta' => 'vozidla', 'zal' => 'Vozidlá', 'n' => 'Vozidlo', 'naj' => 'vozidlo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_vlast_voz_prehlad', 'k' => 'id', 'co' => array() ),
@@ -239,8 +241,14 @@ function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	if ( 'kupele' === $typ ) {
 		return 'prevod' === $co ? array( mytn_kup_admin_prevod( $od, $komu ), 0 ) : mytn_kup_admin_odober( $od, $nahrada );
 	}
+	if ( 'urad' === $typ ) {
+		return 'prevod' === $co ? array( mytn_ur_admin_prevod( $st, $od, $komu ), 0 ) : mytn_ur_admin_odober( $st, $od, $nahrada );
+	}
 	if ( 'kupalisko' === $typ ) {
 		return 'prevod' === $co ? array( mytn_kpa_admin_prevod( $st, $od, $komu ), 0 ) : mytn_kpa_admin_odober( $st, $od, $nahrada );
+	}
+	if ( 'rdepo' === $typ ) {
+		return 'prevod' === $co ? array( mytn_rdp_admin_prevod( $st, $od, $komu ), 0 ) : mytn_rdp_admin_odober( $st, $od, $nahrada );
 	}
 	if ( 'letisko' === $typ ) {
 		return 'prevod' === $co ? array( mytn_let_admin_prevod( $st, $od, $komu ), 0 ) : mytn_let_admin_odober( $st, $od, $nahrada );
@@ -293,7 +301,7 @@ function mytn_vlast_pod_plan( $in ) {
 	}
 	$p = $kus ? $kus['naj'] . ( $s->n === $s->kde ? ' v stanici ' : ' ' ) . $s->m : 'podiel ' . $in['ks'] . ( 'cbanka' === $in['typ'] ? ' % centrálnej banky' : ' % stanice ' . $in['st'] );
 	if ( 'prevod' === $in['co'] && $kus && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
-		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'kupalisko' => 'toto kúpalisko', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu', 'kupele' => 'kúpele' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
+		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'kupalisko' => 'toto kúpalisko', 'rdepo' => 'toto depo', 'urad' => 'tento areál', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu', 'kupele' => 'kúpele' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )

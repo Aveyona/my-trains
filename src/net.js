@@ -4,6 +4,7 @@ import { nacitajOdhad, doplnOdhad } from './navestidla-odhad.js';
 import { Mriezka } from './mriezka.js';
 import TOCNE from '../assets/tocne.json';
 import { pridajPripojky } from './pripojky.js';
+import { AREALY, arealStanica } from './mondi.js';
 
 /** most točne je koľaj s číslom TOC + poradie točne v assets/tocne.json; pri otáčaní sa mu menia súradnice a susedia */
 export const TOC = 1000000, naTocni = (e) => e >= TOC && e < 2000000; // od 2 000 000 sú prípojky vlastných diep (src/pripojky.js)
@@ -32,17 +33,26 @@ export class Net {
   constructor(index, base, ver) {
     index = odomkniSiet(index); this.idx = index; this.base = base; this.ver = ver || ''; this.cell = 40;
     this.stations = index.st.map((s) => ({ name: s[0], lon: s[1], lat: s[2], halt: !!s[3], rz: s[4] || 1435, x: 0, z: 0, on: [] }));
-    zamkniStanice(this.stations, index.kor); this.clear();
+    zamkniStanice(this.stations, index.kor); for (const n in AREALY) this.stations[n] = arealStanica(n); /* areály závodov sú mimo poradia, prechod cez zoznam staníc ho nevidí */ this.clear();
   }
 
-  clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; }
+  clear() { this.priecestia = new Set(); /* koľaje s priecestím */ this.toc = new Map(); this.edges = []; this.list = []; this.links = new Map(); this.state = new Map(); this.onEdge = new Map(); this.grid = new Mriezka(); this.cells = new Map(); for (const s of this.stations) s.on = []; for (const n in AREALY) this.stations[n].on = []; }
+
+  /** zapne miesto vykládky v areáli závodu (src/mondi.js) ako zastávku rozpisu; n = zoznam čísel, 0 = vypne */
+  areal(...L) { const n = L.flat().filter(Boolean); this.are = n.length ? n : 0; this.arealNa(); }
+  arealNa() {
+    for (const n in AREALY) {
+      const { e, s } = AREALY[n], L = (this.onEdge.get(e) || []).filter((o) => o.st !== +n), ano = !!this.are && this.are.includes(+n) && !!this.edges[e]; this.stations[n].on = ano ? [{ e, s }] : [];
+      if (ano) L.push({ st: +n, s }); if (L.length) this.onEdge.set(e, L); else this.onEdge.delete(e);
+    }
+  }
 
   /** počiatok súradníc = začiatočná stanica, aby čísla ostali malé a presné */
   setOrigin(st) {
     this.clear(); this.podz = podzemna(st); const lat = st.lat / 1e7, r = Math.PI / 180;
     this.raw = { lat, lon: st.lon / 1e7, kx: 111412.88 * Math.cos(lat * r) - 93.5 * Math.cos(3 * lat * r), ky: 111132.95 - 559.85 * Math.cos(2 * lat * r), h0: 0 };
     for (const s of this.stations) { s.x = this.X(s.lon) + (podzemna(s) === this.podz ? 0 : 1e7); s.z = this.Z(s.lat); } // stanica na povrchu nesmie byť „najbližšia“ vlaku v bani a naopak
-    this.gen = (this.gen || 0) + 1;
+    for (const n in AREALY) { const A = this.stations[n]; A.x = this.X(A.lon) + (this.podz ? 1e7 : 0); A.z = this.Z(A.lat); } this.gen = (this.gen || 0) + 1;
   }
   X(lon) { return (lon / 1e7 - this.raw.lon) * this.raw.kx; }
   Z(lat) { return -(lat / 1e7 - this.raw.lat) * this.raw.ky; }
@@ -79,7 +89,7 @@ export class Net {
       if (e.st) { const l = []; for (const [k, a] of e.st) { if (!this.stations[k]) continue; l.push({ st: k, s: F(a) }); this.stations[k].on.push({ e: i, s: F(a) }); } this.onEdge.set(i, l); }
       this.doMriezky(E);
     });
-    this.pridajTocne();
+    if (this.are) this.arealNa(); this.pridajTocne();
     out.push(...pridajPripojky(this)); return out;
   }
   /** hrana, ktorá v údajoch siete nie je: P = body v metroch, h = výšky rozložené rovnomerne po dĺžke, zv = rýchlosti a prúd */

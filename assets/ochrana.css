@@ -1,0 +1,7 @@
+/* Ochrana osobných údajov (includes/ochrana.php), dopĺňa novinky.css. */
+.oc ul{margin:0 0 16px;padding-left:22px}.oc li{margin:8px 0}.oc li::marker{color:var(--zl)}
+.oc h2{margin:48px 0 12px}.oc mark{background:var(--zl);color:#17130a;padding:0 5px;border-radius:3px}
+.ob ul{list-style:none;padding:0;margin:26px 0 0;columns:2;column-gap:32px}.ob li{margin:0;break-inside:avoid}.ob a{display:inline-flex;align-items:center;min-height:40px}
+.oc table{width:100%;border-collapse:collapse;margin:6px 0 20px}.oc th,.oc td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-top:1px solid var(--c);line-height:1.4}.oc thead th{border:0;padding-bottom:8px;color:var(--s);font-weight:400;font-size:15px}.oc tbody th{font-weight:600;width:34%}
+@media(max-width:760px){.oc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.oc tr,.oc tbody,.oc table{display:block}.oc tbody tr{border-top:1px solid var(--c);padding:12px 0}.oc tbody th,.oc td{display:block;width:auto;border:0;padding:0 0 4px}.oc td::before{content:attr(data-h) ": ";color:var(--s)}.oc h2{margin-top:40px}.ob a{min-height:44px}}
+@media(max-width:480px){.ob ul{columns:1}}

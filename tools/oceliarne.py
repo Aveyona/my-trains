@@ -134,4 +134,4 @@ def main():
         F = TU + '/../src/modely/stavby/udaje-oceliarne.js'; open(F, 'w').write('// Vytvára tools/oceliarne.py: kvádre [u0, u1, v0, v1, výška v dm, brány koľají [stena, poloha]] z laserového merania (© ÚGKK SR, CC BY 4.0), koľaje a domy na skrytie s © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne.\nexport const O = ' + json.dumps(von, separators=(',', ':')) + ';\n'); print(os.path.getsize(F), 'B')
 
 
-main()
+if __name__ == '__main__': main()

@@ -2,14 +2,25 @@
 //  [1] ŽSR, Podmienky používania železničnej siete 2019, príloha 5.3.1.2.A: zoznam vlečiek podľa dopravní (stanica a majiteľ vlečky),
 //  [2] OpenStreetMap: vlečky k lomom, baniam, cementárňam, silám a mlynom (assets/nasypky.json, tools/nasypky.py),
 //      Vlečka Mondi SCP odbočuje medzi Liskovou a Ružomberkom, v hre patrí k Ružomberku.
+//      Vlečka Poľnonákupu Liptov v Okoličnom: povolenie č. 94 z roku 1997 (zoznam Dopravného úradu, 2014) a mikulas.dnes24.sk z roku 2011. V [1] nie je, dovoz obilia je odvodený z činnosti firmy (sušenie a skladovanie obilia, výroba krmív).
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
+//      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
+//      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
+//      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
+//      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
+//      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
+//      Terminál pohonných hmôt pri Hornom Hričove: vlečka a koľajová váha sú v zmluvách z rokov 2018 a 2020 (crz.gov.sk), sklad nafty v zozname okresného úradu (minv.sk, 2022).
+//      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
+//      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
 drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské lesy Dobšiná; Dunajská Streda=Lesy SR; Jasov=Lesy Svätého Huberta; Kriváň=Lesy SR; Lietavská Lúčka=Lesy SR; Lipovník=Lesy SR; Lučenec=Lesy SR; Malá Lodina=Mestské lesy Košice; Michalovce=Lesy SR; Mníšek nad Hnilcom=Lesy SR; Muráň=Lesy SR; Nitrianske Pravno=Lesy SR; Nižná Slaná=Lesy SR; Nováky=Lesy SR; Polomka=Lesy SR; Heľpa=Lesy SR; Považská Bystrica=Lesy SR; Príbovce-Rakovo=Lesy SR; Radvaň nad Laborcom=Lesy SR; Revúca=Lesy SR; Rimavská Baňa=Lesy SR; Rimavská Sobota=Lesy SR; Ružomberok=Lesy SR; Sečovce=Lesy SR; Slanec=Lesy SR; Švedlár=Lesy SR; Topoľčany=Lesy SR; Topoľčianky=Lesy SR; Trenčianska Turná=Lesy SR; Trnovec nad Váhom=Lesy SR; Udavské=Lesy SR; Veľké Kozmálovce=Lesy SR; Veľké Uherce=Lesy SR; Vígľaš=Lesy SR; Vranov nad Topľou=Lesy SR; Vrútky=Lesy SR
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
-štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom; Bytča=štrkopiesky
+štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom
 štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
+dolomit n: Kostoľany nad Hornádom=Carmeuse
+dolomit v: Haniska pri Košiciach=U. S. Steel
 vápenec n: Turňa nad Bodvou=lom Včeláre
 vápenec v: Haniska pri Košiciach=U. S. Steel
 cement n: Ladce=Považská cementáreň; Horné Srnie=Cemmac; Lietavská Lúčka=Cementáreň Lietavská Lúčka; Rohožník=Holcim; Dvorníky-Zádiel=cementáreň Turňa nad Bodvou
@@ -25,7 +36,7 @@ nové autá v: Vrútky=Volkswagen Slovakia
 šrot v: Podbrezová=Železiarne Podbrezová; Haniska pri Košiciach=U. S. Steel; Krompachy=Kovohuty; Hronec=ZLH Plus
 cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=Považský cukor
 obilie n: Galanta=Poľnonákup Galanta; Dolný Štál=Agropodnik Trnava; Lehnice=Agropodnik Trnava; Trenčianske Bohuslavice=Agropodnik; Šenkvice=Poľnonákup Hont; Zemianska Olča=Gamex Trading; Dvory nad Žitavou=Gamex Trading; Gbelce=Gamex Trading; Hontianske Nemce=ADM Slovakia; Levice=ADM Slovakia; Sečovce=ADM Slovakia; Želiezovce=ACHP Levice; Ludanice=ACHP Levice; Lužianky=ACHP Levice; Jesenské=Gemernákup; Rimavská Sobota=Gemernákup; Tornaľa=Gemernákup; Kežmarok=Poľnonákup Tatry; Vranov nad Topľou=Poľnonákup Vranov; Trenčín-Zlatovce=Poľnonákup Trenčín; Leopoldov=obilné silo; Dunajská Streda=obilné silo; Hontianske Tesáre=obilné silo; Lastovce=obilné silo; Bánovce nad Ondavou=obilné silo; Prievidza nákladná stanica=obilné silo; Malacky=obilné silo
-obilie v: Boleráz=Amylum Slovakia; Sládkovičovo=Mlyn Sládkovičovo; Šurany=Mlyn Šurany; Pohronský Ruskov=Mlyn Pohronský Ruskov; Bíňa=Mlyn Štúrovo; Michalovce=Sladovňa; Hurbanovo=Heineken, sladovňa; Ivanka pri Nitre=Heineken, sladovňa; Trnava=Trnavské sladovne; Krásna nad Hornádom=mlyn ABO Mill; Spišské Vlachy=Spišské kŕmne zmesi
+obilie v: Okoličné=výrobňa krmív; Boleráz=Amylum Slovakia; Sládkovičovo=Mlyn Sládkovičovo; Šurany=Mlyn Šurany; Pohronský Ruskov=Mlyn Pohronský Ruskov; Bíňa=Mlyn Štúrovo; Michalovce=Sladovňa; Hurbanovo=Heineken, sladovňa; Ivanka pri Nitre=Heineken, sladovňa; Trnava=Trnavské sladovne; Krásna nad Hornádom=mlyn ABO Mill; Spišské Vlachy=Spišské kŕmne zmesi
 oceľové rúry n: Podbrezová=Železiarne Podbrezová
 oceľové profily n: Haniska pri Košiciach=U. S. Steel; Podbrezová=Železiarne Podbrezová
 oceľové profily v: Martin=Ferona; Bytčica=Ferona; Brezno=Ocelservis
@@ -33,9 +44,36 @@ zvitky plechu n: Haniska pri Košiciach=U. S. Steel
 zvitky plechu v: Senica=ArcelorMittal Gonvarri; Martin=Ferona; Bytčica=Ferona
 pohonné hmoty n: Podunajské Biskupice=Slovnaft
 pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
+granulát n: Podunajské Biskupice=Slovnaft
+granulát v: Svit=Chemosvit
+fólie n: Svit=Chemosvit
+drevo v: Liptovský Hrádok=píla Rettenmeier
+štiepky n: Liptovský Hrádok=píla Rettenmeier
+štiepky v: Ružomberok=Mondi SCP
+koks v: Krompachy=Kovohuty
+vyslobodzovací tank a koľajnice v: Krompachy=Kovohuty
+medené platne n: Krompachy=Kovohuty
+sutina n: Košice=nakladač v areáli Magnezitky
+sutina v: Haniska pri Košiciach=Železničné stavby
+magnezit n: Lubeník=Slovenské magnezitové závody
+magnezit v: Košice=Magnezitka Ťahanovce
+štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
+drevo n: Košice=sklad pri Hornáde
+štrk v: Košice=sklad pri Hornáde
+papier n: Žilina osobná stanica=papiereň Žilina
+debny so strojmi n: Žilina osobná stanica=Celulózka
+toaletný papier n: Žilina osobná stanica=papiereň Žilina
+palivo v: Dolný Hričov=terminál Horný Hričov
+stroje n: Považská Bystrica=strojársky areál
+ložiská n: Považská Bystrica=strojársky areál
+oceľové profily v: Považská Bystrica=strojársky areál
+zvitky plechu v: Považská Bystrica=strojársky areál
+námorné kontajnery n: Žilina osobná stanica=kontajnerové prekladisko
+prevodovky v: Žilina osobná stanica=kontajnerové prekladisko
+rozložené autá n: Žilina osobná stanica=kontajnerové prekladisko
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
-const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz']) };
+const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };
 const N = {}, V = {}; for (const r of T.trim().split('\n')) { const [h, m] = r.split(/: (.*)/s), k = h.lastIndexOf(' '), co = h.slice(0, k); for (const q of m.split('; ')) { const [st, kto] = q.split('='); if (h.includes('n', k) && !BEZ.n.has(st)) (N[st] = N[st] || {})[co] = kto; if (h.includes('v', k) && !BEZ.v.has(st)) (V[st] = V[st] || {})[co] = kto; } }
 /** druhy tovaru, ktoré sa v stanici naozaj nakladajú a vykladajú */
 export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => Object.keys(V[st] || {});

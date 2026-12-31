@@ -242,6 +242,10 @@
    "n": "Rad 320.2, pancierový vlak Hurban",
    "c": 95000
   },
+  "4751": {
+   "n": "Rad 475.1, Šľachtičná",
+   "c": 180000
+  },
   "7426": {
    "n": "Rad 742.6 „Kocúr“ po prestavbe",
    "c": 25500
@@ -662,6 +666,22 @@
   },
   "BLO": {
    "n": "Plošinový vozeň s banskou lokomotívou",
+   "c": 3600
+  },
+  "NOK": {
+   "n": "Krajný vozeň pod mostným nosníkom",
+   "c": 3600
+  },
+  "NOS": {
+   "n": "Prostredný vozeň s mostným nosníkom",
+   "c": 3600
+  },
+  "RKO": {
+   "n": "Plošinový vozeň s koľajnicami",
+   "c": 4500
+  },
+  "VTT": {
+   "n": "Plošinový vozeň s vyslobodzovacím tankom",
    "c": 3600
   },
   "UDI": {
