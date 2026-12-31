@@ -391,4 +391,6 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `odstavene-poriadok.mjs "Haniska pri Košiciach" …` (HRA=, MIN=60, HOD=07): zrýchlená premávka pri stanici, hlási vlak z poriadku, ktorý vošiel do odstavenej súpravy.
 - `tunel-peso.mjs [stanica] [bok]` (HRA=): postava prejde pešo najbližším tunelom, hlási prepadnutie, výskok a zaseknutie.
 - `zmena-stanice.mjs [Senec]`: hráč počas jazdy vyberie v menu inú stanicu a začne tam ako cestujúci, stanica sa musí najprv načítať.
+- `premavka-hra.mjs` (PREMAVKA=, cez server-hra.py): hra v prehliadači spojená so skutočným programom servera premávky, vlak mimo grafikonu, reštart servera.
+- `web-pozemok.mjs [1|2]`: na webe kúpi a predá najlacnejší pozemok, účet musí mať asi 6 miliónov €.
 - `trasa-vlaky.mjs`: ako často stojí vlak z poriadku na koľajach, ktorými vedie misia (HODS, STAN, KOL).
