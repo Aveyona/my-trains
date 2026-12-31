@@ -623,7 +623,8 @@ function mytn_misia_akcia( $uid, $in ) {
 		return new WP_Error( 'misia', 'Odmena je len v jazde online.', array( 'status' => 409 ) );
 	}
 	// overenie: posledná poloha pri cieli a primeraný čas jazdy
-	if ( ! mytn_pri_stanici( $uid, $st[ (int) $m->ciel ], $now ) ) {
+	$dm = json_decode( (string) $m->data, true ); // misia s koncom v areáli závodu, includes/magnezitka.php
+	if ( ! mytn_pri_stanici( $uid, ( defined( 'MYTN_AREAL_KONIEC' ) ? MYTN_AREAL_KONIEC[ (string) ( $dm['vl'] ?? '' ) ] ?? null : null ) ?? $st[ (int) $m->ciel ], $now ) ) {
 		return new WP_Error( 'misia', 'Vlak ešte nie je v cieľovej stanici.', array( 'status' => 409 ) );
 	}
 	$pln = function_exists( 'mytn_plan_over' ) ? mytn_plan_over( $uid, $m->id ) : null;
