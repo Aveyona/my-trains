@@ -7,7 +7,7 @@ from pathlib import Path
 z = Path(__file__).resolve().parent / 'peniaze.py'; __file__ = str(z); exec(compile(z.read_text().split('\ntry:\n')[0], str(z), 'exec'))
 O = 'wp_mytn_oznamy'; ST = 'wp-admin/admin.php?page=my-trains-oznamy'; TE = 'wp-admin/admin.php?page=my-trains-teraz'; PO = 'wp-admin/admin-post.php'
 def tu(k=None, nonce=None, **t):
-    q = urllib.request.Request(U + 'index.php?rest_route=/my-trains/v1/oznamy', json.dumps(t).encode(), {'Content-Type': 'application/json'} | ({'X-WP-Nonce': nonce} if nonce else {}))
+    q = urllib.request.Request(U + 'index.php?rest_route=/my-trains/v1/oznamy', json.dumps(t).encode(), {'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 ' + str(t.get('h', ''))[:1]} | ({'X-WP-Nonce': nonce} if nonce else {}))
     try:
         with (k.o if k else urllib.request.build_opener()).open(q, timeout=60) as r: d = json.loads(r.read()); return [x['text'] for x in d['oznamy']] if 'oznamy' in d else d
     except urllib.error.HTTPError as e: return e.code
@@ -19,7 +19,7 @@ try:
     ok('zlé vstupy sa neuložia a text ostane', [A.f(PO, f() | {'od': 'x', 'text': 'Rozpísané'})[1].count('Rozpísané'), 'Napíš text' in A.f(PO, f() | {'text': ' '})[1], 'skončil skôr' in A.f(PO, f() | {'od': '2020-01-01T10:00'})[1], 'nepozná' in A.f(PO, f() | {'komu': 999})[1], n()], [1, True, True, True, 1])
     A.f(PO, f() | {'komu': 2, 'text': "Ahoj <b>Jožo</b>\nako \"ide\" jazda?"}); A.f(PO, f() | {'text': 'Budúci', 'od': '2036-01-01T10:00', 'druh': 'pozor'}); ok('začiatok je slovenský čas', sql(f"SELECT od FROM {O} WHERE text = 'Budúci'"), str(2082790800000))
     v = 'Dnes o 20:00 bude nová verzia'; s = "Ahoj <b>Jožo</b>\nako \"ide\" jazda?"; ok('značky sa z textu vyčistia', sql(f"SELECT COUNT(*) FROM {O} WHERE text LIKE '%<b>%'"), '0'); s = php(f"global $wpdb;echo $wpdb->get_var('SELECT text FROM {O} WHERE komu=2');")
-    ok('hosť vidí len všeobecný, adresát aj svoju, iný hráč nie', [tu(h=g), tu(H, nh, h=g, kde='jazda'), tu(Z, nz, h=g)], [[v], [v, s], [v]]); ok('bez čísla hosť neprejde', [tu(), tu(h="x' OR 1"), tu(h=['a'])], [400] * 3)
+    ok('hosť vidí len všeobecný, adresát aj svoju, iný hráč nie', [tu(h=g), tu(H, nh, h=g, kde='jazda'), tu(Z, nz, h=g)], [[v], [v, s], [v]]); ok('hosť, ktorý nič nezavrel, číslo nepotrebuje a zlé sa neuloží', [tu(), tu(h="x' OR 1"), tu(h=['a']), sql("SELECT COUNT(*) FROM wp_mytn_tu WHERE kto LIKE 'h%'")], [[v]] * 3 + ['0']); sql('DELETE FROM wp_mytn_tu')
     i, j = [int(sql(f'SELECT id FROM {O} WHERE komu = {k} ORDER BY id LIMIT 1')) for k in (0, 2)]
     ok('zavretý sa už neukáže, cudzia správa sa potvrdiť nedá', [tu(h=g, videl=[i, j, 'x', 1e9], zavrel=[i, j]), tu(H, nh, h=g, videl=[i, j]), tu(H, nh, h=g, zavrel=[j]), tu(H, nh, h=g, videl=[j])], [[], [v, s], [v], [v]])
     ok('počty videní', sql(f'SELECT oznam, kto, zav FROM {O}_kto ORDER BY oznam, kto').split('\n'), [f'{i}\th{g}\t1', f'{i}\tu2\t0', f'{j}\tu2\t1']); h = A.f(ST)[1]; ok('zoznam', [x in h for x in ('2 hráči', 'prečítaná', 'naplánovaný', 'zobrazuje sa', '<b>Jožo')], [True] * 4 + [False])

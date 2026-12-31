@@ -196,6 +196,7 @@ function mytn_poloha_clean( $d ) {
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
 		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // agregát elektrárne pre druhého hráča: nádržka v stotinách, teplota motora, sud v stotinách, číslo misie
+		'nav'  => (int) $n( 'nav', 0, 999, 0 ), // skládka v Žiline: metre vozňov od prístrešku + 100, 0 = nenavádza sa (src/zilina.js)
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
@@ -468,6 +469,7 @@ function mytn_sync( WP_REST_Request $q ) {
 	} else {
 		$od = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM $ts" ); // phpcs:ignore WordPress.DB
 	}
+	$spr = array_merge( $spr, mytn_odt_oznamy( $uid ) );
 
 	$hr = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB

@@ -9,8 +9,9 @@ const cis = (n, d = 0) => n.toLocaleString('sk-SK', { maximumFractionDigits: d }
 const VYR = /[Zz]ačiatok výroby|[Zz]ačína sa (sériová )?(výroba|prestavba)|[Pp]rvá sériová|sa začína výroba|stavia prototyp|dva prototypy|\|Výroba v |ŽOS Zvolen/;
 /** prvý rok výroby alebo prestavby z overenej histórie, 0 = nevieme */
 export function rok(id) { const k = typ(id), h = H[k] || [], m = /\b(1[89]|20)\d\d\b/.exec(h[1] || ''); if (m) return +m[0]; const L = (h[2] || []).filter((t) => /^\d{4}\|/.test(t)), q = L[0] || (R[k] || []).filter((t) => VYR.test(t)).sort()[0]; return q ? +q.slice(0, 4) : 0; }
-/** výkon v kW: pri motorových výkon naftového motora, rovnako ako v údajoch vozidla */
+/** výkon v kW: pri motorových výkon spaľovacieho motora, rovnako ako v údajoch vozidla */
 export const vykon = (m) => (m.spec ? Math.round((m.spec.motor || m.spec.power || 0) / 1000) : 0);
+/** vlastný spaľovací motor, naftový alebo benzínový (spec.benzin) */
 export const naftovy = (m) => !!m.spec && !m.spec.electric && !m.spec.rucna && !m.spec.para;
 /** [kľúč, názov, hodnota({ m, cena, stav }), ako ju napísať, od najväčšieho?, len rušne?, len moje?] */
 const DRUHY = [

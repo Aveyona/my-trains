@@ -25,6 +25,7 @@ import { HRADY_STAVBY } from './modely/stavby/hrady.js';
 import { house, wallMat } from './land.js';
 import { objekt, ploty, DRUH, PLOT } from './okraj.js';
 import { postavKostol } from './kostoly.js';
+import { osadKominy } from './vystrazne.js';
 import { zeriav, tvar as priemysel } from './priemysel.js';
 import { tvar as vysielac } from './vysielace.js';
 import { Cisla, cisloMat, znacka } from './znacky.js';
@@ -77,7 +78,7 @@ let WM = null; function budova(L, S, f) { WM = WM || wallMat(); const B = { p: [
 const druh = (k, L, S, q = {}) => () => budova(L, S, (B, g) => objekt(B, g, 4, { x: 0, z: 0, k, l: 0, s: 0, f: 0, w: 0, a: Math.PI / 2, h: 0, r: 0, ...q }, 0, 0, () => 0, q.h || 0));
 const dom = (L, S, H, sever, x) => () => { const o = budova(L, S, (B, g) => house(B, g.map((v, i) => v + (i & 1 ? 0 : x)), 4, H, x, 0, x, 0, () => 0, { p: sever ? 0.9 : 0.4, m: [9] })); return o; };
 /** stanica alebo stavba podľa skutočnosti */
-function predloha(M) { if (M.tocna !== undefined && !M.T) M.T = { r: TOCNE[M.tocna].r, u: 0.4, K: [{ u: 0.4 }, { u: 2.2 }, { u: 3.54 }] }; /* v hre koľaje okolo točne dáva sieť */ const T = materialy(), q = M.postav(M.nazov, textMat), G = q.G; for (const [b, t] of [[q.b, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })], [q.o, T.omietka], [q.t, T.tehla]]) if (b && !b.empty) G.add(new THREE.Mesh(b.build(), t)); return G; }
+function predloha(M) { if (M.tocna !== undefined && !M.T) M.T = { r: TOCNE[M.tocna].r, u: 0.4, K: [{ u: 0.4 }, { u: 2.2 }, { u: 3.54 }] }; /* v hre koľaje okolo točne dáva sieť */ const T = materialy(), q = M.postav(M.nazov, textMat), G = q.G; if (q.b && q.b.valce) osadKominy(G, q.b); for (const [b, t] of [[q.b, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })], [q.o, T.omietka], [q.t, T.tehla]]) if (b && !b.empty) G.add(new THREE.Mesh(b.build(), t)); return G; }
 const plot = (t, h) => () => { const B = { p: [], n: [], c: [], u: [] }, L = ploty([[t, h, -5, 0, 5, 0]], B, 0, 0, () => 0, () => true) || [], G = new THREE.Group(); for (const o of Array.isArray(L) ? L : [L]) if (o && o.isObject3D) G.add(o); if (B.p.length) { const o = new THREE.BufferGeometry(); for (const [k, v] of [['position', B.p], ['normal', B.n], ['color', B.c]]) o.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); G.add(new THREE.Mesh(o, LIN)); } return G; };
 const SLOHY = ['Kostol', 'Gotický kostol', 'Románsky kostol', 'Novodobý kostol', 'Drevený kostol', null, 'Vodárenská veža']; // podľa tools/kostoly/vystup.py
 

@@ -62,7 +62,7 @@ function mytn_misie_kup( $s, $ok ) {
 /** Kúpa $n percent stanice pre pole kup, null = podiely stanice sa nepredávajú. */
 function mytn_misie_kup_podiel( $st, $n ) {
 	$p = function_exists( 'mytn_pod_priemer' ) ? mytn_pod_priemer()[ $st ] ?? null : null;
-	return $p ? array( 'st', $st, $n * mytn_pod_cena( $p, mytn_pod_nast(), $st ), $n ) : null;
+	return $p && ! mytn_bez_osobnej( $st ) ? array( 'st', $st, $n * mytn_pod_cena( $p, mytn_pod_nast(), $st ), $n ) : null;
 }
 
 /** Druh misie zo skupiny: 'specialna' treba odomknúť, 'zakladna' je dostupná hneď. */
@@ -101,7 +101,7 @@ function mytn_misie_stanic_cfg( $uid ) {
 			$prec = $ok && '' === $prec && function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( $uid, $id ) : $prec;
 			$prec = $ok && '' === $prec && function_exists( 'mytn_drez_preco' ) ? mytn_drez_preco( $uid, $id, true ) : $prec;
 			$prec = $ok && '' === $prec && ! $zn && isset( $H[ $id ] ) && ! mytn_hlavna_volna( $H[ $id ], $h[ $id ] ?? 0 ) ? 'Dnes si ju už splnil, znova pôjde zajtra.' : $prec;
-			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => trim( ( $m['t'] ?? '' ) . ( empty( $m['zo'] ) ? '' : ' Začína sa v stanici ' . $m['zo'] . '.' ) ), 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1, 'sk' => (string) ( $s['n'] ?? '' ), 'hot' => empty( $h[ $id ] ) && empty( $m['hot'] ) ? 0 : 1 ) + ( $kup ? array( 'kup' => $kup ) : array() );
+			$o[]  = array( 'st' => $s['st'], 'id' => $id, 'n' => $m['n'], 't' => trim( ( $m['t'] ?? '' ) . ( empty( $m['zo'] ) ? '' : ' Začína sa v stanici ' . $m['zo'] . '.' ) ), 'hraci' => (int) ( $m['hraci'] ?? 1 ), 'eur' => $eur( $m['eur'] ?? null, in_array( $id, array_merge( ...array_column( MYTN_MISIE_PODIEL, 'id' ) ), true ) ), 'pod' => $ok ? $prec : $pod, 'ok' => $ok && '' === $prec, 'druh' => $m['druh'] ?? 'ina', 'kde' => $s['kde'] ?? '', 'typ' => mytn_misia_typ_skupiny( $s, $m ), 'hl' => 1, 'sk' => (string) ( $s['n'] ?? '' ), 'hot' => empty( $h[ $id ] ) && empty( $m['hot'] ) ? 0 : 1 ) + ( $kup ? array( 'kup' => $kup ) : array() ) + ( isset( $m['kl'] ) ? array( 'kl' => $m['kl'], 'sam' => (int) $m['sam'] ) : array() );
 			$ma[ $id ] = 1;
 		}
 	}

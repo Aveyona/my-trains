@@ -79,14 +79,14 @@ export class Spoluhraci {
       for (const [id, g] of on.duchovia) if (g.L.vodic) g.L.vodic.visible = !this.vstal(id);
       for (const q of on.vezu.length ? on.hraci.concat(on.vezu) : on.hraci) {
         const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || (on.auta && on.auta.some((a) => a.id === q.id)) /* sedí v aute, kreslí ho src/sofer.js */ || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
-        je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); this.poloz(g, p, t, O, dt, nova);
+        je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); this.poloz(g, p, t, O, dt, nova, on.vek(q));
       }
     }
     for (const id of [...this.P.keys()]) if (!je.has(id)) this.zrus(id);
   }
-  poloz(g, p, t, O, dt, nova) {
-    const { net, center, ces, scene } = this.h; let X, Z, st = 0;
-    if (O) { X = p[6]; Z = p[7]; st = p[9]; } else { X = net.X(p[0] * 1e7); Z = net.Z(p[1] * 1e7); }
+  poloz(g, p, t, O, dt, nova, vek = 0) {
+    const { net, center, ces, scene } = this.h; let X, Z, st = 0; const L = !O && this.h.lod && this.h.lod().cudzi(g, net.X(p[0] * 1e7), net.Z(p[1] * 1e7), vek);
+    if (O) { X = p[6]; Z = p[7]; st = p[9]; } else { X = net.X(p[0] * 1e7); Z = net.Z(p[1] * 1e7); if (L) { /* pláva na lodi (src/lod.js) */ g.x = X = L.x; g.z = Z = L.z; g.y = L.y; } }
     if (g.O !== O || nova) { // prešiel do iného vozidla, nastúpil alebo vystúpil: pokračuje z toho istého miesta v súradniciach nového
       let da = 0; q0.set(g.x, g.y, g.z); if (g.O && !nova) { g.O.updateMatrixWorld(true); g.O.localToWorld(q0); da += g.O.rotation.y; } if (O && !nova) { O.updateMatrixWorld(true); O.worldToLocal(q0); da -= O.rotation.y; }
       if (nova || Math.hypot(q0.x - X, q0.z - Z) > 40) { g.x = X; g.z = Z; g.y = O ? p[8] - (st === 1 ? SED : 0) : net.yNear(X, Z, 200) ?? center.y; g.a = p[2]; } else { g.x = q0.x; g.y = q0.y; g.z = q0.z; g.a += da; } g.O = O;
@@ -94,7 +94,7 @@ export class Spoluhraci {
     const w = O && t.V.voz.find((u) => u.G === O), dz = Z - g.z; let ax = X, az = Z; if (w && Math.abs(dz) > 0.9) { const u = Spoluhraci.ulicka(w, g.z); if (u !== null) { ax = u; if (Math.abs(g.x - u) > 0.25) az = g.z; } } // po vozni sa chodí uličkou, nie cez sedadlá
     const dx = ax - g.x, dy = az - g.z, l = Math.hypot(dx, dy), cele = Math.hypot(X - g.x, dz), s = l > 40 ? l : Math.min(l, Math.max(1.2, cele / 2.5) * dt), ide = cele > 0.15; if (l > 0.01) { g.x += dx / l * s; g.z += dy / l * s; }
     const k = !O || ide ? 0 : st, ciel = ide && l > 0.05 ? kam(dx, dy) : p[2]; g.a += uhol(ciel - g.a) * Math.min(1, dt * 9); g.w += ((ide ? 1 : 0) - g.w) * Math.min(1, dt * 6); g.f += s * 4.2; g.t += dt;
-    if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else { g.y = ces.zem(g.x, g.z, g.y); somTu(g.x, g.y, g.z); }
+    if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else if (!L) { g.y = ces.zem(g.x, g.z, g.y); somTu(g.x, g.y, g.z); }
     // vzhľad: stojí, sedí alebo leží
     if (k && !g.T[k]) g.G.add((g.T[k] = telo(k, g.od))); g.T.forEach((m, i) => { if (m) m.visible = i === k; }); if (g.dnu !== !!O) { g.dnu = !!O; g.T[0].traverse((m) => { if (m.isMesh) m.material = O ? HM : this.mat; }); }
     if (k) q1.set(X, p[8], Z); else { q1.set(g.x, g.y, g.z); g.T[0].userData.hyb(g.f, g.w, g.t); } let a = k ? p[2] : g.a; g.m.position.y = k === 1 ? 0.36 : k === 2 ? 0.5 : 1.98; if (g.rec) { g.rec.position.y = g.m.position.y + 0.2; if ((g.rec.t -= dt) < 0) this.ticho(g); }
