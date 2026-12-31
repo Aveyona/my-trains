@@ -32,7 +32,7 @@ export function pridajHricov(P) {
 let GEO = null;
 /** stočený spiaci pes, dĺžka asi 60 cm, leží na y = 0, hlavou dopredu (−z) */
 function pes() {
-  if (GEO) return GEO; const b = new Builder(), S = 0x8d6a45, T = 0x6f5236, P = 0xb9b4a8 /* cement */, g = (x, y, z, a, h, c, f, r = 0) => b.geo(new THREE.SphereGeometry(1, 16, 11), f, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(a, h, c)));
+  if (GEO) return GEO; const b = new Builder(), S = 0x7c664c, T = 0x5a4836, P = 0xb9b4a8 /* cement */, g = (x, y, z, a, h, c, f, r = 0) => b.geo(new THREE.SphereGeometry(1, 16, 11), f, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), new THREE.Vector3(a, h, c)));
   g(0.02, 0.1, 0.1, 0.15, 0.1, 0.13, S); g(0.09, 0.095, -0.02, 0.1, 0.093, 0.16, S, 0.3); g(0.04, 0.1, -0.14, 0.11, 0.09, 0.09, S, -0.4); g(0.05, 0.165, 0.02, 0.09, 0.035, 0.15, P, 0.2); // telo stočené do oblúka, na chrbte cement
   g(-0.09, 0.075, -0.17, 0.075, 0.062, 0.08, S, 0.9); g(-0.155, 0.055, -0.125, 0.036, 0.032, 0.06, T, 0.9); g(-0.2, 0.058, -0.09, 0.014, 0.012, 0.012, 0x17120f); // hlava, ňufák, nos
   g(-0.055, 0.1, -0.225, 0.02, 0.05, 0.035, T, 0.4); g(-0.1, 0.12, -0.13, 0.03, 0.018, 0.045, T, 0.9); for (const [x, z] of [[-0.128, -0.195], [-0.118, -0.128]]) g(x, 0.098, z, 0.012, 0.003, 0.004, 0x17120f, 0.9); // uši a zatvorené oči
