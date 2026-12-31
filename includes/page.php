@@ -318,7 +318,6 @@ function mytn_render() {
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
 <?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>
-<?php do_action( 'my_stats_beacon', 'trains' ); ?>
 </body>
 </html>
 	<?php
