@@ -5,7 +5,7 @@ from pyproj import Transformer
 from pripojky import C
 T=Transformer.from_crs(4326,5514,always_xy=True)
 Z=json.load(open('/tmp/kostoly/zip.json'));W=[(k,n,t) for k,n,t in json.load(open('/tmp/kostoly/tfw.json'))]
-V=pickle.load(open('v3.pkl','rb'));I=[int(a) for a in sys.argv[1:]]
+V=pickle.load(open('v3.pkl','rb'));I=[int(a) for a in sys.argv[1:] if a.isdigit()]
 def f(i):
     r=V[i];W2,H2=r.get('w',90)/2,r.get('h',40)/2;Q=1 if abs(r['P'][0][0])<1e3 else 1e7;kx=111320*math.cos(math.radians(r['lat']/1e7));g=lambda x,y:T.transform(r['lon']/1e7+x/kx,r['lat']/1e7-y/111200)
     c,s=math.cos(r['u']),math.sin(r['u']);R=[g(a*c-b*s,a*s+b*c) for a,b in((-W2,-H2),(W2,-H2),(W2,H2),(-W2,H2))];P=[T.transform(p[0]/Q,p[1]/Q) for p in r['P']];X,Y=g(0,0)

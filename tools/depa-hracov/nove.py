@@ -81,8 +81,12 @@ def vyber(ceny):
                     b=[((lo*1.0)+(A[0]+x*math.cos(u0)-y*math.sin(u0)-cx)/kk,la-(A[1]+x*math.sin(u0)+y*math.cos(u0)-cy)/KY) for x,y,_ in cesta(k,d0+w)]
                     r=obdl(lo,la,u,w,h);l=LineString([(a*kk,-c*KY) for a,c in b])
                     if not volno(lo,la,r,l):continue
-                    H=[vys(a/1e7,c/1e7) for a,c in b];JE.append((lo,la,r,l));K[s,z].remove(q);A0,A1=PAS[v];cena=round((A0+(A1-A0)*poradie(s))/5e4)*50000
-                    O.append(dict(s=s,z=z,v=v,w=w,h=h,os=o,e=e,t=t0,d=d0,sd=sd,lon=lo,lat=la,u=u,P=b,yp=float(np.mean(H[d0//3:]))+.7,cena=int(cena)));break
+                    H=[vys(a/1e7,c/1e7) for a,c in b];JE.append((lo,la,r,l));K[s,z].remove(q)
+                    O.append(dict(s=s,z=z,v=v,w=w,h=h,os=o,e=e,t=t0,d=d0,sd=sd,lon=lo,lat=la,u=u,P=b,yp=float(np.mean(H[d0//3:]))+.7,cena=0));break
+    for v,(A0,A1) in PAS.items(): # cena podľa poradia stanice medzi vybranými
+        L=sorted({ceny.get(o['s'],0) for o in O if o['v']==v})
+        for o in O:
+            if o['v']==v:o['cena']=int(round((A0+(A1-A0)*L.index(ceny.get(o['s'],0))/max(1,len(L)-1))/5e4)*50000)
     pickle.dump(O,open('nove.pkl','wb'));print(len(O),collections.Counter(o['v'] for o in O),'stanice',len({o['s'] for o in O}))
 def zapis(nie):
     O=pickle.load(open('nove.pkl','rb'));D=json.load(open(F));N=collections.Counter(p['m'] for p in D['p']);c0=1+sum(1 for p in D['p'] if p.get('nv'))
