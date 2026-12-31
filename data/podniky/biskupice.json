@@ -1,0 +1,12 @@
+{
+  "historia": [
+    ["1895", "V Bratislave vznikla rafinéria Apollo, predchodkyňa dnešnej."],
+    ["1944", "16. júna ju zasiahol veľký letecký nálet. Zahynulo 74 zamestnancov a zničených bolo asi 80 % areálu."],
+    ["1949", "Vznikol nový štátny podnik a začala sa stavať nová rafinéria."],
+    ["1992", "Zo štátneho podniku sa stala akciová spoločnosť."]
+  ],
+  "zdroje": [
+    ["Wikipédia, Slovnaft", "https://en.wikipedia.org/wiki/Slovnaft"],
+    ["TASR, nálet na Apollo", "https://www.teraz.sk/slovensko/pred-75-rokmi-spoznalo-slovensko-po-prv/401772-clanok.html"]
+  ]
+}
