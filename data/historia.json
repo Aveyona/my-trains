@@ -2724,5 +2724,73 @@
  },
  "hpez1": {"h": ["Továreň na ihly v Pezinku vznikla v roku 1885 a bola prvá v Uhorsku.", "Magnet má dva konce. Z jednej strany strelku kompasu priťahuje, z druhej ju odpudzuje. Obyčajné železo ju priťahuje z oboch strán, a práve podľa toho sa dajú rozlíšiť.", "Výstava, krádež formy aj zlodej sú v hre vymyslení."], "z": [["Encyklopédia poznania: Pezinok", "https://encyklopediapoznania.sk/clanok/5462"]]},
  "hpez2": {"h": ["Pri Pezinku kedysi stála továreň na glej z kostí a miestu sa podľa nej hovorilo Glejovka.", "Kostený glej je staré stolárske lepidlo. Varí sa z kostí, nanáša sa teplý a teplá voda ho znova rozpustí.", "Prevrátený sudček aj stolár v Rači sú v hre vymyslení."], "z": [["Dejiny tehliarstva v Pezinku", "https://pezinske-tehelne.sk/dejiny-tehliarstva-v-pezinku-2"]]},
- "hpez3": {"h": ["Konská železnica prišla do Pezinka 30. júna 1841. Z Bratislavy to bolo 20,5 kilometra.", "Lístok z Bratislavy do Pezinka stál 45 grajciarov v prvej triede, 28 v druhej a 22 v tretej. Tieto ceny platia aj v misii, hoci sa v nej ide len do Svätého Jura.", "Jubilejný vlak a jeho hostia sú v hre vymyslení. Výber mincí, z ktorých sa vydáva, je náš úsudok."], "z": [["Bratislavský kraj: Železničná trať Pezinok – Svätý Jur", "https://bratislavskykraj.sk/zeleznicna-trat-pezinok-svaty-jur-oslavuje-180-rokov/"]]}
+ "hpez3": {"h": ["Konská železnica prišla do Pezinka 30. júna 1841. Z Bratislavy to bolo 20,5 kilometra.", "Lístok z Bratislavy do Pezinka stál 45 grajciarov v prvej triede, 28 v druhej a 22 v tretej. Tieto ceny platia aj v misii, hoci sa v nej ide len do Svätého Jura.", "Jubilejný vlak a jeho hostia sú v hre vymyslení. Výber mincí, z ktorých sa vydáva, je náš úsudok."], "z": [["Bratislavský kraj: Železničná trať Pezinok – Svätý Jur", "https://bratislavskykraj.sk/zeleznicna-trat-pezinok-svaty-jur-oslavuje-180-rokov/"]]},
+ "htrn1": {
+  "h": [
+   "Dielne pri stanici Trnava postavili v rokoch 1922 až 1924. Prvý vozeň v nich prezreli v auguste 1925 a pracovalo tu 63 ľudí.",
+   "Klopkaním kladivkom sa praskliny v kolesách hľadali na železnici po celé desaťročia: zdravé koleso zvoní, prasknuté znie krátko a drnčí.",
+   "Tajné správy vo vozňoch, skrýša aj recept na bábovku sú vymyslené. Dielne a vlečka zo stanice sú skutočné."
+  ],
+  "z": [
+   [
+    "Opravovňa Trnava: História a súčasnosť",
+    "https://www.zostt.sk/o-nas/historia-a-sucasnost/"
+   ],
+   [
+    "Teraz.sk: Výročie opravovne vozňov",
+    "https://www.teraz.sk/ekonomika/zos-trnava-vyrocie-zamestnavatel/97634-clanok.html"
+   ]
+  ]
+ },
+ "htrn2": {
+  "h": [
+   "Futbalisti trnavskej opravovne založili klub v roku 1935 a šatňu mali vo vagóne.",
+   "Hralo sa na škvare a pred zápasom ju polievala cisterna.",
+   "To, že šatňa omylom odišla s nákladným vlakom, je vymyslené. Klub, ihrisko na škvare aj šatňa vo vagóne sú skutočné."
+  ],
+  "z": [
+   [
+    "Trnavský hlas: Hráči sa prezliekali vo vagóne",
+    "https://www.trnavskyhlas.sk/c/12215-lokomotiva-trnava-kedysi-hravala-na-skvare-hraci-sa-prezliekali-vo-vagone/"
+   ],
+   [
+    "Wikipedia: FK Lokomotíva Trnava",
+    "https://en.wikipedia.org/wiki/FK_Lokomot%C3%ADva_Trnava"
+   ]
+  ]
+ },
+ "htrn3": {
+  "h": [
+   "Žeriavy v trnavských dielňach dvíhajú vozne od roku 1960.",
+   "Po prestavbe v roku 1968 tu za rok opravili až 16 000 vozňov, teda jeden každú polhodinu vo dne aj v noci.",
+   "Vozeň sa pri oprave naozaj zdvihne a podvozky pod ním sa vymenia. Že ich vyťahuje rušeň podľa vysielačky, je vymyslené."
+  ],
+  "z": [
+   [
+    "Opravovňa Trnava: História a súčasnosť",
+    "https://www.zostt.sk/o-nas/historia-a-sucasnost/"
+   ],
+   [
+    "Teraz.sk: Výročie opravovne vozňov",
+    "https://www.teraz.sk/ekonomika/zos-trnava-vyrocie-zamestnavatel/97634-clanok.html"
+   ]
+  ]
+ },
+ "htrn4": {
+  "h": [
+   "Opravovňa mala vlastnú dychovku aj tanečný orchester.",
+   "Železničiarsky spevokol Bradlan spieva od 30. mája 1930 a oslávil už 95 rokov.",
+   "Skúška kapely vo vlaku, kapelník aj koncert v Seredi sú vymyslené. Závodná hudba a spevokol sú skutočné."
+  ],
+  "z": [
+   [
+    "Mesto Trnava: Trnavská štvrť Vozovka",
+    "https://www.trnava.sk/podujatia/13571/nedelna-muzejna-kaviaren-trnavska-stvrt-vozovka"
+   ],
+   [
+    "Teraz.sk: Spevokol Bradlan oslávil 95 rokov",
+    "https://www.teraz.sk/najnovsie/spevokol-bradlan-oslavi-95-rokov-aj-vy/879594-clanok.html"
+   ]
+  ]
+ }
 }

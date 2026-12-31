@@ -103,6 +103,10 @@ export const AREALY = {
   [-127]: { name: 'Veľké Kostoľany, južné koľaje', k: -117, e: 4213, s: 690, r: 70, lon: 177702311, lat: 485034993, m: 450, obrat: 1, kam: '', vNazve: /^$/, z: 'z koľaje za stanicou', pri: 'na koľaji za stanicou', co: 'Koľaj za stanicou', v: 'na koľaji za stanicou Veľké Kostoľany', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 0 },
   [-128]: { name: 'Veľké Kostoľany, prvá odstavná koľaj', k: -117, e: 5085, s: 300, r: 170, lon: 177782451, lat: 485107284, m: 490, obrat: 1, kam: '', vNazve: /^$/, z: 'z prvej odstavnej koľaje', pri: 'na prvej odstavnej koľaji', co: 'Prvá odstavná koľaj', v: 'na prvej odstavnej koľaji', veta: 'Tu ostanú tri najzelenšie vozne.', trolej: 0 },
   [-129]: { name: 'Veľké Kostoľany, za výhybkou', k: -117, e: 5076, s: 130, r: 80, lon: 177738690, lat: 485066346, m: 70, obrat: 1, kam: '', vNazve: /^$/, z: 'spred výhybky', pri: 'za výhybkou', co: 'Za výhybkou', v: 'za výhybkou v stanici', veta: 'Vlak je za výhybkou, tu mení smer.', trolej: 0 },
+  // Opravovňa vozňov v Trnave: všetky vlečky vychádzajú na západ do stanice. Dve koľaje vo veľkej hale sú slepé; z Leopoldova vlak v stanici zmení smer a vozne tam zatlačí (−105), od Pezinka ide rušňom napred (−106). −107 = vozeň za rušňom stojí pod žeriavom (src/trnava.js)
+  [-105]: { name: 'Opravovňa vozňov Trnava', e: 3944, s: 440, r: 60, lon: 176090300, lat: 483723720, m: 1430, kam: 'do opravovne vozňov', vNazve: /$^/, z: 'z opravovne', pri: 'v hale opravovne', co: 'Opravovňa vozňov', v: 'v hale opravovne vozňov', trolej: 0, slepa: 1 },
+  [-106]: { name: 'Opravovňa vozňov Trnava', e: 3945, s: 500, r: 60, lon: 176099570, lat: 483724590, m: 1500, kam: 'do opravovne vozňov', vNazve: /$^/, z: 'z opravovne', pri: 'v hale opravovne', co: 'Opravovňa vozňov', v: 'v hale opravovne vozňov', trolej: 0, slepa: 1 },
+  [-107]: { name: 'Opravovňa vozňov Trnava', e: 3944, s: 466, r: 45, lon: 176093530, lat: 483724450, m: 1460, kam: 'do haly pod žeriav', vNazve: /$^/, z: 'z opravovne', pri: 'pod žeriavom v hale', co: 'Hala opravovne', v: 'v hale opravovne pod žeriavom', trolej: 0, slepa: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
 const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hsla1: -140, hsla3: -140, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94, hvru3: -32 };
@@ -115,9 +119,9 @@ const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2
 export const arealZaciatku = (id) => Z_AREALU[id] || (id === 'hvar3' ? -42 : 0);
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
-const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hcuk1: -109, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93, hvar4: -41, hvru2: -31, hvko1: -117, hvko2: -117, hvko3: -120, hvko4: -120 };
+const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsiz1: -101, hsiz2: -101, hsiz3: -101, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hcuk1: -109, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, hsuc3: -47, hkna1: -60, hzil3: -55, hlad4: -89, hhri1: -61, hhri2: -62, hhri3: -61, hkon2: -51, hpbs3: -71, hkub1: -125, hlie2: -97, hlie3: -97, hpuc3: -93, hpuc4: -93, htrn1: -105, htrn2: -106, htrn3: -107, hvar4: -41, hvru2: -31, hvko1: -117, hvko2: -117, hvko3: -120, hvko4: -120 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
-const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
+const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100, htrn3: 1500 };
 /** misie s trasou do inej stanice a späť, kde vlak v nej zmení smer; aj v MYTN_OKRUHY na serveri */
 const TAM_SPAT = { hvru4: 'Kraľovany' };
 export const obratnaStanica = (id) => TAM_SPAT[id] || '';
@@ -142,6 +146,10 @@ export function doArealu(cp, id) {
     if (id === 'hspv3') { const a = B[0].od + C(o), b = a + C(m), c = b + 5 * MIN + C(m); B.splice(1, 0, p(-22, o, a, { uvrat: true }), p(-21, o + m, b, { uvrat: true, od: b + 5 * MIN }), p(-22, o + 2 * m, c, { uvrat: true })); z.pr = z.od = c + C(o); if (v) v.i = 2; return cp; }
     if (id === 'hspv1') B.pop(); /* z Popradu je výhybka na vlečku ešte pred stanicou */ else { z.zast = false; z.od = z.pr; B.push(p(-22, z.d + o, z.pr + C(o), { uvrat: true })); }
     B.push(p(-21, z.d + (id === 'hspv1' ? 0 : o + m), z.pr + (id === 'hspv1' ? 0 : C(o) + C(m)))); if (v) v.i = B.length - 1; return cp;
+  }
+  if (st <= -105 && st >= -107) { /* opravovňa v Trnave: z Leopoldova sa v stanici mení smer, z ostatných strán ide vlak rovno do haly */
+    const { r } = AREALY[st]; if (id === 'htrn3') { cp.prace = [{ typ: 'vykladka', i: 1, g: 0, kos: 4 }]; const t = B[0].od + 15 * MIN; B.splice(1, B.length - 1, { st, k: z.k, d: m, pr: t, od: t, zast: true, stav: '', okr: r }); return cp; }
+    if (id === 'htrn1') Object.assign(z, { zast: true, uvrat: true, musi: 1, od: z.pr + 2 * MIN }); else { z.zast = false; z.od = z.pr; } B.push({ st, k: z.k, d: z.d + m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: true, stav: '', okr: r }); return cp;
   }
   if (id === 'hmag3') { /* dve úvrate: na prvú rušňom napred, na druhú vozne tlačí, k hale ide zase rušňom napred */
     const C = (a) => a / 4 * 1000 + MIN; let d = 0, t = B[0].od; B.pop(); for (const q of [-83, -84, st]) { d += AREALY[q].m; t += C(AREALY[q].m); B.push({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...(q === st ? {} : { uvrat: true }) }); }
