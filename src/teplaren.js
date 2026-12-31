@@ -10,8 +10,8 @@ const VAHA = { e: 19468, s: 100 } /* spoločný začiatok vlečky, za ním sa ko
 export const ZAVES = { e: 19448, s: 330, presne: 3, od: 700 };
 /** kvások: prvé miešanie po koľkých metroch, rozostup, koľko ich je, koľko sekúnd držať rýchlosť, o koľko km/h sa smie zmeniť, dokedy vydrží */
 export const KVAS = { od: 700, krok: 2000, n: 3, drz: 12, od_kmh: 20, tol: 3, cas: 100 };
-/** mosty: najviac km/h, koľko mostov, najkratší most, odkiaľ sa brzdí */
-export const MOSTY = { v: 30, n: 3, min: 25, od: 750 };
+/** mosty: najviac km/h, koľko mostov, najkratší most, odkiaľ sa brzdí (nákladný vlak zo 100 km/h potrebuje aspoň 800 m) */
+export const MOSTY = { v: 30, n: 3, min: 25, od: 1200 };
 const kde = (d) => (d >= 1000 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : d < 30 ? Math.max(0, Math.round(d)) + ' m' : Math.round(d / 10) * 10 + ' m'), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), t1 = (x) => x.toFixed(1).replace('.', ',');
 const KTORY = ['', 'prvý', 'druhý', 'tretí', 'štvrtý', 'piaty', 'šiesty', 'siedmy', 'ôsmy', 'deviaty'], PORADIE = ['Prvý', 'Druhý', 'Tretí'];
 
