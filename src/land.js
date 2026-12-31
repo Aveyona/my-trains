@@ -21,7 +21,7 @@ import { Mosty, krytieMosta } from './mosty.js';
 import { vjazdy } from './brany.js';
 import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { portaly, nadKlenbu, vyrezy, strop, vKlenbe, VYREZ, REZOV } from './tunel.js';
-import { doStratena, useky, zarez, zarezPodjazdy } from './zarez.js';
+import { doStratena, useky, zarez, zarezPodjazdy, najazdyPriecesti, zarezPriecesti } from './zarez.js';
 import { postupne } from './postupne.js';
 import { obrys, dlazdice, dotravni, strom, cistePole, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
@@ -216,6 +216,7 @@ export class Land {
     const plo = this.world.plochy.filter((b) => Math.abs(b.c[0] - ox - C / 2) < C / 2 + b.r + 15 && Math.abs(b.c[1] - oz - C / 2) < C / 2 + b.r + 15); if (segs.length || blds.length || plo.length) { yield; t0 = performance.now(); for (let j = 0; j < m; j++) { for (let i = 0; i < m; i++) g[j * m + i] = this.conform(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], segs, blds, plo); if (dost()) { yield; t0 = performance.now(); } } }
     const najazdy = function* () { const ts = this.segs(ox - 40, oz - 40, ox + C + 40, oz + C + 40); for (let j = 0; j < m; j++) { if (dost()) { yield; t0 = performance.now(); } for (let i = 0; i < m; i++) g[j * m + i] = this.mosty.najazd(ox + (i - 1) * st, oz + (j - 1) * st, g[j * m + i], mos, ts, st); } }.bind(this); if (mos.length) yield* najazdy();
     if (ces && ces.length && segs.length && st < 6) { zarezPodjazdy(ces, g, m, ox - st, oz - st, st, segs); if (mos.length) yield* najazdy(); } // zárez podjazdu nesmie podhrabať koniec cestného mosta
+    if (segs.length && lod < 2 && !this.bezCiest) { yield; const pri = yield* najazdyPriecesti(this, tiles, ox, oz, C); if (pri.length) { yield* zarezPriecesti(pri, g, m, ox - st, oz - st, st, segs, (x, z) => blds.concat(plo).some((b) => Math.hypot(x - b.c[0], z - b.c[1]) < b.r + 3 && odBudovy(b, x, z) < 1.5)); if (mos.length) yield* najazdy(); } } // rovnomerný nájazd na priecestia
     yield; // sieť so sukňou proti škáram
     const P = [], Nn = [], U = [], I = []; let mn = 1e9, mx = -1e9;
     const V = (i, j, dy) => { const k = (j + 1) * m + i + 1, h = g[k], nx = g[k - 1] - g[k + 1], nz = g[k - m] - g[k + m], l = Math.hypot(nx, 2 * st, nz); P.push(i * st, h - dy, j * st); Nn.push(nx / l, 2 * st / l, nz / l); U.push(i * st / C, 1 - j * st / C); if (h < mn) mn = h; if (h > mx) mx = h; };
