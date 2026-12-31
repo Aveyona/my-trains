@@ -457,3 +457,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `node lod-trasa.mjs`: trasa lode neprejde cez breh, ostrov ani hrádzu, okruh trvá hodinu a loď nepreskočí. Sekunda, bez internetu. Obrys jazera je v `lod-breh.json`, pustiť po každej zmene bodov v `src/lod-plavba.js`.
 - `php lod.php`: lístok na loď na serveri (cena, platnosť, dvojitá kúpa).
 - `node lod.mjs [mobil]`: v hre lístok v stanici Liptovské Vlachy, mólo, nástup, chôdza a sedenie na palube, výstup, koniec lístka, iný hráč na palube. Asi 2 minúty, `SNIM=1` uloží obrázky.
+- Areál v Žiline: `zilina-areal.py uhlie=-120,190,45,-205,60,5,50` (pohľady meno=odkiaľ u,v,výška,kam u,v,výška,uhol) odfotí papiereň a tepláreň. Jazdy: `SADA=zilina OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hzil1|hzil2|hzil3 0|1`. Navádzanie vo dvojici bez prehliadača: `node tools/skusky/zilina-navadzanie.mjs`.

@@ -424,6 +424,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'kurpriloz' === $a ) {
 		return mytn_kuric_rest( $uid, $now );
 	}
+	if ( 'zilnav' === $a ) {
+		return mytn_zilina_navadz( $uid, $in, $now );
+	}
 	if ( 'karkrok' === $a || 'karstoj' === $a ) {
 		return mytn_karci_rest( $uid, $in, $now );
 	}
