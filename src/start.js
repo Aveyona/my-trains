@@ -3,6 +3,7 @@ import { bezKlaves, dotyk } from './telefon.js';
 import * as THREE from 'three';
 import { Rozjazd } from './rozjazd.js';
 import { priloz } from './kotol.js';
+import { pumpuj } from './agregat.js';
 import { navod } from './start-navod.js';
 
 /** kroky, ktoré majú zmysel až s naloženým vlakom tesne pred odchodom, v tomto poradí */
@@ -56,7 +57,7 @@ export class Start {
       case 'riadenie': snd.click(0.6); snd.beep(900, 0.09, 0.08); S.riad = 1; on(); break;
       case 'zberac': S.zb = 1; snd.puff(0.2, 1.6); on(); break;
       case 'vysielacka': this.ohlas(); on(); break;
-      case 'skuska': snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
+      case 'skuska': if (k.prvok === 'pumpa') { pumpuj(); snd.hit(0.12, 210); on(); break; } snd.click(0.4); snd.beep(700, 0.12, 0.09); setTimeout(() => snd.beep(950, 0.12, 0.09), 900); setTimeout(() => snd.beep(1200, 0.2, 0.09), 1800); on(); break;
       case 'motor': S.hv = true; if (this.spec && this.spec().para) { priloz(); snd.hit(0.14, 180); } else { snd.beep(620, 0.1, 0.07); snd.hit(0.28, 60); } on(); break;
       case 'para': snd.click(0.4); snd.puff(0.1, 1.2); on(); break;
       case 'hv': S.hv = true; snd.hit(0.25, 80); on(); break;

@@ -255,6 +255,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `cvicny-rusen.php`: cvičný rušeň za celý výcvik, raz na účet, nepredajný. `php tools/skusky/cvicny-rusen.php`, sekunda.
 - `popisy.mjs`: či má každé vozidlo v depe podrobný popis. `node tools/skusky/popisy.mjs [id]`, s id vypíše celý popis a históriu.
 - `sleduj-web.mjs SÚBOR`: počas nahrávania pýta každé 2 s hlavnú stránku a verziu, zapíše časy a chyby. Skončí, keď vznikne `SÚBOR.stop`.
+- `agregat.mjs [priečinok]`: naftový agregát elektrárne: spustenie prvkami v kabíne, rozjazd, úbytok nafty, ručná pumpa, dynamo, brzdenie a vypnutie motora (asi minúta)
 - `vykolajenie.mjs [priečinok]`: elektráreň v zákrutách na úzkych koľajach (povolenou rýchlosťou nič, pri 38 km/h varovanie a prevrátenie von), karta nehody a prestavba na bežné koľaje v depe aj jazda z Banskej Bystrice. S RYCHLO=1 asi 2 minúty.
 - `vylepsenia.php`, `vylepsenia.mjs`: platené vylepšenia vlastných vozidiel. Prvá skúša ceny a pravidlá servera, druhá ponuku v depe, tempomat, ťah v daždi a nočné svetlá. `node tools/skusky/vylepsenia.mjs /tmp/vyl` (`MOBIL=1` pridá obrázky telefónu).
 - `vnutro.mjs`: obrázky vnútra vozňov zo štyroch miest, prechod a počet trojuholníkov zvnútra a zvonku. `KUFRE=1 node tools/skusky/vnutro.mjs B,BC /tmp/vn` (najviac 3 vozne naraz, `BEZ=1` bez obrázkov).
