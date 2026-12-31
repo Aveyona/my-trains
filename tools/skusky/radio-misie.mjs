@@ -32,6 +32,17 @@ await skus('meranie', 'krokom cez váhu', () => __jazda('meranie', (s) => (s.d >
 await skus('meranie', 'príliš rýchlo', () => __jazda('meranie', 25), 'zle');
 await skus('setrit', 'ťah do 6. stupňa', () => __jazda('setrit', 20, () => { MYTN.S.tract = 0.72; }), 'ok');
 await skus('setrit', 'plný ťah', () => __jazda('setrit', 20, () => { MYTN.S.tract = 1; }), 'zle');
+// liehovar v Zlatovciach (ST='Nové Mesto nad Váhom'): okolo stráže len v hluku, pena na cisterne, otočenie kotla pred úzkym miestom
+const HLUK = (za) => { const R = MYTN.radioM; R.hlukTrate = () => { const t = R.T % 200; return za ? { tu: t > 60 && t < 130 ? 1 : 0, za: t < 60 ? 60 - t : t < 130 ? 0 : 260 - t, cislo: 'Os 5' } : { tu: 0, za: Infinity }; }; }, TICHY = (s) => (s.nav && s.nav.stoj ? 0 : s.d > 500 ? 20 : s.d > 190 ? 6 : s.hl > 0 ? 6 : 0);
+await skus('tichy', 'len v hluku vlakov z poriadku', (f) => { const [h, v] = f.map((x) => eval(x)); h(1); return __jazda('tichy', v); }, 'ok', [String(HLUK), String(TICHY)]);
+await skus('tichy', 'v hluku búrky', (f) => { const [h, v] = f.map((x) => eval(x)); h(0); return __jazda('tichy', v); }, 'ok', [String(HLUK), String(TICHY)]);
+await skus('tichy', 'v tichu', (f) => { eval(f)(1); MYTN.radioM.hlukTrate = () => ({ tu: 0, za: 100, cislo: 'Os 5' }); return __jazda('tichy', 6); }, 'zle', String(HLUK));
+await skus('pena', 'svižná jazda', () => __jazda('pena', 18), 'ok');
+await skus('pena', 'krokom', () => __jazda('pena', 2), 'zle');
+await skus('pena', 'dlhé státie s poliatím', () => __jazda('pena', (s, u, t) => (t > 20 && t < 160 ? 0 : 18), (s, u, U) => { if (s.otazka) U.volba(0); }), 'ok');
+const KOTOLJ = (s) => (s.stoji ? 0 : s.f ? 5 : s.d > 300 ? 20 : s.d > 80 ? 5 : 0);
+for (const k of ['kotol1', 'kotol2']) await skus(k, 'zastaví, otočí a prejde', ([f, k]) => __jazda(k, eval(f)), 'ok', [String(KOTOLJ), k]);
+await skus('kotol1', 'bez zastavenia', () => __jazda('kotol1', 15), 'zle');
 await skus('foto', '40 km/h', () => __jazda('foto', (s) => (s.d > 300 ? 25 : 11.1)), 'ok');
 await skus('foto', 'príliš rýchlo', () => __jazda('foto', 25), 'zle');
 await g.evaluate(() => MYTN.setHour(23)); await skus('klud', 'potichu', () => { MYTN.radioM.h.hod = () => 23; return __jazda('klud', (s) => (s.d > 1000 ? 25 : 15)); }, 'ok');
