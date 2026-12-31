@@ -76,13 +76,13 @@ export const AREALY = {
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null, hpuc2: -94 };
+const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
-const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95] } : kd);
+const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
@@ -90,8 +90,6 @@ const DO_AREALU = { hram1: -571, hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hs
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, hsiz3: 2100 };
 export const jeOkruh = (id) => !!OKRUHY[id];
-/** misie, ktoré sa začínajú na vlečke a najprv vytlačia vozne za stanicu: [areál, miesto obratu] */
-const Z_VLECKY = { hsvi3: [-12, -13], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
 const BEZ_TROLEJA = new Set(['hkos1', 'hkos2', ...Object.keys(OBRAT_Z)]); /* začína v areáli, cieľ má v stanici */
 /** číslo areálu, do ktorého misia vedie, 0 = končí v stanici */
 export const arealMisie = (id) => DO_AREALU[id] || 0;
@@ -104,7 +102,7 @@ const MIN = 60000, DLHSIE = { hkys2: 4 /* s nosníkom pomaly */, hkys3: 11 /* sk
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu, cp.miesta = všetky miesta mimo zoznamu staníc, na ktorých misia zastaví */
 export function doArealu(cp, id) {
   if (id === 'hpbs1') cp.prace = cp.prace.filter((p) => p.typ !== 'nakladka'); /* vlak je naložený, hráč zatiaľ hľadá falošné ciachy */ zArealu(cp, id); if (DLHSIE[id]) { const z = cp.body[cp.body.length - 1]; z.pr += DLHSIE[id] * MIN; z.od = Math.max(z.od, z.pr); }
-  if (id === 'hkon3') return dveCasti(cp); const st = arealMisie(id); if (OBRAT_Z[Z_VLECKY[id]) return zAreal(cp, ...OBRAT_Z[id]); if (id === 'hkos1' || id === 'hkos2') return zKostolian(cp, id); if (id === 'hkos3') return doKostolian(cp); if (!st) { if (cp.zArealu) cp.miesta = [cp.zArealu]; return cp; } if (st === -60) { const z = cp.body[cp.body.length - 1], t = AREALY[st].m / 12 * 1000, p = cp.body[cp.body.length - 2]; if (cp.body.length > 2 && p.zast === false && p.d > z.d - 2500) cp.body.splice(-2, 1); /* Košice predmestie: ku koľajam opravovne sa odbočuje pred ním */ cp.vlecka = st; cp.miesta = [st]; Object.assign(z, { st, d: z.d + AREALY[st].m, pr: z.pr + t, od: z.pr + t, zast: true, okr: 250, musi: 1 }); return cp; } cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st && id !== 'hsiz2' /* od Púchova ide priamo, smer nemení */)]; if (id === 'hsvi1') obratZa(cp, -13); if (id === 'hkro2') obratZa(cp, -86, 1); if (id === 'hzil3') obratZa(cp, -56); if (id === 'hlad4') obratZa(cp, -90); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
+  if (id === 'hkon3') return dveCasti(cp); const st = arealMisie(id); if (OBRAT_Z[id]) return zAreal(cp, ...OBRAT_Z[id]); if (id === 'hkos1' || id === 'hkos2') return zKostolian(cp, id); if (id === 'hkos3') return doKostolian(cp); if (!st) { if (cp.zArealu) cp.miesta = [cp.zArealu]; return cp; } if (st === -60) { const z = cp.body[cp.body.length - 1], t = AREALY[st].m / 12 * 1000, p = cp.body[cp.body.length - 2]; if (cp.body.length > 2 && p.zast === false && p.d > z.d - 2500) cp.body.splice(-2, 1); /* Košice predmestie: ku koľajam opravovne sa odbočuje pred ním */ cp.vlecka = st; cp.miesta = [st]; Object.assign(z, { st, d: z.d + AREALY[st].m, pr: z.pr + t, od: z.pr + t, zast: true, okr: 250, musi: 1 }); return cp; } cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st && id !== 'hsiz2' /* od Púchova ide priamo, smer nemení */)]; if (id === 'hsvi1') obratZa(cp, -13); if (id === 'hkro2') obratZa(cp, -86, 1); if (id === 'hzil3') obratZa(cp, -56); if (id === 'hlad4') obratZa(cp, -90); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
   if (st === -21) {
     const p = (q, d, t, x) => ({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...x }), o = AREALY[-22].m, C = (a) => a / 5 * 1000 + MIN;
     if (id === 'hspv3') { const a = B[0].od + C(o), b = a + C(m), c = b + 5 * MIN + C(m); B.splice(1, 0, p(-22, o, a, { uvrat: true }), p(-21, o + m, b, { uvrat: true, od: b + 5 * MIN }), p(-22, o + 2 * m, c, { uvrat: true })); z.pr = z.od = c + C(o); if (v) v.i = 2; return cp; }
