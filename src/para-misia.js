@@ -149,7 +149,7 @@ export class ParaMisia {
   /** je rušeň celý preč z haly aj z točne? */
   get vonku() { const L = this.h.loko, [x, z] = this.miestne(L.x, L.z); return Math.hypot(x, z) > 55 && x > 0; }
   krok(dt, T) {
-    if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (!S.run || S.online || S.sleduj || S.havaria) return this.zrus(); if (!(dt > 0)) return; this.cas += dt;
+    if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (this.odch) return; if (!S.run || S.online || S.sleduj || S.havaria) { this.odch = 1; setTimeout(() => { this.odch = 0; if (this.on) this.zrus(); }, 0); return; } /* až po kroku hry, zvyšok kroku ešte potrebuje načítanú sieť */ if (!(dt > 0)) return; this.cas += dt;
     if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
     if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); /* sám hráč má pri čítaní návodu pauzu, dvojica nie */ this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
     // na rušeň sa dá vyliezť len pri ňom a s pákou

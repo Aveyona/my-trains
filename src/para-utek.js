@@ -16,7 +16,7 @@ const SAMY = [[9572 * 2 + 1, 9575], [9586 * 2, 9583]];
 /** koľaje medzi točňou a zhlavím, z nich sa hľadá, kde rušeň je */
 const Z_DEPA = [9546, 9548, 9563, 9545, 9547, 9564, 9576];
 /** naskok = o koľko sekúnd po poplachu vyrazí vozík, naj = jeho rýchlosť v m/s, T = ako rýchlo dobieha */
-export const OBT_PARA = { lahka: { naskok: 100, naj: 8.5, T: 34 }, normalna: { naskok: 75, naj: 10, T: 27 }, narocna: { naskok: 55, naj: 11.5, T: 21 } };
+export const OBT_PARA = { lahka: { naskok: 330, naj: 8.5, T: 36 }, normalna: { naskok: 240, naj: 10, T: 30 }, narocna: { naskok: 170, naj: 11.5, T: 26 } };
 const VIDNO = 330, CHYTIA = 45, KUS = 1.5, POL = 12.4;
 
 /** najbližšie miesto na koľaji e: [s, vzdialenosť] */
@@ -41,6 +41,8 @@ export class ParaUtek {
   precitaj(q) { const { net } = this.h, o = net.links.get(q.k), e = o ? o[Math.min(net.state.get(q.k) || 0, o.length - 1)] >> 1 : -1, i = q.v.findIndex((w) => w[0] === e); if (i >= 0) q.st = i; }
   /** stojí niektorá časť rušňa na výhybke? */
   obsadena(q) { const { net, loko } = this.h, e = q.k >> 1, p = net.at(e, q.k & 1 ? net.edges[e].len : 0, {}); return Math.hypot(p.x - loko.x, p.z - loko.z) < POL + 1; }
+  /** koľko metrov je od rušňa k výhybke q */
+  kVyhybke(q) { const { net, loko } = this.h, e = q.k >> 1, p = net.at(e, q.k & 1 ? net.edges[e].len : 0, {}); return Math.max(0, Math.hypot(p.x - loko.x, p.z - loko.z) - POL); }
   /** výhybka, pri ktorej páke hráč stojí */
   priPake(x, z) { return this.V.find((q) => Math.hypot(q.stoj.x - x, q.stoj.z - z) < 2.8); }
   prehod(q) { if (this.obsadena(q)) return this.h.toast('Rušeň stojí na výhybke, najprv s ním popojdi.', 'bad'); this.postav(q, 1 - q.st); this.h.snd.hit(0.5, 140); this.h.toast(`Výhybka teraz vedie: <b>${q.v[q.st][1]}</b>.`); }
@@ -78,9 +80,9 @@ export class ParaUtek {
   teraz(na, x, z) {
     const K = [], [A, B, C] = this.V, p = this.poz, po = [0, 1, 2].map((i) => this.po(i)), pk = na ? null : this.priPake(x, z); if (pk) { K.push(['Prehodiť výhybku', () => this.prehod(pk)]); return [`Stojíš pri páke. Výhybka vedie: ${pk.v[pk.st][1]}. Prehodíš ju tlačidlom.`, K]; } const zle = this.H.find((H) => H && H.videl && po[H.i] > 0); if (zle) return ['Pred tebou je hliadka. Zastav, vráť sa za výhybku a skús iný smer.', K];
     if (!na) return ['Páka výhybky je pri svietiacej tabuľke vedľa koľaje. Potom sa vráť na rušeň.', K];
-    const vys = [9542, 9574, 9607].includes(p && p.e) || (p && Z_DEPA.concat(9571, 9558, 9543, 9541).includes(p.e)); if (vys) return [p.e === 9607 ? 'Toto je odstavná koľaj, tadiaľ sa neujde. Cúvni za výhybku a prehoď ju.' : A.st ? 'Výhybka vedie na trať. Choď ďalej.' : 'Odíď z depa. Vpredu je výhybka so svietiacou tabuľkou a vedie na odstavnú koľaj. Zastav pred ňou, zoskoč a prehoď páku.', K];
-    if (p && p.e === 9573) return [B.st ? 'Výhybka za tebou vedie do stanice. Cúvaj cez stanicu na juh. Ak chceš na Nitrianske Pravno, choď rovno.' : 'Rovno vedie trať na Nitrianske Pravno. Na Handlovú a Chynorany zastav, keď celý rušeň prejde za výhybku, zoskoč, prehoď ju na Stanicu a cúvaj.', K];
-    if (p && (p.e === 9572 || p.e === 9575 || p.e === 9584)) return [`Cúvaj cez stanicu na juh. Za ňou je posledná výhybka, vedie na ${C.v[C.st][1]}. Zastav pred ňou a rozhodni sa, či ju prehodíš.`, K]; return ['Uteč po trati, kým sa hliadke nestratíš.', K];
+    const m = (q) => { const d = this.kVyhybke(q); return `${d < 60 ? Math.round(d / 5) * 5 : Math.round(d / 50) * 50} m`; }, vys = [9542, 9574, 9607, 9606, 9604].includes(p && p.e) || (p && Z_DEPA.concat(9571, 9558, 9543, 9541).includes(p.e)); if (vys) return [[9607, 9606, 9604].includes(p.e) ? 'Toto je odstavná koľaj, tadiaľ sa neujde. Cúvni za výhybku a prehoď ju.' : A.st ? 'Výhybka vedie na trať. Choď ďalej.' : `Odíď z depa. Vpredu asi ${m(A)} je výhybka so svietiacou tabuľkou a vedie na odstavnú koľaj. Zastav pred ňou, zoskoč a prehoď páku.`, K];
+    if (p && p.e === 9573) return [B.st ? 'Výhybka za tebou vedie do stanice. Cúvaj cez stanicu na juh. Ak chceš na Nitrianske Pravno, choď rovno.' : `Rovno vedie trať na Nitrianske Pravno. Na Handlovú a Chynorany ${this.obsadena(B) ? 'zastav, keď celý rušeň prejde za výhybku' : `zastav hneď, výhybka je ${m(B)} za tebou`}, zoskoč, prehoď ju na Stanicu a cúvaj.`, K];
+    if (p && (p.e === 9572 || p.e === 9575 || p.e === 9584)) return [`Cúvaj cez stanicu na juh. Asi ${m(C)} za tebou je posledná výhybka, vedie na ${C.v[C.st][1]}. Zastav pred ňou a rozhodni sa, či ju prehodíš.`, K]; return ['Uteč po trati, kým sa hliadke nestratíš.', K];
   }
   /** ukazovateľ náskoku: [trieda, šírka, text] */
   naskok() { if (!this.st) return ['poz', 20, 'Polícia chystá motorový vozík']; const g = Math.max(0, this.medzera); return [g < 60 ? 'zle' : 'poz', Math.max(5, Math.min(100, 110 - g / 4)), g < 60 ? 'Vozík je tesne za tebou!' : `Vozík ide po tvojej stope, ${Math.round(g / 50) * 50 || 50} m za tebou`]; }
