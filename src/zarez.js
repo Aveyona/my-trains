@@ -51,15 +51,15 @@ export function useky(land, tiles, ox, oz, C) {
 
 /** zareže úseky do mriežky výšok g (m × m bodov, krok st, prvý bod x0, z0) */
 export function zarez(S, g, m, x0, z0, st) {
-  const lo = new Float32Array(m * m).fill(-1e9), hi = new Float32Array(m * m).fill(1e9), bd = new Float32Array(m * m).fill(1e9), by = new Float32Array(m * m);
+  const lo = new Float32Array(m * m).fill(-1e9), hi = new Float32Array(m * m).fill(1e9), bd = new Float32Array(m * m).fill(1e9), by = new Float32Array(m * m), sv = new Float32Array(m * m), sy = new Float32Array(m * m);
   for (const [ax, az, ay, bx, bz, yb, w] of S) {
     const FL = w + 0.7 + st * 0.6, D = FL + DOSAH, dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, i0 = Math.max(0, Math.ceil((Math.min(ax, bx) - D - x0) / st)), i1 = Math.min(m - 1, Math.floor((Math.max(ax, bx) + D - x0) / st)), j0 = Math.max(0, Math.ceil((Math.min(az, bz) - D - z0) / st)), j1 = Math.min(m - 1, Math.floor((Math.max(az, bz) + D - z0) / st));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const x = x0 + i * st, z = z0 + j * st, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), d = Math.hypot(ax + dx * k - x, az + dz * k - z); if (d > D) continue;
-      const q = j * m + i, y = ay + (yb - ay) * k, r = d - FL, e = r <= 0 ? 0 : r * 0.95 + Math.max(0, r - DOSAH * 0.6) * 2; if (d - FL < bd[q]) { bd[q] = d - FL; by[q] = y; } if (y - e > lo[q]) lo[q] = y - e; if (y + e < hi[q]) hi[q] = y + e;
+      const q = j * m + i, y = ay + (yb - ay) * k, r = d - FL, e = r <= 0 ? 0 : r * 0.95 + Math.max(0, r - DOSAH * 0.6) * 2; if (d - FL < bd[q]) { bd[q] = d - FL; by[q] = y; } if (r <= 0) { const v = 1 / (Math.max(0, d - w) + 0.05) ** 2; sv[q] += v; sy[q] += v * y; } if (y - e > lo[q]) lo[q] = y - e; if (y + e < hi[q]) hi[q] = y + e;
     }
   }
-  for (let q = 0; q < g.length; q++) { if (bd[q] > 1e8) continue; if (bd[q] <= 0) g[q] = by[q]; else if (lo[q] > hi[q]) g[q] = (lo[q] + hi[q]) / 2; else g[q] = Math.max(lo[q], Math.min(hi[q], g[q])); }
+  for (let q = 0; q < g.length; q++) { if (bd[q] > 1e8) continue; if (bd[q] <= 0) { const y = sy[q] / sv[q]; g[q] = Math.abs(y - by[q]) < 0.6 ? y : by[q]; } /* medzi dvomi pásmi diaľnice prechádza výška plynule, inak by sa striedala po bodoch siete a okraj by bol vlnitý */ else if (lo[q] > hi[q]) g[q] = (lo[q] + hi[q]) / 2; else g[q] = Math.max(lo[q], Math.min(hi[q], g[q])); }
 }
 
 /** podjazdy sa zarežú ešte raz po násypoch trate: vozovka ostane rovná, svah násypu sa skončí na jej kraji; pod koľajou mimo mosta sa nič nemení */

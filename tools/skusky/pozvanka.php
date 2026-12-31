@@ -44,4 +44,9 @@ over( 'pomocník dostal polovicu, ako pomocník ju ešte nemal', true, $prvy > 1
 $r = $hraj( 2, 1 ); over( 'ďalšie opakovanie tiež, vodičovi aj pomocníkovi', array( true, $prvy ), array( is_array( $r ) && $r['peniaze'] >= $jedna * 0.9, $r['spol']['jeho'] ?? 0 ) );
 $pr = mytn_profil( 2 )['peniaze']; $mid = (int) $wpdb->get_var( "SELECT MAX(id) FROM wp_mytn_misie WHERE user_id = 2 AND stav = 'hotova'" ); $ako( 2, fn() => mytn_misia_rest( new WP_REST_Request( array( 'akcia' => 'hotovo', 'id' => $mid, 'hod' => array() ) ) ) ); over( 'tá istá jazda sa druhýkrát nevyplatí', 0, mytn_profil( 2 )['peniaze'] - $pr );
 $spol( 1, array( 'akcia' => 'spolkoniec' ) ); over( 'po skončení dvojice misia znova čaká do zajtra', array(), $ponuka( 2 ) );
+// pozvánka sľubuje toľko, koľko sa druhému hráčovi vyplatí (mytn_spol_odmena)
+$slub = function ( $rola, $vl ) { global $ms; foreach ( array( 1, 2 ) as $q ) { mytn_spol_uloz( $q, array( 's' => 3 - $q, 'vodic' => 1, 'rola' => $rola, 'od' => $ms(), 'cis' => 1, 'st' => array( 1, 2, 3 ), 'voz' => 3, 'kar' => array( 1, 1, 1, 1, 1, 1 ), 'karn' => 1 ) ); } $o = mytn_spol_odmena( 1, 10000, 100, 1, $ms(), $vl ); return $o && $o['podiel'] ? round( $o['jeho'] / $o['podiel'] / 100, 1 ) : null; };
+$ine = array(); $por = 0; foreach ( mytn_dvaja_povinne() + array_fill_keys( MYTN_LAZNICKY, 'domino' ) as $vl => $rola ) { $v = $slub( $rola, $vl ); if ( null === $v ) { continue; } $por++; if ( ( 1.0 === $v ) !== mytn_spol_cela( $rola, $vl ) ) { $ine[] = "$vl $rola $v"; } }
+over( "pozvánka sľubuje skutočnú odmenu ($por misií pre dvoch)", array( array(), true ), array( $ine, $por > 10 ) );
+over( 'elektráreň polovica, lazníčky celá', array( false, true ), array( mytn_spol_cela( 'domino', 'hkarci1' ), mytn_spol_cela( 'domino', MYTN_LAZNICKY[0] ) ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko sedí\n"; exit( $zle ? 1 : 0 );

@@ -54,6 +54,12 @@ function mytn_av_vlaku( $uid, $now ) {
 	return (int) get_option( 'mytn_autovlak_cas', 0 ) > $now - 60000 && $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_autovlak WHERE hrac = %d AND cas > %d LIMIT 1", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
 }
 
+/** Kto šoféroval auto, ktoré vlak hráča práve zrazil. */
+function mytn_av_vodic( $uid, $now ) {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT auto FROM {$wpdb->prefix}mytn_autovlak WHERE hrac = %d AND cas > %d ORDER BY id DESC LIMIT 1", $uid, $now - 60000 ) ); // phpcs:ignore WordPress.DB
+}
+
 /** Čerstvé zrážky pre ostatných hráčov. */
 function mytn_av_teraz( $now ) {
 	global $wpdb;
