@@ -9,7 +9,7 @@ const OTAZKY = [
   ['Neviete, koľko je hodín?', ['Niečo po jednej. Kedy končíte?', 1], ['Neviem.', 0], ['Pozrite sa na staničné hodiny za rohom.', -1]],
   ['Kolega mi zjedol desiatu, predstavte si to.', ['To snáď nie! A čo ste tam mali?', 1], ['Stáva sa.', 0], ['Dobre vám tak.', -1]],
   ['Vy ste odtiaľto, z Vrútok?', ['Z Martina, chodím sem na vlaky.', 1], ['Som tu len na návšteve.', 1], ['Prečo sa pýtate?', -1]],
-  ['Raz mi tu ušla sliepka rovno na koľaje.', ['Sliepka? A chytili ste ju?', 1], ['Aj také sa stane.', 0], ['Sliepky sú hlúpe.', -1]],
+  ['Raz mi tu ušla sliepka rovno na koľaje.', ['Sliepka? A chytili ste ju?', 1], ['Aj to sa stáva.', 0], ['Sliepky sú hlúpe.', -1]],
 ];
 export const ZACIATOK = 14, NAJVIAC = 40, OTAZKA = 9, ODPOVED = { 1: 13, 0: 2, '-1': -9 };
 const zamiesaj = (L, r) => L.map((q) => [r(), q]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
