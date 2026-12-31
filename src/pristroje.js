@@ -1,5 +1,6 @@
 // Účinok prepínačov v kabíne: vzduch a kompresor, prekĺzavanie a pieskovanie, chladenie motorov, voľba motorov, kúrenie, rosenie skla,
 // kúrenie a osvetlenie vlaku, palivové čerpadlo, ručná a priamočinná brzda. Polohy prepínačov drží Prvky (P), stav jazdy S.
+import { klzkost } from './trnava-zapad.js';
 import * as THREE from 'three';
 import { silaBrzdy } from './brzda.js';
 import { efekty } from './efekty.js';
@@ -43,7 +44,7 @@ export class Pristroje {
   /** priľnavosť koľaje aj s pieskom, 1 = suchá */
   get kolaj() { const f = this.kolajB; return this.sype > 0 ? 1 - (1 - f) * (this.vyl('sklz') ? 0.04 : 0.08) : f; }
   /** priľnavosť bez piesku; v tuneli neprší */
-  get kolajB() { if (this.naOz) return 1; const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, max((a.dazd || 0) * 4, (this.h.pocasie.mokro || 0) * 1.3)), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.vyl('sklz') ? 1 - (1 - f) * 0.55 : f; }
+  get kolajB() { if (this.naOz) return 1; const gk = klzkost(); if (gk < 1) return gk; /* sklené guľôčky na koľaji */ const a = this.h.pocasie.a; if (!a || this.h.tunel()) return 1; let f = min(1 - 0.34 * min(1, max((a.dazd || 0) * 4, (this.h.pocasie.mokro || 0) * 1.3)), 1 - 0.4 * min(1, (a.sneh || 0) * 4)); if (f > 0.9 && this.h.pocasie.rok() === 'jesen') f = 0.9; return this.vyl('sklz') ? 1 - (1 - f) * 0.55 : f; }
   /** má vlastný rušeň toto vylepšenie? (src/vylepsenia.js) */
   vyl(k) { const x = this.h.spec().x; return !!x && x.includes(k); }
   bezVzduchu() { return this.h.S.vzd < 4.8 || (this.por('motor') && this.p('radenie') !== 1) || (this.pokazeny && this.p('radenie') !== 1); }

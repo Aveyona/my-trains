@@ -22,6 +22,7 @@
 //      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
 //      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
 //      Opravovňa vozňov v Trnave: vlečka je v opise stanice (vlaky.net, objekt 532), opravy opisuje zostt.sk.
+//      Strojárne Trnava (bývalé Coburgove závody a automobilka): vlečka je v [1], oceľ, výkovky a stroje sú odvodené z výroby. Skláreň vlákien Trnava má koľaj z tej istej vlečky, dnes surovinu vozia kamióny (enviroportal.sk/eia/dokument/296701), že piesok, vápenec a vlákno išli po koľaji, je úsudok. Drôt a káble sú len v misiách.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -105,6 +106,16 @@ banány v: Veľké Kostoľany=dozrievareň
 oceľové profily v: Veľké Kostoľany=stavebný areál
 drevo v: Pezinok=drevársky závod
 dosky n: Pezinok=drevársky závod
+stroje n: Trnava=strojárne
+výkovky n: Trnava=strojárne
+oceľové profily v: Trnava=strojárne
+zvitky plechu v: Trnava=strojárne
+zvitky drôtu v: Trnava=strojárne
+piesok n: Šajdíkove Humence=Kerkosand
+piesok v: Trnava=skláreň vlákien
+vápenec v: Trnava=skláreň vlákien
+sklené vlákno n: Trnava=skláreň vlákien
+káble a transformátor v: Trnava=skláreň vlákien
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */, 'Pezinok' /* na vlečku sa ide úvraťou, vlak je už naložený */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany', 'Pezinok']) };

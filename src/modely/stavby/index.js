@@ -42,6 +42,7 @@ import { RAMPOVA_AREAL } from './rampova-areal.js';
 import { SUCANY_AREAL } from './sucany-areal.js';
 
 import { MAGNEZITKA } from './magnezitka.js';
+import { TRNAVA_AREAL } from './trnava-areal.js';
 import { TRNAVA_OPRAVOVNA } from './trnava-opravovna.js';
 import { KOSICE_NAKLADNA } from './kosice-nakladna.js';
 import { ZILINA_AREAL } from './zilina-areal.js';
@@ -58,4 +59,4 @@ import { VKOSTOLANY_AREAL } from './vkostolany-areal.js';
 import { PEZINOK_AREAL } from './pezinok-areal.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, startChoc, ...OCELIARNE, ...MAGNEZITKA, ...SVIT_AREAL, ...VARIN_AREAL, ...MONDI_AREAL, ...CUKROVAR, ...LADCE_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL, srotoviskoBytca, ...STROJARNE_AREAL, ...PREKLADISKO_ZILINA, SKLAD_DREVA_PB, ...TRNAVA_SLADOVNA, ZLATOVCE_SILO, ZLATOVCE_LIEHOVAR, ZLATOVCE_SKLADY, ...PUCHOV_AREAL, ...RACA_AREAL, ...TURANY_AREAL, ...SUCANY_AREAL, ...RACA_TRAFO, ...TRNAVA_SKLADY, ...VKOSTOLANY_AREAL , ...PEZINOK_AREAL];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, startChoc, ...OCELIARNE, ...MAGNEZITKA, ...SVIT_AREAL, ...VARIN_AREAL, ...MONDI_AREAL, ...CUKROVAR, ...LADCE_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL, srotoviskoBytca, ...STROJARNE_AREAL, ...PREKLADISKO_ZILINA, SKLAD_DREVA_PB, ...TRNAVA_SLADOVNA, ZLATOVCE_SILO, ZLATOVCE_LIEHOVAR, ZLATOVCE_SKLADY, ...PUCHOV_AREAL, ...RACA_AREAL, ...TURANY_AREAL, ...SUCANY_AREAL, ...RACA_TRAFO, ...TRNAVA_SKLADY, ...VKOSTOLANY_AREAL , ...PEZINOK_AREAL, ...TRNAVA_AREAL];

@@ -46,6 +46,19 @@ await skus('mosttest', 'prirýchly prvý prejazd', (f) => { const v = eval(f); r
 // strojársky areál v Považskej Bystrici
 await g.evaluate(() => { window.__pst = (s) => { /* správna odpoveď na otázku v misiách zo strojárskeho areálu */ const o = s.otazka, x = o.text, q = s.o; let a = ''; if (s.k === 'pstpocet') { const C = [s.h, s.voz, 3], p = x.match(/pripočítaj (\d)/); a = p ? C.map((n) => n + +p[1]).join(' ') : String(C[/HALA/.test(x) ? 0 : /debien/.test(x) ? 1 : 2]); } else if (s.k === 'pstzel1') a = 'Väčšie kolesá, ' + q.f; else if (s.k === 'pstzel2') a = `${q.k}, pesnička ${q.p}`; else a = `väčšie kolesá, ${q.f}, ${q.k}`; return o.tl.indexOf(a); }; });
 for (const k of ['pstzel1', 'pstzel2', 'pstlist']) { await skus(k, 'platná objednávka', (q) => __jazda(q, 20, (s, u, U) => { if (s.otazka) U.volba(__pst(s)); }), 'ok', k); await skus(k, 'stará objednávka', (q) => __jazda(q, 20, (s, u, U) => { if (s.otazka) U.volba(1 - __pst(s)); }), 'zle', k); }
+// závody na západe Trnavy: kruh práčky, súčiastky, trúbiaca dodávka, opis agenta, guľôčky na koľajniciach
+await g.evaluate(() => { window.__kov = (s) => { /* správna odpoveď v misiách zo závodov na západe Trnavy, -1 = teraz neodpovedá */ const o = s.otazka, x = o.text, L = o.tl; if (s.k === 'skltok') { const c = [1, 3, 5][s.pec]; return s.ot < c ? 0 : s.ot > c ? 1 : -1; } if (s.k === 'kovdiely') return L.indexOf(s.L[s.i][1]); if (s.k === 'sklopis') return /Prvý je [^.]*oboch rukách/.test(x) ? 0 : 1; if (/Kto to poslal/.test(x)) return L.indexOf(/modrej/.test(x) ? 'Majster z lakovne' : /priepustky/.test(x) ? 'Vrátnik' : 'Kuchárka z jedálne'); return L.indexOf([30, 60, 90][s.h[/^Prvé/.test(x) ? 0 : /^Druhé/.test(x) ? 1 : 2]] + ' stupňov'); }; });
+await skus('kovkruh', 'správne poradie', () => __jazda('kovkruh', 20, (s, u, U) => { if (s.otazka) U.volba(__kov(s)); }), 'ok');
+await skus('kovkruh', 'zlé otočenie', () => __jazda('kovkruh', 20, (s, u, U) => { if (s.otazka) U.volba(1 - __kov(s)); }), 'zle');
+await skus('kovdiely', 'správne súčiastky', () => __jazda('kovdiely', 20, (s, u, U) => { if (s.otazka) U.volba(__kov(s)); }), 'ok');
+await skus('kovdiely', 'zlé súčiastky', () => __jazda('kovdiely', 20, (s, u, U) => { if (s.otazka) U.volba(1 - __kov(s)); }), 'zle');
+await skus('kovtrub', 'odpoveď húkačkou', () => __jazda('kovtrub', 20, (s, u, U, t) => { window.__huk = s.zneje && s.pocet < s.x && Math.round(t * 10) % 8 < 3 ? 1 : 0; }), 'ok');
+await skus('kovtrub', 'trúbi priveľa', () => __jazda('kovtrub', 20, (s, u, U, t) => { window.__huk = s.zneje && Math.round(t * 10) % 8 < 3 ? 1 : 0; }), 'zle');
+await skus('kovtrub', 'bez odpovede', () => __jazda('kovtrub', 20), 'zle');
+await skus('sklopis', 'správny človek', () => __jazda('sklopis', 20, (s, u, U) => { if (s.otazka) U.volba(__kov(s)); }), 'ok');
+await skus('sklopis', 'len komár', () => __jazda('sklopis', 20, (s, u, U) => { if (s.otazka) U.volba(1 - __kov(s)); }), 'zle');
+await skus('sklklz', 'pomaly bez šmyku', () => { MYTN.radioM.h.smyk = () => 0; return __jazda('sklklz', 10); }, 'ok');
+await skus('sklklz', 'kolesá sa točia naprázdno', () => { MYTN.radioM.h.smyk = () => 0.8; return __jazda('sklklz', 10); }, 'zle');
 await skus('pstrych1', 'rovnomerná rýchlosť', () => __jazda('pstrych1', 15), 'ok');
 await skus('pstrych1', 'prirýchlo', () => __jazda('pstrych1', 24), 'zle');
 await skus('pstrych2', 'teplé ložisko, pomaly', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 10.5); }, 'ok');
@@ -65,6 +78,9 @@ await skus('kacky', 'jedno prudké brzdenie', () => __jazda('kacky', 25, (s, u, 
 await skus('kacky', 'stále prudko', () => __jazda('kacky', 25, (s, u, U, t) => { window.__em = Math.floor(t) % 6 < 2; }), 'zle'); await g.evaluate(() => { window.__em = false; });
 // liehovar v Zlatovciach (ST='Nové Mesto nad Váhom'): okolo stráže len v hluku, pena na cisterne, otočenie kotla pred úzkym miestom
 const HLUK = (za) => { const R = MYTN.radioM; R.hlukTrate = () => { const t = R.T % 200; return za ? { tu: t > 60 && t < 130 ? 1 : 0, za: t < 60 ? 60 - t : t < 130 ? 0 : 260 - t, cislo: 'Os 5' } : { tu: 0, za: Infinity }; }; }, TICHY = (s) => (s.nav && s.nav.stoj ? 0 : s.d > 500 ? 20 : s.d > 190 ? 6 : s.hl > 0 ? 6 : 0);
+const PRED = `const R = MYTN.radioM, k0 = R.kPrameni; R.kPrameni = function (k) { if (k !== 'skltok') return k0.call(R, k); const q = MYTN.net.ahead(R.trat ? R.trat.h.celo(1).l : R.h.trat.h.celo(1).l, 1, 1800).find((x) => x.d0 + x.len > 400), m = 400 - q.d0; return { e: q.e, s: q.from + q.sign * m, sm: q.sign, d: 400 }; };`; // kábel v sklárni 400 m pred vlakom
+await skus('skltok', 'správne otáčky', (P) => { new Function(P)(); return __jazda('skltok', (s) => (s && s.d < 12 ? 0 : 8), (s, u, U, t) => { if (s.otazka && Math.round(t * 10) % 15 === 0) { const n = __kov(s); if (n >= 0) U.volba(n); } }); }, 'ok', PRED);
+await skus('skltok', 'vodič nič nerobí', (P) => { new Function(P)(); return __jazda('skltok', (s) => (s && s.d < 12 ? 0 : 8)); }, 'zle', PRED);
 await skus('tichy', 'len v hluku vlakov z poriadku', (f) => { const [h, v] = f.map((x) => eval(x)); h(1); return __jazda('tichy', v); }, 'ok', [String(HLUK), String(TICHY)]);
 await skus('tichy', 'v hluku búrky', (f) => { const [h, v] = f.map((x) => eval(x)); h(0); return __jazda('tichy', v); }, 'ok', [String(HLUK), String(TICHY)]);
 await skus('tichy', 'v tichu', (f) => { eval(f)(1); MYTN.radioM.hlukTrate = () => ({ tu: 0, za: 100, cislo: 'Os 5' }); return __jazda('tichy', 6); }, 'zle', String(HLUK));
