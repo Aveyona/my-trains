@@ -88,6 +88,7 @@ import { podlaHmotnosti } from './nicenie.js';
 import { Odprac } from './odprac.js';
 import { Pocasie, ROKY, TYPY } from './pocasie.js';
 import { POC } from './rocne.js';
+import { NespravnaKolaj } from './nespravna-kolaj.js';
 import { postavCestu, cestaKolaj, vedieKu, mimoSlepej, druhVlaku } from './cestovny.js';
 import { kNakladke } from './miesto-vlaku.js';
 import { metre } from './puchov.js';
@@ -563,7 +564,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   const drzana = (key, i) => { if (!online || !online.kol.jazdim()) return false; const l = net.links.get(key), k = l && online.kol.drzi(key, l[i] >> 1); if (k) toast('Výhybku má v postavenej ceste <b>' + esc(k) + '</b>. Prestaví sa, až keď prejde.'); return !!k; };
   function vyhybka(kam) {
     const w = I.sw; if (!smieVyh()) return; if (!w || w.d > 3000) return toast('Do 3 km pred vlakom nie je výhybka, ktorú by si mohol prestaviť.'); if (w.d < I.over + 1) return toast('Výhybka je už pod vlakom, nedá sa prestaviť.');
-    const n = w.pos + kam; if (n < 0 || n >= w.n) return toast(kam < 0 ? 'Výhybka už vedie vľavo.' : 'Výhybka už vedie vpravo.'); if (drzana(w.key, w.lr[n].i)) return; net.state.set(w.key, w.lr[n].i); rucne.add(w.key); blizko.vyhybka(w.d); info(); hud(); drawMap(); toast('Výhybka o ' + dist(I.sw ? I.sw.d : w.d) + ': ' + ['vľavo', 'rovno', 'vpravo'][(I.sw ? I.sw.dir : 0) + 1] + '.');
+    const n = w.pos + kam; if (n < 0 || n >= w.n) return toast(kam < 0 ? 'Výhybka už vedie vľavo.' : 'Výhybka už vedie vpravo.'); if (drzana(w.key, w.lr[n].i)) return; net.state.set(w.key, w.lr[n].i); rucne.add(w.key); zlaK.rucna(w.key); blizko.vyhybka(w.d); info(); hud(); drawMap(); toast('Výhybka o ' + dist(I.sw ? I.sw.d : w.d) + ': ' + ['vľavo', 'rovno', 'vpravo'][(I.sw ? I.sw.dir : 0) + 1] + '.');
   }
   function vyhybky() {
     if (!S.run || S.online || S.sleduj || S.cest || S.havaria || drezM.on || paraM.on || posunU.akt || Math.abs(S.t - tV) < 1.5) return; tV = S.t; const l = celo(1).l;
@@ -572,9 +573,9 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     if (trasa) { if (postavCestu(plan.siet(ai.O || []), l, trasa.st.slice(trasa.i, trasa.i + 5)) || I.path.open || (trasa.i === trasa.st.length - 1 && trasa.min < 900)) trasa.zle = 0; else if (++trasa.zle > 8) { toast('Do stanice ' + esc(net.stations[trasa.st[trasa.st.length - 1]].name) + ' týmto smerom koľaj nevedie. Trasu som zrušil.', 'bad'); trasa = null; } }
   }
   /** jazda po nesprávnej koľaji: hlásenie hráčovi, výpravcovi a na mape riadenia */
-  let zlaOd = 0; function zlaKolaj() {
-    const p = I.path && I.path[0], now = performance.now(), zav = S.online && online && online.cp && online.cp.zav; if (!S.run || S.sleduj || S.havaria || zav || posunU.akt || !p) { S.zla = 0; zlaOd = 0; return; }
-    if (!ai.zla(p.e, p.sign)) { S.zla = 0; zlaOd = 0; return; } if (S.zla || Math.abs(S.v) < 1) return; if (net.stations.some((q) => Math.abs(q.x - center.x) < 450 && Math.hypot(q.x - center.x, q.z - center.z) < 450)) return; if (!zlaOd) { zlaOd = now; return; } if (now - zlaOd < 4000) return;
+  let zlaOd = 0; const zlaK = new NespravnaKolaj(net); function zlaKolaj() {
+    const p = I.path && I.path[0], now = performance.now(), zav = S.online && online && online.cp && online.cp.zav; if (!S.run || S.sleduj || S.havaria || zav || posunU.akt || !p) { S.zla = 0; zlaOd = 0; if (!S.run || posunU.akt) zlaK.reset(); return; }
+    const c = S.online && online && online.cp; if (!zlaK.krok(I.path, c ? c.body.slice(c.i, c.i + 5).map((q) => q.st) : trasa ? trasa.st.slice(trasa.i, trasa.i + 5) : [])) { S.zla = 0; zlaOd = 0; return; } if (S.zla || Math.abs(S.v) < 1) return; if (net.stations.some((q) => Math.abs(q.x - center.x) < 450 && Math.hypot(q.x - center.x, q.z - center.z) < 450)) return; if (!zlaOd) { zlaOd = now; return; } if (now - zlaOd < 4000) return;
     S.zla = 1; toast('Ideš po <b>nesprávnej koľaji</b>. Na najbližšej výhybke prejdi späť (Q alebo E).', 'bad'); if (S.plne && online) { online.radio((online.dispecer && online.dispecer.meno) || 'Výpravca', 'Pozor, idete po nesprávnej koľaji. Protiidúce vlaky odkláňame na druhú koľaj, na najbližšej výhybke prejdite späť.'); online.sync(); }
   }
   /** ťuknutie do veľkej mapy: výhybka na ceste vlaku alebo cieľová stanica */
@@ -582,7 +583,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     if (S.online) return toast('V online jazde stavia výhybky automatika podľa trasy. Najbližšiu prehodíš klávesmi Q a E.'); let b = null;
     if (mapa.mpp[1] < 14) for (const [q, k] of I.path.filter((q) => q.opts && q.opts.length > 1).map((q) => [net.at(q.e, q.sign > 0 ? net.edges[q.e].len : 0, {}), q])) { const [u, v] = mT(q.x, q.z), d = Math.hypot(u - x, v - y); if (d < 20 && (!b || d < b.d)) b = { d, k }; }
     let t = null; net.stations.forEach((q, i) => { const [u, v] = mT(q.x, q.z), d = Math.min(Math.hypot(u - x, v - y), Math.abs(u - x) < 50 && v - y > 0 && v - y < 24 ? 10 : 99); if (d < 18 && (!t || d < t.d)) t = { d, i }; });
-    if (b && (!t || b.d <= t.d)) { const w = b.k, n = w.opts.length; if (w.d0 + w.len < I.over + 1) return toast('Výhybka je už pod vlakom, nedá sa prestaviť.'); const nova = (Math.min(net.state.get(w.key) || 0, n - 1) + 1) % n; if (drzana(w.key, nova)) return; net.state.set(w.key, nova); rucne.add(w.key); blizko.vyhybka(w.d0 + w.len); info(); hud(); drawMap(); return toast('Výhybka o ' + dist(w.d0 + w.len) + ' prestavená.'); }
+    if (b && (!t || b.d <= t.d)) { const w = b.k, n = w.opts.length; if (w.d0 + w.len < I.over + 1) return toast('Výhybka je už pod vlakom, nedá sa prestaviť.'); const nova = (Math.min(net.state.get(w.key) || 0, n - 1) + 1) % n; if (drzana(w.key, nova)) return; net.state.set(w.key, nova); rucne.add(w.key); zlaK.rucna(w.key); blizko.vyhybka(w.d0 + w.len); info(); hud(); drawMap(); return toast('Výhybka o ' + dist(w.d0 + w.len) + ' prestavená.'); }
     if (t) trasaDoStanice(t.i);
   }
   /** trasa vlaku do stanice i zvolenej na mape alebo v hľadaní */
