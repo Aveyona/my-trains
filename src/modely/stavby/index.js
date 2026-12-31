@@ -18,6 +18,7 @@ import { FILM_STAVBY } from './film.js';
 import { KORYTNICA_STAVBY } from './korytnica.js';
 import { centralnaBanka } from './centralna-banka.js';
 import { pyramida } from './pyramida.js';
+import { letiskoLiskova } from './letisko-liskova.js';
 
 export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, kotolne, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, centralnaBanka, pyramida, ...KORYTNICA_STAVBY];
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, centralnaBanka, pyramida, letiskoLiskova, ...KORYTNICA_STAVBY];
