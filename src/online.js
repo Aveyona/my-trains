@@ -1,4 +1,5 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
+import { odstavVozen } from './kosice-ulohy.js';
 import { sCasom } from './zdroj.js';
 import { agregatVon } from './agregat.js';
 import { preskocPrejazdy } from './zastav-uloha.js';
@@ -220,6 +221,7 @@ export class Online {
   kde(co, z, c) { return kde(co, z === null ? '' : this.meno(z), this.meno(c)); }
   async dokonci() {
     const c = this.cp, m = c && c.misia; if (!m || m.koniec) return; if (this.h.udalCaka(c.ciel)) { c.caka = 1; return; } // úloha v cieľovej stanici sa najprv dorieši
+    if (m.vl === 'hkna1' && c.odstav !== 2) { if (!c.odstav) { c.odstav = 1; odstavVozen({ volby: this.h.volby(), odves: () => this.h.odvesPosledny() }, () => { c.odstav = 2; if (this.cp === c) this.dokonci(); }); } return; }
     m.koniec = 1; const e = this.h.esc; let r = null, chyba = '', vyp = 0; const tV = performance.now(); for (let i = 0; i < 3 && !r; i++) { try { for (let n = 0; this.bezi && n < 100; n++) await new Promise((q) => setTimeout(q, 250)); /* práve posielaná poloha je ešte spred cieľa */ await this.sync(); if (c.gvd) await this.zastavka(c.body.length - 1).catch(() => {}); r = await this.api({ akcia: 'hotovo', id: m.id, ...krokyNic(m.kroky), ...(this.h.farma ? this.h.farma().telo(m) : {}), ...this.nocApi(), vynechane: c.vyn || 0, prace: this.praca.preServer(c), ludia: c.ludia ? c.ludia.spolu : 0, rychlost: c.ryc || 0, hod: this.h.hodnotenie.telo(c), zastavok: Math.max(1, c.body.filter((b) => b.zast !== false).length - 1), cak: Math.round((c.cakal || 0) / 1000), kriz: Math.round((c.kriz || 0) / 1000), nakl: Math.round((c.nakl || 0) / 1000) }); } catch (x) { chyba = x.message; if ((!x.status || x.status === 429 || x.status >= 500) && performance.now() - tV < 300000) { /* vypadnutý internet alebo server: odmena počká */ i--; chyba = 'Spojenie so serverom vypadlo.'; if (!vyp) { vyp = 1; this.h.toast('Spojenie vypadlo. <b>Odmena sa nestratí</b>, pripíše sa hneď, ako sa vráti. Nezatváraj hru.', 'bad'); } } await new Promise((q) => setTimeout(q, vyp ? 5000 : 2500)); if (vyp && this.cp !== c) return; /* hráč medzitým odišiel z jazdy */ } }
     if (r && r.farma) farmaZmena(r.farma, this.h.farma && this.h.farma().h.krajina); if (r && m.vl) { splnena(m.vl); this.h.misieNove(r); /* ďalšia misia z radu sa otvorí hneď */ if (this.vy) this.vy.V = null; }
     const zz = r && await this.h.zazn().hotovo(m.id, r).catch(() => false);

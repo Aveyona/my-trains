@@ -18,6 +18,12 @@ function mytn_clanky() {
 			'Čaká naňho päť misií za 6 000 až 12 000 €. Korunný vlak hrajú dvaja: jeden vedie vlak s korunou zo Serede do Piešťan, druhý pred ním policajným autom zabezpečuje priecestia.',
 			'Od verzie 1.0.8 má policajt aj služobnú zbraň. Smie ju použiť len v sebaobrane: najprv vyzvať, strieľať až keď niekto mieri alebo útočí. Každý zásah sa vyšetruje. Kto pochybí, zaplatí 50 000 až 200 000 € a pri opakovaní o prácu policajta na čas príde. Zasiahnutý hráč o nič nepríde a po desiatich sekundách vstane.',
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),
+		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.8', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a tri nové misie s vozňami.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
+			'Veľké koľajisko južne od košickej stanice dostalo budovy podľa skutočnosti: krytý sklad s rampou a portálovým žeriavom, hromady dreva, kameniva a uhlia, dve opravovne vozňov a vysoké osvetľovacie veže.',
+			'V Príbehoch staníc na teba čakajú tri misie:',
+			array( 'Vozeň, ktorý klope: poklepaním nájdi zlé koleso a doveď vlak do opravovne tak, aby sa ložisko neprehrialo. Základ je 6 000 €.', 'Tri adresy pri Hornáde: zoraď tri vozne a rozvez ich do skladu, k rampe a na skládku. Dostaneš 3 500 €.', 'Noc na pahorku pre dvoch hráčov: jeden tlačí vozne cez zvážny pahorok, druhý stavia výhybky a vozne odvesuje. Každý dostane 5 000 €.' ),
+			'Sklady pri Hornáde si môžeš kúpiť v Mojom biznise za 200 000 €. Za vlak s kamenivom alebo drevom dostaneš 2 400 €. Kúpiť ich môže viac hráčov.',
+		), 'k' => 'Otvor Hrať online, potom Príbehy staníc a vyber Košice.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
 			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',

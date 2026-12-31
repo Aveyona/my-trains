@@ -1777,5 +1777,56 @@
     "https://www.eltra.biz/"
    ]
   ]
+ },
+ "pd:Košice: Hornád": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Južne od osobnej stanice je veľké koľajisko pre nákladné vlaky. Pri Hornáde má sklad s vlastnou koľajou, dlhú bočnú rampu a portálový žeriav.",
+   "Úloha a zloženie vozňov sú v hre vymyslené, miesto a rozmiestnenie koľají sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: pahorok": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Zvážny pahorok je nízky kopček na koľaji. Rušeň cezeň pomaly tlačí vozne, na vrchole sa odvesia a dolu na správnu koľaj zídu vlastnou váhou. Tak sa z jedného vlaku rýchlo poskladá niekoľko nových.",
+   "Úloha a zloženie vlaku sú v hre vymyslené, presné miesto pahorka na koľaji je odhad."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna1": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Opravovne nákladných vozňov stoja uprostred košického koľajiska, južne od osobnej stanice. Vozmajstri kedysi aj dnes skúšajú kolesá kladivom: zdravé koleso zvoní, poškodené znie nahlucho.",
+   "Príbeh, náklad aj teplota ložiska sú v hre vymyslené, trať a miesto opravovne sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
  }
 }

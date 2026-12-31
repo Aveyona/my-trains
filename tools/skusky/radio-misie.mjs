@@ -24,6 +24,8 @@ await skus('signal', 'správne odpovede', () => __jazda('signal', 20, (s, u, U) 
 await skus('signal', 'bez odpovede', () => __jazda('signal', 20), 'zle');
 await skus('burka', 'správne hlásenie', () => __jazda('burka', (s) => (s.d > 900 ? 25 : 10.5), (s, u, U) => { if (s.otazka) U.volba(s.strom ? 0 : 1); }), 'ok');
 await skus('burka', 'príliš rýchlo', () => __jazda('burka', 25), 'zle');
+await skus('lozisko', 'drží 45 km/h', () => __jazda('lozisko', 12.5), 'ok');
+await skus('lozisko', 'ide 80 km/h', () => __jazda('lozisko', 22), 'zle');
 await skus('zavory', 'správne hlásenie', () => __jazda('zavory', 20, (s, u, U) => { if (s.otazka) U.volba(s.chyba ? 1 : 0); }), 'ok');
 await skus('zavory', 'nesprávne hlásenie', () => __jazda('zavory', 20, (s, u, U) => { if (s.otazka) U.volba(s.chyba ? 0 : 1); }), 'zle');
 await skus('pes', 'spomalí a zatrúbi', () => __jazda('pes', (s) => (s.d > 500 ? 25 : 10), (s, u, U) => { __huk = s.d < 280 && s.d > 240 ? 1 : 0; if (s.otazka) U.volba(s.kam > 0 ? 1 : 0); }), 'ok');

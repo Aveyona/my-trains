@@ -20,7 +20,7 @@ export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htat
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hspv[1-3]|hsvi[1-3]|hpil[12]|hkys[1-3]|hkos[1-3]|hkro[1-3]|hmag[1-3]|hram[1-3])$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hspv[1-3]|hsvi[1-3]|hpil[12]|hkys[1-3]|hkos[1-3]|hkro[1-3]|hmag[1-3]|hram[1-3]|hkna1)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
