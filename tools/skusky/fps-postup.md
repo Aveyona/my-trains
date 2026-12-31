@@ -16,18 +16,21 @@ Treba python s playwright a nainštalovaný Chrome. full = PC, ultra = PC Ultra.
 Skript spúšťa hru z tejto kópie bez prihlásenia, profil majiteľa v prehliadači nemení.
 
 ## Merania (PowerShell, celý výstup ukladať do jedného súboru)
-Pred každým meraním vymazať premenné: Remove-Item Env:POHLAD,Env:HODINA,Env:POCASIE,Env:MONITOR,Env:CHROME -ErrorAction SilentlyContinue
+Pred každým meraním vymazať premenné: Remove-Item Env:POHLAD,Env:HODINA,Env:POCASIE,Env:MONITOR,Env:STOPA,Env:CHROME -ErrorAction SilentlyContinue
 
-1. Kabína cez deň:      $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py full,ultra "Kraľovany" 20
-2. Kabína v noci:       $env:POHLAD=0; $env:HODINA=22; python tools/skusky/fps.py full,ultra "Kraľovany" 20
-3. Najplnšia stanica:   $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py full,ultra "Žilina" 20
-4. Pohľad vonku:        $env:POHLAD=1; $env:HODINA=10; python tools/skusky/fps.py full,ultra "Kraľovany" 20
-5. Sneženie v Ultra:    $env:POHLAD=0; $env:HODINA=10; $env:POCASIE="sneh"; python tools/skusky/fps.py ultra "Žilina" 20
-6. Pamäť na 8 km:       $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py full "Kraľovany" 120
-7. Ako pri hraní:       $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; python tools/skusky/fps.py full "Kraľovany" 20
-8. To isté v Opere:     ako 7 a navyše $env:CHROME="cesta k opera.exe". Ak ju skript neotvorí, vynechať a napísať to.
+Prvé meranie 31. 12. ukázalo dosť FPS (PC v jazde priemer 162), ale zaseknutia 107 až 205 ms v kreslení. Preto je poradie nové, najdôležitejšie je prvé.
+Majiteľ má monitor 164 Hz, s MONITOR=1 sa hra správa ako pri hraní.
 
-Ak čas nestačí, prednosť majú 1, 3, 7, 8 a 6.
+1. Príčina zaseknutí:   $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; $env:STOPA=1; python tools/skusky/fps.py full,ultra "Kraľovany" 40
+2. To isté v Opere:     ako 1 a navyše $env:CHROME="cesta k opera.exe". Ak ju skript neotvorí, vynechať a napísať to.
+3. Najplnšia stanica:   $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; $env:STOPA=1; python tools/skusky/fps.py full,ultra "Žilina" 40
+4. Bez obmedzenia, noc: $env:POHLAD=0; $env:HODINA=22; python tools/skusky/fps.py full,ultra "Kraľovany" 20
+5. Bez obmedzenia, deň, Ultra: $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py ultra "Kraľovany" 20
+6. Pohľad vonku:        $env:POHLAD=1; $env:HODINA=10; python tools/skusky/fps.py full,ultra "Kraľovany" 20
+7. Pamäť na 8 km:       $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py full "Kraľovany" 120
+8. Sneženie v Ultra:    $env:POHLAD=0; $env:HODINA=10; $env:POCASIE="sneh"; python tools/skusky/fps.py ultra "Žilina" 20
+
+Ak čas nestačí, stačia prvé dve (asi 8 minút).
 
 ## Čo poslať
 Celý výstup, nič neskracovať. K nemu: frekvencia monitora vo Windows, či beží niečo náročné (video, iná hra) a či je napájanie na plný výkon.
