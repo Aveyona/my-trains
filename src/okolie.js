@@ -53,6 +53,7 @@ export class Okolie {
     for (const q of d.povrchy || []) E.landuse.push(Object.assign(feat(q.p.map((p) => this.xy(p)), q.w ? 2 : 3, 'povrch'), { farba: q.farba, maska: q.maska, w: q.w, kamen: q.kamen })); // plochy a čiary okolo stavieb: { p, farba, maska, w = šírka čiary, kamen }
     for (const p of d.dlazba || []) E.landuse.push(feat(p.map((q) => this.xy(q)), 3, 'dlazba'));
     for (const p of d.voda || []) E.water.push(feat(p.map((q) => this.xy(q)), 3, 'river'));
+    for (const p of d.les || []) E.landcover.push(Object.assign(feat(p.map((q) => this.xy(q)), 3, 'wood'), { navrch: 1 })); // les, ktorý v mape chýba, prekryje aj povrch areálu
     for (const p of d.travniky || []) E.landcover.push(feat(p.map((q) => this.xy(q)), 3, 'grass'));
     for (const p of d.parkoviska || []) E.landuse.push(feat(p.p.map((q) => this.xy(q)), 3, p.povrch === 'strk' ? 'parking_strk' : p.povrch === 'svetly' ? 'parking_svetly' : 'parking')); for (const p of d.chodniky || []) E.transportation.push(feat(p.p.map((q) => this.xy(q)), 2, 'chodnik'));
     o.R = ram(d, (p) => this.xy(p), o.s); this.land.vysadba.push(...vysadba(d, (p) => this.xy(p), o.s || this.net.stations.find((s) => s.name === d.nazov))); // stromy a kríky na presnom mieste

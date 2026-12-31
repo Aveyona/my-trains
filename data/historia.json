@@ -73,7 +73,7 @@
   "h": [
    "Lesnú železnicu v doline Čierneho Hrona začali stavať v apríli 1908. Pravidelná prevádzka z Hronca do Čierneho Balogu sa začala 8. januára 1909, prvý úsek mal niečo vyše 10 kilometrov.",
    "Svetlo prišlo do dediny až oveľa neskôr. Čierny Balog elektrifikovali v rokoch 1947 a 1948 a prúd slávnostne zapli 30. októbra 1948.",
-   "Vydrovo, cez ktoré misia vedie, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Elektráreň na koľajniciach je z filmu Nevera po slovensky, úlohy s naftou a rozsvietenie stanice sme k nej vymysleli. Miesto a jeho história sú skutočné."
+   "Vydrovo, cez ktoré misia vedie, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Elektráreň na koľajniciach je z filmu Nevera po slovensky, úlohy s benzínom a rozsvietenie stanice sme k nej vymysleli. Miesto a jeho história sú skutočné."
   ],
   "z": [
    [
@@ -1461,6 +1461,117 @@
    ]
   ]
  },
+ "hlad1": {
+  "h": [
+   "Cement z Ladiec sa použil pri stavbe Oravskej priehrady aj ďalších vodných diel, napríklad Vážskej kaskády a Liptovskej Mary.",
+   "Cementáreň sa začala stavať 25. júna 1889 a prvý cement z nej vyšiel 9. februára 1890.",
+   "Že cement išiel na Oravu práve touto trasou, je úsudok. Úlohy cestou sú vymyslené."
+  ],
+  "z": [
+   [
+    "mineraly.sk: Ladce",
+    "https://www.mineraly.sk/files/hist/201-300/238_ladce.htm"
+   ],
+   [
+    "krížom-krážom: Cementáreň Ladce",
+    "https://www.krizom-krazom.online/cementaren-ladce/"
+   ]
+  ]
+ },
+ "hlad2": {
+  "h": [
+   "Hlinitanový cement sa v Ladciach začal vyrábať v roku 1932. Tvrdne oveľa rýchlejšie než bežný a znesie aj vysoké teploty.",
+   "Všetky odpovede v kontrolných otázkach sú skutočné: stavba 25. júna 1889, prvý cement 9. februára 1890, vápenec z lomu Butkov.",
+   "Falošný výpravca a jeho hlas na vysielačke sú vymyslení."
+  ],
+  "z": [
+   [
+    "mineraly.sk: Ladce",
+    "https://www.mineraly.sk/files/hist/201-300/238_ladce.htm"
+   ],
+   [
+    "krížom-krážom: Cementáreň Ladce",
+    "https://www.krizom-krazom.online/cementaren-ladce/"
+   ]
+  ]
+ },
+ "hlad3": {
+  "h": [
+   "V lome Butkov pri Ladciach sa našli amonity zo staršej kriedy, majú vyše sto miliónov rokov. Skúmali ich slovenskí aj zahraniční vedci.",
+   "Amonity boli morské hlavonožce v stočenej schránke, príbuzné dnešným sépiám.",
+   "Profesor, sprievodca a cesta v rušni sú vymyslení."
+  ],
+  "z": [
+   [
+    "Acta Geologica Polonica: amonity z lomu Butkov",
+    "https://geojournals.pgi.gov.pl/agp/article/view/9955"
+   ]
+  ]
+ },
+ "hlad4": {
+  "h": [
+   "Vlečka cementárne odbočuje zo stanice Ladce a prechádza celým závodom.",
+   "Kým neboli vysielačky, posunovači sa s rušňovodičom dohovárali rukami, v noci lampášom.",
+   "Znamenia v hre sú zjednodušené a pokazená vysielačka je vymyslená."
+  ],
+  "z": [
+   [
+    "vlaky.net: stanica Ladce",
+    "https://www.vlaky.net/trate/objekt/250/zeleznicna-stanica-ladce/"
+   ]
+  ]
+ },
+ "kocka": {
+ "h": [
+  "Betonári skúšajú betón na kockách, ktoré odlejú z tej istej zmesi ako výrobok. Po 28 dňoch ich v laboratóriu rozdrví lis a ukáže, koľko betón vydrží.",
+  "Závod v Sučanoch robí betónové dielce od roku 1948 a má vlastné laboratórium. V roku 2024 otvoril novú halu na stropné panely s plochou 3 080 m².",
+  "Vymenená kocka, dodávateľ, strážnici aj nočná jazda do Vrútok sú vymyslené. Závod je v príbehu ten, kto chce zistiť pravdu."
+ ],
+ "z": [
+  [
+   "TERAZ.sk: Prefa Sučany otvorila halu na stropné panely",
+   "https://www.teraz.sk/ekonomika/prefa-sucany-otvorila-halu-na-vyrobu-s/787492-clanok.html"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
+"hsuc2": {
+ "h": [
+  "Závod v Sučanoch vyrábal aj betónové kanalizačné rúry a má vlastnú vlečku, ktorá ide popod žeriavy.",
+  "Že sa rúry vozili vlakom práve do Tepličky, doložené nie je. Kohút je celkom vymyslený.",
+  "Betónová rúra zosilní hlas ako trúba, preto kohúta z nej počuť ďaleko."
+ ],
+ "z": [
+  [
+   "TERAZ.sk: Prefa Sučany otvorila halu na stropné panely",
+   "https://www.teraz.sk/ekonomika/prefa-sucany-otvorila-halu-na-vyrobu-s/787492-clanok.html"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
+"hsuc3": {
+ "h": [
+  "Štrk sa ťaží severne od trate a do závodu ide dvoma krytými pásmi ponad hlavnú trať Žilina – Košice. Na leteckej snímke z roku 2018 ich dobre vidieť.",
+  "Kedysi strážca trate zastavoval vlak červenou zástavkou alebo červeným svetlom. Platí to dodnes: červené svetlo na trati znamená Stoj.",
+  "Roztrhnutá guma a kamene na koľaji sú v hre vymyslené."
+ ],
+ "z": [
+  [
+   "ÚGKK SR: letecké snímky a laserové meranie",
+   "https://zbgis.skgeodesy.sk/mapka/sk/zakladna-mapa"
+  ],
+  [
+   "OpenStreetMap: Sučany, vlečka závodu",
+   "https://www.openstreetmap.org/?mlat=49.1006&mlon=19.0085#map=16/49.1006/19.0085"
+  ]
+ ]
+},
  "hsvi1": {
   "h": [
    "Vlečku do továrne vo Svite slávnostne otvorili 11. novembra 1941.",
@@ -1562,5 +1673,772 @@
     "https://www.rettenmeier.com/en/company/locations/liptovsky-hradok"
    ]
   ]
- }
+ },
+ "hkys1": {
+  "h": [
+   "Vo výrobni v Kysaku sa mesačne spracuje 500 až 800 m³ betónu. Vzniknú z neho mostné nosníky a ďalšie dielce pre stavby.",
+   "Do výrobne vedie vlastná vlečka dlhá 630 metrov. V zozname vlečiek Železníc Slovenskej republiky je vedená ako používaná.",
+   "Naliehavá jazda je v hre vymyslená. Že sa cement vozí práve po koľajniciach a práve od Turne, usudzujeme z vlečky a z toho, čo výrobňa potrebuje."
+  ],
+  "z": [
+   [
+    "ASB.sk: Prefa Kysak už takmer 60 rokov tradície a kvality, 2019",
+    "https://www.asb.sk/stavebnictvo/prefa-kysak-uz-takmer-60-rokov-tradicie-a-kvality"
+   ],
+   [
+    "ŽSR: zoznam vlečiek",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hkys2": {
+  "h": [
+   "Najdlhšie nosníky z Kysaku merajú 42 metrov a sú vysoké dva metre. Použili sa na mostoch po celom Slovensku.",
+   "Medzi stavbami, na ktorých sú dielce z Kysaku, uvádza výrobňa aj mosty v Margecanoch a v Jaklovciach.",
+   "Táto jazda je vymyslená, rovnako ako nosník na troch vozňoch. Ako presne sa nosníky do Margecian viezli, sme nezistili."
+  ],
+  "z": [
+   [
+    "ASB.sk: Prefa Kysak už takmer 60 rokov tradície a kvality, 2019",
+    "https://www.asb.sk/stavebnictvo/prefa-kysak-uz-takmer-60-rokov-tradicie-a-kvality"
+   ]
+  ]
+ },
+ "hkys3": {
+  "h": [
+   "Trať z Kysaku do Margecian vedie úzkym údolím Hornádu a rieku niekoľkokrát prekračuje.",
+   "Nový alebo opravený most sa pred otvorením skúša ťažkými vozidlami. Meria sa, o koľko sa pod nimi prehne a či sa vráti späť.",
+   "Oprava tohto mosta, jeho skúška aj namerané čísla sú v hre vymyslené. Most stojí na svojom skutočnom mieste medzi Kysakom a Veľkou Lodinou."
+  ],
+  "z": [
+   [
+    "ASB.sk: Prefa Kysak už takmer 60 rokov tradície a kvality, 2019",
+    "https://www.asb.sk/stavebnictvo/prefa-kysak-uz-takmer-60-rokov-tradicie-a-kvality"
+   ]
+  ]
+ },
+ "hkos1": {
+  "h": [
+   "V starej stanici Kostoľany nad Hornádom sa nakladal dolomit z neďalekého lomu. Nákladné autá vyšli na nájazdovú plošinu a sypali ho rovno do vozňov.",
+   "Vozne pod plošinou neposúval rušeň, ale navijak v plechovej búde s oceľovým lanom. Naložený vlak odchádzal do Hanisky pri Košiciach, dolomit bol pre košické oceliarne. Opísal to článok z roku 2015, či sa tam nakladá aj dnes, sme neoverili.",
+   "Príbeh s klapkami a zaprášeným svetlom je vymyslený."
+  ],
+  "z": [
+   [
+    "Železničná stanica Kostoľany nad Hornádom, vlaky.net",
+    "https://www.vlaky.net/zeleznice/spravy/5656-Zeleznicna-stanica-Kostolany-nad-Hornadom"
+   ]
+  ]
+ },
+ "hkos2": {
+  "h": [
+   "Zoznam vlečiek ŽSR uvádza pri Kostoľanoch nad Hornádom vlečku firmy Kovplus, ktorá predtým patrila Chemike. Na leteckej snímke z roku 2019 vidno na jej dvore kopy materiálu pri koľaji.",
+   "Trať cez Telgárt je horská, vlak po nej dlho stúpa a potom dlho klesá. Preto sa pred klesaním kontroluje náklad aj brzdy.",
+   "Samotný vlak so šrotom do Podbrezovej, žeriav pri vozňoch aj uvoľnená sieť sú vymyslené."
+  ],
+  "z": [
+   [
+    "Zoznam vlečiek ŽSR, vlaky.net",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hkos3": {
+  "h": [
+   "Manipulačné koľaje starej stanice kryje výkoľajka. Je to kovový klin na koľajnici, ktorý radšej zhodí ujdený vozeň z koľaje, než by ho pustil na hlavnú trať.",
+   "Prázdne vozne na dolomit prichádzali z Hanisky pri Košiciach. Keď odstavíš vozne, musíš ich zabrzdiť, podložiť a výkoľajku vrátiť na koľajnicu.",
+   "Hmla, svetlá na vozňoch a syčiaca hadica sú vymyslené."
+  ],
+  "z": [
+   [
+    "Železničná stanica Kostoľany nad Hornádom, vlaky.net",
+    "https://www.vlaky.net/zeleznice/spravy/5656-Zeleznicna-stanica-Kostolany-nad-Hornadom"
+   ]
+  ]
+ },
+ "hkro1": {
+  "h": [
+   "Huta v Krompachoch taví starú meď z káblov, rúrok a strojov a robí z nej novú.",
+   "Rušňovodič na jej vlečke v skutočnosti vozne aj váži a dáva na ne plomby.",
+   "Príbeh s ukradnutým zvonom a cesta šrotu práve z Kostolian sú v hre vymyslené. Huta, vlečka aj váženie sú skutočné."
+  ],
+  "z": [
+   [
+    "Kovohuty: Rušňovodič vo vlečke",
+    "https://www.kovohuty.sk/zelezniciar-rusnovodic-vo-vlecke.html"
+   ],
+   [
+    "Kovohuty: Polymetalurgia",
+    "https://www.kovohuty.sk/polymetalurgia.html"
+   ]
+  ]
+ },
+ "hkro2": {
+  "h": [
+   "Šachtová pec v Krompachoch pracuje od roku 1974. Beží asi 28 dní a potom 5 dní stojí, kým sa opraví.",
+   "Vnútri je vyše 1 200 stupňov a kúri sa koksom. Dym odchádza komínom vysokým 200 metrov.",
+   "Že koks vezie vlak práve z Košíc a že je mokrý a primrznutý, je v hre vymyslené. Miesto pece v areáli je odhad."
+  ],
+  "z": [
+   [
+    "Enviroportál: Kovohuty Krompachy, štúdia z roku 2023",
+    "https://www.enviroportal.sk/eia/dokument/376805"
+   ]
+  ]
+ },
+ "hkro3": {
+  "h": [
+   "Dňa 16. februára 2019 sa v Krompachoch naozaj vykoľajilo deväť nákladných vozňov. Nikomu sa nič nestalo.",
+   "Vozne pomáhali odstraňovať aj armádne vyslobodzovacie tanky. Po troch dňoch sa otvorila prvá koľaj a vlaky po nej išli najviac 30 km/h.",
+   "Že tank a koľajnice prišli vlakom z Košíc a že na vlečke uviazli vozne s meďou, je v hre vymyslené. Miesto opraveného úseku a výzor tanku sú odhad."
+  ],
+  "z": [
+   [
+    "VLAKY.NET: Vykoľajenie vlaku v Krompachoch",
+    "https://www.vlaky.net/zeleznice/spravy/7186-Vykolajenie-vlaku-v-Krompachoch-a-prace-na-mieste-nehody/"
+   ],
+   [
+    "Noviny.sk: Do Krompách dorazili tanky",
+    "https://www.noviny.sk/krimi/415184-video-do-krompach-dorazili-tanky-a-tazka-technika-odstranuju-vykolajene-vagony"
+   ]
+  ]
+ },
+ "hmag1": {
+  "h": [
+   "Magnezitka v Ťahanovciach sa začala stavať v roku 1947 a v roku 1951 ju spustili do skúšobnej prevádzky. V peciach sa pálil magnezit z bane Bankov.",
+   "Rudu z Bankova vozila lanovka v rokoch 1951 až 1995. Potom závod skončil a časť hál zbúrali.",
+   "Že sa sutina odváža vlakom do Hanisky, je v hre vymyslené. Areál, zbúrané haly aj koľaj sú skutočné."
+  ],
+  "z": [
+   [
+    "Košice online: 90-ročný príbeh košickej magnezitky",
+    "https://kosiceonline.sk/90-rocny-pribeh-kosickej-magnezitky"
+   ],
+   [
+    "Blog SME: Magnezit",
+    "https://blog.sme.sk/bajer/nezaradene/magnezit"
+   ]
+  ]
+ },
+ "hmag2": {
+  "h": [
+   "Magnezit je uhličitan horečnatý. Pálil sa na žiaruvzdorné tehly, ktorými sa vymurúvajú pece v oceliarňach.",
+   "Vápenec v slabej kyseline šumí hneď, magnezit v studenej skoro vôbec. Takto sa dajú rozoznať aj v skutočnosti.",
+   "Magnezitový závod v Lubeníku má v zozname ŽSR vlastnú vlečku. Cesta s kameňom do Košíc a pomiešaný vozeň sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Košice online: 90-ročný príbeh košickej magnezitky",
+    "https://kosiceonline.sk/90-rocny-pribeh-kosickej-magnezitky"
+   ],
+   [
+    "ŽSR: Podmienky používania železničnej siete, zoznam vlečiek",
+    "https://www.zsr.sk/"
+   ]
+  ]
+ },
+ "hmag3": {
+  "h": [
+   "K hornej hale vedie koľaj, na ktorej musí vlak dva razy zmeniť smer. Takému miestu sa hovorí úvrať a pomáha prekonať svah na krátkom mieste.",
+   "Vlečka odbočuje z trate severne od stanice Košice. V roku 2021 po nej ešte prešli historické motorové vozne, pravidelne sa na nej nejazdí.",
+   "Dovoz štrku k hornej hale je v hre vymyslený, koľaje a cesta cez ne sú skutočné."
+  ],
+  "z": [
+   [
+    "Detská železnica: Urbex po košických vlečkách",
+    "https://detskazeleznica.sk/urbex-po-kosickych-vleckach-a6-653"
+   ]
+  ]
+ },
+ "hram1": {
+  "h": [
+   "Zo Spišských Vlachov vedie miestna trať do Spišského Podhradia a hneď za stanicou prechádza po moste ponad vodu.",
+   "Mostný obvod mal pri Rampovej ulici v Košiciach vlastnú vlečku.",
+   "Dnešná jazda, povodeň aj most na tri diely sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram2": {
+  "h": [
+   "Podbíjačka zdvihne koľaj, vyrovná ju a kladivami natlačí štrk pod podvaly. Pracuje sa často v noci, keď jazdí menej vlakov.",
+   "Pri Rampovej ulici v Košiciach sú koľaje, na ktorých stáli stroje na opravu trate.",
+   "Dnešná jazda, rozbitý úsek a prvý ranný vlak sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram3": {
+  "h": [
+   "Trolej držia stožiare pri trati. V Košiciach na Rampovej ulici sídli firma, ktorá trakčné vedenie stavia.",
+   "Pred prácou pri troleji sa prúd vždy vypne a zapnúť sa smie, až keď sú všetci ľudia dolu.",
+   "Dnešná víchrica a jej tri stožiare sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "ELTRA, s.r.o.: stavba trakčného vedenia",
+    "https://www.eltra.biz/"
+   ]
+  ]
+ },
+ "pd:Košice: Hornád": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Južne od osobnej stanice je veľké koľajisko pre nákladné vlaky. Pri Hornáde má sklad s vlastnou koľajou, dlhú bočnú rampu a portálový žeriav.",
+   "Úloha a zloženie vozňov sú v hre vymyslené, miesto a rozmiestnenie koľají sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "pd:Košice: pahorok": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Zvážny pahorok je nízky kopček na koľaji. Rušeň cezeň pomaly tlačí vozne, na vrchole sa odvesia a dolu na správnu koľaj zídu vlastnou váhou. Tak sa z jedného vlaku rýchlo poskladá niekoľko nových.",
+   "Úloha a zloženie vlaku sú v hre vymyslené, presné miesto pahorka na koľaji je odhad."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hkna1": {
+  "h": [
+   "Prvý vlak prišiel do Košíc z Miškovca. Stanicu otvorili 14. augusta 1860, dnešná staničná budova stojí od začiatku sedemdesiatych rokov.",
+   "Opravovne nákladných vozňov stoja uprostred košického koľajiska, južne od osobnej stanice. Vozmajstri kedysi aj dnes skúšajú kolesá kladivom: zdravé koleso zvoní, poškodené znie nahlucho.",
+   "Príbeh, náklad aj teplota ložiska sú v hre vymyslené, trať a miesto opravovne sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipédia: Košice railway station",
+    "https://en.wikipedia.org/wiki/Ko%C5%A1ice_railway_station"
+   ],
+   [
+    "TASR: Železničná stanica v Košiciach",
+    "https://www.teraz.sk/ekonomika/zeleznicna-stanica-v-kosiciach-patr/246002-clanok.html"
+   ]
+  ]
+ },
+ "hzil1": {
+  "h": [
+   "Celulózka v Žiline začala vyrábať v roku 1905 a slávnostne ju otvorili 6. marca 1906.",
+   "Podľa miestneho rozprávania mali stroje z továrne na konci vojny odviezť do Nemecka a robotníci debny vymenili. Našli sme to len v školskej práci, preto to neberte ako overenú udalosť.",
+   "Šrot v debnách, vlak do Čadce aj inšpektor v kabíne sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Metsä Tissue: Závod v Žiline",
+    "https://metsagroup.com/metsatissue/about-metsatissue/production/our-mill-in-slovakia"
+   ],
+   [
+    "Prezi: Celulózka v Žiline (školská práca)",
+    "https://prezi.com/_5dackgrgw8d/celulozka-v-ziline/"
+   ]
+  ]
+ },
+ "hzil2": {
+  "h": [
+   "V júni 1988 chýbal v Československu toaletný papier. Po požiari v papierňach v Harmanci sa ním 17. júna zaoberalo aj predsedníctvo ústredného výboru komunistickej strany.",
+   "V Žiline sa toaletný papier vyrába od roku 1983 a vyrába sa tam dodnes.",
+   "Tajný vlak a rozhovory s výpravcami sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Český rozhlas Plus: Rok 1988, došel papír",
+    "https://plus.rozhlas.cz/rok-1988-dosel-papir-jak-predsednictvo-uv-ksc-resilo-nedostatek-toaletniho-7582730"
+   ],
+   [
+    "Metsä Tissue: Závod v Žiline",
+    "https://metsagroup.com/metsatissue/about-metsatissue/production/our-mill-in-slovakia"
+   ]
+  ]
+ },
+ "hzil3": {
+  "h": [
+   "Tepláreň v Žiline spálila v zime asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
+   "Na leteckej snímke stoja vozne priamo pri skládke uhlia. Hnedé uhlie sa vozilo z Česka.",
+   "Cesta práve cez Čadcu je odhad. Nočné preteky s mrazom a vysypávanie pod prístreškom sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Enviroportál: Tepláreň Žilina",
+    "https://www.enviroportal.sk/eia/dokument/232282"
+   ]
+  ]
+ },
+ "hbyt1": {
+  "h": [
+   "Bytča má strojársku tradíciu od roku 1906. Ložiská sa tu vyrábajú od roku 1965 a od roku 2008 aj pre letectvo.",
+   "Magnet na šrotovisku zdvihne železo a oceľ. Keramika magnetická nie je, preto ostane ležať.",
+   "Krádež, kuriér aj nočné hľadanie sú v hre vymyslené a výrobca je v príbehu obeťou. Šrotovisko s vlečkou pri stanici je skutočné."
+  ],
+  "z": [
+   [
+    "KINEX Bearings: História",
+    "https://www.kinex.sk/about-us/history/"
+   ],
+   [
+    "Zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hbyt2": {
+  "h": [
+   "Zbojník Tomáš Uhorčík bol väznený na bytčianskom zámku. Strážil ho tam aj Juraj Jánošík, ktorý mu na jeseň 1710 pomohol utiecť.",
+   "Jánošíka súdili v Liptove 16. a 17. marca 1713. V Liptovskom Mikuláši ho dodnes pripomína múzeum.",
+   "Plechová socha, jej omyl so šrotom aj všetky nálezy vo vozňoch sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Noviny.sk: Kto to bol Uhorčík",
+    "https://www.noviny.sk/zaujimavosti/559199-kto-to-bol-uhorcik-toto-je-pribeh-jedneho-z-najvacsich-zbojnikov-slovenska"
+   ],
+   [
+    "Noviny.sk: Krátky proces",
+    "https://www.noviny.sk/zaujimavosti/315506-kratky-proces-narodneho-hrdinu-odsudili-a-popravili-v-priebehu-dvoch-dni"
+   ]
+  ]
+ },
+ "hbyt3": {
+  "h": [
+   "Elektrická pec v Podbrezovej prvý raz tavila 24. februára 1993. Jedna tavba vtedy trvala šesť hodín, dnes asi hodinu.",
+   "Za hodinu pec roztaví 60 ton oceľového šrotu.",
+   "Šrotovisko v Bytči má vlastnú vlečku. Že jeho šrot ide práve do Podbrezovej, je v hre vymyslené, rovnako ako presné dokladanie troch vozňov."
+  ],
+  "z": [
+   [
+    "Železiarne Podbrezová: Oceľové srdce bije tridsať rokov",
+    "https://steeltube.sk/the-steel-heart-of-podbrezova-has-been-beating-for-thirty-years"
+   ],
+   [
+    "Zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hhri1": {
+  "h": [
+   "Pri Hornom Hričove je terminál pohonných hmôt, v ktorom sa skladuje nafta, petrolej a oleje.",
+   "K terminálu vedie vlastná vlečka a na nej je koľajová váha. Vlak cez ňu prejde pomaly a váha zmeria každý vozeň.",
+   "Prístroj pod cisternou, muž, ktorý si poň prišiel, aj celé pátranie sú vymyslené a so skutočným terminálom nesúvisia."
+  ],
+  "z": [
+   [
+    "Okresný úrad Žilina: podniky s nebezpečnými látkami, 2022",
+    "https://www.minv.sk/swift_data/source/miestna_statna_sprava/ou_zilina/okr/2022/PHU_Ohrozovatelia_2022.pdf"
+   ],
+   [
+    "Register zmlúv: vlečka a koľajová váha v Hornom Hričove",
+    "https://www.crz.gov.sk//data/att/2708835.pdf"
+   ]
+  ]
+ },
+ "hhri2": {
+  "h": [
+   "Závod na betónové dielce v Hornom Hričove nadväzuje na výrobu, ktorá sa tu začala v roku 1964.",
+   "Prefa má vlastnú železničnú vlečku a vyrába nosníky, panely a zvodidlá. Cement sa v Ladciach vyrába od roku 1889.",
+   "Pes Betón, zjedená desiata aj panel s odtlačkami labiek sú vymyslené. Že cement ide práve z Ladiec, je odhad."
+  ],
+  "z": [
+   [
+    "Prefa Horný Hričov: o závode",
+    "https://www.vph.sk/en"
+   ]
+  ]
+ },
+ "hhri3": {
+  "h": [
+   "V termináli pohonných hmôt pri Hornom Hričove sa skladuje nafta, petrolej a oleje, preto patrí medzi podniky, na ktoré dohliada okresný úrad.",
+   "Aj malý únik nafty môže znečistiť pôdu a vodu, preto sa pod netesný ventil hneď dáva nádoba.",
+   "Kvapkajúca cisterna z Považskej Bystrice je vymyslená, terminál a jeho vlečka sú skutočné."
+  ],
+  "z": [
+   [
+    "Okresný úrad Žilina: podniky s nebezpečnými látkami, 2022",
+    "https://www.minv.sk/swift_data/source/miestna_statna_sprava/ou_zilina/okr/2022/PHU_Ohrozovatelia_2022.pdf"
+   ],
+   [
+    "Register zmlúv: vlečka a koľajová váha v Hornom Hričove",
+    "https://www.crz.gov.sk//data/att/2708835.pdf"
+   ]
+  ]
+ },
+ "hpst1": {
+  "h": [
+   "Závod začali stavať v roku 1929 a výroba sa rozbehla v roku 1931. V roku 1944 v ňom pracovalo 11 176 ľudí.",
+   "Americká spravodajská služba závod naozaj sledovala. Zachovala sa jej správa z roku 1950 a zoznam 78 objektov v areáli, podľa neho sa volá misia.",
+   "Rušňovodič, tajné počítanie z vlaku aj odovzdanie správy svetlami sú v hre vymyslené. Tabule a debny pri koľaji sú tiež len v hre."
+  ],
+  "z": [
+   [
+    "Historická PB: Považské strojárne, vznik",
+    "https://historickapb.sk/2019/08/21/povazske-strojarne-vznik-1-cast/"
+   ],
+   [
+    "Historická PB: Považské strojárne od vojny po 80. roky",
+    "https://historickapb.sk/2019/08/28/povazske-strojarne-od-vojny-po-80-roky-1-cast/"
+   ],
+   [
+    "CIA: správa o závode z roku 1950",
+    "https://archive.org/details/CIA-RDP83-00415R004200140002-7"
+   ]
+  ]
+ },
+ "hpst2": {
+  "h": [
+   "Mopedy Babetta sa v Považskej Bystrici vyrábali od roku 1970 a dostali meno podľa pesničky.",
+   "Zákazník z Holandska chcel naozaj väčšie, devätnásťpalcové kolesá. V roku 1976 išla celá výroba na vývoz.",
+   "Zmeny farby a klaksónu, pesnička a rozhovory cez vysielačku sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Jawa 50: história Považských strojární",
+    "https://www.jawa-50.cz/clanek/povazske-strojarne-historie.html"
+   ],
+   [
+    "Historická PB: Považské strojárne od vojny po 80. roky",
+    "https://historickapb.sk/2019/08/28/povazske-strojarne-od-vojny-po-80-roky-1-cast/"
+   ]
+  ]
+ },
+ "hpst3": {
+  "h": [
+   "Valivé ložiská sa v závode v Považskej Bystrici naozaj vyrábali.",
+   "Údaj, že ložisko do železničného vozňa malo vydržať milión kilometrov, je len zo spomienky čitateľa regionálnych novín, iný doklad sme nenašli.",
+   "Skúšobný vlak, meranie aj horúce ložisko sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Historická PB: Považské strojárne od vojny po 80. roky",
+    "https://historickapb.sk/2019/08/28/povazske-strojarne-od-vojny-po-80-roky-1-cast/"
+   ],
+   [
+    "Trenčiansky región: spomienky na strojárne",
+    "https://www.trencinak.sk/"
+   ]
+  ]
+ },
+ "hkon1": {
+  "h": [
+   "Každý námorný kontajner na svete má číslo zo štyroch písmen a siedmich číslic. Posledná je kontrolná a vypočíta sa zo všetkých predchádzajúcich.",
+   "Písmenám sa priradia hodnoty, každé miesto sa vynásobí dvakrát väčším číslom ako to pred ním a súčet sa vydelí jedenástimi. Zvyšok je kontrolná číslica, preto sa preklep hneď ukáže.",
+   "Špión, falošný kontajner a sledovanie vlaku sú v hre vymyslené. Prekladisko v Žiline a výpočet číslice sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipedia: ISO 6346",
+    "https://en.wikipedia.org/wiki/ISO_6346"
+   ]
+  ]
+ },
+ "hkon2": {
+  "h": [
+   "V januári 1992 spadli v Tichom oceáne z lode kontajnery a v jednom z nich bolo 28 800 plastových hračiek do vane, medzi nimi žlté kačičky.",
+   "More ich roky vyplavovalo na pobrežia a vedci podľa nich spresňovali mapy morských prúdov.",
+   "Do Žiliny sa vlakom naozaj vozili diely pre automobilku, aj prevodovky z prístavu Koper. Kačičky v Žiline sú vymyslené."
+  ],
+  "z": [
+   [
+    "Wikipedia: Friendly Floatees spill",
+    "https://en.wikipedia.org/wiki/Friendly_Floatees_spill"
+   ],
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
+ },
+ "hkon3": {
+  "h": [
+   "Kontajnerové prekladisko v Žiline je v prevádzke od roku 1981. Má dve koľaje dlhé 470 a 400 metrov.",
+   "30. júna 2007 odtiaľto vyšiel prvý vlak s rozloženými autami. Išiel cez Čadcu do ruskej Kaliningradskej oblasti, kde z dielov skladali hotové autá.",
+   "To, že sa vlak skladal z dvoch častí, a priebeh nakládky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "K-report: Terminál Žilina s novou perspektívou",
+    "https://k-report.net/clanky/terminal-zilina-s-novou-perspektivou/"
+   ]
+  ]
+ },
+ "hpbs1": {
+  "h": [
+   "Ciacha je značka, ktorá sa vyráža na rez kmeňa. Podľa nej a podľa dokladu o pôvode sa pozná, čie drevo je a odkiaľ pochádza.",
+   "Považská Bystrica má pri Váhu sklad dreva s vlastnou vlečkou. Že je to vlečka zapísaná v zozname železníc na štátne lesy, je náš úsudok podľa polohy a guľatiny na leteckej snímke.",
+   "Falšovateľ, jeho kmene aj celé pátranie sú v hre vymyslené. Sklad je v príbehu obeťou."
+  ],
+  "z": [
+   [
+    "Vyhláška 232/2006 Z. z. o vyznačovaní ťažby a označovaní dreva",
+    "https://static.slov-lex.sk/pdf/SK/ZZ/2006/232/ZZ_2006_232_20250601.pdf"
+   ],
+   [
+    "ŽSR: zoznam vlečiek",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ]
+  ]
+ },
+ "hpbs2": {
+  "h": [
+   "Prvú futbalovú loptu pre Považskú Bystricu kúpili v Žiline v roku 1920 a hrávalo sa na lúke vo Vŕbí.",
+   "Na ihrisku sa pásli kravy a drevené bránky si mýlili so škrabadlom, preto ich občas zvalili.",
+   "Že loptu viezol nákladný vlak a že cestou ušla, je v hre vymyslené. Vozne a trať sú dnešné, parný rušeň 320.2 je náš odhad, čo by sa sem hodilo."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: 100 rokov futbalu v meste",
+    "https://historickapb.sk/2020/06/07/100-rokov-futbalu-v-meste/"
+   ],
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ]
+  ]
+ },
+ "hpbs3": {
+  "h": [
+   "Most v Považskej Bystrici vyhodili do vzduchu 30. apríla 1945, pár dní pred koncom vojny.",
+   "Kým mali vlaky len ručné brzdy, sedeli na vozňoch brzdári a rušňovodič im dával povely píšťalou. Jeden krátky tón, tri krátke a dva dlhšie sú povely z nemeckých predpisov, kde platia dodnes. Že rovnaké platili aj u nás, je náš úsudok.",
+   "Dočasný most z dreva a vlak z Ladiec sú v hre vymyslené. Vozne a trať sú dnešné."
+  ],
+  "z": [
+   [
+    "Historická Považská Bystrica: časová os",
+    "https://historickapb.sk/casova-os/"
+   ],
+   [
+    "Bavorský predpis pre úzkorozchodné železnice, príloha 21: povely Zp 2 až Zp 4",
+    "https://www.gesetze-bayern.de/Content/Document/BayEBOA-ANL_21"
+   ]
+  ]
+ },
+ "hkub1": {
+  "h": [
+   "V apríli 1945 vyhodili do vzduchu oba železničné mosty cez Váh v Trenčíne.",
+   "Ukrytý rušeň, výhybkár aj donášač zo stanice sú v hre vymyslení. Ani koľaje v lese vtedy ešte nemuseli stáť."
+  ],
+  "z": [
+   [
+    "Mosty v Trenčíne (rail.sk)",
+    "https://www.rail.sk/skhist/mosty/120b.htm"
+   ]
+  ]
+ },
+ "hkub2": {
+  "h": [
+   "Električka z Trenčianskej Teplej do Trenčianskych Teplíc jazdí od 27. júna 1909. Okrem kúpeľných hostí vozila aj poštu, uhlie a zákusky.",
+   "Torta, učeň aj jeho chuť na krém sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Trenčín region: Električka má 110 rokov",
+    "https://trencinregion.sk/en/58733/the-railway-has-been-in-operation-for-110-years"
+   ]
+  ]
+ },
+ "hkub3": {
+  "h": [
+   "Prvá stanica pri Trenčíne stála na druhom brehu Váhu v Istebníku a do roku 1883 sa úradne volala Trenčín. Dnes sú to Trenčín-Zlatovce.",
+   "Inšpektor so starým cestovným poriadkom je v hre vymyslený."
+  ],
+  "z": [
+   [
+    "Mesto Trenčín: 135 rokov železničnej prepravy",
+    "https://trencin.sk/archivne-okienko/135-rokov-zeleznicnej-prepravy-v-trencine/"
+   ],
+   [
+    "Železnica v Trenčíne, historické fotografie",
+    "https://blog.sme.sk/scepko/nezaradene/zeleznica-v-trencine-historicke-fotografie"
+   ]
+  ]
+ },
+ "hkub4": {
+  "h": [
+   "Stanicu Trenčín predmestie otvorili 18. augusta 1901. Jej drevená prístavba neskôr zhorela od iskry z parného rušňa.",
+   "Hasičská hliadka je v hre vymyslená. V skutočnosti prístavbu nikto nezachránil."
+  ],
+  "z": [
+   [
+    "Železnica v Trenčíne, historické fotografie",
+    "https://blog.sme.sk/scepko/nezaradene/zeleznica-v-trencine-historicke-fotografie"
+   ]
+  ]
+ },
+ "hsiz1": {
+  "h": [
+   "V roku 1950 propaganda v Československu tvrdila, že pásavku zemiakovú k nám rozsievajú americkí agenti.",
+   "Podľa vtedajších správ ju mali nosiť v pohároch a fľašiach. Ľudia na zemiakových poliach robili hľadačky, celé dediny zbierali chrobáky.",
+   "Pásavka sa k nám v skutočnosti rozšírila sama zo západu. Spis, kód, pohár aj dnešná jazda sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Radio Prague International: pásavka a propaganda",
+    "https://english.radio.cz/node/8596512"
+   ],
+   [
+    "CEEOL: štúdia o pásavke v propagande roku 1950",
+    "https://ceeol.com/search/article-detail?id=230533"
+   ]
+  ]
+ },
+ "hsiz2": {
+  "h": [
+   "Škrečok poľný je dnes vzácny a chránený. V rokoch 1971 a 1972 sa však premnožil a odhad hovorí o 35 miliónoch škrečkov.",
+   "V jednej nore sa našlo až 65 kilogramov zásob zrna.",
+   "Škrečok vo vlaku je v hre vymyslený."
+  ],
+  "z": [
+   [
+    "Noviny.sk: škrečok poľný je na pokraji vyhynutia",
+    "https://www.noviny.sk/544719-chrcek-polny-je-na-pokraji-vyhynutia-varuju-ochranari"
+   ]
+  ]
+ },
+ "hsiz3": {
+  "h": [
+   "Obilný prach vo vzduchu môže vybuchnúť. Preto sa v silách zametá, stroje sa uzemňujú a nefajčí sa.",
+   "Vo francúzskom Blaye zničil 20. augusta 1997 výbuch prachu veľké obilné silo a zahynulo jedenásť ľudí. Ako možný zdroj sa uvádza trenie vo ventilátore alebo samovznietenie.",
+   "V Zlatovciach sa nič také nestalo. Zákaz vjazdu rušňa do haly aj dnešná jazda sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "ARIA: výbuch obilného sila v Blaye, 1997",
+    "https://www.aria.developpement-durable.gouv.fr/fiche_detaillee/11657_en/?lang=en"
+   ]
+  ]
+ },
+ "hlie1": {
+  "h": [
+   "V apríli 1945 prišiel rozkaz liehovar v Zlatovciach vyhodiť do vzduchu. Podľa histórie firmy odtiaľ predtým odviezli asi trinásť cisterien liehu.",
+   "Podobné množstvo liehu zriedili a vypustili do Váhu, aby nemalo čo horieť. Závod vojnu prežil.",
+   "Nočná jazda okolo stráže, cieľ v Melčiciach aj jednotlivé udalosti sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Oldherold: história",
+    "https://www.oldherold.sk/historia"
+   ]
+  ]
+ },
+ "hlie2": {
+  "h": [
+   "Droždiareň v Zlatovciach otvorili 5. januára 1932 a podľa histórie firmy bola najväčšia v Československu.",
+   "Droždie sa množí v melase, sladkom sirupe, ktorý ostáva pri výrobe cukru. Pri kysnutí vzniká plyn, preto roztok silno pení a v závode ho treba chladiť.",
+   "Že melasa prichádzala vlakom, je náš úsudok. Kysnúca cisterna je vymyslená."
+  ],
+  "z": [
+   [
+    "Oldherold: história",
+    "https://www.oldherold.sk/historia"
+   ]
+  ]
+ },
+ "hlie3": {
+  "h": [
+   "Liehovar mal vlastnú vlečku so stáčaním liehu z cisterien, koľajovou váhou a potrubným mostom. Odbočuje pri Istebníckej ulici.",
+   "Lieh sa kedysi pálil v medených kotloch, lebo meď dobre vedie teplo.",
+   "Zachovaný kotol aj jeho cesta z Trenčianskych Bohuslavíc sú vymyslené."
+  ],
+  "z": [
+   [
+    "Vlaky.net: zoznam vlečiek ŽSR",
+    "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"
+   ],
+   [
+    "Oldherold: história",
+    "https://www.oldherold.sk/historia"
+   ]
+  ]
+ },
+ "hpuc1": {
+  "h": [
+   "V Púchove sa nevyrábali len pneumatiky pre autá. Závod robil aj gumové obruče na kolesá tankov.",
+   "Z areálu vedie vlastná vlečka do stanice Púchov. Vlak, ktorý chce ísť na Trenčín, musí v stanici zmeniť smer.",
+   "Prázdne debny, sledovanie aj muž zo skladu sú v hre vymyslené. Že pneumatiky odchádzajú vlakom, je náš úsudok."
+  ],
+  "z": [
+   [
+    "Ministerstvo obrany SR",
+    "https://www.mosr.sk/"
+   ],
+   [
+    "Púchovské noviny: 70 rokov výroby autoplášťov v Púchove",
+    "https://www.puchovskenoviny.sk/70-rokov-vyroby-pneumatik-v-puchove/"
+   ]
+  ]
+ },
+ "hpuc2": {
+  "h": [
+   "Od roku 1962 bol závod v Púchove jediným výrobcom duší do pneumatík v celom Československu.",
+   "Duša je gumový kruh so vzduchom vo vnútri pneumatiky. Dnešné autá ju už väčšinou nemajú, bicykle áno.",
+   "Rozhovor s výpravcom, farár, čaj aj deky sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Púchovské noviny: 70 rokov výroby autoplášťov v Púchove",
+    "https://www.puchovskenoviny.sk/70-rokov-vyroby-pneumatik-v-puchove/"
+   ],
+   [
+    "Púchovské noviny: 70 rokov gumárenskej výroby v Púchove",
+    "https://www.puchovskenoviny.sk/70-rokov-gumarenskej-vyroby-v-puchove/"
+   ]
+  ]
+ },
+ "hpuc3": {
+  "h": [
+   "Kaučuk pre Púchov sa naozaj vozil vlakom z prístavu Koper v Slovinsku. Išiel cez Bratislavu a Trenčiansku Teplú.",
+   "V januári 2022 takto prišlo 3 392 ton v krytých vozňoch s posuvnými stenami.",
+   "Vozík na koľaji je v hre vymyslený. Človek na prvom vozni, ktorý pri tlačení hlási vzdialenosť, je skutočná práca posunovača."
+  ],
+  "z": [
+   [
+    "ZSSK Cargo: Prepravy kaučuku opäť v réžii ZSSK Cargo",
+    "https://www.zscargo.sk/aktuality/prepravy-kaucuku-opaet-v-rezii-zssk-cargo"
+   ]
+  ]
+ },
+ "hpuc4": {
+  "h": [
+   "Základný kameň závodu položili 7. septembra 1947. Stroje z Ameriky neprišli, preto ich hľadali v českom pohraničí.",
+   "Prvú pneumatiku tu vyrobili 1. mája 1950.",
+   "Že stroje išli práve cez Lúky pod Makytou, je náš úsudok podľa trate z Čiech. Prasknutý klin aj voľná reťaz sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Púchovské noviny: 70 rokov výroby autoplášťov v Púchove",
+    "https://www.puchovskenoviny.sk/70-rokov-vyroby-pneumatik-v-puchove/"
+   ],
+   [
+    "Púchovské noviny: 70 rokov gumárenskej výroby v Púchove",
+    "https://www.puchovskenoviny.sk/70-rokov-gumarenskej-vyroby-v-puchove/"
+   ]
+  ]
+ },
+ "vykres": {"h": ["Pozemok na pílu v Turanoch prenajali v roku 1874 a naplno sa tu rezalo od roku 1887. V lete 1914 píla vyhorela.", "Nový závod s veľkou štvorrámovou pílou stavali od roku 1940. Od roku 1948 sa volá Drevina.", "Areál aj jeho zrúcaná kotolňa sú skutočné. Výkres píly, strážnici a nočná výprava sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur1": {"h": ["Štvorrámová píla bola srdcom nového závodu, ktorý v Turanoch vyrastal od roku 1940.", "V zozname vlečiek ŽSR má stanica Turany vlečku s prípojom na koľaji 7. Že je to práve tá pri areáli Dreviny, je náš úsudok.", "Výkres a jeho cesta do múzea v Martine sú v hre vymyslené."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"], ["Zoznam vlečiek ŽSR", "https://www.vlaky.net/upload/images/reports/008198/zoznam_vlecky_ZSR.pdf"]]},
+ "htur2": {"h": ["Dvere sa v Turanoch naozaj vyrábajú. V areáli bývalej Dreviny ich od mája 2002 robí firma Nová Drevina.", "V roku 1987 mal podnik Drevina sedem závodov a tri a pol tisíca zamestnancov.", "Hotel v Žiline, 117 dverí a hádka o tie posledné sú v hre vymyslené. Či dvere niekedy vozil vlak, sa nám zistiť nepodarilo."], "z": [["Nová Drevina", "https://www.novadrevina.sk/"], ["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur3": {"h": ["Píla v Turanoch vyhorela v lete 1914 a v roku 1964 oheň zničil v závode tri haly.", "Piliny dokážu tlieť dlho a potichu. Vzduch oheň rozdúchava, preto sa uhasí až vtedy, keď sa piliny prehrabú a polejú.", "Vozeň s tlejúcimi pilinami je v hre vymyslený, oba požiare sú skutočné."], "z": [["Mesto Turany: História", "https://www.turany.sk/historia.html"]]},
+ "htur4": {"h": ["Na vysokom komíne v areáli Dreviny je naozaj vysielač internetu, uvádza ho územný plán mesta.", "Podľa laserového merania má vyšší komín asi 111 metrov a menší vedľa neho 47.", "Porucha a technik Milan sú v hre vymyslení."], "z": [["Územný plán mesta Turany", "https://www.turany.sk/download_file_f.php?id=1126039"]]}
 }

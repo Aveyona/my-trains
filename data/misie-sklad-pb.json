@@ -1,0 +1,429 @@
+{
+ "hlavne": {
+  "hpbs1": {
+   "nazov": "Cudzia ciacha",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Považská Bystrica",
+   "ciel": "Trenčianska Teplá",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "drevo",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Trenčianskej Teplej a počúvaj, kto sa na ne bude pýtať.",
+   "z": "Falšovateľ si po kmene prišiel sám a na nástupišti ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ.",
+   "zz": "Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal.",
+   "eur": 5000,
+   "xp": 500,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xpbs11",
+    "xpbs12"
+   ],
+   "var": [
+    {
+     "n": "Zdvorilý kupec",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpbs13",
+      "xpbs12"
+     ]
+    }
+   ]
+  },
+  "hpbs2": {
+   "nazov": "Lopta zo Žiliny",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Žilina osobná stanica",
+   "ciel": "Považská Bystrica",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "drevo",
+   "rus": "3202",
+   "supr": "",
+   "poc": "",
+   "t": "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť.",
+   "z": "Lopta je v Považskej Bystrici, žrde tiež. Prvý zápas sa môže začať, len čo z ihriska odíde posledná krava.",
+   "zz": "Lopta dorazila trochu obitá a bránka má jednu žrď kratšiu. Kravám sa to páči.",
+   "eur": 4500,
+   "xp": 450,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xpbs21",
+    "xpbs22"
+   ],
+   "var": [
+    {
+     "n": "Lopta v uhlí",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpbs23",
+      "xpbs22"
+     ]
+    }
+   ]
+  },
+  "hpbs3": {
+   "nazov": "Hvizd pre brzdára",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Ladce",
+   "ciel": "Považská Bystrica",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "drevo",
+   "rus": "3202",
+   "supr": "",
+   "poc": "",
+   "t": "Je po vojne a cestný most v Považskej Bystrici leží vo Váhu. Z Ladiec vezieš drevo na dočasný most. Vozne majú len ručné brzdy, preto s tebou ide brzdár. Povely mu dávaš píšťalou rušňa a on podľa nich brzdy uťahuje a povoľuje.",
+   "z": "Drevo je v sklade a tesári už merajú prvé trámy. Brzdár počul každý hvizd a vlak ho poslúchol.",
+   "zz": "Drevo je na mieste. Brzdárovi ešte chvíľu bude hvízdať v ušiach.",
+   "eur": 6000,
+   "xp": 600,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xpbs31",
+    "xpbs32"
+   ],
+   "var": [
+    {
+     "n": "Mokré brzdy",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpbs33",
+      "xpbs32"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xpbs11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Prečítal ti číslo z falošnej ciachy. To mohol vedieť len ten, kto ju vyrazil."
+   ],
+   "volba": [
+    "Hlas hovorí: „Len mi povedzte číslo vozňa, viac nepotrebujem.“",
+    [
+     "Spýtať sa na číslo dokladu",
+     15,
+     1
+    ],
+    [
+     "Povedať, že vlak ide ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Neznámy hlas",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Vo vysielačke sa pýta niekto, kto sa nepredstavil. Chce vedieť, v ktorom vozni idú kmene z Považskej Bystrice. V najbližšej stanici zastav, skúsime ho zdržať.",
+   "u": "Zastav v stanici a počúvaj vysielačku.",
+   "stoji": "Neznámy hlas je stále na príjme.",
+   "konce": [
+    "Hlas poďakoval a zmizol. Vie, kam vlak ide, a to stačí."
+   ]
+  },
+  "xpbs12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Muž si zapísal čas príchodu. Zapísala si ho aj polícia."
+   ],
+   "volba": [
+    "Muž sa pýta, kedy bude vlak v Trenčianskej Teplej.",
+    [
+     "Povedať mu to a zapamätať si tvár",
+     12,
+     1
+    ],
+    [
+     "Mlčať a ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Návnada",
+   "kto": "Vedúci skladu",
+   "stoj": 30,
+   "t": "Falšovateľ by sa mohol pokúsiť kmene vyložiť už cestou. V najbližšej stanici zastav a ukáž, že vlak nikto nestráži. Polícia je blízko.",
+   "u": "Zastav v stanici a tvár sa, že nič nevieš.",
+   "stoji": "Okolo vozňov chodí muž s baterkou a číta čelá kmeňov.",
+   "konce": [
+    "Muž odišiel a bude čakať v Trenčianskej Teplej."
+   ]
+  },
+  "xpbs13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Opísal ciachu aj s chybou, ktorú má len falošná."
+   ],
+   "volba": [
+    "Kupec tvrdí, že ciacha na kmeňoch je jeho.",
+    [
+     "Nechať ho opísať ciachu",
+     15,
+     1
+    ],
+    [
+     "Poslať ho do Trenčianskej Teplej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Zdvorilý kupec",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Do stanice volal veľmi zdvorilý kupec. Vraj si drevo v Považskej Bystrici zaplatil a chce ho prevziať hneď. V najbližšej stanici zastav, ozve sa ti vysielačkou.",
+   "u": "Zastav v stanici a vypočuj si kupca.",
+   "stoji": "Kupec hovorí o počasí a o tom, aké je drevo krásne.",
+   "konce": [
+    "Kupec sa rozlúčil a sľúbil, že na drevo počká."
+   ]
+  },
+  "xpbs21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lopta uteká",
+   "kto": "Kurič",
+   "stoj": 35,
+   "t": "Lopta vyskočila z tendra a skáče po voznoch dozadu! V najbližšej stanici zastav, tam ju chytíme.",
+   "u": "Zastav v stanici, treba chytiť loptu.",
+   "stoji": "Kurič beží za loptou a lopta beží pred kuričom.",
+   "konce": [
+    "Lopta je späť a priviazaná. Zatiaľ."
+   ]
+  },
+  "xpbs22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kravy v bránke",
+   "kto": "Kapitán mužstva",
+   "stoj": 35,
+   "t": "Tu Vŕbie. Skúšame postaviť bránku, ale kravy sa o žrde škrabú a zhadzujú ich. V najbližšej stanici zastav a priprav nám pevnejšie žrde.",
+   "u": "Zastav v stanici, vyberú sa pevnejšie žrde.",
+   "stoji": "Vyberajú sa žrde, ktoré vydržia aj kravu.",
+   "konce": [
+    "Žrde sú vybrané. Na skúšku sa o ne oprel najťažší chlap zo stanice."
+   ]
+  },
+  "xpbs23": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Lopta v uhlí",
+   "kto": "Kurič",
+   "stoj": 35,
+   "t": "Skoro som prihodil loptu do kotla! Je čierna ako uhlie a nevidím ju. V najbližšej stanici zastav, nájdeme ju.",
+   "u": "Zastav v stanici, treba nájsť loptu v uhlí.",
+   "stoji": "Kurič prehrabáva uhlie a mrmle si.",
+   "konce": [
+    "Lopta je na svete, umytá a len trochu začmudená."
+   ]
+  },
+  "xpbs31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prvé povely",
+   "kto": "Brzdár",
+   "stoj": 45,
+   "t": "Skôr než pôjdeme ďalej, vyskúšajme povely. V najbližšej stanici zastav, budeš hvízdať a ja budem brzdiť.",
+   "u": "Zastav v stanici a dávaj brzdárovi povely píšťalou.",
+   "stoji": "Brzdár čaká pri brzdách na povel.",
+   "konce": [
+    "Povely sedia, brzdy počúvajú."
+   ]
+  },
+  "xpbs32": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Pred vlečkou",
+   "kto": "Výpravca",
+   "stoj": 45,
+   "t": "Vlečka v sklade sa končí zarážadlom. V najbližšej stanici zastav a pripravte ručné brzdy, nech vlak na nej udržíte.",
+   "u": "Zastav v stanici a dávaj brzdárovi povely píšťalou.",
+   "stoji": "Brzdár prechádza od vozňa k vozňu.",
+   "konce": [
+    "Brzdy sú pripravené, vlak môže k zarážadlu."
+   ]
+  },
+  "xpbs33": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Mokré brzdy",
+   "kto": "Brzdár",
+   "stoj": 45,
+   "t": "Pršalo a brzdy kĺžu. V najbližšej stanici zastav, pritiahneme ich niekoľkokrát, kým nevyschnú.",
+   "u": "Zastav v stanici a dávaj brzdárovi povely píšťalou.",
+   "stoji": "Brzdár suší brzdy.",
+   "konce": [
+    "Brzdy sú suché a držia."
+   ]
+  }
+ }
+}

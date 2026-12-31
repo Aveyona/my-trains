@@ -35,7 +35,7 @@ export function menuHtml(o) {
       <label class="po"><b>Počasie</b><select data-m="poc">${Object.entries(o.typy).map(([k, t]) => `<option value="${k}"${k === o.pocasie.volba.typ ? ' selected' : ''}>${t[0]}</option>`).join('')}</select></label></div></div>
     <div class="dole"><button type="button" data-m="depo2">Depo a vlastné vozidlá</button><i></i><button type="button" class="main" data-spat="hrat">Hotovo</button></div></section>
   <section data-s="nast" class="pl">${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra'], ...(cfg.push ? [['upo', 'Upozornenia']] : [])].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
-    <div class="mr" data-k2="graf">
+    <div class="mr" data-k2="graf"><p class="popis sir">${o.mobil ? 'Tieto nastavenia platia pre mobil a tablet. Na počítači má hra vlastné.' : 'Tieto nastavenia platia pre počítač. Na mobile a tablete má hra vlastné.'}</p>
       ${pole('Grafika<output data-m="qT"></output>', seg('q', 'Grafika', Object.entries(o.qual).map(([k, v]) => [k, v.name]), ''), 'Mobil kreslí jednoduchšie a šetrí pamäť, PC je plná grafika, PC Ultra je pre výkonný počítač. Ostatné nastavenia sa tým nemenia.')}
       ${pole('Tiene', seg('tien', 'Tiene', [['vyp', 'Vypnuté'], ['niz', 'Nízke'], ['norm', 'Normálne']], ''), 'Normálne sú najkrajšie a ich jemnosť sa riadi voľbou Grafika. Nízke šetria grafickú kartu.')}
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
