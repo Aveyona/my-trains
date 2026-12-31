@@ -104,6 +104,7 @@ require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila
 require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';

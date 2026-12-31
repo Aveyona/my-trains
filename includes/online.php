@@ -77,6 +77,7 @@ function mytn_hrac_cfg() {
 		'profil'   => mytn_profil( get_current_user_id() ),
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
 		'autazam'  => function_exists( 'mytn_autozam' ) ? mytn_autozam( get_current_user_id() ) : array(),
+		'chodec'   => function_exists( 'mytn_chodec' ) ? mytn_chodec( get_current_user_id(), (int) round( microtime( true ) * 1000 ) ) : null,
 		'pokuta'   => mytn_rv_nast()['ceur'], // jazda bez lístka, includes/cestujuci.php
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
 		'zmenaPr'  => mytn_zmena_pr(),
@@ -384,6 +385,9 @@ function mytn_sync( WP_REST_Request $q ) {
 	$vz = function_exists( 'mytn_vezie_zapis' ); // počas nahrávania novej verzie môže súbor ešte chýbať
 	if ( $vz ) {
 		mytn_vezie_zapis( $uid, $data ? null : ( $in['vez'] ?? null ), $now );
+	}
+	if ( isset( $in['kde'] ) && function_exists( 'mytn_chodec_zapis' ) ) {
+		mytn_chodec_zapis( $uid, $in['kde'], $now );
 	}
 	$au = function_exists( 'mytn_auto_zapis' );
 	if ( $au ) {
