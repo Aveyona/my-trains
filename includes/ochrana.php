@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_OCHRANA_OD = '31. 12. 2026'; // odkedy platí toto znenie
+const MYTN_OCHRANA_OD = '1. 1. 2027'; // odkedy platí toto znenie
 /** Údaje, ktoré vypĺňa správca: názov, povinné, čo na stránke, kým chýba. */
 const MYTN_OCHRANA_POLIA = array(
 	'meno'    => array( 'Meno alebo názov prevádzkovateľa', true ),
@@ -80,7 +80,9 @@ function mytn_ochrana_text() {
 			'Účet je spoločný pre hru a web hedlajner.sk, na ktorom hra beží.',
 		) ),
 		'ucet'       => array( 'Účet a prihlásenie', array(
-			'Pri registrácii uložíme e-mail, meno, ktoré uvidia ostatní, heslo v zašifrovanej podobe (odtlačok), jazyk a čas, kedy si súhlasil s podmienkami. Pri prihlásení pribudne čas a počet prihlásení a odtlačok IP adresy, nie samotná adresa.',
+			'Pri registrácii uložíme e-mail, meno, ktoré uvidia ostatní, heslo v zašifrovanej podobe (odtlačok), jazyk a čas, kedy si súhlasil s podmienkami. Pri prihlásení pribudne čas, počet prihlásení a odtlačok IP adresy. Kým si prihlásený, pri prihlásení je uložená aj IP adresa a názov prehliadača.',
+			'Na ochranu pred zneužitím si 90 dní držíme bezpečnostný záznam: prihlásenia aj neúspešné pokusy, žiadosti o nové heslo, registráciu, zmenu práv a zrušenie účtu, s časom, IP adresou, číslom účtu alebo zadaným prihlasovacím menom.',
+			'IP adresu, z ktorej niekto háda heslá, hľadá slabiny webu alebo ho nadmerne zaťažuje, systém podľa pevných pravidiel sám zablokuje na 24 hodín, pri opakovaní na 7 dní. Pozerá pritom aj do prístupového záznamu webhostingu. Prehľad pre správcu píše umelá inteligencia, ktorá dostane podozrivé a najaktívnejšie IP adresy, zadané prihlasovacie mená a mená nových účtov. Prehľady vidí len správca a ostávajú, kým ich nezmaže. Ak ťa systém zablokoval omylom, napíš nám.',
 			'Ak sa prihlásiš cez Google, Facebook alebo Microsoft, dostaneme od nich tvoje číslo účtu, meno, e-mail a adresu profilového obrázka. Heslo k ich účtu nevidíme. Pri prihlásení prístupovým kľúčom (odtlačok prsta, tvár alebo PIN) uložíme len verejnú časť kľúča, odtlačok prsta ani tvár k nám nejdú.',
 			'Na e-mail posielame potvrdenie účtu a obnovu hesla. Novinky len vtedy, ak si o ne požiadaš.',
 		) ),
@@ -164,6 +166,7 @@ function mytn_ochrana_text() {
 				array( 'História dopravy na serveri', '30 dní' ),
 				array( 'Vyšetrenia vo vyšetrovni rušňovodičov', '30 dní' ),
 				array( 'Správy v chate', 'Kým ich nezmažeš, v niektorých miestnostiach sa mažú samy' ),
+				array( 'Bezpečnostný záznam prihlásení', '90 dní, aj po zrušení účtu' ),
 				array( 'Hlásenia chýb a plynulosti', '90 dní' ),
 				array( 'Zdieľaný záznam jazdy', '90 dní alebo kým ho nezrušíš' ),
 			), function_exists( 'mytn_navst' ) ? array( array( 'Štatistika hry', '400 dní, po zrušení účtu bez spojenia s tebou' ) ) : array() ) ),
@@ -176,7 +179,7 @@ function mytn_ochrana_text() {
 				'obchody s inými hráčmi, nehody, správy z vysielačky, zdieľané jazdy a hlásenia chýb,',
 				'správy a prílohy v chate vrátane súkromných, reakcie a hlasy v anketách.',
 			),
-			'Iným hráčom ostane, čo od teba kúpili alebo dostali, len bez tvojho mena. Na mieste zmazaných správ v chate ostane oznam, že správa bola vymazaná. Dnešné obchody sa zmažú po polnoci. Ponecháme si aj nečitateľný odtlačok e-mailu, aby sa peniaze na uvítanie nedali získať opakovane. Záznam otázok pre Hermesa v chate sa zmaže tiež.',
+			'Iným hráčom ostane, čo od teba kúpili alebo dostali, len bez tvojho mena. Na mieste zmazaných správ v chate ostane oznam, že správa bola vymazaná. Dnešné obchody sa zmažú po polnoci. Ponecháme si aj nečitateľný odtlačok e-mailu, aby sa peniaze na uvítanie nedali získať opakovane. Záznam otázok pre Hermesa v chate sa zmaže tiež. Bezpečnostný záznam prihlásení sa zmaže sám do 90 dní.',
 		) ),
 		'prava'      => array( 'Tvoje práva', array(
 			'Môžeš žiadať o prístup k svojim údajom a ich kópiu, o opravu, zmazanie, obmedzenie spracúvania a prenos údajov. Proti spracúvaniu z oprávneného záujmu môžeš namietať. Napíš na ' . mytn_ochrana_pole( 'email' ) . ', odpovieme najneskôr do mesiaca.',

@@ -74,7 +74,7 @@ function interier() {
     tex.needsUpdate = true;
   }
   const can = (x, z) => Math.abs(x) < 0.4 && Math.abs(z) < 0.42 && !(Math.abs(x) < 0.2 && Math.abs(z) < 0.2);
-  return { scene, bezZrkadiel: true, sklo: sk, znaky: [], panel, levers, prvky, gomb, hemi, sun, lamp, can, os: 0, seats: [{ x: 0, z: 0.1, yaw: 0 }, { x: 0, z: -0.1, yaw: Math.PI }], okno: [1.0, 1.85, -0.6, 0.6], konce: [root, (() => { const q = new THREE.Group(); root.add(q); return q; })()], eyeSit: 1.62, eyeStand: F + 1.36, standAt: [{ x: 0.3, z: 0.1 }, { x: -0.3, z: -0.1 }], paky: { tah: [0.4, 1.33, -0.5], smer: [-0.3, 0.88, -0.36], brzda: [-0.33, 1.2, -0.42] }, celo: { Y0: 1.3, Y1: 1.85, Z0: -KZ, Z1: -KZ, X0: 0.02, X1: 0.45 }, nazvy: { tah: 'Páka jazdy', smer: 'Páka smeru', brzda: 'Brzda', rychlo: 'Rýchlomer', valec: 'Tlak v brzde', palivo: 'Nabitie batérií', vysiel: 'Banský telefón', motorzap: 'Zapnúť pohon', motorvyp: 'Vypnúť pohon', hukacka: 'Zvonec' } };
+  return { scene, bezZrkadiel: true, sklo: sk, znaky: [], panel, levers, prvky, gomb, hemi, sun, lamp, can, os: 0, seats: [{ x: 0, z: 0.1, yaw: 0 }, { x: 0, z: -0.1, yaw: Math.PI }], okno: [1.0, 1.85, -0.6, 0.6], konce: [root, (() => { const q = new THREE.Group(); root.add(q); return q; })()], eyeSit: 1.62, eyeStand: F + 1.36, standAt: [{ x: 0.3, z: 0.1 }, { x: -0.3, z: -0.1 }], paky: { tah: [0.4, 1.33, -0.5], smer: [-0.3, 0.88, -0.36], brzda: [-0.33, 1.2, -0.42] }, celo: { nie: 1 } /* vpredu nie je sklo */, nazvy: { tah: 'Páka jazdy', smer: 'Páka smeru', brzda: 'Brzda', rychlo: 'Rýchlomer', valec: 'Tlak v brzde', palivo: 'Nabitie batérií', vysiel: 'Banský telefón', motorzap: 'Zapnúť pohon', motorvyp: 'Vypnúť pohon', hukacka: 'Zvonec' } };
 }
 
 const start = [

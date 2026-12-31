@@ -20,5 +20,5 @@ function hlbinny() {
   return b;
 }
 export const TRAFO_VOZEN = {
-  TRF: { ...V('TRF', 'Hlbinný vozeň s transformátorom', 'transformátor', 25.4, 18, 120000, hlbinny), odmena: true, lenKupa: true, tara: 60000, zisk: 'Kúpiť sa nedá. Vezieš ho v misii Hore, dolu.', podv: () => y25(), texty: [['Uaai 70 t', 0.13, 1.37, 8.6, '#1c1e20', 1.12]] },
+  TRF: { ...V('TRF', 'Hlbinný vozeň s transformátorom', 'transformátor', 25.4, 18, 120000, hlbinny), odmena: true, lenKupa: true, tara: 60000, zisk: 'Kúpiť sa nedá. Vezieš ho v misiách Hore, dolu a Transformátor pre Lehotu.', podv: () => y25(), texty: [['Uaai 70 t', 0.13, 1.37, 8.6, '#1c1e20', 1.12]] },
 };

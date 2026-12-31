@@ -312,10 +312,10 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 		return $pre;
 	}
 	if ( MYTN_PM_DVAJA !== $id ) {
-		return 'Odomkne sa kúpou Dopravného úradu v Mojom biznise.';
+		return 'Odomkne sa kúpou Dopravného úradu v časti Moje impérium.';
 	}
 	$d = $uid ? mytn_spol( $uid, (int) round( microtime( true ) * 1000 ) ) : null;
-	return mytn_spol_volna( $d ) && mytn_urad_ma( (int) $d['s'] ) ? '' : 'Odomkne sa kúpou Dopravného úradu v Mojom biznise. Stačí, že ho má jeden z vás dvoch.';
+	return mytn_spol_volna( $d ) && mytn_urad_ma( (int) $d['s'] ) ? '' : 'Odomkne sa kúpou Dopravného úradu v časti Moje impérium. Stačí, že ho má jeden z vás dvoch.';
 }, 10, 3 );
 
 /** Misie v spoločnom zozname. */
@@ -326,12 +326,12 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$u   = mytn_ur_stav( $uid );
 	$kup = ! $ma && ! empty( $u['zap'] ) && $u['p'] ? array( 'urad', $u['p'][0]['id'], $u['p'][0]['cena'], 0 ) : null;
 	foreach ( MYTN_PM as $id => $m ) {
-		$o[] = array( 'st' => $m['st'], 'n' => 'Policajné misie', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $kup, 'm' => array( array( 'id' => $id, 'n' => $m['n'], 't' => $m['t'], 'hraci' => 1, 'eur' => array( $m['eur'], $m['eur'] ), 'druh' => 'pribeh', 'hot' => in_array( $id, $h, true ) ? 1 : 0, 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+		$o[] = array( 'st' => $m['st'], 'n' => 'Policajné misie', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! $ma, 'kup' => $kup, 'm' => array( array( 'id' => $id, 'n' => $m['n'], 't' => $m['t'], 'hraci' => 1, 'eur' => array( $m['eur'], $m['eur'] ), 'druh' => 'pribeh', 'hot' => in_array( $id, $h, true ) ? 1 : 0, 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 	}
 	$q = mytn_misie_moje()['hlavne'][ MYTN_PM_DVAJA ] ?? null;
 	if ( ! empty( $q['zap'] ) ) {
 		$ob  = mytn_obtiaznosti() ?: array( 1 );
-		$o[] = array( 'st' => $q['zac'], 'n' => 'Policajné misie', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => $kup, 'm' => array( array( 'id' => MYTN_PM_DVAJA, 'n' => $q['nazov'], 't' => $q['t'], 'hraci' => 2, 'eur' => array( $q['eur'] * min( $ob ), $q['eur'] * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( MYTN_PM_DVAJA, $h, true ) ? 1 : 0, 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, MYTN_PM_DVAJA ) ) ) );
+		$o[] = array( 'st' => $q['zac'], 'n' => 'Policajné misie', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! $ma, 'kup' => $kup, 'm' => array( array( 'id' => MYTN_PM_DVAJA, 'n' => $q['nazov'], 't' => $q['t'], 'hraci' => 2, 'eur' => array( $q['eur'] * min( $ob ), $q['eur'] * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( MYTN_PM_DVAJA, $h, true ) ? 1 : 0, 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, MYTN_PM_DVAJA ) ) ) );
 	}
 	return $o;
 } );

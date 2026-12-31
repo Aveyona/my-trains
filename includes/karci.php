@@ -115,7 +115,7 @@ function mytn_karci_preco( $uid, $id ) {
 	}
 	$i = array_search( $id, MYTN_KARCI, true );
 	if ( false === $i ) {
-		return function_exists( 'mytn_opravar_preco' ) ? mytn_opravar_preco( $id ) : ''; // opravárske misie v Liptovskom Mikuláši
+		return function_exists( 'mytn_opravar_preco' ) ? mytn_opravar_preco( $uid, $id ) : ''; // opravárske misie v Liptovskom Mikuláši
 	}
 	if ( ! $uid || ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) {
 		return 'Karčiho misie sa odomknú kúpou podielu v stanici Čierny Balog.';

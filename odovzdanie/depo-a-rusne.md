@@ -283,5 +283,11 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Hra: `src/para-misia.js` (páka, hliadka, kúrenie, točňa, dvojica) a `src/para-utek.js` (výhybky, policajný vozík, zatarasené smery). Server: `includes/para-misie.php`, bez neho sa misia neponúkne. Údaje hráča: `mytn_para`, `mytn_paranoc`.
 - Schválené: kroky príbehu, chytenie = koniec a 500 €, odmena 475.1 natrvalo a 8 000 / 16 000 / 40 000 €. Každý ďalší historický rušeň má dostať vlastnú misiu.
 - **Naša voľba, majiteľ nepotvrdil:** dva z troch smerov sú zatarasené náhodne (na náročnej vždy ostane voľný juh cez stanicu), náskok pred vozíkom 330 / 240 / 170 m (`OBT_PARA`), odchod od 10 barov, najkratší čas misie 150 s, parťák musí pomôcť aspoň raz, opakovanie za štvrtinu odmeny raz za deň.
+- Osobný vlak misie: `src/para-vlaky.js` (stavia na `src/drezina-vlaky.js`). Od Handlovej príde po koľaji vedľa trate úteku, stojí 60 s a odíde späť. Pred človekom na koľaji zabrzdí, jeho hluk prekryje kroky. Od začiatku úteku nový vlak nepríde. Rad 813 a časy sú naša voľba.
 - Spoločné s misiou vo Vrútkach: `straznici.js`, `Stojan` z `drezina-utek.js`, `Rozhovor` z `drezina-rec.js`, `prehladPara` v `drezina-navod.js`. Zmena v nich sa týka oboch misií.
 - Neskúšané: dvaja skutoční hráči, skutočný telefón, zvuk, FPS na skutočnej karte.
+
+## Kvapky dažďa mimo okien (31. 12.)
+- Príčina: zadné stanovište malo kvapky ako zrkadlovú kópiu predného okna. Pri 320.2 a U 37 stojí zadná stena o 54 a 44 cm ďalej (za zásobníkom uhlia), kvapky preto viseli v búdke. 475.1 je dozadu otvorená a sklo nemá.
+- `cab.celo` môže byť pole [predok, zadok], `{ nie: 1 }` = na tom konci nie je sklo. Bez kvapiek sú aj elektráreň, banský rušeň a drezina, ktoré vpredu sklo nemajú.
+- Skúška `tools/skusky/kvapky.mjs`: 69muvr a 731 na stanovišti 2 hlási pre žeriav a kapotu za oknom, na obrázku sú v poriadku.

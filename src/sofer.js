@@ -9,6 +9,7 @@ import { cezPlot } from './zasah.js';
 import { textMat } from './world.js';
 import { naVrchu, naVozovke, hlbka, polSirky } from './auto-tvar.js';
 import { Majak } from './majak.js';
+import { Brod } from './brod.js';
 
 const OSOBNE = [0, 1, 5, 6, 7], POLICIA = 15, ZLTA = 0xf2c21c, DOSAH = 1.7, OKOLO = 450;
 const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -17,13 +18,19 @@ const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 export class Sofer {
   /** h = rozhranie hry z main.js */
   constructor(h) {
-    Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
+    Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false, brod: new Brod(h.scene, h.land, h.snd) }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
     h.cars.dalsie = () => bol().concat(this.stoja());
     h.cars.cudzie = () => { const p = this.h.parkovanie && this.h.parkovanie(), J = this.J; return [...this.stoja(), ...this.cudzie.values(), ...(p ? p.L : []), ...(J && !J.tun ? [J.T] : [])]; }; // na tieto autá dáva premávka pozor
   }
   // ---------------------------------------------------------------- zaparkované autá a taxíky
   /** cena taxíka zo stanice z do stanice c; rovnako ráta server, includes/auto.php */
-  cena(z, c) { const s = this.h.net.stations, a = s[z], b = s[c]; return Math.round(3 + 1.2 * 1.3 * Math.hypot((a.lon - b.lon) / 1e7 * 73.2, (a.lat - b.lat) / 1e7 * 111.2)); }
+  cena(z, c) { const s = this.h.net.stations, a = s[z], b = s[c]; return this.cenaBod([a.lon / 1e7, a.lat / 1e7], [b.lon / 1e7, b.lat / 1e7]); }
+  /** cena medzi dvoma miestami [lon, lat] */
+  cenaBod(a, b) { return Math.round(3 + 1.2 * 1.3 * Math.hypot((a[0] - b[0]) * 73.2, (a[1] - b[1]) * 111.2)); }
+  /** hráč sa ocitne pešo pri ceste, ktorá je najbližšie k miestu [lon, lat] */
+  async kuCeste(lo, la) {
+    const { net, land, cars, peso, S } = this.h, p = peso(); await this.h.presunBod(lo, la); for (let i = 0; i < 150; i++) { if (!p.on || p.vo || p.auto || !S.run) return; const x = net.X(lo * 1e7), z = net.Z(la * 1e7), w = land.at(x, z) && cars.naCeste(x, z, 400, (l) => !l.kr && l.c !== 'motorway' && l.c !== 'trunk'); if (w) for (const e of [1, -1]) for (const o of [1.3, 2.5, 4]) { const d = e * (sirka(w.l.f) / 2 + o), X = w.x - w.tz * d, Z = w.z + w.tx * d; if (!land.at(X, Z) || land.vDome(X, Z, 0.5) || net.near(X, Z, 6) < 4) continue; const y = land.y(X, Z); Object.assign(p, { x: X, z: Z, y, oko: y, vy: 0, px: X, pz: Z, tri: null }); return; } await new Promise((r) => setTimeout(r, 200)); }
+  }
   stoja() { const o = [...this.nechane]; for (const L of this.P.values()) o.push(...L); if (this.zamky) o.push(...this.zamky()); return o.filter((q) => q.y !== undefined); }
   /** autá pri staniciach v okolí; stoja tam, kde má mapa parkovisko alebo stanovište taxíkov */
   priprav(x, z) {
@@ -52,7 +59,7 @@ export class Sofer {
   /** vozidlo, do ktorého sa dá z tohto miesta nastúpiť: { meno, co, vojdi } alebo null */
   pri(x, z, y) {
     const p = this.h.peso(); if (this.J || !p.on || p.vo || this.h.zamknute()) return null; let b = null, D = DOSAH; const skus = (c, o) => { if (c.nie || !(OSOBNE.includes(c.k) || c.pol) || Math.abs(c.y - y) > 2.2) return; const dx = x - c.x, dz = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a), d = Math.hypot(Math.max(0, Math.abs(dx * s + dz * k) - pred(c.k)), Math.max(0, Math.abs(dx * k - dz * s) - 0.9)); if (d < D) { D = d; b = { c, o }; } };
-    for (const c of this.stoja()) skus(c); for (const o of this.h.okolie.d.values()) for (const c of o.cars || []) skus(c, o); if (!b) return null; const { c } = b; if (c.zam) return this.h.zamok().ponuka(b);
+    for (const c of this.stoja()) if (!c.taxi || !this.h.uloha || !this.h.uloha()) skus(c); /* v misii pešo ani taxík zo stanovišťa neodvezie */ for (const o of this.h.okolie.d.values()) for (const c of o.cars || []) skus(c, o); if (!b) return null; const { c } = b; if (c.zam) return this.h.zamok().ponuka(b);
     return c.taxi ? { meno: 'Taxík', co: 'Nastúpiť', vojdi: () => this.sadni(b) } : { meno: NAZVY[c.k] + ' na parkovisku', co: 'Sadnúť za volant', vojdi: () => this.sadni(b) };
   }
   // ---------------------------------------------------------------- nástup a výstup
@@ -94,7 +101,7 @@ export class Sofer {
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt, noc) {
-    this.noc = noc;
+    this.noc = noc; this.brod.krok(dt, noc, !!this.J);
     const { S, center, online } = this.h, p = this.h.peso(), on = online(); if (!S.run) { if (this.J) this.koniec(); if (this.fl && this.ro) { this.fl.clear(); this.ro = 0; } for (const m of this.tab || []) m.visible = false; return; }
     if ((this.t -= dt) <= 0) { this.t = 0.5; if (p.on && !p.vo && !this.J && this.h.cfg) this.priprav(p.x, p.z); else if (!p.on && this.P.size) this.P.clear(); }
     const L = [], J = this.J; if (J && J.vidno()) L.push(J.T); this.ostatni(on, dt, L); if (this.naviac) this.naviac(L); this.svetla(L); if (L.length && !this.fl) this.fl = new Flota(this.h.scene, 40);

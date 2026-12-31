@@ -161,6 +161,6 @@ function mytn_para_rest( $uid, $in, $now ) {
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$n   = mytn_obtiaznosti() ?: array( 1 );
 	$o   = (array) $o;
-	$o[] = array( 'st' => 'Prievidza', 'n' => 'Historické parné rušne', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => 'para', 'n' => 'Posledná para', 't' => 'V noci zachráň z depa parný rušeň Šľachtičná: nájdi páku, zakúr, otoč ho na točni a ujdi polícii. Dá sa hrať sám aj vo dvojici. Rušeň ti ostane.', 'hraci' => 1, 'eur' => array( (int) round( MYTN_PARA_EUR * min( $n ) ), (int) round( MYTN_PARA_EUR * max( $n ) ) ), 'druh' => 'pribeh' ) ) );
+	$o[] = array( 'st' => 'Prievidza', 'n' => 'Historické parné rušne', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => 'para', 'n' => 'Posledná para', 't' => 'V noci zachráň z depa parný rušeň Šľachtičná: nájdi páku, zakúr, otoč ho na točni a ujdi polícii. Dá sa hrať sám aj vo dvojici. Rušeň ti ostane.', 'hraci' => 1, 'eur' => array( (int) round( MYTN_PARA_EUR * min( $n ) ), (int) round( MYTN_PARA_EUR * max( $n ) ) ), 'druh' => 'pribeh', 'hot' => mytn_para_stav( get_current_user_id() )['u'] > 0 ) ) );
 	return $o;
 } );

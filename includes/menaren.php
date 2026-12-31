@@ -1,13 +1,13 @@
 <?php
 /**
- * My Trains: misie okolo trakčnej meniarne Kráľova Lehota (data/misie-menaren.json, história v data/historia.json).
+ * My Trains: misie okolo trakčnej meniarne Kráľova Lehota (data/misie-menaren.json a misie-menaren-2.json, história v data/historia.json).
  * Odomkne ich kúpa areálu (includes/misie-majetok.php). Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_MENAREN    = array( 'hmen2', 'hmen3', 'hmen4' );
+const MYTN_MENAREN    = array( 'hmen1', 'hmen2', 'hmen3', 'hmen4' );
 const MYTN_MENAREN_ST = 'Kráľova Lehota';
 
 /** Misie v spoločnom zozname staníc. */
