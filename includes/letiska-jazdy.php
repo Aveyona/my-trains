@@ -121,6 +121,15 @@ function mytn_lej_majitelom( $id, $uid, $start, $now ) {
 	}
 }
 
+/** Jazda $j pre hru: stanica, limit a miesta s otázkami; z = začiatok jazdy. */
+function mytn_lej_popis( $j ) {
+	$id = $j['let'];
+	$m  = $j['m'];
+	$q  = $m ? MYTN_LEJ_MISIE[ $m ] : MYTN_LEJ[ $id ];
+	return array( 'let' => $id, 'm' => $m, 'z' => $j['od'], 'st' => MYTN_LETISKA[ $id ]['st'], 'od' => $q['od'] ?? null, 'min' => $q['min'], 'hladko' => (int) ( $q['hladko'] ?? 0 ), 'ludi' => (int) ( $j['ludi'] ?? 1 ),
+		'body' => array_map( fn( $b ) => array( 'p' => mytn_lej_bod( $id, $b['p'] ), 'n' => $b['n'], 't' => $b['t'], 'q' => $b['q'] ?? null ), mytn_lej_body( $id, $m ) ) );
+}
+
 /** Akcie jazdy (stav), jazda (začiatok), krok (zastávka misie), ciel (príchod) a jzrus. */
 function mytn_lej_rest( $uid, $in, $now ) {
 	global $wpdb;
@@ -153,10 +162,9 @@ function mytn_lej_rest( $uid, $in, $now ) {
 		if ( ! $m && $dna >= $n['jazd'] ) {
 			return $zle( 'Dnes už na tomto letisku všetkých cestujúcich odviezli. Skús iné mesto alebo príď zajtra.' );
 		}
-		$q = $m ? MYTN_LEJ_MISIE[ $m ] : MYTN_LEJ[ $id ];
-		mytn_lej_uloz( $uid, 'mytn_let_jazda', array( 'let' => $id, 'm' => $m, 'od' => $now, 'i' => 0 ) );
-		return array( 'let' => $id, 'm' => $m, 'st' => MYTN_LETISKA[ $id ]['st'], 'od' => $q['od'] ?? null, 'min' => $q['min'], 'hladko' => (int) ( $q['hladko'] ?? 0 ), 'ludi' => $m ? 0 : wp_rand( 1, 4 ),
-			'body' => array_map( fn( $b ) => array( 'p' => mytn_lej_bod( $id, $b['p'] ), 'n' => $b['n'], 't' => $b['t'], 'q' => $b['q'] ?? null ), mytn_lej_body( $id, $m ) ) );
+		$j = array( 'let' => $id, 'm' => $m, 'od' => $now, 'i' => 0, 'ludi' => $m ? 0 : wp_rand( 1, 4 ) );
+		mytn_lej_uloz( $uid, 'mytn_let_jazda', $j );
+		return mytn_lej_popis( $j );
 	}
 	if ( 'krok' !== $a && 'ciel' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );

@@ -170,6 +170,7 @@ require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mar
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila
+require_once MYTN_DIR . 'includes/pokracovanie.php'; // rozohratá misia po obnovení stránky
 require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';

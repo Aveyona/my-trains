@@ -6,6 +6,7 @@ import { ParaMisia } from './para-misia.js';
 import { Straznici, OBT_HLIADKY, REC } from './straznici.js';
 import { Rozhovor } from './drezina-rec.js';
 import { ukazNavod } from './drezina-navod.js';
+import { cakaNaDruheho } from './pokracovanie.js';
 import { postavCestu } from './cestovny.js';
 import { SUCANY_UHOL } from './modely/stavby/sucany-areal.js';
 import { suma } from './misie.js';
@@ -69,11 +70,13 @@ export class KockaMisia extends ParaMisia {
       this.h.radio('Laborantka Viera', `Dodávateľ nám predal zlý cement a dal vymeniť skúšobnú kocku, aby sa na to neprišlo. Pravú kocku číslo sedem som stihla schovať ${this.V.t}. Neviem, ktorý strážnik mu pomáha, preto sa nikomu neukáž. Kocku odvez rušňom do Vrútok, ráno ju tam rozdrví nezávislé laboratórium.`); if (this.dvaja) toast(`<b>${esc(this.meno)}</b> dostal výzvu, že má prísť za tebou.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
+  get nazovMisie() { return 'Kocka číslo sedem'; }
+  get miesta() { return [VECI, KRYTY, TRASY, ZAC, RUSEN]; }
   async zacni(bok = 0) {
     this.V = VECI[this.va * 5 % VECI.length]; this.M = { t: 'na vlečke na severnom okraji závodu' };
     await this.h.postav(() => { const E = this.h.net.edges[RUSEN.e]; return E && E.x ? { P: [[RUSEN.e, RUSEN.d]], ...RUSEN } : null; }, () => [...this.svet(ZAC[0] + bok, ZAC[1]), this.uhol([0.3, -1])], HODINA);
     this.priprav(); Object.assign(this, { par: null, zas: 0, rec: null, mier: 0, zasluha: 0, ziad: [0, 0, 0], ziadV: 0, kde: -1, ja: null, on: 1, krk: 1, paka: 0, cas: 0, tP: 0, dym: 0, hluk: 0, volal: 0, tVy: 0, konc: 0, ox: undefined, bol: 0, pos: null, U: null });
-    if (!(this.cfg && this.cfg.u)) this.navod(); if (this.dvaja) this.spoj();
+    if (!(this.cfg && this.cfg.u) && !this.pokr) this.navod(); if (this.dvaja) this.spoj();
   }
   async pripoj() {
     if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
@@ -124,7 +127,7 @@ export class KockaMisia extends ParaMisia {
     if (this.krk < 3) {
       const rych = this.ox === undefined ? 0 : Math.hypot(p.x - this.ox, p.z - this.oz) / dt; this.ox = p.x; this.oz = p.z; const h = (this.ja = { x: p.x, z: p.z, y: p.y, ide: rych > 0.4, bezi: rych > 2.8 });
       if (this.rec) { const s = this.S.L[this.rec.i], d = s ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0; const H = [h], q = this.par;
-      if (q) { if (q.ja) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+      if (q) { if (q.ja && !q.nie) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
       if (this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') return void this.chyteny(); if (this.S.nova) this.zakric(...this.S.nova);
     } else { this.ja = null; if (this.jazda(dt)) return; }
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.2; this.panel(); }
@@ -160,7 +163,7 @@ export class KockaMisia extends ParaMisia {
   ponukniRec(K) { const h = this.ja; if (!h || !this.zas || !this.par) return; const i = this.S.L.findIndex((s, k) => k >= this.zS && s.st !== 'nahana' && !(this.par.r && this.par.r[0] === k) && Math.hypot(s.x - h.x, s.z - h.z) < REC); if (i >= 0) K.unshift(['Dať sa do reči so strážnikom', () => { this.rec = new Rozhovor(i, Math.random, OTAZKY); this.tP = 0; this.skor(); }]); }
   balik() { const o = super.balik(); return this.vedie ? { ...o, D: [Math.round(this.hluk * 100) / 100, this.vSt ? 1 : 0, Math.min(1e5, Math.round(this.dc || 0)), this.volal] } : o; }
   prislo(d, vek) {
-    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (!(d && (d.ja || d.p || d.zi) && vek < 15000)) { if (b && (!d || vek > 15000)) { this.par = null; toast(this.vedie ? `<b>${on}</b> odišiel. Stáli strážnici sú preč, misiu dokončíš sám.` : `Čakám na spojenie s hráčom <b>${on}</b>.`, 'bad'); if (this.vedie) this.bezStrazi(); } return; }
+    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (cakaNaDruheho(this, d, vek, d && (d.ja || d.p || d.zi))) return;
     const J = d.ja || [b ? b.x : 0, b ? b.z : 0, 0, 0]; this.par = { ...d, x: b ? b.x : J[0], z: b ? b.z : J[1], y: b ? b.y : this.y0, mier: b ? b.mier : 0, r: d.r || null, t: 0 }; if (!b && this.vedie && this.krk < 3) { this.strazi(); this.h.snd.radio(0.6); toast(`<b>${on}</b> je tu. Pri kocke aj pri rušni teraz stojí strážnik, jeden z vás ho musí zabaviť.`); }
     if (d.k && !this.paka) { this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); toast(`<b>${on}</b> má pravú kocku!`); this.tP = 0; }
     if (this.vedie) { const q = d.zi || [0, 0, 0]; if (q[2] > this.ziadV) { this.ziadV = q[2]; if (q[0] === 3 && this.krk === 3 && !this.volal) { this.volal = 1; this.hluk = Math.max(0, this.hluk - 0.5); toast(`<b>${on}</b> zavolal výpravcovi do Sučian, že ide ranný posun. Hluk klesol.`); } } return; }
