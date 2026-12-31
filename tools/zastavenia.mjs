@@ -10,7 +10,7 @@ const { Net } = await mod('src/net.js'), { miestoZastavenia } = await mod('src/z
 const idx = js('assets/siet/index.json'), net = new Net(idx, '', ''), KON = 800, NAM = 3.6, r1 = (x) => Math.round(x * 10) / 10;
 net.setOrigin({ lat: 487000000, lon: 194000000 }); net.pridajTocne = () => {}; const PL = [], NAV = new Map();
 const ODH = js('assets/navestidla-odhad.json');
-for (const [nm] of idx.c) { const d = doplnOdhad(js(`assets/siet/${nm}.json`), ODH); net.add(d); PL.push(...d.pl); for (const q of d.sg) if (q[3] === 'm' && !q[4]) { if (!NAV.has(q[0])) NAV.set(q[0], []); NAV.get(q[0]).push([q[1] / 1e5, q[2]]); } }
+for (const [nm] of idx.c) { const d = doplnOdhad(js(`assets/siet/${nm}.json`), ODH); net.add(d); PL.push(...d.pl); for (const q of d.sg) if (q[3] === 'm' && !q[4]) { if (!NAV.has(q[0])) NAV.set(q[0], []); NAV.get(q[0]).push([net.zu(q[0], q[1]) / net.edges[q[0]].len, q[2]]); } }
 const E = net.edges, dl = (e) => E[e].c[E[e].n - 1], sus = (k) => (net.links.get(k) || []).filter((q) => E[q >> 1]);
 /** bod na hrane e vo vzdialenosti m od konca k (0 začiatok, 1 koniec) */
 const od = (e, k, m) => { const L = dl(e), p = net.at(e, net.zc(e, k ? L - m : m), {}); return [p.x, p.z]; };
