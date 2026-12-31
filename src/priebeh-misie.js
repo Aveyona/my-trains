@@ -14,7 +14,7 @@ import { MISIE as FARMY, RAMPA, RYCH } from './farmy-misia.js';
 import { NOC } from './zlato.js';
 import { RUSNE } from './modely/rusne/index.js';
 import { SUPRAVY } from './modely/vagony/index.js';
-import { ZAC, VAR, OD } from './drezina-misia.js';
+import { ZAC, KLUCE, KDE_DREZINA, DREZINA, TRASY, VETVY } from './drezina-miesta.js';
 
 const DRUHY2 = [[DOMINO, 'Domino alebo vozmajster'], [VETERINAR, 'Veterinár'], [STRAZCA, 'Strážca zlata'], [PARTAK, 'Parťák'], [USPORIADATEL, 'Usporiadateľ']];
 export const TYP = (m) => (m.h ? 'vlak' : m.bm ? 'bana' : m.id.startsWith('pd:') ? 'posun' : m.id === 'drezina' ? 'peso' : '');
@@ -23,7 +23,7 @@ function uloha([co, tl, n, ok]) { const L = Array.isArray(tl) ? tl : typeof tl =
 function druhy(k) { if (HANDLOVA[k]) return { kto: handlovaMeno(k), ...uloha(HANDLOVA[k]) }; for (const [D, kto] of DRUHY2) if (D[k]) return { kto, ...uloha(D[k]) }; return null; }
 
 /** variácie misie: [názov] */
-export const variacie = (m) => ['Základný priebeh', ...((m.h && m.h.var) || []).map((v, i) => v.n || `Obmena ${i + 1}`), ...(m.id === 'drezina' ? VAR.slice(1).map((_, i) => `Kľúč a hliadka ${i + 2}`) : [])];
+export const variacie = (m) => ['Základný priebeh', ...((m.h && m.h.var) || []).map((v, i) => v.n || `Obmena ${i + 1}`), ...(m.id === 'drezina' ? KLUCE.slice(1).map((_, i) => `Kľúč na mieste ${i + 2}`) : [])];
 export function nastav(cfg) { nastavMisie({ hlavne: [], bocne: cfg.b }); }
 
 /** vlak a trasa misie: { m = misia vo variácii, S = poradia staníc, rus, voz, co } alebo null */
@@ -58,12 +58,12 @@ export function kroky(J, r, T, net) {
 
 /** nočná misia vo Vrútkach: cesta pešo v osiach stanice, bod = [x, z, krok] */
 export function peso(va) {
-  const V = VAR[va] || VAR[0], [kx, kz] = V.k, P = [ZAC, [-34, 15]], roh = kx < 0 ? [kx - 1.5, kz] : [kx, kz + 1.4]; P.push(roh); const kK = P.length - 1; if (kx < 0) P.push([kx - 1.5, 17.5]); P.push([135, 17.5], [146, 2], [151, -3]);
-  return { P, kK, V, OD, K: [
-    { typ: 'zac', n: 'Začiatok za odstavenými vozňami', kto: 'Traťmajster', t: 'Vo Vrútkach stojí stará drezina z Oravy a ráno ju majú odviezť do šrotu. Zachráň ju, hliadka má baterky, choď potichu a drž sa za vozňami.', b: 0 },
-    { typ: 'miesto', n: 'Kľúč od dreziny', t: `Kľúč visí ${V.kde}. Hliadka medzitým chodí po svojej trase, na nástupišti, pri drezine aj na mestskej strane.`, stop: 4, b: kK },
-    { typ: 'miesto', n: 'Drezina', t: 'Odomkni drezinu, uvoľni páku a začni pumpovať.', stop: 5, b: P.length - 1 },
-    { typ: 'koniec', n: `Útek je hotový po ${OD} m`, t: 'Drezina je v bezpečí. Koho hliadka chytí, začína znova a platí pokutu.', b: -1 }] };
+  const V = KLUCE[va] || KLUCE[0], [kx, kz] = V.p, P = [ZAC, [-34, 18]]; if (kx > 0) P.push([20, 18.5]); if (kx > 60) P.push([62, 18.5], [92, 18.5]); if (kx > 135 && kz > 20) P.push([131, 24]); if (kx > 135 && kz < 13) P.push([131, 18.5], [131, 6]); P.push([kx, kz]); const kK = P.length - 1; if (kx > 135 && kz > 20) P.push([131, 24]); if (kx < 60) P.push([62, 18.5], [92, 18.5]); if (kx < 125) P.push([131, 18.5]); if (kx < 135 || kz > 20) P.push([131, 6]); P.push(DREZINA);
+  return { P, kK, V: { kde: V.kde, T: TRASY.slice(0, 7) }, K: [
+    { typ: 'zac', n: 'Začiatok za odstavenými vozňami', kto: 'Traťmajster', t: `Vo Vrútkach majú moju starú drezinu a ráno ju chcú odviezť do šrotu. Zachráň ju. Kľúč vraj visí ${V.kde}. Drezina má stáť ${KDE_DREZINA}.`, b: 0 },
+    { typ: 'miesto', n: 'Kľúč od dreziny', t: `Kľúč visí ${V.kde}. Hráč má len tento popis, na mape kľúč nie je. Strážnikov chodí podľa obtiažnosti 7 až 12, vo dvojici pribudnú dvaja stáli pri kľúči a pri drezine a jeden z hráčov ich zabaví rozhovorom.`, stop: 4, b: kK },
+    { typ: 'miesto', n: 'Drezina', t: 'Odomkni páku, odlož klin a začni pumpovať.', stop: 5, b: P.length - 1 },
+    { typ: 'koniec', n: 'Útek pred políciou', t: `Polícia zistí, že drezina zmizla, a ide za ňou motorovým vozíkom. Pri výhybke za stanicou, kde sa delí trať na ${VETVY[0].n} a ${VETVY[1].n}, treba zastaviť, prehodiť ju a ujsť iným smerom. Vo dvojici ju prehodí druhý hráč. Koho polícia dobehne, platí pokutu a misia sa končí.`, b: -1 }] };
 }
 
 /** misie bane: [čo, kde] po krokoch; kde = 'zac', 'nakl', 'vyh', 'voda', 'trat' alebo 'vytah'. Počet krokov musí sedieť s MYTN_BM (stráži to tools/skusky/priebeh.php). */
