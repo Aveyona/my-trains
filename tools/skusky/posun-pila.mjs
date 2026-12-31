@@ -1,5 +1,5 @@
 // Ranný posun na píle v Liptovskom Hrádku (src/posun-misie.js): rušeň ide podľa pokynov hry, pripojí a odstaví vozne, na konci musí prísť odmena.
-// node tools/skusky/posun-pila.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright, asi minútu)
+// node tools/skusky/posun-pila.mjs [priečinok na obrázky]   (treba zostavenú hru a playwright, asi dve minúty)
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
@@ -16,7 +16,7 @@ const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshade
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready&&MYTN.online&&MYTN.online.m', null, { timeout: 120000 });
 const zac = await g.evaluate(async () => { window.requestAnimationFrame = () => 0; const M = MYTN, O = M.online; O.sync = async () => {}; window.volania = []; O.api = async (q) => { volania.push(q); return q.akcia === 'posunzac' ? { id: 7, peniaze: 2500, xp: 250 } : q.akcia === 'posunhotovo' ? { peniaze: 2500, xp: 250, noveOdznaky: [], profil: { uroven: 5 } } : {}; }; await O.vstup(O.h.karta()); await O.posunMisia('hpil3'); for (let i = 0; i < 100 && !M.posunU.u; i++) await new Promise((r) => setTimeout(r, 100)); if (M.start && M.start.preskoc) M.start.preskoc(); const h = document.querySelector('.mt-help'); if (h) h.hidden = true; return { u: !!M.posunU.u, toast: (document.querySelector('.mt-toast') || {}).innerText, rus: O.h.rusen() }; });
 console.log(JSON.stringify(zac)); const T0 = Date.now(); let v = {}, posl = '';
-while (zac.u && Date.now() - T0 < 150000) {
+while (zac.u && Date.now() - T0 < 280000) {
   v = await g.evaluate(() => { const M = MYTN, U = M.posunU, S = M.S; for (let n = 0; n < 200; n++) {
     const u = U.u; if (!u || u.hotovo) break; const t = (document.querySelector('.mt-pos .teraz') || {}).innerText || '', k = u.kroky[u.i];
     if (/^Pripoj vozne/.test(t)) { S.v = 0; M.spr.prepni(); } else if (/^Odpoj vozne/.test(t) && M.vlak.voz.length) { S.v = 0; M.spr.odpoj(M.vlak.voz.length - k.n); }
