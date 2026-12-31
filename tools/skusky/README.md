@@ -345,7 +345,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `drezina-misie.php`: misie s drezinou na kóde servera: krádež, pokuta, poradie, úlohy parťáka, odmena obom a drezina raz každému. `php tools/skusky/drezina-misie.php`, sekunda.
 - `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu (sekunda).
 - `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek (`BEZ_SNIMOK=1` bez snímok, asi minúta).
-- `drezina-dvaja.mjs`: drezina pre dvoch v prehliadači: rytmus, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi minúta).
+- `drezina-dvaja.mjs`: jazda na drezine v prehliadači, sám aj vo dvojici: rytmus a rýchlosti, brzda, chôdza po plošine, vypadnutie a návrat, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi 2 minúty; `mobil`, so `STOJATO=1` nastojato; `KRATKO=1` len začiatok).
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
 - `vlastne-znacky.php`: nahratie, schválenie a zamietnutie vlastnej značky, výber vzhľadu do misií a pole `vz` v polohe vlaku na kóde servera. `php tools/skusky/vlastne-znacky.php`, sekunda.
