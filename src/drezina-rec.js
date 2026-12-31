@@ -26,3 +26,22 @@ export class Rozhovor {
   /** vráti false, keď strážnika rozhovor prestal baviť */
   krok(dt) { this.cas += dt; if ((this.to -= dt) <= 0) this.dalsia(this.reakcia('ticho')); return (this.t -= dt) > 0; }
 }
+
+// ---- výsluch druhého hráča: hliadka ho zastaví, vypytuje sa a on ju pošle hľadať drezinu inam. Rozhoduje len druhá otázka.
+const VYS = {
+  a: [['Stojte! Čo tu robíte takto v noci?', 'Počkajte! Niekto sa tu motal pri vozňoch. Boli ste to vy?', 'Hej, vy tam! Koho ste to tu videli?'], [['Bol tu nejaký bezdomovec, hľadal si teplé miesto. Už odišiel.', 1, 'Chudák, v takej zime.'], ['Ale nič, len sa tak prechádzam.', 0, 'Po koľajisku? Zvláštne.'], ['Čo je vás do toho?', 0, 'To je práve moja robota.']]],
+  b: [['Zase vy? Čo tu ešte robíte?', 'Vás som tu už dnes videl. Čo sa deje?'], [['Ten bezdomovec sa vrátil, chcel som mu dať desiatu.', 1, 'To je od vás pekné.'], ['Ale nič, len sa tak prechádzam.', 0, 'To ste hovorili aj minule.'], ['Čo je vás do toho?', 0, 'To je práve moja robota.']]],
+  u: [['Stojte! Pri koľajach niekto bol. Kto to bol?', 'Počkajte! Niečo tu zahrkotalo. Videli ste niekoho?'], [['Nejaký bezdomovec, hľadal si teplé miesto. Už odišiel.', 1, 'Chudák, v takej zime.'], ['Nikoho som nevidel.', 0, 'Nikoho? A ten hluk?'], ['Čo je vás do toho?', 0, 'To je práve moja robota.']]],
+};
+export const VYS_CAS = [15, 12, 9]; // s na odpoveď, pri každom ďalšom výsluchu menej
+export class Vysluch {
+  /** kolko = koľký výsluch v tejto misii (od 0), utek = drezina je už preč */
+  constructor(kolko = 0, utek = 0, nah = Math.random) { const [T, V] = VYS[utek ? 'u' : kolko ? 'b' : 'a']; this.r = nah; this.cas = VYS_CAS[Math.min(kolko, VYS_CAS.length - 1)]; this.krok1 = 1; this.vys = 0; this.t = this.naj = this.cas; this.q = { t: T[nah() * T.length | 0], v: zamiesaj(V, nah) }; }
+  /** vráti 1 = dobre, 0 = nič sa nestalo, -1 = prezradil sa; po poslednej otázke je výsledok vo vys (1 = strážnik ide hľadať, 2 = prezradil sa) */
+  odpovedz(k) {
+    const o = this.q.v[k]; if (!o || this.vys) return 0; if (!this.krok1) { this.vys = o[1] > 0 ? 1 : 2; return o[1]; }
+    this.krok1 = 0; this.t = this.naj = o[1] ? this.cas : this.cas * 0.6; this.q = { t: `${o[2]} A kde je drezina?`, v: zamiesaj([['Neviem.', -1], ['Parkuje vedľa, išiel som popri nej.', 1]], this.r) }; return o[1];
+  }
+  /** mlčanie je ako „Neviem“ */
+  krok(dt) { if (!this.vys && (this.t -= dt) <= 0) this.vys = 2; return this.vys; }
+}
