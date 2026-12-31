@@ -1,5 +1,6 @@
 // Kocka číslo sedem: v noci v betonárskom závode Prefa Sučany hráč podľa slovného opisu nájde pravú skúšobnú kocku, vyhne sa strážnikom a odvezie ju rušňom po vlečke cez Sučany do Vrútok.
 // Hliadka, rozhovory a dvojica sú z misie Posledná para (src/para-misia.js), odmenu a pokutu určuje server (includes/kocka-misia.php). Osi: x (u) na východ, z (v) na juh, 0 je stred areálu v src/modely/stavby/sucany-areal.js.
+import { vyzvi, cakajVodica } from './vyzva-misie.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { ParaMisia } from './para-misia.js';
@@ -80,12 +81,12 @@ export class KockaMisia extends ParaMisia {
     if (!(this.cfg && this.cfg.u) && !this.pokr) this.navod(); if (this.dvaja) this.spoj();
   }
   async pripoj() {
-    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
-      const r = await this.h.api({ akcia: 'paraprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: 'paranoc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
+    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) { toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); return false; } this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
+      const r = await this.h.api({ akcia: 'paraprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; const d = await cakajVodica(this, 'paranoc', this.z); this.h.odVodica();
       this.va = Math.max(0, d.V | 0); await this.zacni(3); this.strazi(); this.prislo(d, 0); this.h.radio('Laborantka Viera', `Pomôž hráčovi ${this.meno} dostať zo závodu pravú kocku. Schovala som ju ${this.V.t}. Pri nej aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
   }
-  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d.kocka; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, 'Som v betonárskom závode v Sučanoch a hľadám skúšobnú kocku. Poď mi pomôcť, treba zabaviť strážnika.', () => this.pripoj()); }
+  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d.kocka; vyzvi(this, z, 'Som v betonárskom závode v Sučanoch a hľadám skúšobnú kocku. Poď mi pomôcť, treba zabaviť strážnika.'); }
 
   /** vlaky na hlavnej trati (src/kocka-vlaky.js) sa ukladajú s misiou, po obnovení stránky idú ďalej */
   ulozStav() { const s = super.ulozStav(); if (s && this.vl) s.d.vl = this.vl.uloz(); return s; }

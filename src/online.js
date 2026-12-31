@@ -130,7 +130,7 @@ export class Online {
   /** odchod zo stanice ešte nie je povolený */
   zakaz() { const c = this.cp, p = c && c.body[c.i - 1]; if (c && this.praca.drzi(c)) return true; if (c && c.zav) return !!(p && c.i > 1 && p.zast && !p.povol && !c.hotovo && this.h.S.stopped === p.st); return !!(p && c.gvd && !c.hotovo && !p.povol && this.h.S.stopped === p.st); }
   async sync(ak) {
-    if (this.bezi || zahltene()) return; this.bezi = true; if (ak) ak.poslane = 1; this.tS = performance.now(); const dis = this.rezim === 'dispecer' /* odpoveď patrí režimu, v ktorom požiadavka odišla */, ja = dis || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), von = this.von; this.von = [];
+    if (this.bezi || zahltene()) return; this.bezi = true; if (ak) ak.poslane = 1; this.tS = performance.now(); const dis = this.rezim === 'dispecer' /* odpoveď patrí režimu, v ktorom požiadavka odišla */, ja = dis || (!this.ukaz && this.rezim !== 'online') || this.skryty() ? null : this.poloha(), von = this.von; this.von = [];
     try {
       const pos = () => sCasom(this.cfg.sync, 20000, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': this.cfg.nonce }, body: JSON.stringify({ rezim: dis ? 'dispecer' : ja ? this.rezim : 'mapa', ja, vez: ja ? null : this.h.kam ? this.h.kam().stav() : null, auto: this.h.auto ? this.h.auto() : null, kde: this.h.kde ? this.h.kde() : null, od: this.od, poslat: von, ...(ak ? { ak: ak.b } : {}), ...(dis && this.plan.otvoreny && !this.plan.ma ? { st: this.vStan } : {}), ...(dis && this.plan.otvoreny ? { pl: this.meno(this.plan.st) } : {}), zv: this.graf ? this.graf.zv : -1, zt: this.h.spojenie && this.h.spojenie() && this.h.spojenie().chceListok() ? 1 : 0 }) });
       let r = await pos(); if (r.status === 403 || r.status === 401) { const n = await sCasom(this.cfg.nonceUrl, 20000, { credentials: 'same-origin' }).then((q) => q.text()); if (!/^[a-f0-9]{8,12}$/.test(n)) throw new Error('odhlásený'); this.cfg.nonce = n; r = await pos(); }
@@ -157,8 +157,10 @@ export class Online {
   /** server hlási zmenu vozňov alebo nehody: nečakať na ďalšiu pravidelnú otázku; rozptyl, aby sa web nepýtali všetci naraz */
   obnovHned() { const { S } = this.h; if (this.tOb || (this.map.hidden && !S.sleduj && !(S.run && (this.ukaz || this.rezim === 'online')))) return; this.tOb = setTimeout(() => { this.tOb = 0; this.sync(); }, 100 + Math.random() * 500); }
   /** pošle vlastnú polohu 4-krát za sekundu, stojaci vlak raz za 2 sekundy; koľaje len keď sa zmenia */
+  /** v nočnej misii sa poloha neposiela: drezina ani rušeň, ktoré treba nájsť, by boli na mape a druhý hráč by na ne nastúpil ako na voľnú jazdu */
+  skryty() { return !!(this.h.skryty && this.h.skryty()); }
   posliZivo(now) {
-    const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') ? null : this.poloha(), n = this.h.net, c = this.h.center;
+    const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') || this.skryty() ? null : this.poloha(), n = this.h.net, c = this.h.center;
     if (!ja) { if (this.bolZivo) { this.bolZivo = 0; s.posli({ k: 'stoj' }); } if (now - (this.tP || 0) < 2000) return; this.tP = now; s.posli({ k: 'kde', x: +(n.raw.lon + c.x / n.raw.kx).toFixed(5), y: +(n.raw.lat - c.z / n.raw.ky).toFixed(5) }); return; }
     const { P, c: vp, cs, voz, nl, nk, ns, rus, ciel, pl, vlak, misia, gvd, zav, pes, neh, dv, rad, ...d } = ja, kol = JSON.stringify([P, vp, cs, voz]), cele = s.cele || !this.bolZivo || kol !== this.kolZ, k = JSON.stringify(d); void pes; void neh; void dv; void rad; void nl; void nk; void ns; void rus; void ciel; void pl; void vlak; void misia; void gvd; void zav; if (!cele && k === this.polZ && now - this.tP < 2000) return; this.tP = now;
     if (s.posli({ k: 'ja', cele: cele ? 1 : 0, d: cele ? { ...d, P, c: vp, cs, voz } : d })) { this.bolZivo = 1; this.kolZ = kol; this.polZ = k; s.cele = 0; }
@@ -167,7 +169,7 @@ export class Online {
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
-    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || S.sleduj || S.pohlad || (S.run && (S.cest || this.ukaz || this.rezim === 'online')); this.treba = treba; if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
+    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.map.hidden || !!(this.h.spol && this.h.spol.d) /* dvojica: výzva do misie príde aj v menu */ || S.sleduj || S.pohlad || (S.run && (S.cest || this.ukaz || this.rezim === 'online')); this.treba = treba; if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
     if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.h.stret) this.h.stret.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } else if (this.cielM) this.prisielPoMisiu(); if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
@@ -211,7 +213,7 @@ export class Online {
   slKoniec() { if (this.slPr && this.slPr.pr) this.slPr.pr.zrus(); this.slPr = null; }
   sledujKrok(dt) {
     if (this.h.S.sleduj === 'gvd') return this.gvdKrok(dt);
-    const { S, net } = this.h, V = this.h.vlak, q = this.hraci.find((x) => x.id === S.sleduj); if (!q || this.vek(q) > 20) { this.bez = (this.bez || 0) + dt; if (this.bez > 6) { this.bez = 0; this.h.sledujKoniec('Hráč skončil jazdu.'); } return; } this.bez = 0;
+    const { S, net } = this.h, V = this.h.vlak, q = this.hraci.find((x) => x.id === S.sleduj); if (!q || this.vek(q) > 20) { this.bez = (this.bez || 0) + dt; if (this.bez > 6 && !(this.h.cakaMisiu && this.h.cakaMisiu())) { this.bez = 0; this.h.sledujKoniec('Hráč skončil jazdu.'); } return; } this.bez = 0;
     if (V.voz.map((v) => v.t.m.id).join() !== q.d.voz.join()) { const nv = q.d.voz.length; if (!nv && V.loc) this.h.zanechane(V, q.id); else if (nv && nv < V.voz.length && this.h.trojice && this.h.trojice()) this.h.zanechane(V, q.id, nv, 9e5); /* Po troch k rampe: odstavené vozne ostanú stáť aj u druhého hráča */ V.set(q.d.voz, this.h.spec()); V.ids = null; V.loc = false; } if (this.slPr && this.slPr.id !== q.id) this.slKoniec(); const v = sleduj(V, net, q.d, this.vek(q), dt); if (v === null) return; S.flip = q.d.f; S.v = v * S.flip; S.rev = 1; S.dist += Math.abs(v) * dt; S.wheel = (S.wheel || 0) + S.v * dt / this.h.spec().wheel; this.h.locs(); cudzia(this.slPr || (this.slPr = { id: q.id, gen: net.gen }), this, V, net, q.d, v, dt, 1); this.slPanel(q.meno, `${q.d.vlak} · ${Math.round(Math.abs(q.d.v) * 3.6)} km/h`, q.d.st >= 0 ? 'ide k stanici ' + this.meno(q.d.st) : '');
   }
 
