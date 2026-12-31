@@ -11,6 +11,8 @@ import { OTAZKA, chory, vyber, krok as krokChory, treba, dobre, veta } from './c
 import { bezOsobnej } from './bez-osobnej.js';
 
 /** po koľkých metroch trasy príde n-tý krok misie (od 0); K = { d: dĺžka trasy, L: kroky }. To isté ukazuje priebeh misie v Map editore. */
+/** úlohy s prekladačom: robia sa pri druhej časti vlaku, nie cestou */
+const PO_SPOJENI = ['xkon31', 'xkon33'];
 export const miestoKroku = (K, n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2);
 /** kde: stanica = najbližšia vhodná stanica, trat = mimo stanice, hned = čo najskôr kdekoľvek; stoj = sekundy státia; lim = najvyššia rýchlosť; plyn = bez prudkého brzdenia; do = koľko sekúnd je na príchod navyše
     scena = úloha na trati (text = požičaná scéna inej úlohy, pracuje = kto v nej pracuje), miesto a priebeh rieši src/trat-ulohy.js, @ v texte je vzdialenosť; chory = chorý cestujúci (src/chory.js);
@@ -98,6 +100,7 @@ export class Udalosti {
       if (this.vys || !this.h.zap(1)) return true; const x = this.pred().find((z) => this.h.net.stations[z.st].name === kde); const kde0 = this.h.S.dist; if (x) uk.vid = kde0 + x.d; else if (uk.vid && kde0 > uk.vid + 30) { /* vlak v stanici alebo pred návestidlom nemusí mať cestu dopredu, preto rozhoduje prejdená vzdialenosť */ uk.s = 'nic'; this.h.zmena(); return true; } /* stanica je už za vlakom */
       if (x && x.d < 2500 && this.jazda > 10) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true;
     }
+    if (PO_SPOJENI.includes(uk.k)) { /* príde na prekladisku hneď po spojení oboch častí vlaku (src/druha-cast.js) */ if (K.spojene && !this.vys && this.h.zap(1)) this.vyvolaj(uk.k, 0, uk, `${i + 1}/${K.L.length} · `); return true; }
     if (uz !== null) { /* lesná železnica: vlak ide najviac 15 km/h a staníc je málo, úlohy preto idú stanica po stanici a posledná je v cieli */
       if (this.vys || !this.h.zap(1)) return true; const q = UDALOSTI[K.L[i].k], L = this.pred().filter((x) => x.d > 300), c = L.findIndex((x) => x.st === uz), n = c < 0 ? L.length : c + 1, r = K.L.length - i;
       if (q && (q.kde === 'stanica' ? n > 0 && (!i || n <= r) : this.jazda > 25)) this.vyvolaj(K.L[i].k, 0, K.L[i], `${i + 1}/${K.L.length} · `); return true;
