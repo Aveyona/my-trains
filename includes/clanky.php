@@ -39,8 +39,9 @@ function mytn_clanky() {
 		array( 's' => 'dopravny-urad-a-policia', 'v' => '1.0.7', 't' => 'Staň sa policajtom na trati', 'p' => 'Kto vlastní Dopravný úrad v Bratislave, kontroluje vlaky, vyšetruje nehody a jazdí policajným autom.', 'i' => array( 'policia', 'Policajné auto pri priecestí v Senci.' ), 'o' => array(
 			'Areál Dopravného úradu kúpiš v Mojom biznise za 2 500 000 €. Sám nezarába, zarábaš prácou policajta. Mať ho môže viac hráčov a pri predaji sa vráti 80 % ceny.',
 			'Policajt cestuje všetkými vlakmi zadarmo a môže:',
-			array( 'skontrolovať rušňovodiča, sprievodcu a cestujúcich,', 'vyriešiť hádku vo vlaku alebo v stanici,', 'prísť k nehode, prezrieť stopy a vysvetliť účastníkom, ako sa stala,', 'jazdiť policajným autom do 350 km/h s majákmi a sirénou.' ),
-			'Pokutu smie dať len za priestupok, ktorý zaznamenal vlak: 300 € za rýchlosť, 1 000 € za Stoj, tomu istému hráčovi najviac raz za šesť hodín. Za kontrolu dostane rovnako, či pokutu dá, alebo nie. Cudzí vlak zastaviť nemôže.',
+			array( 'skontrolovať rušňovodiča, sprievodcu a cestujúcich,', 'vyriešiť hádku vo vlaku alebo v stanici,', 'prísť k nehode, prezrieť stopy a vysvetliť účastníkom, ako sa stala,', 'jazdiť policajným autom do 350 km/h so samostatnými majákmi a sirénou.' ),
+			'Od verzie 1.0.9 môže dať pokutu komukoľvek za čokoľvek, od 50 do 2 000 €, a polovica je jeho. Rušňovodičovi môže odobrať preukaz a cestujúceho bez lístka odvedie na policajné oddelenie, ktoré spoznáš podľa modrej tabule. Cudzí vlak zastaviť nemôže.',
+			'Hráč môže do 24 hodín namietať. Rozhodne záznam: neoprávnená pokuta sa vráti a policajt, ktorý pochybil, zaplatí dvojnásobok. Po treťom pochybení za 30 dní 24 hodín nepracuje, po piatom sedem dní.',
 			'Čaká naňho päť misií za 6 000 až 12 000 €. Korunný vlak hrajú dvaja: jeden vedie vlak s korunou zo Serede do Piešťan, druhý pred ním policajným autom zabezpečuje priecestia.',
 			'Od verzie 1.0.8 má policajt aj služobnú zbraň. Smie ju použiť len v sebaobrane: najprv vyzvať, strieľať až keď niekto mieri alebo útočí. Každý zásah sa vyšetruje. Kto pochybí, zaplatí 50 000 až 200 000 € a pri opakovaní o prácu policajta na čas príde. Zasiahnutý hráč o nič nepríde a po desiatich sekundách vstane.',
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),

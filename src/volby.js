@@ -1,13 +1,13 @@
-// Spoločný panel s možnosťami na výber: rozhovor, práca sprievodcu a miesto, na ktorom hráč sedí. Vyberá sa ťuknutím, myšou alebo číslicami 1 až 5.
+// Spoločný panel s možnosťami na výber: rozhovor, práca sprievodcu a miesto, na ktorom hráč sedí. Vyberá sa ťuknutím, myšou alebo číslicami.
 // Naraz vidno len to najdôležitejšie; kto = kľúč z PORADIA.
-const PORADIE = ['spanok', 'pribeh', 'rogalo', 'lod', 'let', 'pol', 'polz', 'polm', 'rozhovor', 'spolu', 'udalost', 'karci', 'kna', 'hladac', 'pomoc', 'farma', 'fan', 'kostolany', 'piestany', 'sklad', 'pezinok', 'trnava', 'partak', 'drezina', 'para', 'vyk', 'bana', 'sprievodca', 'stali', 'cesta', 'auto', 'taxitel', 'autozam', 'cestaon', 'kamarat', 'miesto', 'vystup', 'pumpa', 'taxin'];
+const PORADIE = ['spanok', 'pribeh', 'rogalo', 'lod', 'let', 'pol', 'polo', 'polz', 'polm', 'rozhovor', 'spolu', 'udalost', 'karci', 'kna', 'hladac', 'pomoc', 'farma', 'fan', 'kostolany', 'piestany', 'sklad', 'pezinok', 'trnava', 'partak', 'drezina', 'para', 'vyk', 'bana', 'sprievodca', 'stali', 'cesta', 'auto', 'taxitel', 'autozam', 'cestaon', 'kamarat', 'miesto', 'vystup', 'pumpa', 'taxin'];
 
 export class Volby {
   /** h = { app, touch, esc, zaneprazdneny() = číslice 1 a 2 patria inej otázke, bezi() = hrá sa jazda } */
   constructor(h) {
     this.h = h; this.O = {}; this.kto = null; this.H = ''; const E = (this.el = document.createElement('div')); E.className = 'mt-ud mt-volby'; E.hidden = true; E.setAttribute('role', 'group'); h.app.append(E);
     E.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { b.blur(); this.volba(+b.dataset.i); } });
-    addEventListener('keydown', (e) => { const n = /^(?:Digit|Numpad)([3-6])$/.exec(e.code); if (!n || e.repeat || e.ctrlKey || e.altKey || e.metaKey || this.el.hidden || !h.bezi() || h.zaneprazdneny() || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable=true]'))) return; if (this.volba(+n[1] - 1)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    addEventListener('keydown', (e) => { const n = /^(?:Digit|Numpad)([3-9])$/.exec(e.code); if (!n || e.repeat || e.ctrlKey || e.altKey || e.metaKey || this.el.hidden || !h.bezi() || h.zaneprazdneny() || (e.target.closest && e.target.closest('input,textarea,select,[contenteditable=true]'))) return; if (this.volba(+n[1] - 1)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   }
   /** o = { nadpis, pod, text, volby: [{ t, f, main, bad }], rec: 1 = rozhovor } alebo null = zavrieť; texty musia byť už ošetrené cez esc */
   ukaz(kto, o) { if (o) this.O[kto] = o; else delete this.O[kto]; this.kresli(); }

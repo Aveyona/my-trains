@@ -33,6 +33,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		't'    => in_array( $d['t'] ?? '', array( 'taxi', 'rogalo' ), true ) ? $d['t'] : 'auto',
 		'k'    => $pol ? 15 : (int) $n( 'k', 0, 8 ),
 		'm'    => $pol && ! empty( $d['m'] ) ? 1 : 0, // majáky
+		's'    => $pol && ! empty( $d['s'] ) ? 1 : 0, // siréna
 		'c'    => (int) $n( 'c', 0, 0xffffff ),
 		'n'    => mytn_text_von( $d['n'] ?? '', 24 ),
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,
