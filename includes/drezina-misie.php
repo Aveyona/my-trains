@@ -190,7 +190,7 @@ function mytn_drez_rest( $uid, $in, $now ) {
 	$a   = (string) ( $in['akcia'] ?? '' );
 	$m   = mytn_drez_stav( $uid );
 	if ( 'drezzac' === $a ) {
-		$par = mytn_drez_partak( $uid, $now );
+		$par = empty( $in['sam'] ) ? mytn_drez_partak( $uid, $now ) : null; // hráč si vybral, že ide sám, aj keď má dvojicu
 		if ( $par && ! $par[1] ) {
 			return $zle( 'Misiu začína ' . mytn_meno( $par[0] ) . ', ten povedie drezinu. Keď ju spustí, príde ti výzva a pridáš sa.' );
 		}

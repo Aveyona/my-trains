@@ -165,7 +165,7 @@ function mytn_pol_rest( WP_REST_Request $q ) {
 		return mytn_pm_zaisti( $uid, $in, $now );
 	}
 	if ( ! mytn_urad_ma( $uid ) ) {
-		return $zle( 'Policajtom je len majiteľ Dopravného úradu. Kúpiš ho v Mojom biznise.', 403 );
+		return $zle( 'Policajtom je len majiteľ Dopravného úradu. Kúpiš ho v časti Moje impérium.', 403 );
 	}
 	if ( 'zskuska' === $a ) {
 		return mytn_pz_skuska( $uid, $in, $now );

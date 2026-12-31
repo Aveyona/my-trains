@@ -116,7 +116,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	$q = MYTN_FARMY[ $m[0] ];
 	$r = mytn_far_moje( $uid )[ $m[0] ] ?? null;
 	if ( ! $r ) {
-		return 'Odomkne sa kúpou farmy ' . $q['n'] . ' v Mojom biznise.';
+		return 'Odomkne sa kúpou farmy ' . $q['n'] . ' v časti Moje impérium.';
 	}
 	return $m[1] && ! ( (int) $r->hotove >> ( $m[1] - 1 ) & 1 ) ? 'Najprv splň predchádzajúcu misiu tejto farmy.' : '';
 }, 10, 3 );

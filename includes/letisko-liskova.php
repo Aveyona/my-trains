@@ -119,7 +119,7 @@ function mytn_lis_rest( $uid, $in, $now ) {
 	}
 	$r = mytn_lis_moje( $uid );
 	if ( ! $r ) {
-		return $zle( 'Misie s rogalom odomkne kúpa letiska Lisková v Mojom biznise.' );
+		return $zle( 'Misie s rogalom odomkne kúpa letiska Lisková v časti Moje impérium.' );
 	}
 	if ( 'rotvor' === $a ) {
 		if ( mytn_lis_zatvorene( $r ) ) {
@@ -131,7 +131,7 @@ function mytn_lis_rest( $uid, $in, $now ) {
 		return mytn_let_stav( $uid ) + array( 'profil' => mytn_profil( $uid ) );
 	}
 	if ( mytn_lis_zatvorene( $r ) ) {
-		return $zle( 'Letisko je zatvorené, lebo na dotáciu neboli peniaze. Otvoríš ho v Mojom biznise.' );
+		return $zle( 'Letisko je zatvorené, lebo na dotáciu neboli peniaze. Otvoríš ho v časti Moje impérium.' );
 	}
 	if ( 'rzac' === $a ) {
 		$m = is_string( $in['m'] ?? null ) ? $in['m'] : '';
