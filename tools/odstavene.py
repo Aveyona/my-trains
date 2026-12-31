@@ -111,7 +111,9 @@ PEVNE = {
     # Mondi v Ružomberku; hrany ďalších vlečiek vypíše tools/skusky/arealy-volne.mjs
     14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,
     # Chemosvit Svit, silo Spišské Vlachy
-    16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}
+    16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099,
+    # závod na pneumatiky v Púchove: vlečka, koľaje medzi halami, koľaj pri sklade, severná hala a obrat na severe stanice
+    7623, 7624, 7625, 7626, 7629, 8216, 8217, 8231, 8229, 8230, 8225, 8226, 8227, 8220, 8219, 8221, 8222, 7628, 8249, 8251}
 
 
 def vynechane():
