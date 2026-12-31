@@ -98,4 +98,5 @@ function posuvna(m) {
   return { G, b, o: new Mur(1.1), t: new Mur(0.62), svetla: [] };
 }
 
-export const DEPA_STAVBY = DEPA.map(depo);
+/** bez = 1: halu kreslí model celého areálu (Trnava: trnava-sklady.js), záznam ostáva kvôli poradiu a koľajam */
+export const DEPA_STAVBY = DEPA.map((d, i) => (d.bez ? { ...depo(d, i), priprav: () => false } : depo(d, i)));

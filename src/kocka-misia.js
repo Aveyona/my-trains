@@ -6,9 +6,11 @@ import { ParaMisia } from './para-misia.js';
 import { Straznici, OBT_HLIADKY, REC } from './straznici.js';
 import { Rozhovor } from './drezina-rec.js';
 import { ukazNavod } from './drezina-navod.js';
+import { cakaNaDruheho } from './pokracovanie.js';
 import { postavCestu } from './cestovny.js';
 import { SUCANY_UHOL } from './modely/stavby/sucany-areal.js';
 import { suma } from './misie.js';
+import { KockaVlaky } from './kocka-vlaky.js';
 
 export const KOCKA_ST = 'Sučany', KOCKA_RUS = '742', CIEL = 'Vrútky';
 const LON = 190085000, LAT = 491006000, HODINA = 1, CA = Math.cos(SUCANY_UHOL), SA = Math.sin(SUCANY_UHOL), RUSEN = { e: 13114, s: 60, d: -1 };
@@ -69,11 +71,13 @@ export class KockaMisia extends ParaMisia {
       this.h.radio('Laborantka Viera', `Dodávateľ nám predal zlý cement a dal vymeniť skúšobnú kocku, aby sa na to neprišlo. Pravú kocku číslo sedem som stihla schovať ${this.V.t}. Neviem, ktorý strážnik mu pomáha, preto sa nikomu neukáž. Kocku odvez rušňom do Vrútok, ráno ju tam rozdrví nezávislé laboratórium.`); if (this.dvaja) toast(`<b>${esc(this.meno)}</b> dostal výzvu, že má prísť za tebou.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
+  get nazovMisie() { return 'Kocka číslo sedem'; }
+  get miesta() { return [VECI, KRYTY, TRASY, ZAC, RUSEN]; }
   async zacni(bok = 0) {
     this.V = VECI[this.va * 5 % VECI.length]; this.M = { t: 'na vlečke na severnom okraji závodu' };
     await this.h.postav(() => { const E = this.h.net.edges[RUSEN.e]; return E && E.x ? { P: [[RUSEN.e, RUSEN.d]], ...RUSEN } : null; }, () => [...this.svet(ZAC[0] + bok, ZAC[1]), this.uhol([0.3, -1])], HODINA);
     this.priprav(); Object.assign(this, { par: null, zas: 0, rec: null, mier: 0, zasluha: 0, ziad: [0, 0, 0], ziadV: 0, kde: -1, ja: null, on: 1, krk: 1, paka: 0, cas: 0, tP: 0, dym: 0, hluk: 0, volal: 0, tVy: 0, konc: 0, ox: undefined, bol: 0, pos: null, U: null });
-    if (!(this.cfg && this.cfg.u)) this.navod(); if (this.dvaja) this.spoj();
+    if (!(this.cfg && this.cfg.u) && !this.pokr) this.navod(); if (this.dvaja) this.spoj();
   }
   async pripoj() {
     if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
@@ -83,7 +87,11 @@ export class KockaMisia extends ParaMisia {
   }
   pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d.kocka; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, 'Som v betonárskom závode v Sučanoch a hľadám skúšobnú kocku. Poď mi pomôcť, treba zabaviť strážnika.', () => this.pripoj()); }
 
-  uprac() { for (const q of this.kocky || []) { if (q.m.parent) q.m.parent.remove(q.m); q.m.geometry.dispose(); for (const m of q.m.material) { m.map.dispose(); m.dispose(); } } this.kocky = []; super.uprac(); }
+  /** vlaky na hlavnej trati (src/kocka-vlaky.js) sa ukladajú s misiou, po obnovení stránky idú ďalej */
+  ulozStav() { const s = super.ulozStav(); if (s && this.vl) s.d.vl = this.vl.uloz(); return s; }
+  async pokracuj(d, r, hrubo) { this.vlOd = d.vl; try { return await super.pokracuj(d, r, hrubo); } finally { this.vlOd = null; } }
+
+  uprac() { if (this.vl) { this.vl.zmaz(); this.vl = null; } for (const q of this.kocky || []) { if (q.m.parent) q.m.parent.remove(q.m); q.m.geometry.dispose(); for (const m of q.m.material) { m.map.dispose(); m.dispose(); } } this.kocky = []; super.uprac(); }
 
   // ---------------------------------------------------------------- scéna
   priprav() {
@@ -94,7 +102,7 @@ export class KockaMisia extends ParaMisia {
     this.pk = this.kocky[0].m; this.kp = [this.kocky[0].X, this.kocky[0].Z];
     this.vm = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true })); this.vm.castShadow = this.vm.receiveShadow = true; this.vm.frustumCulled = false; g.add(this.vm); scene.add(g); this.Yv = []; this.tZ = 0; this.poloz();
     const O = { ...(OBT_HLIADKY[ob] || OBT_HLIADKY.normalna), n: POCET[ob] };
-    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35) });
+    this.S = new Straznici({ obt: O, trasy: TRASY.map((R) => R.map(([x, z, t, dx, dz]) => { const [X, Z] = this.svet(x, z); return { x: X, z: Z, t, a: this.uhol([dx, dz]) }; })), zakryte: (...a) => this.zakryte(...a), volne: (x, z) => this.volne(x, z, 0.35), hluk: (x, z) => (this.vl ? this.vl.hluk(x, z) : 0) }); this.vl = new KockaVlaky(this.h, this.vlOd);
     this.C = this.S.L.map(() => this.policajt());
   }
   /** predmety a kocky na zem; terén sa načíta až po začiatku misie, preto sa výška kontroluje aj neskôr */
@@ -116,7 +124,7 @@ export class KockaMisia extends ParaMisia {
   krok(dt, T) {
     if (!this.on) return; const { S } = this.h, p = this.h.peso(), L = this.h.loko; if (this.odch) return; if (!S.run || S.online || S.sleduj || S.havaria) { this.odch = 1; setTimeout(() => { this.odch = 0; if (this.on) this.zrus(); }, 0); return; } if (!(dt > 0)) return; this.cas += dt;
     if ((this.tV = (this.tV || 0) - dt) <= 0) { this.tV = 0.5; const x = p.x, z = p.z; if (!p.on) { p.x = L.x; p.z = L.z; } this.voz = p.vozidla(70); p.x = x; p.z = z; }
-    if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); this.mier = Math.max(0, this.mier - dt); if (!this.vedie) return this.druhyKrok(dt, T, p);
+    if (this.vl) this.vl.ide = 0; if (this.konc) return this.kresli(dt, T); const cita = this.citaNavod(); if (cita && !this.par) return this.kresli(dt, T); this.mier = Math.max(0, this.mier - dt); if (this.vl) { const q = this.par; this.vlT = (this.vlT || 0) + dt; if (this.vedie) this.vl.krok(dt, [p.on ? p : null, this.krk < 3 && q && !q.nie ? q : null].filter(Boolean), L, this.krk === 3); else this.vl.krok(dt, [], L, 0, this.vlS || [], this.vlT); } if (!this.vedie) return this.druhyKrok(dt, T, p);
     if (this.krk < 3) {
       if (p.on) { this.pos = [p.x, p.z, p.y, this.h.look.yaw]; this.bol = 1; } else if (this.bol) { if (!this.paka || !this.priRusni(this.pos[0], this.pos[1]) || this.strazeny) { p.obnov(...this.pos); p.drzY = 0; this.h.toast(!this.paka ? 'Najprv nájdi pravú kocku, bez nej nemá cesta zmysel.' : this.strazeny ? 'Strážnik pri rušni sa na teba díva. Najprv ho musí druhý hráč zabaviť.' : 'Rušeň je ďaleko, musíš k nemu prísť pešo.', 'bad'); } else { this.bol = 0; this.odchod(); } }
       if (!p.on && this.krk < 3) Object.assign(S, { power: 0, tract: 0, brake: 10, v: 0 });
@@ -124,7 +132,7 @@ export class KockaMisia extends ParaMisia {
     if (this.krk < 3) {
       const rych = this.ox === undefined ? 0 : Math.hypot(p.x - this.ox, p.z - this.oz) / dt; this.ox = p.x; this.oz = p.z; const h = (this.ja = { x: p.x, z: p.z, y: p.y, ide: rych > 0.4, bezi: rych > 2.8 });
       if (this.rec) { const s = this.S.L[this.rec.i], d = s ? Math.hypot(s.x - h.x, s.z - h.z) : 99; if (d > REC + 1.2 || !this.rec.krok(dt)) this.koniecReci(d > REC + 1.2); } h.rec = !!this.rec || this.mier > 0; const H = [h], q = this.par;
-      if (q) { if (q.ja) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
+      if (q) { if (q.ja && !q.nie) H.push({ x: q.x, z: q.z, y: q.y, ide: q.ja[3] > 0.4, bezi: q.ja[3] > 2.8, rec: !!q.r || q.mier > 0 }); q.mier = q.r ? 6 : Math.max(0, (q.mier || 0) - dt); if (q.r && this.S.L[q.r[0]]) { q.r[1] -= dt; if (q.r[1] > 0) this.S.rozhovor(this.S.L[q.r[0]], 1, q.r[1]); else q.r = null; } } if (this.rec && this.S.L[this.rec.i]) this.S.rozhovor(this.S.L[this.rec.i], 0, this.rec.t);
       if (this.cas > 2 && !cita && this.S.krok(Math.min(dt, 0.1), H) === 'chyteny') return void this.chyteny(); if (this.S.nova) this.zakric(...this.S.nova);
     } else { this.ja = null; if (this.jazda(dt)) return; }
     this.kresli(dt, T); if ((this.tP -= dt) <= 0) { this.tP = 0.2; this.panel(); }
@@ -133,7 +141,7 @@ export class KockaMisia extends ParaMisia {
   /** jazda do Vrútok; vráti true, keď sa ňou misia skončila */
   jazda(dt) {
     const { S, net } = this.h, d = this.daleko(KOCKA_ST), v = Math.abs(S.v) * 3.6, H = this.h.vlak().H; if ((this.tVy -= dt) <= 0 && H) { this.tVy = 2; const Z = [KOCKA_ST, CIEL].map((n) => this.stanica(n)).filter(Boolean).map((q) => q.i); if (this.bolaSt || d < 60) this.bolaSt = 1; postavCestu(net, { e: H.e, s: H.s, d: H.d }, this.bolaSt ? Z.slice(1) : Z); }
-    const r = RAST[this.ob] || RAST.normalna, tu = d < TICHO, hu = this.h.huka(); this.vSt = tu; if (tu && hu) this.hluk += dt * r * 5; else if (tu && v > POMALY + 2) this.hluk += dt * r * Math.min(3, (v - POMALY) / 14); else this.hluk = Math.max(0, this.hluk - dt * 0.03);
+    const r = RAST[this.ob] || RAST.normalna, tu = d < TICHO, hu = this.h.huka(); this.vSt = tu; const kryje = 1 - 0.7 * (this.vl ? this.vl.hluk(this.h.loko.x, this.h.loko.z) : 0); /* prechádzajúci vlak rušeň čiastočne prehluší */ if (tu && hu) this.hluk += dt * r * 5 * kryje; else if (tu && v > POMALY + 2) this.hluk += dt * r * kryje * Math.min(3, (v - POMALY) / 14); else this.hluk = Math.max(0, this.hluk - dt * 0.03);
     if (this.hluk >= 1) { this.hluk = 1; this.chyteny(1); return true; } this.dc = this.daleko(CIEL); if (this.dc < DOSTAL && v < 0.4) { this.hotovo(); return true; } return false;
   }
   zakric(s, co) { const t = nah(HLAS[co]); if (co === 'stoj') { this.h.snd.beep(520, 0.12); this.h.toast(`<b>${t}</b> Utekaj z dohľadu, za roh alebo za palety.`, 'bad'); } else if (performance.now() - (this.tH || 0) > 6000) { this.tH = performance.now(); this.h.toast(`<b>Strážnik:</b> ${t}`); } }
@@ -145,7 +153,7 @@ export class KockaMisia extends ParaMisia {
     if (q.videl) return `Túto kocku si už pozrel, je podvrhnutá. ${zakl}`; K.push(['Pozrieť kocku', () => { if (q.prava) return this.vezmi(); q.videl = 1; this.h.snd.beep(300, 0.15); this.h.toast('Toto nie je ona. Betón je svetlý, hrany ostré a sedmička ešte vonia farbou.', 'bad'); this.tP = 0; }]); return 'Na debničke leží kocka s číslom sedem. Pozri, či je pravá.';
   }
   ukaz(t, K, pod) {
-    const st = this.S.stav, P = this.krk === 3 ? [this.hluk > 0.6 ? 'zle' : this.hluk > 0.25 ? 'poz' : '', this.hluk * 100, this.vSt ? 'Hluk v stanici Sučany' : 'Hluk'] : { pokoj: ['', this.S.podozrenie * 100, 'Strážnici o tebe nevedia'], pozor: ['poz', this.S.podozrenie * 100, 'Strážnik spozornel'], hlada: ['poz', Math.max(55, this.S.podozrenie * 100), 'Strážnici hľadajú'], nahana: ['zle', 100, 'Strážnik ťa naháňa, utekaj!'] }[st];
+    const st = this.S.stav, P = this.krk === 3 ? [this.hluk > 0.6 ? 'zle' : this.hluk > 0.25 ? 'poz' : '', this.hluk * 100, this.vSt ? 'Hluk v stanici Sučany' : 'Hluk'] : { pokoj: ['', this.S.podozrenie * 100, 'Strážnici o tebe nevedia'], pozor: ['poz', this.S.podozrenie * 100, 'Strážnik spozornel'], hlada: ['poz', Math.max(55, this.S.podozrenie * 100), 'Strážnici hľadajú'], nahana: ['zle', 100, 'Strážnik ťa naháňa, utekaj!'] }[st]; { const h = this.ja; if (this.krk < 3 && st === 'pokoj' && h && this.vl && this.vl.hluk(h.x, h.z) > 0.5) P[2] = 'Ide vlak, kroky ani beh teraz takmer nepočuť'; }
     K.push(['Návod', () => this.navod(), 1]); this.h.volby.ukaz('para', { nadpis: 'Kocka číslo sedem', pod: pod || `krok ${this.krk} z 3`, text: `<b>Teraz:</b> ${t}<span class="dr-p ${P[0]}"><i style="width:${Math.round(P[1] / 5) * 5}%"></i></span><small>${P[2]}</small>`, volby: K.map(([a, f, v]) => ({ t: a, main: !v, f })) });
   }
   panel() {
@@ -158,9 +166,9 @@ export class KockaMisia extends ParaMisia {
 
   // ---------------------------------------------------------------- dvojica
   ponukniRec(K) { const h = this.ja; if (!h || !this.zas || !this.par) return; const i = this.S.L.findIndex((s, k) => k >= this.zS && s.st !== 'nahana' && !(this.par.r && this.par.r[0] === k) && Math.hypot(s.x - h.x, s.z - h.z) < REC); if (i >= 0) K.unshift(['Dať sa do reči so strážnikom', () => { this.rec = new Rozhovor(i, Math.random, OTAZKY); this.tP = 0; this.skor(); }]); }
-  balik() { const o = super.balik(); return this.vedie ? { ...o, D: [Math.round(this.hluk * 100) / 100, this.vSt ? 1 : 0, Math.min(1e5, Math.round(this.dc || 0)), this.volal] } : o; }
+  balik() { const o = super.balik(); return this.vedie ? { ...o, D: [Math.round(this.hluk * 100) / 100, this.vSt ? 1 : 0, Math.min(1e5, Math.round(this.dc || 0)), this.volal], ...(this.vl ? { vl: this.vl.stav() } : {}) } : o; }
   prislo(d, vek) {
-    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (!(d && (d.ja || d.p || d.zi) && vek < 15000)) { if (b && (!d || vek > 15000)) { this.par = null; toast(this.vedie ? `<b>${on}</b> odišiel. Stáli strážnici sú preč, misiu dokončíš sám.` : `Čakám na spojenie s hráčom <b>${on}</b>.`, 'bad'); if (this.vedie) this.bezStrazi(); } return; }
+    const b = this.par, { toast, esc } = this.h, on = esc(this.meno); if (cakaNaDruheho(this, d, vek, d && (d.ja || d.p || d.zi))) return; if (!this.vedie && d.vl && d.vl.length) { this.vlS = d.vl; this.vlT = Math.min(5, (vek || 0) / 1000); }
     const J = d.ja || [b ? b.x : 0, b ? b.z : 0, 0, 0]; this.par = { ...d, x: b ? b.x : J[0], z: b ? b.z : J[1], y: b ? b.y : this.y0, mier: b ? b.mier : 0, r: d.r || null, t: 0 }; if (!b && this.vedie && this.krk < 3) { this.strazi(); this.h.snd.radio(0.6); toast(`<b>${on}</b> je tu. Pri kocke aj pri rušni teraz stojí strážnik, jeden z vás ho musí zabaviť.`); }
     if (d.k && !this.paka) { this.paka = 1; this.krk = Math.max(2, this.krk); this.pk.visible = false; this.h.snd.beep(990, 0.12); toast(`<b>${on}</b> má pravú kocku!`); this.tP = 0; }
     if (this.vedie) { const q = d.zi || [0, 0, 0]; if (q[2] > this.ziadV) { this.ziadV = q[2]; if (q[0] === 3 && this.krk === 3 && !this.volal) { this.volal = 1; this.hluk = Math.max(0, this.hluk - 0.5); toast(`<b>${on}</b> zavolal výpravcovi do Sučian, že ide ranný posun. Hluk klesol.`); } } return; }
@@ -175,9 +183,9 @@ export class KockaMisia extends ParaMisia {
     else { t = this.volal ? `Výpravca ti uveril. ${on} vedie rušeň do Vrútok.` : this.vSt ? 'Ste v Sučanoch. Zavolaj výpravcovi, že ide ranný posun, hluk tým klesne na polovicu.' : `${on} vedie rušeň. Keď bude hluk v Sučanoch veľký, zavolaj výpravcovi. Uverí ti len raz.`; if (!this.volal) K.push(['Zavolať výpravcovi', () => { this.volal = 1; this.ziadaj(3, 0); }]); } this.ukaz(t, K);
   }
   navod() { const K = this.h.karta(), p = this.h.peso(), c = this.cfg; this.nav = p.on ? [p.x, p.z] : [0, 0]; ukazNavod(K, 'Ako dostať kocku do Vrútok', this.kroky((c && c.pokuta) || 500)); this.navK = K.parentNode; }
-  kresli(dt, T) { if (this.krk < 3 && (this.tZ += dt) > 1) { this.tZ = 0; this.poloz(); } super.kresli(dt, T); }
+  kresli(dt, T) { if (this.krk < 3 && (this.tZ += dt) > 1) { this.tZ = 0; this.poloz(); } if (this.vl) this.vl.kresli(dt); super.kresli(dt, T); }
   kroky(pokuta) {
-    return [['Nájdi pravú kocku.', `Viera ju schovala ${this.V.t}. Kociek s číslom sedem je na dvore viac, ostatné sú podvrhnuté.`], ['Vyhni sa strážnikom.', 'Vidia len tam, kam im svieti baterka. Choď krokom, beh počujú. Schovaj sa za palety, rúry alebo za roh.'], ['Dostaň sa k rušňu.', `Stojí ${this.M.t}, motor beží. Vyliezť naň môžeš až s kockou.`], ['Odvez kocku do Vrútok.', `Výhybky sú postavené. Cez stanicu Sučany choď najviac ${POMALY} km/h a netrúb, inak ťa počujú. Vo Vrútkach zastav.`],
+    return [['Nájdi pravú kocku.', `Viera ju schovala ${this.V.t}. Kociek s číslom sedem je na dvore viac, ostatné sú podvrhnuté.`], ['Vyhni sa strážnikom.', 'Vidia len tam, kam im svieti baterka. Choď krokom, beh počujú. Schovaj sa za palety, rúry alebo za roh. Keď po trati pri závode ide vlak, jeho hluk kroky prekryje.'], ['Dostaň sa k rušňu.', `Stojí ${this.M.t}, motor beží. Vyliezť naň môžeš až s kockou.`], ['Odvez kocku do Vrútok.', `Výhybky sú postavené. Cez stanicu Sučany choď najviac ${POMALY} km/h a netrúb, inak ťa počujú. Vo Vrútkach zastav.`],
       ...(this.dvaja ? [['Vo dvojici si úlohy rozdeľte.', 'Pri kocke aj pri rušni stojí strážnik. Jeden ho zabaví rozhovorom, druhý prejde. V Sučanoch môže spolujazdec raz zavolať výpravcovi.']] : []), ['Keď ťa chytia,', `misia sa skončí a zaplatíš pokutu ${suma(pokuta)}.`]];
   }
   async chyteny(kod = 0, eur) {

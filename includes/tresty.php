@@ -143,6 +143,9 @@ function mytn_preukaz_chyba( $uid, $druh ) {
 		$min = (int) ceil( $pol / 60000 );
 		return new WP_Error( 'preukaz', sprintf( 'Preukaz rušňovodiča ti policajt odobral ešte na %d h %d min. Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.', intdiv( $min, 60 ), $min % 60 ), array( 'status' => 403 ) );
 	}
+	if ( ! empty( $t['ps'] ) ) {
+		return new WP_Error( 'preukaz', 'Najprv potrebuješ povolenie vyšetrovne v Pezinku. Otvoríš ju v hlavnom menu pri svojom profile. Dovtedy nemôžeš viesť vlak online, voľná jazda ti ostáva.', array( 'status' => 403 ) );
+	}
 	if ( ( $ms <= 0 && empty( $t['pr'] ) ) || in_array( $druh, MYTN_TB_SMIE, true ) ) {
 		return null;
 	}

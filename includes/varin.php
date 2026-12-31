@@ -65,8 +65,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$ob  = mytn_obtiaznosti() ?: array( 1 );
 	$uz  = mytn_hlavne_hotove( $uid );
 	$p   = MYTN_VARIN_POSUN;
-	$now = (int) round( microtime( true ) * 1000 );
-	$m   = array( array( 'id' => $p['id'], 'n' => $p['n'], 't' => $p['t'] . ' Môžeš ísť sám alebo si na Mape pozvi hráča, bude stopár, celú odmenu dostanete obaja.', 'hraci' => 1, 'eur' => array( $p['eur'], $p['eur'] ), 'druh' => 'posun', 'hot' => function_exists( 'mytn_posun_misia_dnes' ) && mytn_posun_misia_dnes( $uid, $p['id'], $now ), 'lim' => $p['limit'] ) );
+	$m   = array( array( 'id' => $p['id'], 'n' => $p['n'], 't' => $p['t'] . ' Môžeš ísť sám alebo si na Mape pozvi hráča, bude stopár, celú odmenu dostanete obaja.', 'hraci' => 1, 'eur' => array( $p['eur'], $p['eur'] ), 'druh' => 'posun', 'hot' => function_exists( 'mytn_posun_misia_uz' ) && mytn_posun_misia_uz( $uid, $p['id'] ), 'lim' => $p['limit'] ) );
 	foreach ( MYTN_VARIN as $id ) {
 		if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) {
 			$e   = (int) $H[ $id ]['eur'];

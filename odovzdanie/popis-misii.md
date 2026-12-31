@@ -12,3 +12,10 @@ hmoja1: { treba: 'čo k misii treba mať', rola: 'vozmajster', druhy: 'čo robí
 - Úlohu, ktorá je len v niektorej variácii misie, nesľubovať („Keď panel vyzve…“) a prekvapenie neprezradiť. Prekážky na trati v ľahkej obtiažnosti nie sú.
 - Nová rola potrebuje aj text tlačidla v `POZVANKA` (rovnaký ako `pozvankyHtml` v `src/spolocne.js`).
 - Skúška: `node tools/skusky/postup.mjs`, v prehliadači `tools/skusky/pribehy.mjs`.
+
+# Skutočný príbeh misie
+
+- `data/pribehy.json`, kľúč je id misie: `p` = časová os „Čo sa vtedy dialo“ vo Vlakovom príkaze, `m` = [stanica, nadpis, text] počas jazdy pri mieste, `po` = „Ako to bolo naozaj“ na záverečnej karte, `z` = ďalšie zdroje. Krátka história s priznaním, čo je vymyslené, ostáva v `data/historia.json`.
+- Len to, čo je v zdrojoch. Keď sa zdroje líšia, napísať to. Bez mien súkromných osôb, vojnu nezľahčovať. Text pri mieste do 230 znakov, stanica musí byť na trase misie.
+- Kód: `src/pribeh-miesta.js`. Panel sa neukáže, kým vlak do stanice brzdí, ani popri inej udalosti, a po 26 sekundách zmizne.
+- Skúšky: `node tools/skusky/pribehy-texty.mjs`, v prehliadači `LEN=hzvo5 node tools/skusky/pribeh-hra.mjs`.
