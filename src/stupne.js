@@ -1,23 +1,29 @@
 // Grafika má tri stupne: Mobil, PC a PC Ultra. Stupeň mení len spôsob vykresľovania a koľko vecí hra drží v pamäti.
-// Vzdialenosť generovania, počet stromov, ich dohľadnosť a tiene sú samostatné nastavenia hráča a prepnutie stupňa ich nemení.
+// Vzdialenosť generovania, počet stromov, ľudí, áut a ostatných objektov, dohľadnosť stromov a tiene sú samostatné nastavenia hráča a prepnutie stupňa ich nemení.
 import * as THREE from 'three';
 
-/** pr = najväčšie rozlíšenie, grass a gr = tráva, tn a td = dosah a detail podrobných stromov, cars a ai = áut a vlakov naraz, ah = ako ďaleko vopred sa stavia trať, aa = vyhladenie hrán */
+/** pr = najväčšie rozlíšenie, grass a gr = tráva, tn a td = dosah a detail podrobných stromov, ai = vlakov naraz, ah = ako ďaleko vopred sa stavia trať, aa = vyhladenie hrán */
 export const QUAL = {
-  low: { name: 'Mobil', pr: 1, grass: 0, gr: 2, tn: 45, td: 0.45, cars: 35, ai: 2, ah: 1400, aa: false },
-  full: { name: 'PC', pr: 2, grass: 12, gr: 3, tn: 185, td: 1, cars: 150, ai: 8, ah: 4200, aa: true },
-  ultra: { name: 'PC Ultra', pr: 2, grass: 12, gr: 3, tn: 350, td: 1, cars: 220, ai: 12, ah: 5600, aa: true },
+  low: { name: 'Mobil', pr: 1, grass: 0, gr: 2, tn: 45, td: 0.45, ai: 2, ah: 1400, aa: false },
+  full: { name: 'PC', pr: 2, grass: 12, gr: 3, tn: 185, td: 1, ai: 8, ah: 4200, aa: true },
+  ultra: { name: 'PC Ultra', pr: 2, grass: 12, gr: 3, tn: 350, td: 1, ai: 12, ah: 5600, aa: true },
 };
-/** prvé nastavenie podľa zariadenia (telefón, slabší počítač, počítač): q = stupeň, d = vzdialenosť v m, s = počet stromov v %, t = tiene */
-export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, t: 'vyp' }, mid: { q: 'low', d: 1300, s: 90, t: 'norm' }, full: { q: 'full', d: 2600, s: 125, t: 'norm' } };
+/** prvé nastavenie podľa zariadenia (telefón, slabší počítač, počítač): q = stupeň, d = vzdialenosť v m, s = počet stromov, l = ľudí, a = áut, o = ostatných objektov v %, t = tiene */
+export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, l: 40, a: 30, o: 30, t: 'vyp' }, mid: { q: 'low', d: 1300, s: 90, l: 60, a: 50, o: 50, t: 'norm' }, full: { q: 'full', d: 2600, s: 125, l: 100, a: 100, o: 100, t: 'norm' } };
 // čo znamenali bývalé stupne, kým vzdialenosť a stromy patrili k nim
-const BYVALE = { ...ZAKLAD, high: { q: 'full', d: 1900, s: 115, t: 'norm' }, ultra: { q: 'ultra', d: 4000, s: 180, t: 'norm' } };
+const BYVALE = { ...ZAKLAD, high: { ...ZAKLAD.full, q: 'full', d: 1900, s: 115, t: 'norm' }, ultra: { ...ZAKLAD.full, q: 'ultra', a: 145, d: 4000, s: 180, t: 'norm' } };
 
-/** Uložené nastavenie { q, d, s }. Bývalé voľby Automaticky, Tablet a slabší PC a Vlastná prevedie na najbližší stupeň a hráčovi nechá vzdialenosť, stromy aj tiene, aké mal. */
+/** posuvníky počtov: [názov prvku, kľúč, najviac %] */
+export const POCTY = [['stromy', 's', 200], ['ludia', 'l', 100], ['auta', 'a', 150], ['objekty', 'o', 100]];
+const cislo = (v, z) => (typeof v === 'number' && v >= 0 ? v : z);
+/** Uložené nastavenie { q, d, s, l, a, o }. Bývalé voľby Automaticky, Tablet a slabší PC a Vlastná prevedie na najbližší stupeň a hráčovi nechá vzdialenosť, stromy aj tiene, aké mal. */
 export function nacitajStupen(store, zar) {
-  const u = store.get('detaily', 'auto'), B = BYVALE[u] || ZAKLAD[zar], v = store.get('vlastne', null) || {}, o = { q: B.q, on: 1, d: v.on && +v.d > 0 ? +v.d : B.d, s: v.on && v.s >= 0 ? +v.s : B.s };
-  if (u !== o.q) store.set('detaily', o.q); if (!v.on) store.set('vlastne', { on: 1, d: o.d, s: o.s }); if (!['vyp', 'niz', 'norm'].includes(store.get('tiene', ''))) store.set('tiene', B.t); return o;
+  const u = store.get('detaily', 'auto'), B = BYVALE[u] || ZAKLAD[zar], v = store.get('vlastne', null) || {}, o = { q: B.q, on: 1, d: v.on && +v.d > 0 ? +v.d : B.d, s: v.on && v.s >= 0 ? +v.s : B.s, l: cislo(v.l, B.l), a: cislo(v.a, B.a), o: cislo(v.o, B.o) };
+  if (u !== o.q) store.set('detaily', o.q); if (!v.on) ulozPocty(store, o); if (!['vyp', 'niz', 'norm'].includes(store.get('tiene', ''))) store.set('tiene', B.t); return o;
 }
+export const ulozPocty = (store, { d, s, l, a, o }) => store.set('vlastne', { on: 1, d, s, l, a, o });
+/** V pretekoch jazdí na cestách u všetkých hráčov rovnako veľa áut, nech má každý na priecestiach rovnaké podmienky. */
+export const AUTA_PRETEKY = 30;
 /** dokiaľ sa stavia trať a stanice: závisí len od vzdialenosti, ktorú si hráč zvolil */
 export const dohladTrate = (d) => Math.min(d + 200, Math.max(1700, d * 0.65));
 
