@@ -31,9 +31,9 @@ export function okna(q, k, K, plna) {
   }
 }
 /** hala nad koľajou: nad prejazdom 6,4 m vysokým pokračuje budova */
-function prejazd(b, [x0, x1, z0, z1, h, g, f]) { kv(b, x0, x1, g + 6.4, h, z0, z1, 0xc9cbc6); kv(b, x0 + 0.3, x1 - 0.3, h, h + 0.05, z0, z1, parseInt(f, 16)); for (const x of [x0, x1]) kv(b, x - 0.12, x + 0.12, g + 6.2, g + 7, z0, z1, 0xd2b23a); }
+export function prejazd(b, [x0, x1, z0, z1, h, g, f]) { kv(b, x0, x1, g + 6.4, h, z0, z1, 0xc9cbc6); kv(b, x0 + 0.3, x1 - 0.3, h, h + 0.05, z0, z1, parseInt(f, 16)); for (const x of [x0, x1]) kv(b, x - 0.12, x + 0.12, g + 6.2, g + 7, z0, z1, 0xd2b23a); }
 /** strecha z polí rôznych farieb podľa leteckej snímky */
-function polia(b, k) { const [nu, nv, ...F] = k[8], w = (k[1] - k[0] - 0.8) / nu, d = (k[3] - k[2] - 0.8) / nv, y = k[4] + 0.05; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const x = k[0] + 0.4 + i * w, z = k[2] + 0.4 + j * d; b.quad([x, y, z + d], [x + w, y, z + d], [x + w, y, z], [x, y, z], parseInt(F[j * nu + i], 16)); } }
+export function polia(b, k) { const [nu, nv, ...F] = k[8], w = (k[1] - k[0] - 0.8) / nu, d = (k[3] - k[2] - 0.8) / nv, y = k[4] + 0.05; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const x = k[0] + 0.4 + i * w, z = k[2] + 0.4 + j * d; b.quad([x, y, z + d], [x + w, y, z + d], [x + w, y, z], [x, y, z], parseInt(F[j * nu + i], 16)); } }
 /** nádrž, varák alebo otvorená nádrž čistiarne; t: z betónová, m modrá, n nerezová, v varák, o voda, h hnedá voda */
 export function nadrz(q, [x, z, r, h, g, t]) {
   const { b } = q, n = r > 12 ? 40 : 20, prstenec = (y, d, c, v = 0.2) => valec(b, x, z, y, y + v, r + d, r + d, c, n);
@@ -52,7 +52,7 @@ export function dopravnik(b, [x0, z0, x1, z1, y0, y1, w, f, S]) { const L = Math
   if (w < 3.6) for (const s of [1.02, -1.02]) { const Q = [A(0, s, H * 0.55), A(1, s, H * 0.55), A(1, s, H * 0.3), A(0, s, H * 0.3)]; if (s < 0) Q.reverse(); b.quad(...Q, OK); }
   for (const [t, g] of S) { const y = y0 + (y1 - y0) * t / L - H, x = x0 + a * t, z = z0 + c * t; if (y - g < 2) continue; for (const s of [-1, 1]) b.rod([x - c * s * (k + 1), g - 1, z + a * s * (k + 1)], [x - c * s * k * 0.8, y, z + a * s * k * 0.8], 0.2, SI2, 5); if (y - g > 9) b.rod([x - c * (k + 0.6), (y + g) / 2, z + a * (k + 0.6)], [x + c * (k + 0.6), (y + g) / 2, z - a * (k + 0.6)], 0.12, SI2, 4); } }
 /** rad ventilátorových chladiacich veží */
-function vetrak(b, [x0, x1, z0, z1, h, g, n, osU]) { kv(b, x0, x1, g - 2, h - 1.6, z0, z1, 0x9fb0ad); kv(b, x0 + 0.2, x1 - 0.2, g + 0.4, g + 3, z0 - 0.06, z1 + 0.06, 0x46535a); kv(b, x0 - 0.06, x1 + 0.06, g + 0.4, g + 3, z0 + 0.2, z1 - 0.2, 0x46535a); const r = (osU ? Math.min((x1 - x0) / n, z1 - z0) : Math.min((z1 - z0) / n, x1 - x0)) * 0.4; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = osU ? x0 + (x1 - x0) * t : (x0 + x1) / 2, z = osU ? (z0 + z1) / 2 : z0 + (z1 - z0) * t; valec(b, x, z, h - 1.6, h, r * 1.08, r, 0xd9dcd8, 18); valec(b, x, z, h - 0.5, h - 0.4, r - 0.1, r - 0.1, TM, 18, true); } }
+export function vetrak(b, [x0, x1, z0, z1, h, g, n, osU]) { kv(b, x0, x1, g - 2, h - 1.6, z0, z1, 0x9fb0ad); kv(b, x0 + 0.2, x1 - 0.2, g + 0.4, g + 3, z0 - 0.06, z1 + 0.06, 0x46535a); kv(b, x0 - 0.06, x1 + 0.06, g + 0.4, g + 3, z0 + 0.2, z1 - 0.2, 0x46535a); const r = (osU ? Math.min((x1 - x0) / n, z1 - z0) : Math.min((z1 - z0) / n, x1 - x0)) * 0.4; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = osU ? x0 + (x1 - x0) * t : (x0 + x1) / 2, z = osU ? (z0 + z1) / 2 : z0 + (z1 - z0) * t; valec(b, x, z, h - 1.6, h, r * 1.08, r, 0xd9dcd8, 18); valec(b, x, z, h - 0.5, h - 0.4, r - 0.1, r - 0.1, TM, 18, true); } }
 
 let CELA = null, BOKY = null;
 /** drevo v kopách: na dlhých stranách vidno čelá kmeňov, inde kôru */

@@ -135,6 +135,7 @@ require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/zlatovce-silo.php'; // misie do sila a výrobne krmív v Zlatovciach
 require_once MYTN_DIR . 'includes/liehovar.php'; // misie pre liehovar v Trenčíne-Zlatovciach
+require_once MYTN_DIR . 'includes/puchov.php'; // misie pre závod na pneumatiky v Púchove
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
