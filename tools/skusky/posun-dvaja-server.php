@@ -10,6 +10,7 @@ mytn_profil_zaloz( 2 );
 foreach ( array_keys( mytn_pd_misie() ) as $s ) {
 	$wpdb->insert( 'wp_mytn_podiely', array( 'st' => $s, 'c' => 1, 'user_id' => 1 ) );
 }
+podnik(); // misie areálov vidí a hrá len ten, kto areál vlastní
 update_user_meta( 2, 'mytn_vycvik', wp_json_encode( array( 'ok' => 1 ) ) ); // posunovač má kurz, výhybkár nie
 echo "ide\n";
 while ( $r = fgets( STDIN ) ) {
