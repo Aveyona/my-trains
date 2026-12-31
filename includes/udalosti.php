@@ -137,3 +137,12 @@ function mytn_udalost_rest( $uid, $in, $now ) {
 	}
 	return $r + array( 'profil' => mytn_profil( $uid ) );
 }
+
+/** Kamene na koľaji pri Letanovciach (src/kamene-letanovce.js): číslo hodiny, v ktorej ich už servis odpratal alebo vlak odhodil. Všetkým hráčom potom zmiznú. */
+function mytn_kamene_prec( $uid, $in, $now ) {
+	$sl = (int) ( $in['slot'] ?? 0 );
+	if ( abs( $sl - (int) floor( $now / 3600000 ) ) <= 1 && $sl > (int) get_option( 'mytn_kamene', 0 ) && mytn_smie_odmenu( $uid ) ) {
+		update_option( 'mytn_kamene', $sl, true );
+	}
+	return array( 'ok' => true );
+}
