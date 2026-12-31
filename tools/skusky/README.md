@@ -134,7 +134,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `rusnovodici.php`: žiadosť o vrátenie preukazu, priepustka, výnimka, zákaz jazdy online s varovaním, nehoda pri posune, pokuta a odmena od správcu. `php tools/skusky/rusnovodici.php`, pár sekúnd.
 - `dychova-skuska.mjs`: príklady normálnej, začiatočníckej a chaotickej jazdy a zhoda hraníc hry so serverom, sekunda. `dychova-skuska.php`: dvojnásobná pokuta, 48 hodín, preskúšanie, úplatok a kto trest nedostane, pár sekúnd. `dychova-okna.mjs /tmp/obr`: obrazovka po nehode, preskúšanie, úplatok a preukaz v zostavenej hre, dve minúty. Hranice sa menia naraz v `src/dychova-skuska.js` a `includes/dychova-skuska.php`.
 - `chyby.py`: hlásenia chýb a plynulosti a stránka Chyby hry na skutočnom WordPresse. `python3 -I tools/skusky/chyby.py /wordpress /tmp/obr`, do minúty.
-- `oznamy.py`: stránky Práve teraz a Oznam hráčom a pruh s oznamom v hre na skutočnom WordPresse. `python3 -I tools/skusky/oznamy.py /wordpress /tmp/obr`, do minúty.
+- `oznamy.py`: stránky Práve teraz a Oznam hráčom a pruh s oznamom v hre na skutočnom WordPresse. `python3 -I tools/skusky/oznamy.py /wordpress /tmp/obr`, do minúty. Kým v hre nie je includes/misie-majetok.php, údaje o areáloch zastúpi skúšobná náhrada.
 - `misie-zoznam.py`: stránka Misie, pohľad Podľa staníc, na skutočnom WordPresse. `python3 -I tools/skusky/misie-zoznam.py /wordpress /tmp/obr`, do minúty.
 - `akcie.py`: akcie, darčekové kódy, Rovnováha peňazí, Denník správcu a skupiny v ponuke na skutočnom WordPresse. `python3 -I tools/skusky/akcie.py /wordpress /tmp/obr`, do minúty.
 - `znacky-spravca.py`: schvaľovanie značiek hráčov správcom na skutočnom WordPresse. `python3 -I tools/skusky/znacky-spravca.py /wordpress /tmp/obr`, do minúty.
