@@ -23,7 +23,7 @@ import { domyBezRezov, tvarStrechy } from './strechy.js';
 import { portaly, nadKlenbu, vyrezy, strop, vKlenbe, VYREZ, REZOV } from './tunel.js';
 import { doStratena, useky, zarez, zarezPodjazdy } from './zarez.js';
 import { postupne } from './postupne.js';
-import { obrys, dlazdice, dotravni, strom, cistePole, ZP, ZD } from './polia.js';
+import { obrys, dlazdice, dotravni, strom, cistePole, lesNaSivom, ZP, ZD } from './polia.js';
 import { drevina, ZL } from './les.js';
 import { Vysielace } from './vysielace.js';
 import { Kostoly } from './kostoly.js';
@@ -227,7 +227,7 @@ export class Land {
     yield; // povrch
     const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
-    for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih)) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
+    for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih, lesNaSivom(this.t, tiles, ox - 8, oz - 8, ox + C + 8, oz + C + 8))) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;
     yield; let byt = this.ch.get(key); if (byt !== byv) { a.width = b.width = 0; return null; } // medzitým ho niekto prestaval
     const osm = this.osm ? this.osm(cx, cz, lod) : null, tn = vyrezy(segs.T || (segs.T = portaly(segs)), (x, z) => { const u = (x - ox) / st + 1, v = (z - oz) / st + 1; if (u < 0 || v < 0 || u > m - 1 || v > m - 1) return null; const i = Math.min(m - 2, Math.floor(u)), j = Math.min(m - 2, Math.floor(v)), a = u - i, b = v - j, k = j * m + i; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + m] * (1 - a) + g[k + m + 1] * a) * b; }), mat = groundMat(mt(a, true), mt(b, false), tn, osm), mesh = new THREE.Mesh(geo, mat); geo.userData.hned = 1; mesh.receiveShadow = true; G.add(mesh); const vod = vo ? siet(vo, ox, oz, C, SHARE, mat.userData.mask.value) : null; if (vod) G.add(vod); const bal3 = vo && vo.prud ? kamene3d(vo.prud.B, ox, oz, vo.prud.r.y, (x, z) => { const i = Math.round((x - ox) / st) + 1, j = Math.round((z - oz) / st) + 1; return g[j * m + i]; }, vo.prud.d) : null; if (bal3) G.add(bal3); const lav3 = vo && vo.prud ? lavice3d(vo.prud.lv, ox, oz, vo.prud.r.y, kamenVzor()) : null; if (lav3) G.add(lav3);
@@ -475,6 +475,7 @@ export class Land {
       for (const t of dlazdice(T, zz === 12 ? ZP : ZD, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { yield* dotravni(g, T, t, '#5a7030', '#2a3a1c'); hned(); yield; }
       if (PAR) for (const f of PAR.F) { f1(f, CROPS[f.pl][0]); if (dost()) { yield; t0 = performance.now(); } }
       for (const f of F('landuse')) if (f.t === 3) { if (f.c === 'residential') f1(f, '#76784f'); else if (f.c === 'industrial' || f.c === 'quarry' || f.c === 'commercial') f1(f, '#98948a'); if (dost()) { yield; t0 = performance.now(); } } yield;
+      if (zz === 12) { const kde = new Path2D(); let je = 0; for (const f of F('landuse')) if (f.t === 3 && (f.c === 'industrial' || f.c === 'commercial')) { kde.addPath(pathOf(f)); je = 1; } if (je) { g.save(); g.clip(kde, 'nonzero'); for (const t of dlazdice(T, ZP, gx - R, gz - R, gx + R, gz + R)) if (t.ok === 1) { yield* dotravni(g, T, t, null, '#33451f'); hned(); yield; } g.restore(); } } // les v priemyselnej zóne ani zďaleka nie je sivý
       for (const f of F('landcover')) if (f.t === 3) { if (f.c === 'wood') f1(f, '#33451f'); else if (f.c === 'rock') f1(f, '#8b877c'); if (dost()) { yield; t0 = performance.now(); } } yield;
       if (zz === 12) { g.lineCap = 'round'; for (const f of F('transportation')) if (f.t === 2 && ROADS[f.c] >= 5 && f.b !== 'tunnel') { g.strokeStyle = '#77756e'; g.lineWidth = Math.max(9, ROADS[f.c]); g.stroke(pathOf(f)); if (dost()) { yield; t0 = performance.now(); } } for (const f of F('waterway')) if (f.t === 2 && f.c === 'river') { g.strokeStyle = '#0000ff'; g.lineWidth = 12; g.stroke(pathOf(f)); } }
       for (const f of F('water')) if (f.t === 3) f1(f, '#0000ff'); yield; const bd = new Uint8ClampedArray(S * S * 4); for (let y = 0; y < S; y += 128) { bd.set(g.getImageData(0, y, S, 128).data, y * S * 4); yield; } img[zz] = { c, d: bd, R, S };
