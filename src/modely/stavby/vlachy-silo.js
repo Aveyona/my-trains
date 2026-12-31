@@ -33,7 +33,7 @@ export const vlachySilo = blok({
     [-68, -16, 28.4, 37.5, 5, 's', { r: 1, kr: HRD, w: 6, dv: 3 }], [4, 62, 28.4, 37.5, 5, 's', { r: 1, kr: 0x8b9aa2, w: 6, dv: 3 }], // sklady za koľajou
   ],
   casti: [[-4, 60, -29, 9], [58, 79.5, -11.5, 12], [79.5, 88.5, -12, 2], [-96, -21.5, -12, 12], [-62, -54, -30, -12], [-68, -16, 28.4, 37.5], [4, 62, 28.4, 37.5]],
-  stropy: [[-4, 30, 12, 18, 5.9]],
+  stropy: [[-4, 30, 12, 18, 6.75]],
   e: (S, { F }) => {
     const b = S.b, H = 47;
     // silo: rady zvislých betónových buniek, na oboch pozdĺžnych stranách a na čelách sú vidno ako poloblúky
@@ -43,7 +43,7 @@ export const vlachySilo = blok({
     kv(S, 2.6, 14.5, 6, H + 6, -11.6, 6.6, 0xcac6ba); kv(S, 2.3, 14.8, H + 6, H + 6.35, -11.9, 6.9, OC); kv(S, 14.5, 55, H, H + 2.6, -4.2, 0.4, PL); // schodisko so strojovňou a kryt pásu nad bunkami
     for (let y = 9; y < H + 4; y += 3.6) { S.okno('Z', 2.6, -6, y, 1.6, 1.4, { par: 0 }); S.okno('Z', 2.6, 1.5, y, 1.6, 1.4, { par: 0 }); } for (let i = 0; i < 4; i++) S.okno('N', -11.6, 4.4 + i * 2.8, H + 3.4, 1.8, 1.4, { par: 0 });
     // prestrešená výsypka nad vlečkou
-    kv(S, -4, 30, 5.9, 6.25, 8, 18, 0x8d9497); for (let x = -3.6; x <= 30; x += 6.7) for (const z of [18]) b.rod([x, -0.5, z], [x, 5.9, z], 0.15, OC, 6); for (let x = 1; x < 30; x += 9) S.svetlo(x, 5.85, 12.4, 1);
+    kv(S, -4, 30, 6.75, 7.1, 8, 18, 0x8d9497); for (let x = -3.6; x <= 30; x += 6.7) for (const z of [18]) b.rod([x, -0.5, z], [x, 6.75, z], 0.15, OC, 6); for (let x = 1; x < 30; x += 9) S.svetlo(x, 6.7, 12.4, 1);
     // dopravníkové mosty: medzi halou a silom, popri sušiarni, z elevátorov ponad obe koľaje
     pas(S, [-22, 7.4, 5], [3, 9.6, 5], [0.35, 0.7], 2.6, 2.5); pas(S, [57, 12, 5], [80, 13, 5], [0.95], 2.4, 2.4);
     pas(S, [-84.5, 9, 30], [-72, 8, 8], [0.07], 1.9, 2.1); pas(S, [-72, 9.6, 28], [-62, 9, 6], [0.07], 1.9, 2.1);
