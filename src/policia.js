@@ -1,6 +1,7 @@
 // Práca policajta v jazde online: kontroly vo vlaku a pri ňom, konflikty, policajné auto a vyšetrovanie nehôd. Policajtom je majiteľ areálu Dopravného úradu.
 // Čo smie, odmeny, pokuty aj správne odpovede určuje server (includes/policia.php), tu je len ponuka a texty. Pokuty a oddelenia sú v src/policia-pokuty.js, misie v src/policia-misie.js.
 import { suma } from './misie.js';
+import { hadka } from './policia-hadky.js';
 import { PoliciaPokuty } from './policia-pokuty.js';
 
 export const VOZ = { k: 15, c: 0xeef0f2 }; // policajné auto vo Flote
@@ -45,7 +46,9 @@ export class Policia {
   vPoriadku() { this.ukaz({ nadpis: 'Kontrola vo vlaku', text: 'Koho skontroluješ?', volby: [{ t: 'Skontrolovať cestujúceho', main: 1, f: () => this.P.npc() }, ...Object.entries(VLAK).map(([co, [t, ok]]) => ({ t, f: () => this.rob({ akcia: 'vlak', co }, (r) => { this.h.snd.beep(880, 0.12); this.ukaz({ nadpis: 'V poriadku', text: ok + ' ' + this.za(r), volby: [{ t: 'Ďalšia kontrola', main: 1, f: () => this.vPoriadku() }, this.spat, this.koniec] }); }) })), this.spat] }); }
   hraci(L) { const e = this.h.esc; this.ukaz({ nadpis: L[0].von ? 'Ľudia pri tebe' : 'Hráči vo vlaku', text: 'Koho skontroluješ?', volby: [...L.slice(0, 5).map((q) => ({ t: e(q.meno) + (q.von ? '' : q.cest ? ', cestujúci' : ', sprievodca'), f: () => this.hracKto(q.von ? 'pesi' : q.cest ? 'cestujuci' : 'sprievodca', q.id) })), this.spat] }); }
   // ---------------------------------------------------------------- konflikty
-  konflikt() { const e = this.h.esc; this.rob({ akcia: 'konflikt' }, (r) => { this.h.snd.radio(0.6); const daj = (pred) => this.ukaz({ nadpis: e(r.n), pod: 'konflikt', text: e(pred ? `${pred} ${r.t}` : r.t), volby: [...r.o.map((t, o) => ({ t: e(t), f: () => this.rob({ akcia: 'konfliktodp', o }, (q) => { if (!q.dobre) { this.h.snd.beep(300, 0.2); return daj(q.t); } this.h.snd.beep(990, 0.25); this.ukaz({ nadpis: 'Vyriešené', text: e(q.t) + (q.eur ? ` Odmena ${suma(q.eur)}.` : ''), volby: [{ ...this.koniec, main: 1 }] }); }) })), this.koniec] }); daj(''); }); }
+  konflikt() { this.rob({ akcia: 'konflikt' }, (r) => { this.h.snd.radio(0.6); this.zavri(); hadka(this.P.rec, r, (i) => this.odpoved({ akcia: 'konfliktodp', o: i })); }); }
+  /** odpoveď v rozhovore: výsledok zo servera, null = nepodarilo sa */
+  async odpoved(b) { let r = null; await this.rob(b, (q) => { r = q; this.h.snd.beep(q.dobre ? 990 : 300, 0.22); }); return r; }
   // ---------------------------------------------------------------- auto a nehody
   najblizsia(x, z) { let n = -1, D = 1e18; const A = this.h.sofer.st; this.h.net.stations.forEach((s, i) => { if (A && !(A[s.name] && A[s.name].p)) return; const d = (s.x - x) ** 2 + (s.z - z) ** 2; if (d < D) { D = d; n = i; } }); return n; }
   async auto(od = -1, ciel = null) {

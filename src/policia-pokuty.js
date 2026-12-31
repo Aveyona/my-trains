@@ -25,7 +25,7 @@ export class PoliciaPokuty {
   /** okienko na vlastný dôvod */
   napis() {
     return new Promise((ano) => {
-      const F = document.createElement('form'); F.className = 'mt-ud mt-pol-d'; F.style.cssText = 'position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:40;width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:14px'; F.innerHTML = '<label>Dôvod, ktorý hráč uvidí<input maxlength="60" style="display:block;width:100%;box-sizing:border-box;min-height:44px;margin:8px 0;font-size:16px"></label><button class="main" style="min-height:44px">Použiť</button> <button type="button" style="min-height:44px">Späť</button>';
+      const F = document.createElement('form'); F.className = 'mt-pol-d'; F.innerHTML = '<label>Dôvod, ktorý hráč uvidí<input maxlength="60"></label><button class="main">Použiť</button> <button type="button">Späť</button>';
       const I = F.querySelector('input'), hotovo = (t) => { if (this.F !== F) return; this.F = null; F.remove(); ano(t); }; F.hotovo = hotovo; F.addEventListener('submit', (e) => { e.preventDefault(); hotovo(I.value); }); F.querySelector('[type=button]').onclick = () => hotovo(''); for (const k of ['keydown', 'keyup']) F.addEventListener(k, (e) => { e.stopPropagation(); if (e.key === 'Escape') hotovo(''); });
       if (document.exitPointerLock) document.exitPointerLock(); this.F = F; this.h.app.append(F); I.focus();
     });
@@ -126,8 +126,8 @@ export class PoliciaPokuty {
   // ---------------------------------------------------------------- cesta na oddelenie
   /** ukazovateľ smeru a vzdialenosti */
   smer(q, t) {
-    let E = this.E; if (!t) { if (E) E.hidden = true; return; } if (!E) { E = this.E = document.createElement('div'); E.className = 'mt-ud mt-pol-s'; E.setAttribute('role', 'status'); E.style.cssText = 'position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;padding:7px 14px;width:auto;max-width:calc(100vw - 40px);font-size:15px;display:flex;gap:10px;align-items:center;pointer-events:none'; E.innerHTML = '<span aria-hidden="true" style="display:inline-block;font-size:20px;line-height:1">↑</span><span></span>'; this.h.app.append(E); }
-    E.hidden = false; E.style.display = 'flex'; const [S, N] = E.children; S.hidden = !q; if (q) { const p = this.h.peso(), a = Math.atan2(q.x - p.x, -(q.z - p.z)) + this.h.look.yaw; S.style.transform = `rotate(${a.toFixed(2)}rad)`; } if (N.textContent !== t) N.textContent = t;
+    let E = this.E; if (!t) { if (E) E.hidden = true; return; } if (!E) { E = this.E = document.createElement('div'); E.className = 'mt-pol-s'; E.setAttribute('role', 'status'); E.innerHTML = '<span aria-hidden="true">↑</span><span></span>'; this.h.app.append(E); }
+    E.hidden = false; const [S, N] = E.children; S.hidden = !q; if (q) { const p = this.h.peso(), a = Math.atan2(q.x - p.x, -(q.z - p.z)) + this.h.look.yaw; S.style.transform = `rotate(${a.toFixed(2)}rad)`; } if (N.textContent !== t) N.textContent = t;
   }
   veduci(dt) {
     const { h } = this, O = this.od, p = h.peso(); if (p.vo || p.auto || !p.on) { if (O.C) O.C.g.visible = false; if (p.vo) return this.smer(null, 'Vystúp v stanici a choď s cestujúcim na oddelenie.'); const q = this.najblizsie(); return this.smer(q, `Polícia ${q.o.m}, ${dial(q.d)}`); }
@@ -153,7 +153,7 @@ export class PoliciaPokuty {
     } catch { this.hr = null; }
   }
   krok(dt) {
-    const { S } = this.h; if (!S.run) { if (this.bezi) this.zavri(); this.smer(null, ''); if (this.od && !S.run) this.pusti(); return; } if (this.K) this.K.krok(dt);
+    const { S } = this.h; if (!S.run) { if (this.bezi) this.zavri(); this.smer(null, ''); if (this.od && !S.run) this.pusti(); return; } if (this.K) this.K.krok(dt); if (!S.ready || this.h.cestO.caka) return; /* mapa sa práve presúva */
     if ((this.tb -= dt) <= 0) { this.tb = 1; this.tabule(); } if (this.hr && (this.hr.t += dt) > (this.hr.stav === 'caka' ? 8 : 40)) { this.hr.t = 0; this.cakaj(); } if (this.od) this.veduci(dt); else if (this.ja) this.vedeny(dt); else if (this.E && !this.E.hidden) this.smer(null, '');
   }
 }

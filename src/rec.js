@@ -9,14 +9,14 @@ export class Rec {
   /** o = { meno, pod }; scenar(rec) vráti výsledok. Nový rozhovor ukončí starý */
   async zacni(o, scenar) {
     this.zavri(); const c = ++this.cislo; Object.assign(this, { kto: o.meno, pod: o.pod || '', ja: '' });
-    const R = { pytaj: (t, V, k) => (c === this.cislo ? this.pytaj(t, V, k) : Promise.reject(KONIEC)), povedal: (t) => { if (c === this.cislo) this.ja = t; } };
+    const R = { pytaj: (t, V, k) => (c === this.cislo ? this.pytaj(t, V, k) : Promise.reject(KONIEC)), /* počká na server; keď sa rozhovor medzitým zavrie, scenár skončí */ cakaj: async (p) => { const q = await p; if (c !== this.cislo) throw KONIEC; return q; }, povedal: (t) => { if (c === this.cislo) this.ja = t; } };
     try { return await scenar(R); } catch (e) { if (e === KONIEC) return null; throw e; } finally { if (c === this.cislo) this.zavri(); }
   }
-  /** t = veta postavy, V = [text] alebo [{ t, main, ticho }] (ticho = nie je to veta, len voľba); k = { opis: 1 = t nehovorí postava, je to oznam, pozn = poznámka pod vetou }. Vráti poradie voľby */
+  /** t = veta postavy, V = [text] alebo [{ t, main, ticho }] (ticho = nie je to veta, len voľba); k = { opis: 1 = t nehovorí postava, je to oznam, pozn = poznámka pod vetou, kto = hovorí niekto iný než v nadpise }. Vráti poradie voľby */
   pytaj(t, V, k = {}) {
     const e = this.h.esc; return new Promise((ano, nie) => {
       this.zle = nie; const hotovo = (i) => { if (this.zle !== nie) return; const v = V[i]; this.zle = null; this.ja = v.ticho ? '' : v.t || v; ano(i); };
-      this.h.volby.ukaz(this.kluc, { rec: 1, nadpis: e(this.kto), pod: e(this.pod), text: `${this.ja ? `<span class="ja"><b>Ty:</b> ${e(this.ja)}<br></span>` : ''}${k.opis ? '' : `<b>${e(this.kto)}:</b> `}${e(t)}${k.pozn ? `<small>${e(k.pozn)}</small>` : ''}`, volby: V.map((v, i) => ({ t: e(v.t || v), main: v.main ? 1 : 0, f: () => hotovo(i) })) });
+      this.h.volby.ukaz(this.kluc, { rec: 1, nadpis: e(this.kto), pod: e(this.pod), text: `${this.ja ? `<span class="ja"><b>Ty:</b> ${e(this.ja)}<br></span>` : ''}${k.opis ? '' : `<b>${e(k.kto || this.kto)}:</b> `}${e(t)}${k.pozn ? `<small>${e(k.pozn)}</small>` : ''}`, volby: V.map((v, i) => ({ t: e(v.t || v), main: v.main ? 1 : 0, f: () => hotovo(i) })) });
     });
   }
   /** ukončí rozhovor zvonka: hráč odišiel, vlak sa pohol, vypršal čas */
