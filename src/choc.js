@@ -60,7 +60,7 @@ export class LetZ extends Let {
 export class Choc {
   /** l = LetiskoLiskova */
   constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = [null, null]; this.po = 0; }
-  miesta() { const { net } = this.h; if (this.sx !== undefined || !net.raw) return !!net.raw; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
+  miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* nový počiatok krajiny */ this.zmaz(); this.odides(); this.blizko = false; this.D = 1e9; this.t = 0; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
   /** lieta sa len v lete, cez deň a za sucha */
   leta() { const { rok, poc, E } = this.h, a = (poc && poc()) || {}; return !!rok && rok() === 'leto' && (a.dazd || 0) < 0.08 && (a.sneh || 0) < 0.05 && (E ? E() : 40) > 9; }
   y(x, z) { return this.h.land.y(x, z); }
