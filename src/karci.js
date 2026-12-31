@@ -152,7 +152,7 @@ const SVETLO = { xkar13: 0, xkar43: 1, ...ZACHRANA_SVETLO };
 const CAKA = 90, CAKA_PES = 180, CAKA_STR = 180, CAKA_USP = 240; // s, po ktorých prácu za Domina dokončí Fero; mieriť a strieľať trvá dlhšie, plný vlak čaká na hlásenie usporiadateľa
 
 /** úlohy samotného rušňovodiča, server ich druhému hráčovi neráta (mytn_karci_ulohy v includes/karci.php) */
-const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'ctpostrk', 'ctlampa', 'ctdiviak', 'ctdisp', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'tichy', 'pena', 'vrucisla', 'vruspanok', 'vrupomaly', 'vruskuska', 'vrubrzda', 'vkom1', 'vkom2', 'vkom3', 'vkon1', 'vkon2', 'vkon3', 'turteplo', 'tskvlna1', 'tskvlna2', 'tsktien1', 'tsktien2', 'tsksneh1', 'tsksneh2']); /* rovnaký zoznam ako mytn_karci_ulohy v includes/karci.php, inak sa druhému hráčovi posunie poradie úloh; stráži to tools/skusky/karci.mjs */
+const BEZ_PRACE = new Set(['meranie', 'setrit', 'svpriec', 'ctpostrk', 'ctlampa', 'ctdiviak', 'ctdisp', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2', 'hrvaha', 'hrhladko', 'pstpocet', 'pstsvetlo', 'pstzel1', 'pstzel2', 'pstlist', 'pstrych1', 'pstrych2', 'dvojca', 'nenapad', 'kacky', 'potichu', 'tichy', 'pena', 'tskvlna1', 'tskvlna2', 'tsktien1', 'tsktien2', 'tsksneh1', 'tsksneh2', 'vrucisla', 'vruspanok', 'vrupomaly', 'vruskuska', 'vrubrzda', 'vkom1', 'vkom2', 'vkom3', 'vkon1', 'vkon2', 'vkon3', 'kovbiel', 'kovkruh', 'kovdiely', 'kovtrub', 'kovdrot', 'sklopis', 'sklklz', 'skltok', 'turteplo', 'zvaha1', 'zvaha2', 'zvyh1', 'zvyh2', 'zvyh3', 'zsklad', 'tafoto', 'tanavi1', 'tanavi2', 'takrup', 'tarampa', 'tavyh1', 'tavyh2']); /* rovnaký zoznam ako mytn_karci_ulohy v includes/karci.php, inak sa druhému hráčovi posunie poradie úloh; stráži to tools/skusky/karci.mjs */
 /** text úlohy, ktorú si vedie vlastná trieda (váha, banány); posl = čo sa stalo naposledy, vtedy sa úvodná veta neopakuje */
 const textVaz = (V, t) => `<b>Teraz:</b> ${V.posl && (!V.nadpis || V.text.startsWith(V.posl)) ? '' : (V.posl || t) + ' '}${V.text}`;
 const VIETOR = 'xbun14'; // terč, ktorý sa kýve
@@ -212,13 +212,13 @@ export class Karci {
   hladane(hl) { this.hz = hl.hz ? hl.hz() : hl.pozri ? hl.n - 1 : hl.skry ? Math.floor(Math.random() * hl.n) : 1 + Math.floor(Math.random() * (hl.n - 1)); if (hl.zacni) hl.zacni(); }
   /** druhý odlišný kus (prasknuté koleso), ktorý nie je ten hľadaný; -1 = nie je */
   iny(q) { return q.ine ? (this.hz + 3) % q.n : -1; }
-  zly(q) { if (this.hi === this.iny(q)) this.h.toast(q.ine.zle, '', 7000); else { this.h.snd.beep(300, 0.2); this.h.toast(q.chyba || 'Tento kus je v poriadku, hľadaj ďalej.', 'bad'); } }
+  zly(q) { if (this.hi === this.iny(q)) this.h.toast(q.ine.zle, '', 7000); else { this.h.snd.beep(300, 0.2); if (q.pokus && ++this.omyl >= q.pokus) { this.samH = this.h.udal.u; this.h.volby.ukaz('karci', null); this.nestihloSa(this.h.udal.u.k); return true; } this.h.toast(q.omyl || q.chyba || 'Tento kus je v poriadku, hľadaj ďalej.', 'bad'); } return false; }
   /** veta o kuse, pri ktorom práve stojí */
   kus(hl) { return `${this.hi + 1}. ${hl.co} ${this.hi === this.iny(hl) ? hl.ine.t : hl.veta ? hl.veta(this.hi, this.hz) : this.co(hl)}`; }
   /** hľadanie chybného kusu: ďalší poklep alebo označenie toho, ktorý zaznel naposledy */
   hladaj(q, f) {
     const zn = () => { this.t = 1; this.krok(0); }, tuk = () => { this.hi = (this.hi + 1) % q.n; const z = q.zvuk && (this.hi === this.hz ? q.zvuk[0] : this.hi === this.iny(q) ? q.zvuk[1] : ''); if (this.h.tuk && z) this.h.tuk(z); else if (this.h.tuk && !q.kl) this.h.tuk(q.klatik ? 'klatik' : 'koleso', q.klatik ? this.hi !== this.hz : this.hi === this.hz); else this.h.snd.beep(this.hi === this.hz && !q.ticho && !q.skry ? 1200 : 700, 0.08); zn(); };
-    const ozn = () => { if (this.hi === this.hz) return f(); this.zly(q); this.hi = (this.hi + 1) % q.n; zn(); };
+    const ozn = () => { if (this.hi === this.hz) return f(); if (this.zly(q)) return; this.hi = (this.hi + 1) % q.n; zn(); };
     return [{ t: q.kl || (q.ozn ? 'Pozrieť ďalší' : 'Poklepať na ďalší kus'), main: 1, f: tuk }, ...(this.hi >= 0 && (!q.pozri || this.hi === this.hz) ? [{ t: q.ozn || 'Označiť kriedou', f: ozn }] : [])];
   }
   /** vodič tlačí vozne v Púchove (src/puchov.js): druhému hráčovi otvorí hlásenie metrov a jeho správy odovzdá ďalej */
