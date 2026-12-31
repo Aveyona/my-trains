@@ -986,3 +986,11 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-hlr .ak{flex:0 0 auto;padding:0 14px;background:#c8410f;border-color:#c8410f;color:#fff;white-space:nowrap}#mytn-app .mt-hlr.cela .tx{height:auto;padding:9px 14px;border-radius:14px;background:rgba(16,21,15,.94)}#mytn-app .mt-hlr.cela .tx span{display:block;white-space:normal;font-size:14px}
 #mytn-app .mt-hlr.mala .tx{width:38px;padding:0;text-align:center;background:rgba(16,21,15,.62)}.mt-hlr.mala .tx span{display:none}#mytn-app .mt-hlr.mala .tx::before{content:"i";font:700 17px/1 Georgia,serif;color:#ffc65c}
 .mt-tel .mt-nap{transform:none;box-sizing:border-box}#mytn-app.mt-tel.mt-lavo .mt-toast{visibility:hidden!important;pointer-events:none}/* jeho text ukáže .mt-hlr */
+
+/* prestávka na Esc a nastavenia otvorené z jazdy (src/menu.js, otvor(s, true)) */
+.jhl,.jid{display:none}.mt-zj .hl,.mt-zj section[data-s=nast] header,.mt-zj [data-m=domZ]{display:none!important}
+.mt-hm.mt-zj section{left:max(24px,5.5vw);right:auto;width:min(720px,calc(100% - 48px));box-sizing:border-box}
+.mt-zj .jhl{display:flex;align-items:center;justify-content:space-between;gap:16px}#mytn-app .mt-hm.mt-zj .jhl .main{min-height:48px;padding:0 24px;font-size:22px;white-space:nowrap}.mt-zj .jid:not(:empty){display:block;margin:0}
+.mt-hm section[data-s=pauza]{top:50%;bottom:auto;transform:translateY(-50%);width:min(420px,calc(100% - 48px));max-height:calc(100% - 32px);gap:12px;padding:26px 28px;border-radius:6px;background:rgba(12,14,20,.93)}.mt-hm section[data-s=pauza] .mt-ide{margin:0}#mytn-app .mt-hm section[data-s=pauza] button:not(.main){min-height:52px;font-size:19px}
+@media (max-width:900px),(max-height:500px) and (orientation:landscape){.mt-hm.mt-zj section[data-s=nast]{left:0;right:0;width:auto}.mt-hm.mt-zj[data-str=pauza]{background:rgba(8,10,16,.6)}.mt-hm.mt-zj section[data-s=pauza]{left:0;right:0;margin:0 auto;width:min(420px,calc(100% - 32px));bottom:auto}.mt-zj .jhl{position:sticky;top:0;z-index:2;padding:4px 0;background:rgb(9,11,17)}}
+@media (max-height:420px){.mt-hm section[data-s=pauza] .popis{display:none}.mt-hm section[data-s=pauza]{gap:8px;padding:14px 20px}#mytn-app .mt-hm section[data-s=pauza] button{min-height:44px!important}}
