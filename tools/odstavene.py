@@ -177,7 +177,9 @@ PEVNE = {
     # strojárne a skláreň vlákien na západe Trnavy, výťažná a kusá koľaj
     *range(3553, 3559), 3561, 3563, *range(3565, 3594), 3610, 3611, 3657, 3658, 3679, 3716, *range(3737, 3743), 3747, 3761, 3775,
     # sklad dreva a krytá hala v Piešťanoch
-    5026, 5030, 5034, 5036, 5037, 5038, 5039, 5040, 5041, 5042}
+    5026, 5030, 5034, 5036, 5037, 5038, 5039, 5040, 5041, 5042,
+    # automobilka v Devínskej Novej Vsi: nakládka áut, vlečka do stanice, rampa pri montáži a koľaj za ňou
+    127, 124, 121, 120, 103, 99, 228, 96, 94, 92, 91, 227, 226, 220, 218, 193, 90, 98, 97, 113, 116, 235, 117, 232, 236, 238, 233, 234, 231}
 
 
 def vynechane():

@@ -112,6 +112,7 @@ melasa v: Trenčín-Zlatovce=droždiareň
 stavebný materiál v: Trenčín-Zlatovce=sklady pri stanici
 kaučuk v: Púchov=závod na pneumatiky
 pneumatiky n: Púchov=závod na pneumatiky
+diely na autá v: Devínska Nová Ves=automobilka
 stroje v: Púchov=závod na pneumatiky
 drevo v: Turany=Drevina
 dvere n: Turany=Drevina

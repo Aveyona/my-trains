@@ -48,6 +48,7 @@ export const MIESTO = {
   xboh11: 'vozne', xboh12: V2, xboh13: V2, xboh21: V2, xboh22: V2, xboh31: [V1, V1, V2, V3], bohhad1: V1, bohhad2: V2, bohhad3: V3,
   xpuc11: V1, xpuc12: V1, xpuc13: V1, xpuc21: K0, xpuc22: V2, xpuc23: K0, xpuc24: K0, xpuc31: K0, xpuc41: V1, xpuc42: 'vozne', xpuc43: V1, puhlas: POSL,
   xtrf31: V2,
+  xdnv11: 'vozne', xdnv12: 'vozne', xdnv13: 'vozne', xdnv21: K0, xdnv22: V2, xdnv31: [V1, V2, V3, V3], xdnv41: K0, dnvlinka: V3,
   pecat: 'vozne', vzorky: V1, stado: [V1, V2, V2], xfar41: V1, xfar42: V1, xfar51: K0, xfar52: 'vozne', xfar61: V1, xfar62: 'vozne', xfar63: 'vozne', xfar71: 'vozne', xfar72: 'vozne', xfar81: V1, xfar82: V1, xfar91: [V1, V2, V3, M(4)], xfar92: [V1, V1, V2], xfar93: V1,
   xzla41: [V1, V1, V2, V3], xzla42: 'vozne', xzla43: [V1, V2, V3, V3], xzla51: 'vozne', xzla52: V1, xzla53: [V1, V2, V3, V3], xzla61: K0, xzla62: K0, xzla63: V1, xzla71: [V1, V2, POSL, POSL], xcba31: V1, xcba32: V1, xcba33: V1,
   nastup: [I(1, -0.6), I(1, 0.1), I(1, 0.8), I(1, 0.8)], xfut51: [I(1, -0.4), I(1, 0.3), I(2, -0.5), I(2, -0.5)], xfut52: [I(1), I(2, -0.5), I(2, 0.1), I(2, 0.1)], xfut53: [I(1, 0.8), I(1), I(-1), I(-1)], xfut54: [I(1), I(2, -0.4), I(2, 0.3), I(2, 0.3)], xfut55: I(1, 0.4),
