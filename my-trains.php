@@ -106,6 +106,7 @@ require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/ladce.php'; // misie z cementárne v Ladciach
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
 require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
+require_once MYTN_DIR . 'includes/kosice-dvaja.php'; // misie, v ktorých obaja hráči vedú vlak
 require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
@@ -158,7 +159,6 @@ require_once MYTN_DIR . 'includes/raca.php'; // misie z areálov pri stanici Bra
 require_once MYTN_DIR . 'includes/trafo.php'; // misie zo závodu na transformátory v Bratislave-Rači
 require_once MYTN_DIR . 'includes/hnojiva.php'; // misie pre sklad hnojív v Trenčianskych Bohuslaviciach
 require_once MYTN_DIR . 'includes/teplaren.php'; // misie Teplárne Košice
-require_once MYTN_DIR . 'includes/kosice-dvaja.php'; // misie, v ktorých obaja hráči vedú vlak
 require_once MYTN_DIR . 'includes/devinska.php'; // misie automobilky v Devínskej Novej Vsi
 require_once MYTN_DIR . 'includes/dynamitka.php'; // misie z chemickej továrne v Bratislave
 require_once MYTN_DIR . 'includes/teplaren-nm.php'; // misie z teplárne pri Novom Meste
