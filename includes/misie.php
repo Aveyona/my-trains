@@ -409,6 +409,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
 		return mytn_pomoc_rest( $uid, $in, $now );
 	}
+	if ( 'lispod' === $a && function_exists( 'mytn_listky_rest' ) ) {
+		return mytn_listky_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
