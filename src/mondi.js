@@ -12,18 +12,18 @@ export const AREALY = {
   [-21]: { name: 'Obilné silo Spišské Vlachy', e: 18099, s: 150, lon: 207993700, lat: 489358800, m: 700, r: 170, kam: 'do sila v Spišských Vlachoch', vNazve: /sil[oa]/, z: 'od sila', pri: 'pri vykládke v sile', co: 'Obilné silo', v: 'pri obilnom sile', trolej: 0 },
   [-22]: { name: 'Spišské Vlachy, za výhybkou', k: -21, e: 18059, s: 1507, lon: 207934800, lat: 489308700, m: 950, r: 120, kam: 'za výhybku', vNazve: /$^/, z: 'spred výhybky', pri: 'za výhybkou na vlečku', co: 'Za výhybkou', v: 'za výhybkou na vlečku', trolej: 1 },
   // Magnezitka Ťahanovce: jediná koľaj cez areál (19258), vedľa nej je na západe voľné pole so sutinou. K hornej hale (19268) sa ide dvomi úvraťami, koncové koľaje majú 83 m a 55 m, preto len krátky vlak
-  [-58]: { name: 'Magnezitka Ťahanovce', e: 19258, s: 700, lon: 212608596, lat: 487491916, m: 3180, kam: 'do Magnezitky', vNazve: /$^/, z: 'z areálu Magnezitky', pri: 'pri sutine v Magnezitke', co: 'Areál Magnezitky', v: 'v areáli Magnezitky', trolej: 0, zem: -1, zac: { e: 19258, s: 640, d: -1 } },
-  [-59]: { name: 'Magnezitka Ťahanovce', e: 19258, s: 775, lon: 212604804, lat: 487498182, m: 3260, kam: 'do Magnezitky v Ťahanovciach', vNazve: /$^/, z: 'z areálu Magnezitky', pri: 'pri vykládke v Magnezitke', co: 'Areál Magnezitky', v: 'v areáli Magnezitky', trolej: 0, zem: -1 },
-  [-60]: { name: 'Magnezitka, prvá úvrať', k: -62, e: 19265, s: 68, lon: 212577337, lat: 487523741, m: 3610, r: 35, kam: 'na prvú úvrať', vNazve: /$^/, z: 'z prvej úvrate', pri: 'na prvej úvrati', co: 'Prvá úvrať', v: 'na prvej úvrati', dalej: 'krokom zatlačte vozne cez cestu na druhú úvrať.', trolej: 0 },
-  [-61]: { name: 'Magnezitka, druhá úvrať', k: -62, e: 19267, s: 15, lon: 212626850, lat: 487509713, m: 340, r: 9, kam: 'na druhú úvrať', vNazve: /$^/, z: 'z druhej úvrate', pri: 'na druhej úvrati', co: 'Druhá úvrať', v: 'na druhej úvrati', dalej: 'choďte krokom k hornej hale.', trolej: 0 },
-  [-62]: { name: 'Magnezitka, horná hala', e: 19268, s: 190, lon: 212606768, lat: 487522527, m: 210, r: 60, kam: 'k hornej hale Magnezitky', vNazve: /$^/, z: 'od hornej haly', pri: 'pri vykládke pri hornej hale', co: 'Horná hala Magnezitky', v: 'pri hornej hale', trolej: 0, zem: -1 },
+  [-81]: { name: 'Magnezitka Ťahanovce', e: 19258, s: 700, lon: 212608596, lat: 487491916, m: 3180, kam: 'do Magnezitky', vNazve: /$^/, z: 'z areálu Magnezitky', pri: 'pri sutine v Magnezitke', co: 'Areál Magnezitky', v: 'v areáli Magnezitky', trolej: 0, zem: -1, zac: { e: 19258, s: 640, d: -1 } },
+  [-82]: { name: 'Magnezitka Ťahanovce', e: 19258, s: 775, lon: 212604804, lat: 487498182, m: 3260, kam: 'do Magnezitky v Ťahanovciach', vNazve: /$^/, z: 'z areálu Magnezitky', pri: 'pri vykládke v Magnezitke', co: 'Areál Magnezitky', v: 'v areáli Magnezitky', trolej: 0, zem: -1 },
+  [-83]: { name: 'Magnezitka, prvá úvrať', k: -85, e: 19265, s: 68, lon: 212577337, lat: 487523741, m: 3610, r: 35, kam: 'na prvú úvrať', vNazve: /$^/, z: 'z prvej úvrate', pri: 'na prvej úvrati', co: 'Prvá úvrať', v: 'na prvej úvrati', dalej: 'krokom zatlačte vozne cez cestu na druhú úvrať.', trolej: 0 },
+  [-84]: { name: 'Magnezitka, druhá úvrať', k: -85, e: 19267, s: 15, lon: 212626850, lat: 487509713, m: 340, r: 9, kam: 'na druhú úvrať', vNazve: /$^/, z: 'z druhej úvrate', pri: 'na druhej úvrati', co: 'Druhá úvrať', v: 'na druhej úvrati', dalej: 'choďte krokom k hornej hale.', trolej: 0 },
+  [-85]: { name: 'Magnezitka, horná hala', e: 19268, s: 190, lon: 212606768, lat: 487522527, m: 210, r: 60, kam: 'k hornej hale Magnezitky', vNazve: /$^/, z: 'od hornej haly', pri: 'pri vykládke pri hornej hale', co: 'Horná hala Magnezitky', v: 'pri hornej hale', trolej: 0, zem: -1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -58 };
+const Z_AREALU = { hpil2: -8, hmag1: -81 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hpil1: -8, hpil2: -7, hmag2: -59, hmag3: -62 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hpil1: -8, hpil2: -7, hmag2: -82, hmag3: -85 };
 /** misie zo stanice do areálu a späť alebo len do areálu pri nej: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
 const OKRUHY = { hmon1: 3600, hspv3: 3200, hmag3: 4160 };
 export const jeOkruh = (id) => !!OKRUHY[id];
@@ -45,7 +45,7 @@ export function doArealu(cp, id) {
     B.push(p(-21, z.d + (id === 'hspv1' ? 0 : o + m), z.pr + (id === 'hspv1' ? 0 : C(o) + C(m)))); if (v) v.i = B.length - 1; return cp;
   }
   if (id === 'hmag3') { /* dve úvrate: na prvú rušňom napred, na druhú vozne tlačí, k hale ide zase rušňom napred */
-    const C = (a) => a / 4 * 1000 + MIN; let d = 0, t = B[0].od; B.pop(); for (const q of [-60, -61, st]) { d += AREALY[q].m; t += C(AREALY[q].m); B.push({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...(q === st ? {} : { uvrat: true }) }); }
+    const C = (a) => a / 4 * 1000 + MIN; let d = 0, t = B[0].od; B.pop(); for (const q of [-83, -84, st]) { d += AREALY[q].m; t += C(AREALY[q].m); B.push({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...(q === st ? {} : { uvrat: true }) }); }
     if (v) v.i = B.length - 1; return cp;
   }
   if (jeNocnaZmena(id)) { const t = B[0].od + T + MIN, od = t + 5 * MIN; B.splice(1, 0, { st, k: z.k, d: m, pr: t, od, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }); z.pr = z.od = od + T + 3 * MIN; if (v) v.i = 1; }
