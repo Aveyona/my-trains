@@ -1,6 +1,6 @@
 // Skutočné polia podľa satelitnej mapy porastu (assets/polia, vytvára tools/polia.py). Mapa OSM obkresľuje ako ornú pôdu
 // často celú dolinu; pole sa preto kreslí len tam, kde ho potvrdí satelit, inde ostáva tráva.
-import { pathOf } from './tiles.js';
+import { LESY } from './les-sivy.js';
 export const VER = 2, ZP = 11, ZD = 8, N = 1024;
 
 /** načíta dlaždicu: bajt na bod, 1 = pole, 2 = stromy */
@@ -36,11 +36,15 @@ export function strom(T, x, z) {
   return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b > 0.5;
 }
 
-/** využitie územia, ktoré mapa obkresľuje aj s lesom a hra ho natiera na sivo */ const SIVE = new Set(['industrial', 'commercial', 'retail', 'railway', 'bus_station']);
-/** súvislý les, ktorý satelit vidí na priemyselných a podobných plochách štvorca: { p: Path2D lesa, kde: Path2D plôch } alebo null; do 150 m od trate ho prekryje presnejší povrch zo src/arealy-povrch.js */
-export function lesNaSivom(T, tiles, x0, z0, x1, z1) {
-  const F = []; for (const t of tiles) for (const f of t.landuse || []) if (f.t === 3 && SIVE.has(f.c) && f.x1 > x0 && f.x0 < x1 && f.z1 > z0 && f.z0 < z1) F.push(f); if (!F.length) return null;
-  const o = obrys(T, x0 - 90, z0 - 90, x1 + 90, z1 + 90, 2); if (!o) return null; const kde = new Path2D(); for (const f of F) kde.addPath(pathOf(f)); return { p: o.p, kde };
+const pre = new WeakMap();
+/** súvislý les na priemyselných a podobných plochách, ktoré mapa vedie celé ako sivé: len plochy overené na leteckej snímke (src/les-sivy.js); { p: Path2D lesa, kde: Path2D plôch } alebo null; do 150 m od trate ho prekryje presnejší povrch zo src/arealy-povrch.js */
+export function lesNaSivom(T, x0, z0, x1, z1) {
+  const kde = overeneLesy(T, x0, z0, x1, z1); if (!kde) return null; const o = obrys(T, x0 - 90, z0 - 90, x1 + 90, z1 + 90, 2); return o ? { p: o.p, kde } : null;
+}
+/** overené lesy v obdĺžniku ako jeden Path2D alebo null */
+export function overeneLesy(T, x0, z0, x1, z1) {
+  if (pre.get(T) === undefined) pre.set(T, LESY.map((L) => { let x = 0, y = 0, a = 1e9, b = -1e9, c = 1e9, d = -1e9; const p = new Path2D(); for (let i = 0; i < L.length; i += 2) { x += L[i]; y += L[i + 1]; const u = T.mx(x / 4 / N, ZP), v = T.mz(y / 4 / N, ZP); a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); if (i) p.lineTo(u, v); else p.moveTo(u, v); } p.closePath(); return { p, a, b, c, d }; }));
+  const F = pre.get(T).filter((f) => f.b > x0 && f.a < x1 && f.d > z0 && f.c < z1); if (!F.length) return null; const kde = new Path2D(); for (const f of F) kde.addPath(f.p); return kde;
 }
 /** do obrazu pre diaľku prekreslí trávou alebo lesom všetko, čo podľa satelitu nie je pole */
 export function* dotravni(g, T, t, farba, les) { // po častiach: celá dlaždica naraz by trvala vyše 10 ms
