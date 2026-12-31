@@ -20,7 +20,7 @@ const MYTN_MISIE = array(
 
 /** Rušne pomalšie ako 100 km/h => najvyššia rýchlosť. Zoznam porovnáva s modelmi hry tools/skusky/casy.mjs. */
 const MYTN_POMALE = array(
-	'banik' => 10, 'drezina' => 25, 'u37' => 45, 'elektraren' => 40, '3202' => 50, 't47' => 50, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
+	'banik' => 10, 'drezina' => 25, 'u37' => 60, 'elektraren' => 40, '3202' => 50, 't47' => 60, '710' => 60, '720' => 60, '69muv' => 60, '69muvr' => 60,
 	'730' => 80, '731' => 80, '721' => 80, '110' => 80, '210' => 80, '810' => 80, '811' => 80, '425' => 80, '495' => 80, '812' => 88,
 	'742' => 90, '735' => 90, '736' => 90, '770' => 90, '771' => 90, '181' => 90, '183' => 90, '813' => 90, '8131' => 90,
 );
@@ -463,7 +463,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
 		return mytn_autozam_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi' ), true ) ) {
+	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi', 'taximiesta' ), true ) ) {
 		return mytn_auto_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {

@@ -42,7 +42,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	foreach ( MYTN_LEV as $id => $q ) {
 		if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) {
 			$e   = (int) $H[ $id ]['eur'];
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie letísk', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => null, 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie letísk', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => null, 'nema' => 1, 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 		}
 	}
 	return $o;

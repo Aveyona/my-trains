@@ -1,0 +1,391 @@
+{
+ "polia": {
+  "hkarci2": {
+   "ciel": [
+    "Prostredná dolina",
+    "Šánske"
+   ],
+   "t": [
+    "Je noc a Fero má na elektrárni nové automatické brzdy. Vyskúšajte ich cestou do Prostrednej doliny a dajte pozor na zákrutu pred cieľom, úzka koľaj rýchlosť neodpustí.",
+    "Je noc a Fero má na elektrárni nové automatické brzdy. Vyskúšajte ich a dajte pozor na zákrutu pred cieľom, úzka koľaj rýchlosť neodpustí."
+   ],
+   "bocne": [
+    [
+     "xkar21",
+     "xkar25",
+     "xkar22"
+    ],
+    [
+     "xkar25",
+     "xkar21",
+     "xkar22"
+    ]
+   ]
+  },
+  "hkarci3": {
+   "zac": [
+    "Nový Krám",
+    "Čierny Balog"
+   ],
+   "bocne": [
+    [
+     "xkar31",
+     "xkar32",
+     "xkar33"
+    ],
+    [
+     "xkar32",
+     "xkar31",
+     "xkar33"
+    ]
+   ]
+  },
+  "hkarci4": {
+   "zac": [
+    "Svätý Ján",
+    "Šánske"
+   ],
+   "bocne": [
+    [
+     "xkar41",
+     "xkar42",
+     "xkar43"
+    ],
+    [
+     "xkar42",
+     "xkar41",
+     "xkar43"
+    ]
+   ]
+  },
+  "xkar25": {
+   "t": [
+    "Vidíš tie svetielka? Chlapi sa vracajú domov na bicykloch a stoja pri stanici. Zastav, nech im ukážeme nové brzdy.",
+    "Vidíš tie svetielka? Chlapi idú domov na bicykloch a zastavili sa pri nás. Skôr než vyrazíme, ukážeme im nové brzdy."
+   ],
+   "u": [
+    "Zastav pri chlapoch s bicyklami.",
+    "Stoj, chlapi s bicyklami si pozerajú brzdy."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkar32": {
+   "t": [
+    "Klinčeky vädnú. V najbližšej stanici im dáme vodu, stačí aj zaváraninový pohár.",
+    "Klinčeky vädnú. Skôr než vyrazíme, dáme im vodu, stačí aj zaváraninový pohár."
+   ],
+   "u": [
+    "Zastav, klinčeky potrebujú vodu.",
+    "Stoj, klinčeky potrebujú vodu."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkar42": {
+   "t": [
+    "Celý hostinec potrebuje veľa prúdu. V najbližšej stanici zastav, naplníme nádržku až po okraj.",
+    "Celý hostinec potrebuje veľa prúdu. Skôr než vyrazíme, naplníme nádržku až po okraj."
+   ],
+   "u": [
+    "Zastav, prečerpáva sa benzín.",
+    "Stoj, prečerpáva sa benzín."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "hkor1": {
+   "zac": [
+    "Liptovská Osada",
+    "Liptovská Osada obec"
+   ],
+   "t": [
+    "Je 5. jún 1908. Ozdobený vlak vezie prvých hostí do Korytnice. V prvom vozni sedí kapela, preto rozbiehaj aj brzdi zľahka. Najviac 50 km/h, v oblúkoch menej.",
+    "Je 5. jún 1908. Ozdobený vlak vezie prvých hostí do Korytnice. V prvom vozni sedí kapela, preto rozbiehaj aj brzdi zľahka. Najviac 60 km/h, v oblúkoch menej."
+   ]
+  },
+  "hkor2": {
+   "zac": [
+    "Korytnica kúpele",
+    "Jazierce"
+   ],
+   "t": [
+    "Rok 1909. Viedeň objednala minerálnu vodu a prípoj v Ružomberku nepočká. Celou cestou klesáš, spolu asi 340 metrov. Brzdi skoro a zľahka, fľaše sú krehké.",
+    "Rok 1909. Viedeň objednala minerálnu vodu a prípoj v Ružomberku nepočká. Plný vlak z Korytnice preberáš v Jazierciach, ďalej to už ide len dolu. Brzdi skoro a zľahka, fľaše sú krehké."
+   ],
+   "bocne": [
+    [
+     "xkor21",
+     "xkor22",
+     "xkor23"
+    ],
+    [
+     "xkor22",
+     "xkor23",
+     "xkor21"
+    ]
+   ]
+  },
+  "hkor3": {
+   "zac": [
+    "Podsuchá",
+    "Liptovská Osada obec"
+   ]
+  },
+  "hkor4": {
+   "zac": [
+    "Korytnica kúpele",
+    "Jazierce"
+   ],
+   "t": [
+    "Je 28. september 1974 a po Korytničke ide posledný vlak. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli. Nikoho nenechaj na nástupišti.",
+    "Je 28. september 1974 a po Korytničke ide posledný vlak. V Jazierciach ho preberáš od kolegu, ktorý ho viedol z hôr. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli. Nikoho nenechaj na nástupišti."
+   ],
+   "bocne": [
+    [
+     "xkor41",
+     "xkor42",
+     "xkor43",
+     "xkor44"
+    ],
+    [
+     "xkor43",
+     "xkor44",
+     "xkor45"
+    ]
+   ]
+  },
+  "xkor22": {
+   "stan": [
+    "Podsuchá",
+    ""
+   ],
+   "t": [
+    "Vody v nádrži ubúda. V Podsuchej je žeriav, tam ju doplníme.",
+    "Vody v nádrži ubudlo. Skôr než vyrazíme z Jazieriec, doplníme ju."
+   ],
+   "u": [
+    "Zastav v Podsuchej a počkaj, kým sa nádrž naplní.",
+    "Stoj, kým sa nádrž naplní."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkor23": {
+   "stan": [
+    "Trlenská dolina",
+    "Biely Potok"
+   ],
+   "t": [
+    "Na priecestí pred Bielym Potokom uviazol voz s drevom. Počkajte v Trlenskej doline, kým ho kone vytiahnu.",
+    "Na priecestí za Bielym Potokom uviazol voz s drevom. Počkajte v stanici, kým ho kone vytiahnu."
+   ],
+   "u": [
+    "Zastav v Trlenskej doline, ďalej to teraz nejde.",
+    "Zastav v Bielom Potoku, ďalej to teraz nejde."
+   ]
+  },
+  "xkor24": {
+   "kto": [
+    "Skladník",
+    "Výpravca"
+   ],
+   "t": [
+    "Dodací list ostal ležať na stole v plničke. Chlapec s ním uteká za vlakom, zastavte mu.",
+    "Dodací list ostal ležať na stole v Bielom Potoku. Chlapec s ním uteká za vlakom, zastavte mu."
+   ]
+  },
+  "xkor31": {
+   "stan": [
+    "Liptovská Osada",
+    ""
+   ],
+   "t": [
+    "V Osade pre nás ženy nachystali čisté obväzy a prikrývky. Vezmime ich, hore ich bude treba.",
+    "V Osade pre nás ženy nachystali čisté obväzy a prikrývky. Skôr než vyrazíme, naložíme ich, hore ich bude treba."
+   ],
+   "u": [
+    "Zastav hladko v Liptovskej Osade, vo vozni práve ošetrujú.",
+    "Stoj, kým sa naložia prikrývky a obväzy."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkor34": {
+   "stan": [
+    "Liptovská Osada",
+    ""
+   ],
+   "t": [
+    "V Osade navarili plný kotol čaju pre ranených. Zastavte, nech ho stihneme naložiť, kým je horúci.",
+    "V Osade navarili plný kotol čaju pre ranených. Počkajte, kým ho naložíme, nech je hore ešte horúci."
+   ],
+   "u": [
+    "Zastav hladko v Liptovskej Osade a počkaj na kotol.",
+    "Stoj, kým je kotol s čajom vo vozni."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkor43": {
+   "stan": [
+    "Podsuchá",
+    ""
+   ],
+   "t": [
+    "V Podsuchej stoja ľudia s fotoaparátom. Chcú poslednú fotografiu aj s vami.",
+    "V Jazierciach stoja ľudia s fotoaparátom. Skôr než vyrazíme, chcú poslednú fotografiu aj s vami."
+   ],
+   "u": [
+    "Zastav v Podsuchej a postoj, kým sa fotografia podarí.",
+    "Stoj, kým sa fotografia podarí."
+   ],
+   "kde": [
+    "stanica",
+    "hned"
+   ]
+  },
+  "xkor45": {
+   "stan": [
+    "Podsuchá",
+    "Ružomberok malé nádražie, Korytnička"
+   ],
+   "n": [
+    "Harmonika v Podsuchej",
+    "Harmonika na rozlúčku"
+   ],
+   "t": [
+    "V Podsuchej čaká harmonikár. Chce hrať až do Ružomberka, aby to nebola smutná cesta.",
+    "Na malom nádraží čaká harmonikár. Posledné kilometre chce hrať, aby to nebola smutná cesta."
+   ],
+   "u": [
+    "Zastav v Podsuchej a zober harmonikára.",
+    "Zastav na malom nádraží a zober harmonikára."
+   ]
+  },
+  "hkarci5": {
+   "ciel": [
+    "Prostredná dolina",
+    "Vydrovo - Horný tábor"
+   ]
+  },
+  "hkarci6": {
+   "zac": [
+    "Prostredná dolina",
+    "Vydrovo - Horný tábor"
+   ]
+  }
+ },
+ "var": {
+  "hkarci1": {
+   "Voda v benzíne": {
+    "zac": [
+     "Prostredná dolina",
+     ""
+    ]
+   }
+  },
+  "hkarci2": {
+   "Lístie na koľaji": {
+    "zac": [
+     "Prostredná dolina",
+     "Vydrovo - Horný tábor"
+    ],
+    "ciel": [
+     "Vydrovo - Koliba",
+     "Čierny Balog"
+    ]
+   }
+  },
+  "hkarci4": {
+   "Harmonikár zmokol": {
+    "bocne": [
+     [
+      "xkar44",
+      "xkar42",
+      "xkar43"
+     ],
+     [
+      "xkar42",
+      "xkar44",
+      "xkar43"
+     ]
+    ]
+   },
+   "Hostia na dvoch staniciach": {
+    "zac": [
+     "Hronec námestie",
+     "Vydrovo - Horný tábor"
+    ]
+   }
+  },
+  "hkor2": {
+   "Zabudnutý dodací list": {
+    "bocne": [
+     [
+      "xkor24",
+      "xkor22",
+      "xkor23"
+     ],
+     [
+      "xkor22",
+      "xkor23",
+      "xkor24"
+     ]
+    ]
+   }
+  },
+  "hkor4": {
+   "Harmonika v Podsuchej": {
+    "n": [
+     "Harmonika v Podsuchej",
+     "Zástavka z Osady"
+    ],
+    "zac": [
+     "",
+     "Korytnica kúpele"
+    ],
+    "ciel": [
+     "",
+     "Liptovská Osada"
+    ],
+    "t": [
+     "",
+     "Je 28. september 1974 a z Korytnice odchádza posledný vlak. Povedieš ho hornou časťou doliny, v Liptovskej Osade ho prevezme kolega. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli."
+    ],
+    "z": [
+     "",
+     "Posledný vlak je v Liptovskej Osade a výpravcova zástavka je tvoja. Kolega ho odviezol dolu a v kúpeľoch je po 66 rokoch ticho."
+    ],
+    "zz": [
+     "",
+     "Posledný vlak je v Liptovskej Osade. Nikto sa nehnevá, že prišiel neskôr."
+    ],
+    "bocne": [
+     [
+      "xkor41",
+      "xkor42",
+      "xkor45",
+      "xkor44"
+     ],
+     [
+      "xkor41",
+      "xkor42"
+     ]
+    ]
+   }
+  }
+ }
+}

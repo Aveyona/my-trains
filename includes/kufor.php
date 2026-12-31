@@ -195,6 +195,9 @@ function mytn_kufor_rest( $uid, $in, $now ) {
 /** Misia v spoločnom zozname podľa staníc a v administrácii (includes/misie-stanic.php). Nepatrí k žiadnemu areálu, dostane ju každý cestujúci. */
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$o   = (array) $o;
-	$o[] = array( 'st' => MYTN_KUFOR['z'], 'n' => 'Muž v klobúku', 'kto' => '', 'kde' => 'Hrať online, Cestujúci', 'm' => array( array( 'id' => 'kufor', 'n' => 'Kufor, ktorý nie je môj', 't' => 'Len pre cestujúceho. Na nástupišti ti muž v klobúku dá kufor, osobným vlakom ho odvez do stanice ' . MYTN_KUFOR['do'] . ' a nedaj sa chytiť policajtovi. Raz za deň.', 'hraci' => 1, 'eur' => MYTN_KUFOR['eur'], 'druh' => 'pribeh' ) ) );
+	$now = (int) round( microtime( true ) * 1000 );
+	$d   = mytn_kufor_meta( get_current_user_id(), $now );
+	$uz  = ! $d['f'] && mytn_kufor_den( $now ) === $d['den'];
+	$o[] = array( 'st' => MYTN_KUFOR['z'], 'n' => 'Muž v klobúku', 'kto' => '', 'kde' => 'Hrať online, Cestujúci', 'm' => array( array( 'id' => 'kufor', 'n' => 'Kufor, ktorý nie je môj', 't' => 'Len pre cestujúceho. Na nástupišti ti muž v klobúku dá kufor, osobným vlakom ho odvez do stanice ' . MYTN_KUFOR['do'] . ' a nedaj sa chytiť policajtovi. Raz za deň.', 'hraci' => 1, 'eur' => MYTN_KUFOR['eur'], 'druh' => 'pribeh', 'hot' => '' !== $d['den'], 'dnes' => $uz, 'pod' => $uz ? 'Dnes si už kufor viezol, znova pôjde po polnoci.' : '' ) ) );
 	return $o;
 } );

@@ -90,12 +90,6 @@ function mytn_podiel_ma( $uid, $st = 'Čierny Balog' ) {
 	return $uid > 0 && null !== $wpdb->get_var( $wpdb->prepare( "SELECT cas FROM {$wpdb->prefix}mytn_pod_vstupy WHERE st = %s AND user_id = %d", $st, $uid ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Má v tejto stanici aspoň 1 % ktorýkoľvek hráč? */
-function mytn_pod_ma_vlastnika( $st ) {
-	global $wpdb;
-	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM ' . mytn_pod_tab() . ' WHERE st = %s LIMIT 1', $st ) ); // phpcs:ignore WordPress.DB
-}
-
 /** Hráč dokončil misiu tejto stanice. Volá sa zo servera po každej overenej misii, zisk stanici prinesie len prvá v živote hráča. */
 function mytn_pod_misie_odohral( $uid, $st = 'Čierny Balog' ) {
 	global $wpdb;

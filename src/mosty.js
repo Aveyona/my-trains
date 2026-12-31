@@ -30,6 +30,8 @@ const kraj = (c) => (ROADS[c] >= 6.5 ? 0.9 : ROADS[c] >= 4 ? 0.45 : 0.15);
 
 /** mosty, ktoré majú v mape opačné poradie nad sebou, než namerali laserom: [dĺžka, šírka, správna vrstva] */
 const VRSTVY = [[18.727183, 49.228009, 0]]; // Žilina: zjazd ide popod hlavnú vetvu, nie ponad ňu
+/** výšky vozovky namerané laserom na mostoch, kde sa z terénu na brehoch nedajú odhadnúť: [dĺžka, šírka, m n. m., okruh do strany] */
+const VYSKY = [[17.07473, 48.1385, 153.5, 18], [17.07507, 48.1410, 157, 18], [17.0757, 48.1446, 156, 20], [17.0760, 48.1465, 155, 20]]; // Bratislava, most Lafranconi: oba pásy sú v jednej výške
 const REZ = 90; // pokiaľ siaha zárez cesty popod most
 export class Mosty {
   constructor(land) { this.land = land; this.c = new Map(); this.zm = 0; this.reg = new Map(); this.rn = 0; this.cak = new Set(); }
@@ -265,7 +267,7 @@ export class Mosty {
     // podjazdná výška nad koľajou a nad cestou
     let up = 0; const prek = []; for (const [s, t] of K0.kol) { const d = t + 6.3 + th - zak(s); if (d < 14) { up = Math.max(up, d); prek.push({ s, t, H: 6.3 + th }); } }
     const spol = K0.spol; for (const q of spol) prek.push({ ...q, H: 6.3 + th });
-    const nad = w >= 4 ? this.nadMostami(M) : []; for (const q of nad) { prek.push(q); const d = q.t + q.H - zak(q.s); if (d > 0 && d < 14 && (L < 150 || Math.min(q.s, L - q.s) < 60)) up = Math.max(up, d); } /* dlhý most sa ponad iný most zdvihne len v tom mieste */
+    const nad = w >= 4 ? this.nadMostami(M) : []; if (w >= 8 && L > 150) for (const [lo, la, h, r] of VYSKY) { const T = this.land.t, x = (lo - T.lon0) * T.kx, z = (T.lat0 - la) * T.ky; if (x < M.x0 - r || x > M.x1 + r || z < M.z0 - r || z > M.z1 + r) continue; const e = this.bod(M, x, z); if (e[0] < r && e[2] > 5 && e[2] < L - 5) nad.push({ s: e[2], t: h - T.h0, H: 0 }); } for (const q of nad) { prek.push(q); const d = q.t + q.H - zak(q.s); if (d > 0 && d < 14 && (L < 150 || Math.min(q.s, L - q.s) < 60)) up = Math.max(up, d); } /* dlhý most sa ponad iný most zdvihne len v tom mieste */
     M.rez = []; for (const [i, q] of M.pod.entries()) { const H = (q.w >= 4 ? 4.3 : 3.2) + th, t = K0.pt[i], d = t + H - zak(q.s) - up; if (d > 2.2) up += Math.min(5, d - 2.2); q.H = H; q.t = t; }
     for (const q of M.pod) { const y = zak(q.s) + up - q.H; if (q.t > y + 0.05 && q.t < y + 4) M.rez.push({ ...q, y }); }
     M.up = up; const naj = (d, La, k, hh) => { const u = up * (1 - sm(0, Math.max(La, 1), d)); if (La < 8) return k.e + up * (1 - Math.min(1, d / Math.max(4, La))); const m = sm(8, Math.min(34, La), d); return (k.e + k.g * d) * (1 - m) + hh * m + u; };
@@ -344,7 +346,9 @@ export class Mosty {
   rampaLavky(M, S, c) {
     const { V } = M, i0 = c < 0 ? M.na : V.length - 1 - M.nb, y0 = M.Y[i0], pr = (i) => Math.abs(V[i][2] - V[i0][2]), R = M.w / 2 + (M.popri ? 1.9 : 2.6);
     const kolaj = (i, j) => { const n = Math.max(1, Math.ceil(Math.abs(pr(j) - pr(i)))); for (let k = 0; k <= n; k++) { const t = k / n; if (this.vProfile(S, V[i][0] + (V[j][0] - V[i][0]) * t, V[i][1] + (V[j][1] - V[i][1]) * t, y0 - (pr(i) + (pr(j) - pr(i)) * t) / 7, R, 5.6)) return true; } return false; };
-    let e = i0; for (let j = i0 + c; j >= 0 && j < V.length && pr(j) <= APP; j += c) { if (kolaj(j - c, j)) { const d = pr(e); return [d, d ? Math.max(1 / 7, (y0 - this.ter(V[e][0], V[e][1]) - 0.05) / d) : 1 / 7]; } e = j; if (y0 - pr(j) / 7 <= this.ter(V[j][0], V[j][1]) + 0.05) break; } return [pr(e), 1 / 7];
+    /* nájazd, ktorý by išiel nízko ponad cestu, zíde na zem strmšie ešte pred ňou, inak by v ceste stál ako múr */
+    const cesta = (i, j) => { const n = Math.max(1, Math.ceil(Math.abs(pr(j) - pr(i)))); for (let k = 0; k <= n; k++) { const t = k / n, x = V[i][0] + (V[j][0] - V[i][0]) * t, z = V[i][1] + (V[j][1] - V[i][1]) * t, v = y0 - (pr(i) + (pr(j) - pr(i)) * t) / 7 - this.ter(x, z); if (v > 0.4 && v < 4 && (M.dole || []).some((q) => q.w >= 4 && x > q.b[0] - 8 && x < q.b[1] + 8 && z > q.b[2] - 8 && z < q.b[3] + 8 && this.vzd(q.P, [x, z]) < (q.w + M.w) / 2 + 0.4)) return true; } return false; };
+    let e = i0; for (let j = i0 + c; j >= 0 && j < V.length && pr(j) <= APP; j += c) { const d0 = pr(e), sk = d0 > 45 ? (y0 - this.ter(V[e][0], V[e][1]) - 0.05) / d0 : 9; if (kolaj(j - c, j) || (sk < 0.3 && cesta(j - c, j))) { const d = pr(e); return [d, d ? Math.max(1 / 7, (y0 - this.ter(V[e][0], V[e][1]) - 0.05) / d) : 1 / 7]; } e = j; if (y0 - pr(j) / 7 <= this.ter(V[j][0], V[j][1]) + 0.05) break; } return [pr(e), 1 / 7];
   }
   /** výšky lávky, ktorá ide väčšinou tesne popri koľaji na železničnom moste; null = taká nie je */
   popri(M, S) {
