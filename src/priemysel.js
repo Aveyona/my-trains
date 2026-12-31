@@ -5,7 +5,7 @@ import { Stavbar as Builder } from './build.js';
 import { vystrazne } from './vystrazne.js';
 
 /** zvýšiť pri zmene údajov */ const VER = 2, B = 400, DOSAH = 1000;
-/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.27674, 49.08484, 60]];
+/** miesta s vlastným modelom, ktorý už tieto stavby má: [dĺžka, šírka, polomer] */ const VLASTNE = [[19.3225, 49.0805, 900], [19.27674, 49.08484, 60], [21.27174, 48.69804, 60]];
 const BE = 0xb0ada3, BE2 = 0x9c998f, TE = 0x8a4f3b, TE2 = 0x74402f, OC = 0x9aa0a3, OC2 = 0x6c7276, CE = 0xb3202a, BI = 0xe6e4de, TM = 0x26282a, ZL = 0xd9a516;
 
 /** jednotkový komín (výška 1, polomer hore 1): 0 betónový, 1 murovaný, 2 oceľový, 3 betónový s výstražnými pásmi */
