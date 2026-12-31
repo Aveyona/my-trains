@@ -24,7 +24,7 @@ export const MIESTO = {
   xsvi11: 'vozne', xsvi12: 'vozne', xsvi13: V1, xsvi21: POSL, xsvi22: 'vozne', xsvi31: 'vozne', xsvi32: 'vozne', xsvi33: V2,
   xcuk11: POSL, xcuk12: POSL, xcuk13: [K0, POSL, POSL], xcuk21: 'vozne', xcuk22: V1, xcuk31: 'vozne', xcuk32: V2, xcuk33: V2,
   xlad11: 'vozne', xlad12: 'vozne', xlad13: V2, xlad21: 'vozne', xlad22: V1, xlad31: K0, xlad32: K0, xlad33: K0, xlad41: POSL, xlad42: POSL,
-  xhri11: 'vozne', xhri12: 'vozne', xhri21: K1, xhri22: 'vozne', xhri23: [V2, V1, K1], xhri31: 'vozne', xhri32: V2, xhri33: V2,
+  xtep11: 'vozne', xtep12: 'vozne', xtep13: V2, xtep21: K1, xtep22: [K1, K0, V1, K0], xtep31: V2, xtep32: V2, xhri11: 'vozne', xhri12: 'vozne', xhri21: K1, xhri22: 'vozne', xhri23: [V2, V1, K1], xhri31: 'vozne', xhri32: V2, xhri33: V2,
   xpbs21: 'vozne', xpbs22: 'vozne', xpbs23: K1, xpbs31: 'vozne', xpbs32: 'vozne', xpbs33: 'vozne',
   xpez21: K0, xpez22: K0, xpez23: K0, xpez31: V1, xpez32: V1, xpez33: V1,
   xtur11: K0, xtur12: K1, xtur21: 'vozne', xtur22: 'vozne', xtur23: V1, xtur24: V1, xtur31: V1, xtur32: 'vozne', xtur33: [V1, V1, V2, V2], xtur41: V1, xtur42: V1, xtur43: V1,

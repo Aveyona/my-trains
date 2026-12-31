@@ -708,6 +708,10 @@
    "n": "Plošinový vozeň s hotovou výhybkou",
    "c": 4500
   },
+  "PMO": {
+   "n": "Plošinový vozeň s plynovým motorom",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400
