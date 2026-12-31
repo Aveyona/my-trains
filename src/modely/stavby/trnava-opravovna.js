@@ -40,7 +40,7 @@ function hala(q, h, X) {
   else if (h.t === 's') { const d = (z1 - z0) / h.n; for (let i = 0; i < h.n; i++) profil(b, x0, x1, z0 + i * d, z0 + (i + 1) * d, [[0, h.e], [0.2, h.e + (h.r - h.e) * 0.7, SKLO], [0.5, h.r], [0.8, h.e + (h.r - h.e) * 0.7], [1, h.e]], h.f, stena, h.e - 0.06, dnu, true); } // priečne oblúkové svetlíky
   else {
     kv(b, x0, x1, h.e - 0.35, h.e, z0, z1, h.f); for (const i of STRANY) for (const [a, c, od] of useky(h, i)) if (od < h.e - 0.5) vStene(b, h, X, i, a, c, h.e - 0.36, h.e + 0.4, -0.35, 0.05, SI2);
-    if (dnu) kv(b, x0 + 0.3, x1 - 0.3, h.e - 0.5, h.e - 0.36, z0, z1, 0xffb0ff); // strop, do fialova preto, lebo zospodu ho prifarbuje zelené svetlo od zeme
+    if (dnu) kv(b, x0 + 0.3, x1 - 0.3, h.e - 0.5, h.e - 0.36, z0, z1, 0xcfc4cc); // strop, trochu do fialova, lebo cez deň ho zospodu prifarbuje zelené svetlo od zeme
     if (h.velka) { const d = (x1 - x0) / h.n, zv = z0 < -130 ? 24 : 4; for (let i = 0; i < h.n; i++) { const m = x0 + (i + 0.5) * d, a = z0 + (i % 5 === 0 ? 4 : zv); profil(b, a, z1 - 4, m - 2.1, m + 2.1, [[0, h.e], [0.12, h.e + 0.7, SED], [0.5, h.r, SKLO], [0.88, h.e + 0.7, SKLO], [1, h.e, SED]], SED, SED, h.e); }
       if (z0 < -130) for (const m of [40, 51, 90, 101, 118, 128, 136]) for (const s of [0, 6]) { const x = X(m), z = -131 + s; b.geo(new THREE.CylinderGeometry(0.55, 0.55, 3.4, 9), SED, new THREE.Matrix4().setPosition(x, h.e + 1.6, z)); } } // odsávanie lakovne na severnom okraji
     else if (h.e - h.g > 8 && x1 - x0 > 24) { const n = Math.floor((x1 - x0) / 13); for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * (x1 - x0) / n; kv(b, x - 1.1, x + 1.1, h.e, h.e + 0.7, z0 + 5, Math.min(z1 - 4, z0 + 18), SKLO); } }
@@ -59,9 +59,10 @@ function hala(q, h, X) {
     if (!G0.length && zem && L > 14 && v > 5) for (let s = a + L / (L > 60 ? 6 : 2); s < c - 4; s += L > 60 ? L / 3 : L) { vStene(b, h, X, i, s - 2.2, s + 2.2, h.g - 0.2, h.g + 4.6, 0, 0.16, BRA); svetla.push(i < 2 ? [i ? x1 + 0.4 : x0 - 0.4, h.g + 5.2, s, 0.4, 0.8] : [X(s), h.g + 5.2, i === 2 ? z0 - 0.4 : z1 + 0.4, 0.8, 0.4]); }
   }
 }
-/** vnútro veľkej haly: stĺpy, žeriavová dráha v severnej lodi, dva mostové žeriavy a svietidlá */
+/** vnútro veľkej haly: betónová podlaha tesne pod hlavou koľajníc, stĺpy, žeriavová dráha v severnej lodi, dva mostové žeriavy a svietidlá */
 function vnutro({ b, svetla }, X) {
   const L = HALY.filter((h) => h.velka), g = L[0].g, y = g + 8.6; for (const h of L) { for (let u = h.u0 + 0.6; u < h.u1; u += 23.6) kv(b, X(u) - 0.3, X(u) + 0.3, g - 0.5, h.e - 0.4, h.v1 - 0.6, h.v1, BET); for (let u = h.u0 + 0.6; u < h.u1; u += 11.8) kv(b, X(u) - 0.2, X(u) + 0.2, h.e - 1.5, h.e - 0.5, h.v0, h.v1, SVE); for (let u = h.u0 + 12; u < h.u1; u += 47) svetla.push([X(u), h.e - 1, (h.v0 + h.v1) / 2, 7, 0.5]); }
+  for (const h of L) { const P = new THREE.PlaneGeometry(h.u1 - h.u0 - 0.4, h.v1 - h.v0 - 0.4).rotateX(-Math.PI / 2), n = P.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0.6, 0.27, 0.753); /* naklonená normála: sneh padá len na vodorovné plochy a v hale nemá byť */ b.geo(P, 0x9a9b95, new THREE.Matrix4().setPosition((X(h.u0) + X(h.u1)) / 2, h.g - 0.16, (h.v0 + h.v1) / 2)); }
   const [z0, z1] = [L[0].v0 + 1, L[0].v1 - 1]; for (const z of [z0, z1]) kv(b, X(-60), X(219), y, y + 0.6, z - 0.2, z + 0.2, TM); for (const u of [-20, 96]) { for (const s of [-1, 1]) kv(b, X(u + s) - 0.2, X(u + s) + 0.2, y + 0.7, y + 1.8, z0, z1, ZLT); kv(b, X(u) - 1.3, X(u) + 1.3, y + 1.8, y + 2.4, -127, -124, TM); b.rod([X(u), y + 1.8, -125.5], [X(u), y - 1.8, -125.5], 0.04, TM, 3); kv(b, X(u) - 0.3, X(u) + 0.3, y - 2.5, y - 1.8, -125.7, -125.3, ZLT); }
 }
 /** žeriavová dráha s odloženými dvojkolesiami a žeriavom na južnom konci */

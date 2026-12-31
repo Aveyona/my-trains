@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_NAK_DRUH   = array( 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'priemysel' => 'Priemyselné podniky', 'sypka' => 'Obilné silá', 'farma' => 'Farmy', 'letisko' => 'Letiská', 'kupalisko' => 'Kúpaliská a aquaparky', 'rdepo' => 'Rušňové depá', 'urad' => 'Dopravný úrad', 'stadion' => 'Futbalové štadióny', 'bana' => 'Zlaté bane', 'kupele' => 'Kúpele', 'cbanka' => 'Centrálna banka', 'vozidlo' => 'Rušne a vozne' );
+const MYTN_NAK_DRUH   = array( 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'priemysel' => 'Priemyselné podniky', 'sypka' => 'Obilné silá', 'farma' => 'Farmy', 'letisko' => 'Letiská', 'kupalisko' => 'Kúpaliská a aquaparky', 'rdepo' => 'Rušňové depá', 'urad' => 'Dopravný úrad', 'psych' => 'Vyšetrovňa rušňovodičov', 'stadion' => 'Futbalové štadióny', 'bana' => 'Zlaté bane', 'kupele' => 'Kúpele', 'cbanka' => 'Centrálna banka', 'vozidlo' => 'Rušne a vozne' );
 const MYTN_NAK_STRANA = 40;
 const MYTN_NAK_PRESAH = 300; // sekúnd: posledné pohyby sa čítajú znova, lebo súbežný nákup sa môže potvrdiť neskôr ako novší
 
@@ -56,6 +56,7 @@ function mytn_nak_kluce() {
 		'kupalisko' => $n( MYTN_KUPALISKA ),
 		'rdepo'     => $n( mytn_rdepa() ),
 		'urad'      => $n( MYTN_URAD ),
+		'psych'     => $n( MYTN_PSYCH ),
 		'stadion'   => $n( MYTN_STADIONY ),
 		'kupele'    => $n( MYTN_KUP_MIEST ),
 		'cbanka'    => array( MYTN_CB_MIESTO['n'] => 'cbanka' ),
@@ -187,7 +188,7 @@ function mytn_nak_stare( $od ) {
 	foreach ( (array) $wpdb->get_results( 'SELECT st, user_id, cas, COUNT(*) ks, SUM(plat) plat FROM ' . mytn_pod_tab() . ' GROUP BY st, user_id, cas' ) as $r ) {
 		$daj( 'stanica', $r->st, $r->st, $r->user_id, $r->plat, $r->cas, (int) $r->ks );
 	}
-	foreach ( array( 'sypka' => array( mytn_syp_prehlad(), 'st' ), 'farma' => array( mytn_far_prehlad(), 'farma' ), 'bana' => array( mytn_ban_prehlad(), 'bana' ), 'priemysel' => array( mytn_prm_prehlad(), 'podnik' ), 'letisko' => array( mytn_let_prehlad(), 'letisko' ), 'kupalisko' => array( mytn_kpa_prehlad(), 'kupalisko' ), 'rdepo' => array( mytn_rdp_prehlad(), 'rdepo' ), 'urad' => array( mytn_ur_prehlad(), 'urad' ), 'stadion' => array( mytn_sta_prehlad(), 'stadion' ), 'kupele' => array( mytn_kup_prehlad(), 'kupele' ) ) as $d => $q ) {
+	foreach ( array( 'sypka' => array( mytn_syp_prehlad(), 'st' ), 'farma' => array( mytn_far_prehlad(), 'farma' ), 'bana' => array( mytn_ban_prehlad(), 'bana' ), 'priemysel' => array( mytn_prm_prehlad(), 'podnik' ), 'letisko' => array( mytn_let_prehlad(), 'letisko' ), 'kupalisko' => array( mytn_kpa_prehlad(), 'kupalisko' ), 'rdepo' => array( mytn_rdp_prehlad(), 'rdepo' ), 'urad' => array( mytn_ur_prehlad(), 'urad' ), 'psych' => array( mytn_psych_prehlad(), 'budova' ), 'stadion' => array( mytn_sta_prehlad(), 'stadion' ), 'kupele' => array( mytn_kup_prehlad(), 'kupele' ) ) as $d => $q ) {
 		foreach ( $q[0] as $r ) {
 			$daj( $d, (string) $r->{$q[1]}, mytn_nak_nazov( $d, (string) $r->{$q[1]} ), $r->user_id, $r->plat, $r->cas );
 		}
