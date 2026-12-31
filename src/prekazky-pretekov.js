@@ -16,7 +16,7 @@ const VIDNO = 900, NAJMENEJ = 350, ZNOVA = 600, HLAS = 650, VOLNO = 2; // m: ked
 const smer = (dx, dz) => Math.atan2(-dx, -dz);
 
 export class PrekazkyPretekov {
-  /** h = { S, net, land, ces, scene, zver, zvierata, huka(), hlas(druh, vzdialenosť) } */
+  /** h = { S, net, land, ces, scene, zver, zvierata, vlaky, huka(), hlas(druh, vzdialenosť) } */
   constructor(h) { this.h = h; this.g = null; this.T = 0; this.t = 0; this.kand = null; this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); }
   zmaz() { const g = this.g; this.g = null; this.kand = null; if (!g) return; if (g.p) g.p.zahod(); else { this.h.zver.navyse = []; this.h.zvierata.navyse = []; } }
   /** miesto na koľaji D metrov pred vlakom; null = trať alebo krajina tam ešte nie je, false = most, tunel, stanica, svah */
@@ -43,7 +43,7 @@ export class PrekazkyPretekov {
       if (!g.hlas && dial < HLAS) { g.hlas = 1; this.h.hlas(g.D, dial); } if (!g.hukal && dial > 0 && dial < D.od && this.h.huka()) g.hukal = g.t; g.ts = v < 4 && dial < 120 ? g.ts + dt : v < 0.3 && dial < VIDNO ? g.ts + dt * 0.3 : 0; // pomalému alebo stojacemu vlaku uhne aj bez trúbenia
       if ((g.hukal && g.t - g.hukal >= D.rk) || g.ts > 1.2) this.utekaj();
     }
-    if (g.st === 'bezi') { g.r = Math.min(g.v, g.r + dt * 14); g.o = Math.min(26, g.o + g.r * dt); if (g.p && g.o > 6) g.o = 6; }
+    if (g.st === 'bezi') { g.r = Math.min(g.v, g.r + dt * 14); if (g.q && g.o > VOLNO && this.h.vlaky && this.h.vlaky.cesta(g.q.x, m.y, g.q.z, m.tz * m.bok, -m.tx * m.bok, 2, 1) < Infinity) g.r = 0; /* na vedľajšej koľaji ide vlak */ g.o = Math.min(26, g.o + g.r * dt); if (g.p && g.o > 6) g.o = 6; }
     if (!g.kon) { if (g.o >= VOLNO) von = { n: g.n, zr: 0 }; else if (vz < 0.7 && l < 6 + v * dt * 2 && v > 0.8) { von = { n: g.n, zr: 1 }; g.o = VOLNO + 0.4; if (g.p) { g.p.x = m.x + m.tz * m.bok * g.o; g.p.z = m.z - m.tx * m.bok * g.o; } this.utekaj(true); } if (von) g.kon = von; }
     if (g.p) g.p.krok(dt, this.T); else { const q = g.q, b = g.st === 'bezi' && g.o < 26 ? g.r : 0, X = m.tz * m.bok, Z = -m.tx * m.bok, K = Math.min(1, dt * 5); q.x = m.x + X * g.o; q.z = m.z + Z * g.o; q.y = g.o < 2 ? m.y - 0.15 : ces.zem(q.x, q.z, m.y - 0.4); q.st = b ? 1 : 0; q.w = b ? 1 : 0; q.b += ((b ? 1 : 0) - q.b) * K; q.f += g.d === 'srnka' ? (b ? dt * 13 : 0) : b * dt / 3.2 * 6.2832; if (g.d === 'srnka') this.h.zvierata.navyse = [q]; else this.h.zver.navyse = [q]; }
     if (g.kon && (dial < -80 || (g.st === 'bezi' && g.o >= (g.p ? 6 : 26) && dial > 60 && (g.tk = (g.tk || 0) + dt) > 8))) this.zmaz(); return von;

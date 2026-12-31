@@ -358,11 +358,14 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
 		delete_user_meta( $uid, 'mytn_cheat' );
 	}
-	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo', 'odtzac' ), true ) ) {
 		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
 	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
 		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000, (string) ( $in['obt'] ?? '' ), ! empty( $in['noc'] ) );
+	}
+	if ( 'odtzac' === $a ) {
+		return mytn_odt_zac( $uid, $in, $now );
 	}
 	if ( 'posunzac' === $a ) {
 		return mytn_posun_zac( $uid, $in, $now );
@@ -495,11 +498,11 @@ function mytn_misia_akcia( $uid, $in ) {
 		$druh = (string) ( $in['druh'] ?? '' );
 		$z    = (int) ( $in['zac'] ?? -1 );
 		$c    = (int) ( $in['ciel'] ?? -1 );
-		$okr  = defined( 'MYTN_MONDI_OKRUH' ) && $z === $c && MYTN_MONDI_OKRUH === ( $in['vlastna'] ?? '' ); // zo stanice do areálu papierne a späť
+		$okr  = defined( 'MYTN_OKRUHY' ) && $z === $c ? ( MYTN_OKRUHY[ (string) ( $in['vlastna'] ?? '' ) ] ?? 0 ) : 0; // km zo stanice do areálu závodu a späť
 		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || ( $z === $c && ! $okr ) ) {
 			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
 		}
-		$km = $okr ? MYTN_MONDI_OKRUH_KM : mytn_trasa_km( $z, $c );
+		$km = $okr ? $okr : mytn_trasa_km( $z, $c );
 		$p  = mytn_misia_druh( $druh );
 		$vl = null; // misia z editora
 		$pl = null; // plán trasy vlastného vlaku: cesta cez zastávky a zvoleným smerom, includes/trasa.php
@@ -522,7 +525,7 @@ function mytn_misia_akcia( $uid, $in ) {
 				return $vl;
 			}
 			$km  = mytn_trasa_cez( $z, $vl['cez'] ?? array(), $c, $km );
-			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
+			$sam = mytn_far_prijat( $uid, (string) $in['vlastna'], $now ) ?: mytn_zlato_prijat( $uid, (string) $in['vlastna'], $now ) ?: ( function_exists( 'mytn_vojna_prijat' ) ? mytn_vojna_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_fan_prijat' ) ? mytn_fan_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_handlova_prijat' ) ? mytn_handlova_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_lej_prijat' ) ? mytn_lej_prijat( $uid, (string) $in['vlastna'], $now ) : '' ) ?: ( function_exists( 'mytn_pol_prijat' ) ? mytn_pol_prijat( $uid, (string) $in['vlastna'], $now ) : '' ); // misia pre dvoch potrebuje veterinára, strážcu alebo strelca
 			if ( $sam ) {
 				return new WP_Error( 'dvaja', $sam, array( 'status' => 409 ) );
 			}
@@ -589,6 +592,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		return mytn_navrat_rest( $uid, $m, $in, $now );
 	}
 	if ( 'zrusit' === $a ) {
+		mytn_odt_zrus( $m );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
 	}
@@ -729,6 +733,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	$kory  = function_exists( 'mytn_korytnica_koniec' ) ? mytn_korytnica_koniec( $uid, (string) ( $dat['vl'] ?? '' ) ) : null;
 	$kziv  = empty( $dat['kk'] ) ? 0 : mytn_kup_zivy( $uid, $now ); // vezie sa vo vlaku iný hráč; tiež pred odmenou
 	$letm  = function_exists( 'mytn_lej_vlak' ) ? mytn_lej_vlak( $uid, $dat, $now ) : null; // misia letiska pokračuje taxíkom
+	if ( function_exists( 'mytn_pm_koniec' ) ) { // tiež pred odmenou
+		mytn_pm_koniec( $uid, (string) ( $dat['vl'] ?? '' ), $now );
+	}
 	$fan   = function_exists( 'mytn_fan_koniec' ) ? mytn_fan_koniec( $uid, (string) ( $dat['vl'] ?? '' ), $now ) : null; // tiež pred odmenou
 	if ( $karci && $dom ) {
 		mytn_karci_hotova( $dom, (string) $dat['vl'], $now );

@@ -18,7 +18,7 @@ $ladce = mytn_prm_miesta()['ladce']['n'];
 $poh( 1, 'priemysel', -250000, 'Kúpa podniku: ' . $ladce ); $poh( 1, 'vozidlo', -4000, 'Vozeň ' . strtoupper( $voz ) . ', 4 ks' ); $poh( 1, 'predaj', 60000, 'Rušeň 754' );
 $poh( 2, 'depo', -1200000, 'Pozemok ' . mytn_poz_miesta()['LM5']['n'] ); $poh( 2, 'depo', -25000, 'Stavba v depe' ); $poh( 2, 'depo', -25000, 'Stavba v depe' ); $poh( 2, 'depo', 25000, 'Vrátená platba za stavbu' );
 $poh( 3, 'stanica', -52000, 'Podiel 10 %: Vrútky' ); $poh( 3, 'stanica', 20000, 'Predaj podielu 4 %: Vrútky' ); $poh( 3, 'stanica', -20000, 'Podiel s misiami: Čierny Balog' ); $poh( 3, 'farma', -30000, 'Kúpa farmy ' . MYTN_FARMY[ array_key_first( MYTN_FARMY ) ]['n'] );
-$poh( 3, 'kupalisko', -400000, 'Kúpa: ' . MYTN_KUPALISKA['kubin']['n'] ); $poh( 3, 'letisko', -800000, 'Kúpa: ' . MYTN_LETISKA['poprad']['n'] ); $poh( 3, 'stadion', -900000, 'Kúpa: ' . MYTN_STADIONY[ array_key_first( MYTN_STADIONY ) ]['n'] ); $poh( 3, 'cbanka', -5000000, 'Podiel 25 %: ' . MYTN_CB_MIESTO['n'] ); $poh( 3, 'sypka', -50000, 'Kúpa sila: Leopoldov' ); $poh( 3, 'bana', 90000, 'Predaj bane: ' . MYTN_BANE['kremnica']['n'] );
+$poh( 3, 'rdepo', -420000, 'Kúpa: ' . mytn_rdepa()['nitra']['n'] ); $poh( 3, 'kupalisko', -400000, 'Kúpa: ' . MYTN_KUPALISKA['kubin']['n'] ); $poh( 3, 'letisko', -800000, 'Kúpa: ' . MYTN_LETISKA['poprad']['n'] ); $poh( 3, 'stadion', -900000, 'Kúpa: ' . MYTN_STADIONY[ array_key_first( MYTN_STADIONY ) ]['n'] ); $poh( 3, 'cbanka', -5000000, 'Podiel 25 %: ' . MYTN_CB_MIESTO['n'] ); $poh( 3, 'sypka', -50000, 'Kúpa sila: Leopoldov' ); $poh( 3, 'bana', 90000, 'Predaj bane: ' . MYTN_BANE['kremnica']['n'] );
 $poh( 3, 'kupele', -500000, 'Kúpa: ' . MYTN_KUP_MIEST['korytnica']['n'] ); $poh( 9, 'sypka', -50000, 'Kúpa sila: Leopoldov' );
 $ine = array( array( 'depo', 9600, 'Denný príjem z depa' ), array( 'jazda', 900, 'Osobný vlak' ), array( 'vozidlo', -500, 'Náboje do pancierového vlaku, 5 ks' ), array( 'sypka', 40000, 'Náhrada za silo od správcu: Leopoldov' ), array( 'byt', -1, 'Kúpa bytu v Ružomberku' ), array( 'obchod', -7, 'Kúpa od hráča Janko: X' ), array( 'bana', 900, 'Odvezené zlato: Kremnica' ), array( 'vozidlo', 0, 'Cvičný rušeň 754 za výcvik' ) );
 foreach ( $ine as $q ) { $poh( 3, ...$q ); }
@@ -33,14 +33,14 @@ $vl( array( 'typ' => 'depo', 'vec' => 1, 'kde' => 'Trnava 1', 'od' => 1, 'komu' 
 
 $S = function ( $f = array() ) { $r = mytn_nakupy( $f + array( 'na' => 500 ) ); return array_map( fn( $q ) => array( $q->co, $q->druh, $q->vec, $q->nazov, (int) $q->ks, (int) $q->eur, (int) $q->uid, (int) $q->od ), $r['r'] ); };
 $A = $S( array( 'spravca' => 1 ) ); $je = fn( ...$q ) => in_array( $q, $A, true );
-over( 'počet zápisov, nič navyše', 24, count( $A ) );
+over( 'počet zápisov, nič navyše', 25, count( $A ) );
 over( 'druhé čítanie nič nepridá', $A, $S( array( 'spravca' => 1 ) ) );
 update_option( 'mytn_nakupy_po', array( 'z' => 1 ) ); over( 'ani keď sa všetko prečíta znova od začiatku', $A, $S( array( 'spravca' => 1 ) ) );
 over( 'podnik, vozne, predaj rušňa', array( true, true, true ), array( $je( 'kup', 'priemysel', 'ladce', $ladce, 1, 250000, 1, 0 ), $je( 'kup', 'vozidlo', (string) $voz, $C['v'][ $voz ]['n'], 4, 4000, 1, 0 ), $je( 'predaj', 'vozidlo', $rus, $C['r'][ $rus ]['n'], 1, 60000, 1, 0 ) ) );
 over( 'pozemok a stavba, vrátená platba zrušila jednu', array( true, 1 ), array( $je( 'kup', 'depo', 'LM5', 'Pozemok ' . mytn_poz_miesta()['LM5']['n'], 1, 1200000, 2, 0 ), count( array_filter( $A, fn( $q ) => 'Stavba v depe' === $q[3] ) ) ) );
 over( 'podiely: percentá, predaj, misie', array( true, true, true ), array( $je( 'kup', 'stanica', 'Vrútky', 'Vrútky', 10, 52000, 3, 0 ), $je( 'predaj', 'stanica', 'Vrútky', 'Vrútky', 4, 20000, 3, 0 ), $je( 'kup', 'stanica', 'Čierny Balog', 'Čierny Balog', 1, 20000, 3, 0 ) ) );
 over( 'ostatné druhy majú kľúč', array(), array_values( array_filter( $A, fn( $q ) => '' === $q[2] && ! in_array( $q[3], array( 'Stavba v depe', 'Bardotka' ), true ) ) ) );
-over( 'druhy majetku', array( 'bana', 'cbanka', 'depo', 'farma', 'kupalisko', 'kupele', 'letisko', 'priemysel', 'stadion', 'stanica', 'sypka', 'vozidlo' ), ( function ( $L ) { $L = array_values( array_unique( $L ) ); sort( $L ); return $L; } )( array_column( $A, 1 ) ) );
+over( 'druhy majetku', array( 'bana', 'cbanka', 'depo', 'farma', 'kupalisko', 'kupele', 'letisko', 'priemysel', 'rdepo', 'stadion', 'stanica', 'sypka', 'vozidlo' ), ( function ( $L ) { $L = array_values( array_unique( $L ) ); sort( $L ); return $L; } )( array_column( $A, 1 ) ) );
 over( 'obchod medzi hráčmi raz', array( true, 1 ), array( $je( 'obchod', 'vozidlo', '', 'Bardotka', 1, 70000, 3, 1 ), count( array_filter( $A, fn( $q ) => 'obchod' === $q[0] ) ) ) );
 over( 'zásahy správcu', array( true, true, true, true ), array( $je( 'prevod', 'stanica', 'Žilina', 'Žilina', 2, 0, 3, 1 ), $je( 'odober', 'priemysel', 'ladce', $ladce, 1, 250000, 1, 0 ), $je( 'vratit', 'priemysel', 'ladce', $ladce, 1, 250000, 1, 0 ), $je( 'odober', 'cbanka', 'cbanka', MYTN_CB_MIESTO['n'], 25, 0, 3, 0 ) ) );
 $r = mytn_nakupy( array( 'na' => 500 ) )['r']; $z = end( $r );
