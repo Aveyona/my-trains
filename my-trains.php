@@ -95,6 +95,10 @@ require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a m
 require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
 require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
+require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľova Lehota
+require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
+require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
+require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch

@@ -9,7 +9,7 @@ export async function vsetko({ g, obr, over, V }) {
     for (const w of [1280, 390]) {
       await g.setViewportSize({ width: w, height: w > 999 ? 800 : 844 }); await g.waitForTimeout(150);
       const zle = await g.evaluate(([co, w]) => { const b = MYTN.mojeDepo.karty.ma, Z = []; for (const [k, id] of co) { b.vyber(k, id); const d = b.B.querySelector('.bz-d'), t = d.textContent; if (/undefined|NaN|null|Infinity|\[object/.test(t)) Z.push([k, id, t.match(/.{20}(undefined|NaN|null|Infinity|\[object).{10}/s)?.[0]]); if (d.scrollWidth > d.clientWidth + 1) Z.push([k, id, 'pretečenie ' + w]); if (!d.querySelector('.bo-c')) Z.push([k, id, 'bez čísel']); if (!/Čo rob/.test(t)) Z.push([k, id, 'bez opisu']); } return Z; }, [co, w]); over(`${co.length} opisov, šírka ${w}`, [], zle);
-      for (const [k, id] of [['priemysel', 'haniska'], ['sypka', 'Leopoldov'], ['stanica', 'Košice']]) { await g.evaluate(([k, id]) => MYTN.mojeDepo.karty.ma.vyber(k, id), [k, id]); if (w < 999) { await g.evaluate(() => document.querySelector('.bz-d').scrollIntoView({ block: 'start', behavior: 'instant' })); await g.waitForTimeout(100); } await obr(`v${vl}-${w}-${k}`); }
+      for (const [k, id] of [['priemysel', 'haniska'], ['priemysel', 'menaren'], ['sypka', 'Leopoldov'], ['stanica', 'Košice']]) { await g.evaluate(([k, id]) => MYTN.mojeDepo.karty.ma.vyber(k, id), [k, id]); if (w < 999) { await g.evaluate(() => document.querySelector('.bz-d').scrollIntoView({ block: 'start', behavior: 'instant' })); await g.waitForTimeout(100); } await obr(`v${vl}-${w}-${id === 'menaren' ? id : k}`); }
     }
     await g.setViewportSize({ width: 1280, height: 800 });
   }
