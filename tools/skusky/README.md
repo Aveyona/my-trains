@@ -365,6 +365,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `drezina-hra.mjs`: ponuka a celá nočná misia v prehliadači, od kľúča po útek cez výhybku (`OBM=0` až `9` miesto kľúča, `ZLE=1` útek bez prehodenia výhybky, `mobil`, asi 5 minút, `BEZ_SNIMOK=1` rýchlejšie).
 - `drezina-dvaja.mjs`: jazda na drezine v prehliadači, sám aj vo dvojici: rytmus a rýchlosti, brzda, chôdza po plošine, vypadnutie a návrat, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi 2 minúty; `mobil`, so `STOJATO=1` nastojato; `KRATKO=1` len začiatok).
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
+- `para-misie.php`: misia Posledná para na kóde servera: začiatok, dvojica, pokuta, odmena, rušeň 475.1 raz. `php tools/skusky/para-misie.php`, sekunda.
+- `para-hra.mjs`: celá misia v prehliadači od páky po útek, asi 5 minút. `CAST=utek` začne až na točni, `VOLNY=0/1/2` vyberie voľný smer (Pravno, Handlová, Chynorany), `ZLE=smer` alebo `ZLE=vozik` skúša chytenie, `BEZ_SNIMOK=1` bez snímok, `mobil`.
+- `para-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
 - `vlastne-znacky.php`: nahratie, schválenie a zamietnutie vlastnej značky, výber vzhľadu do misií a pole `vz` v polohe vlaku na kóde servera. `php tools/skusky/vlastne-znacky.php`, sekunda.
 - `vlastny-vzhlad.mjs`: riadok Moje vlaky v menu, vlastný vzhľad v misii, cudzí vlak, prepínač v depe a nahratie obrázka. `node tools/skusky/vlastny-vzhlad.mjs /tmp/vz` (`MOBIL=1` telefón, len menu a depo), asi minúta.
