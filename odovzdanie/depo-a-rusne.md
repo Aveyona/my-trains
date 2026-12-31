@@ -149,9 +149,9 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Skúška `tools/skusky/zoradenie.mjs`.
 
 ## Elektráreň na koľajniciach (id `elektraren`)
-- Model a kabína `src/modely/rusne/elektraren.js` podľa záberov z filmovamista.cz (zábery v gite nie sú). Rozchod 760 mm, dĺžka 5,8 m, 40 km/h, 24 kW a hmotnosť 4,2 t sú odhad. V zadnej stene sú dvere, aby sa dalo jazdiť aj dozadu, vo filme ich nevidno.
+- Model a kabína `src/modely/rusne/elektraren.js` podľa záberov z filmovamista.cz (zábery v gite nie sú). Rozchod 760 mm, dĺžka 5,8 m, 40 km/h, 30 kW a hmotnosť 4,2 t sú odhad. V zadnej stene sú dvere, aby sa dalo jazdiť aj dozadu, vo filme ich nevidno.
 - `spec.rozchod` = 760, na bežné koľaje nepatrí. Ponuku podľa rozchodu robí vlákno úzkorozchodných tratí. `lenKupa` = v ponuke ju má len ten, kto ju vlastní (`src/main.js`), v depe v Prenajatých nie je.
-- Pohon je kotol na drevo a malý stojatý parný stroj, lebo misie hovoria o dreve a kotle. Vo filme kotol nevidno, preto je jeho tvar, tlak 12 barov, 400 l vody a 150 kg dreva odhad a herný doplnok. `spec.para = { drevo, voda, palivo, oblak }` určuje palivo, zásoby a veľkosť dymu, logika je spoločná v `src/kotol.js`. Prvok s `pevny` je v kabíne len raz a zo zadného stanoviska sa nezrkadlí.
+- Pohon je naftový agregát (majiteľ 31. 12.: má byť dieselová, nie parná). Podľa záberov z filmu: modrý radový motor so svetlými vekami ventilov, ležatý strieborný tlmič, ohnutý výfuk do červeného stĺpika, modré dynamo, sivá skrinka s prístrojmi, na nej dve červené svetlá a tabuľka. Odhad: počet valcov, 30 kW, nádržka 40 l, sud 200 l s ručnou pumpou, kompresor, pult rušňovodiča. Vo filme je agregát naprieč pri prednom zábradlí, v hre pri pravej stene, aby mal rušňovodič miesto. `spec.agregat = { sud, nadrz }` v litroch, zásoby a teplotu počíta `src/agregat.js` (vlákno ĽUDIA), `AGR.mot` = motor beží. `spec.oblak` zmenšuje dym. Prvok s `pevny` je v kabíne len raz a zo zadného stanoviska sa nezrkadlí.
 - Výroba prúdu: `src/elektraren.js`, `zapniPrud(1)` zapne, `prud()` vráti rozbeh 0 až 1, `MIESTA` sú miesta na sedenie. V kabíne červená páka na rozvádzači (prvok `dynamo`).
 - Server: `mytn_elektraren_daruj( $uid )` ju pripíše zadarmo a len raz. Cena 0 znamená odmenu: predať sa nedá, opravy sa počítajú z cenníka (`mytn_zaklad`). Skúška `tools/skusky/dar-vozidla.php`.
 - Pri vydaní nahrať `includes/opotrebenie.php` pred `includes/garaz.php`.
@@ -245,3 +245,19 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Či má hráč prestavbu kúpenú: `mytn_ma_prestavbu( $uid )` na serveri, `maPrestavbu( garáž )` v src/moje.js. Misia na bežných koľajach si vypýta požičanú elektráreň cez `zamenRusen('elektraren', { ...skiny, sir: 1 })`, Karčiho misie bez toho ostávajú na 760 mm.
 - Kolesá pre oba rozchody sú v modeli, pri cudzích vlakoch sa vyberú podľa koľaje pod nimi. Podoba širokého podvozku je odhad.
 - V jazde online na bežných koľajach vezme elektráreň len servisný vlak alebo misiu, vozne neťahá (`lenSama` v src/kategorie.js, platí aj pre drezinu).
+
+## Ostrekovač čelného skla (31. 12. 2026, želanie majiteľa)
+- Zoznam a miesto tlačidla: `src/modely/rusne/ostrek.js`. Špina z jazdy a postrek: `src/ostrekovac.js`. Vzhľad vody a špiny: `src/stierace.js` (uG, uW, uJ). Skúška `tools/skusky/ostrek.mjs`.
+- Kto ostrekovač na zozname nemá, tomu sa tlačidlo neukáže a z pultu 350, 750, 753, 754 a 756 sa odstránilo, lebo naň nie je doklad. Sklo sa v každom vozidle umyje po 12 s státia v stanici alebo čistením v depe.
+- **Doložené:** 163 (atlaslokomotiv.net/page-pulzni.html, prepínač stieračov má polohu OS = ostrek), 363 (bakalárska práca ČVUT FEL 2019 o pulte 363, spínač stieračov a ostrekovačov čelných skiel).
+- **Rovnaký pult alebo sesterské vozidlo:** 162, 263, 362, 361; 7426 podľa návodu CZ LOKO k 742.71 (kapitola 3.3 Stierače a ostrekovače).
+- **Odhad podľa veku vozidla alebo prestavby:** 381, 383, 193 (1932 až 1935), 425, 495, 561, 660, 661, 671, 757, 813, 8131, 840, 861, 8611. Zdroj sa nenašiel.
+- **Bez dokladu, preto bez ostrekovača:** všetky ostatné, aj prestavané 753, 756, 736 a 752. Opis pultu 150 na atlaslokomotiv.net ostrekovač nespomína.
+- **Odhad hry:** sklo sa zašpiní naplno za 45 až 70 km podľa ročného obdobia, v skutočnosti to trvá dlhšie. Miesto tlačidla na pulte a dve trysky pod sklom sú odhad.
+- Kláves Shift + F je samostatná akcia `ostrek` v `src/klavesy.js`, hráč si ju môže zmeniť. Samotné F pri podržanom Shifte stierače nespustí.
+
+## Drobné chyby v kabínach, píšťala a náter Zelené listy (31. 12. 2026)
+- Skúška `tools/skusky/kabiny.mjs` prešla 67 vozidiel, 134 stanovíšť. Známe a ponechané: čísla stupňov za hlavicou kontroléra (110, 210, 720, 721, 749, 751, 752, 770, 771), kontrolér ich zakrýva aj v skutočnosti. Zápisník na 721 (stanovište 2) zakrýva pri pohľade dopredu bubon.
+- Tlačidlo píšťaly: `src/modely/rusne/pistala.js`, miesta `pistala-miesta.js`, nové vozidlo potrebuje riadok (miesto nájde `HLADAJ=pistala`). Poloha a tyrkysová farba sú odhad. Parné rušne, elektráreň, drezina a banský rušeň ho nemajú.
+- Rádio a zápisník sa nesmú klásť na nápisy, miesto nájde tá istá skúška.
+- Náter Zelené listy (`listy` v src/kresby.js): vlastná kresba podľa farieb a rozloženia skutočného rušňa 753 734, bez fotografie a značiek. Štvrtý údaj kresby môže obsahovať farby plôch, ktoré k nej patria (strecha, rám, `lem` čelných okien). Na radoch 750 až 757 je zelený rám okien, inde len strecha. Cena 3 500 / 1 400 € je rovnaká ako pri Štítoch.

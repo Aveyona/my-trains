@@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
+			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
+			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
+			'Letisko si môžeš kúpiť, ale nezarobí ani euro. Majiteľ zaň každý deň platí dotáciu 2 500 €. Odmenou je rogalo a tri misie:',
+			array( 'Obhliadka vlakov nad SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),
+		), 'k' => 'V Mojom biznise klikni na mape na Letisko Lisková, kúp ho a zvoľ Ísť na letisko a letieť.' ),
+		array( 's' => 'kupaliska-a-aquaparky', 'v' => '1.0.6', 't' => 'Kúp si aquapark', 'p' => 'Jedenásť skutočných kúpalísk pribudlo na mape a spolu s Bešeňovou ich môžeš vlastniť.', 'i' => array( 'kupaliska', 'AquaCity Poprad v hre.' ), 'o' => array(
+			'Bazény, tobogany, budovy aj parkoviská stoja tam, kde v skutočnosti. AquaCity Poprad a Podhájsku vidno rovno z trate.',
+			'Zisk chodí každý deň sám. Najviac zarobia v júli a auguste, cez víkend viac ako v pracovný deň. Letný Štrand v Nových Zámkoch zarába len od júna do septembra.',
+			'Za každý osobný vlak hráča v najbližšej stanici dostane majiteľ ešte 5 % bežného dňa, za vlak iného živého hráča dvojnásobok.',
+			'To isté kúpalisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Pri predaji sa vráti 80 % ceny.',
+		), 'k' => 'Otvor Môj biznis a na mape klikni na kúpalisko.' ),
 		array( 's' => 'prva-plna-verzia', 'v' => '1.0.0', 't' => 'Prvá plná verzia hry', 'p' => 'Od jednej stanice a holej lúky po trate celého Slovenska: My Trains má prvú plnú verziu.', 'i' => array( 'most-snp', 'Bratislava s Mostom SNP v hre.' ), 'o' => array(
 			'Jazdíš po skutočných tratiach celého Slovenska, sám alebo online s ostatnými hráčmi a vlakmi podľa grafikonu. Začať sa dá pokojnou voľnou jazdou, výcvikom alebo misiou.',
 			'V tejto verzii pribudlo:',

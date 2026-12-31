@@ -56,7 +56,7 @@ export class Zahrady {
   * hladaj(ch) {
     const O = [], hs = ch.hs, ST = this.net.stations.filter((q) => Math.abs(q.x - ch.cx * 200 - 100) < 200 && Math.abs(q.z - ch.cz * 200 - 100) < 200); if (hs.length > 90) return O; // hustá zástavba mesta záhrady nemá
     for (const d of hs) {
-      const S = (d.x1 - d.x0) * (d.z1 - d.z0), id = miesto(this.net, d.ax, d.az); if (S < 50 || S > 340 || !d.kom /* bez komína je to kôlňa alebo sklad */ || (d.druh > 1 && d.druh !== 8) || ST.some((q) => Math.hypot(q.x - d.ax, q.z - d.az) < 70) || d.vy > 11 || nah(id, 171) < 0.27 || nah(id, 181) < 0.34 || nah(id, 71) < 0.23) continue; // pri ostatných domoch sú ľudia, zvieratá a drevo
+      const S = (d.x1 - d.x0) * (d.z1 - d.z0), id = miesto(this.net, d.ax, d.az); if (S < 50 || S > 340 || !d.kom /* bez komína je to kôlňa alebo sklad */ || (d.druh > 1 && d.druh !== 8) || ST.some((q) => Math.hypot(q.x - d.ax, q.z - d.az) < 70) || d.vy > 11 || nah(id, 171) < 0.27 || nah(id, 181) < 0.34 || nah(id, 71) < 0.23 || nah(id, 191) >= (this.podiel ?? 1)) continue; // pri ostatných domoch sú ľudia, zvieratá a drevo
       let a0 = 0, D = 0; for (let i = 0; i < d.n; i++) { const e = (i + 1) % d.n, x = d.g[2 * e] - d.g[2 * i], z = d.g[2 * e + 1] - d.g[2 * i + 1], l = Math.hypot(x, z); if (l > D) { D = l; a0 = Math.atan2(x, z); } }
       const u = nah(id, 302), V = [HRI]; if (u < 0.3) V.push(FOL); else if (u < 0.5) V.push(SKL); if (nah(id, 303) < 0.55) V.push(KOM); if (nah(id, 304) < 0.22) V.push(TRA); if (nah(id, 305) < 0.4) V.push(HRI);
       const f0 = nah(id, 306) * 6.283, R = Math.max(d.x1 - d.x0, d.z1 - d.z0) / 2; let zc = null;

@@ -1,15 +1,17 @@
 <?php
 /**
- * My Trains: práca pomocníka navyše v misiách pre dvoch: prestaviť výhybku, prezrieť vlak a skontrolovať lístky. Robí ju vlastnou postavou (src/pomoc.js), dvojicu drží includes/spolocne.php.
- * Údaje sú u vodiča v mytn_spol: pom = { id = čas ponuky, k = druh, key = výhybka }, pomv = koľko úloh dostal, pomn = koľko ich urobil, poml = koľko lístkov skontroloval.
+ * My Trains: práca pomocníka navyše v misiách pre dvoch: príprava vlaku v stanici, výhybka, pomoc pri prekážke na trati, práca počas jazdy a lístky. Robí ju vlastnou postavou (src/pomoc.js), dvojicu drží includes/spolocne.php.
+ * Údaje sú u vodiča v mytn_spol: pom = { id = čas ponuky, k = druh, key = výhybka alebo miesto na trati }, pomv = koľko úloh dostal, pomn = koľko ich urobil, poml = koľko lístkov skontroloval.
  * Výhybka je len práca vo dvojici, jazdnú cestu na serveri premávky nemení.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_POMOC_DRUHY = array( 'vyh', 'preh' );
-const MYTN_POMOC_NAJ   = 4;      // úloh na jednu misiu
+const MYTN_POMOC_DRUHY = array( 'vyh', 'preh', 'zar', 'spr', 'brz', 'nal', 'sve', 'nak', 'kuf', 'strom', 'kam', 'sneh', 'aut', 'isk', 'dym', 'had', 'zas', 'vyz', 'col', 'okn', 'pri', 'vag' ); // význam a kroky sú v src/pomoc-ulohy.js
+const MYTN_POMOC_JAZDA = array( 'okn', 'pri', 'vag' ); // robia sa za jazdy, vlak nemusí stáť
+const MYTN_POMOC_NAJ   = 16;     // úloh na jednu misiu
+const MYTN_POMOC_PLUS  = 4;      // toľko z nich sa ráta tomu, kto má v misii aj vlastnú prácu
 const MYTN_POMOC_NAJM  = 4000;   // ms, rýchlejšie sa úloha urobiť nedá
 const MYTN_POMOC_DO    = 240000; // ms, potom úloha prepadne
 const MYTN_POMOC_LIS   = 6;      // toľko lístkov je celá kontrola
@@ -18,9 +20,10 @@ const MYTN_POMOC_LIS   = 6;      // toľko lístkov je celá kontrola
 function mytn_pomoc_podiel( $d ) {
 	$n = (int) ( $d['pomn'] ?? 0 );
 	if ( 'pomocnik' === $d['rola'] ) {
-		return empty( $d['pomv'] ) ? 0.5 : min( 1, $n / $d['pomv'] ); // vlak cestou nikde nestál a prácu preto nedostal
+		$v = (int) ( $d['pomv'] ?? 0 ) - ( empty( $d['pom'] ) ? 0 : 1 ); // úloha, ktorú misia v cieli prerušila, sa neráta
+		return $v < 1 ? 0.5 : min( 1, $n / $v ); // vlak cestou nikde nestál a prácu preto nedostal
 	}
-	return 0.1 * $n + 0.1 * min( 1, (int) ( $d['poml'] ?? 0 ) / MYTN_POMOC_LIS );
+	return 0.1 * min( MYTN_POMOC_PLUS, $n ) + 0.1 * min( 1, (int) ( $d['poml'] ?? 0 ) / MYTN_POMOC_LIS );
 }
 
 /** Údaje pre obe hry, $v = údaje vodiča. */
@@ -28,7 +31,7 @@ function mytn_pomoc_stav( $v ) {
 	return array( 'pom' => $v['pom'] ?? null, 'pomn' => (int) ( $v['pomn'] ?? 0 ), 'pomv' => (int) ( $v['pomv'] ?? 0 ), 'poml' => (int) ( $v['poml'] ?? 0 ) );
 }
 
-/** Akcie pomstoj (vodič: vlak stojí a pomocník má prácu), pomhot (pomocník ju urobil), pomkon (vodič: úloha sa skončila bez neho) a pomlis (pomocník skontroloval lístok). */
+/** Akcie pomstoj (vodič: pomocník má prácu), pomhot (pomocník ju urobil), pomkon (vodič: úloha sa skončila bez neho) a pomlis (pomocník skontroloval lístok). */
 function mytn_pomoc_rest( $uid, $in, $now ) {
 	global $wpdb;
 	$zle = fn( $t ) => new WP_Error( 'pomoc', $t, array( 'status' => 409 ) );
@@ -60,7 +63,7 @@ function mytn_pomoc_rest( $uid, $in, $now ) {
 		return $von( $v );
 	}
 	$p = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $d['vodic'], $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
-	if ( ! $p || abs( $p['v'] ) > 0.3 ) {
+	if ( ! $p || ( abs( $p['v'] ) > 0.3 && ! in_array( 'pomstoj' === $a ? ( $in['k'] ?? '' ) : ( $u['k'] ?? '' ), MYTN_POMOC_JAZDA, true ) ) ) {
 		return $zle( 'Vlak musí stáť.' );
 	}
 	if ( 'pomstoj' === $a ) {

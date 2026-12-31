@@ -15,7 +15,6 @@ function mytn_poz_admin_spat( $co ) {
 
 /** číselné nastavenia: kľúč => názov, najmenej, najviac */
 const MYTN_POZ_CISLA = array(
-	'promile' => array( 'Denný príjem z kancelárie v promile zaplatenej ceny pozemku (8 = vráti sa za 125 dní), najmenej 500 €, 0 = nezarába', 0, 1000 ),
 	'hala'    => array( 'Hala zlacní opravy o (%)', 0, 100 ),
 	'sklad'   => array( 'Sklad zlacní opravy ešte o (%)', 0, 100 ),
 	'vykup'   => array( 'Pri predaji a zbúraní sa vráti (%)', 0, 100 ),
@@ -160,6 +159,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_priemysel(); ?>
 		<?php mytn_admin_kupele(); ?>
 		<?php mytn_admin_letiska(); ?>
+		<?php mytn_admin_kupaliska(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>
 	<?php

@@ -36,10 +36,12 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
+require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
 require_once MYTN_DIR . 'includes/restart.php'; // reštart misie za polovicu ceny odomknutia
@@ -91,6 +93,7 @@ require_once MYTN_DIR . 'includes/pancier.php'; // misie zo Zvolena po stopách 
 require_once MYTN_DIR . 'includes/korytnica.php'; // Korytnička: prepínač a misie
 require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na kúpu
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
+require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
 require_once MYTN_DIR . 'includes/vojna.php'; // vojenské misie pre dvoch
@@ -104,6 +107,7 @@ require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
+require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila
 require_once MYTN_DIR . 'includes/cestujuci.php'; // kontrola lístka a pokuta
 require_once MYTN_DIR . 'includes/noviny.php';
 require_once MYTN_DIR . 'includes/stali.php';
@@ -130,6 +134,7 @@ require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
+	require_once MYTN_DIR . 'includes/admin-tabulky.php'; // chýbajúce stĺpce v databáze, len číta
 	require_once MYTN_DIR . 'includes/admin-teraz.php';
 	require_once MYTN_DIR . 'includes/admin-oznamy.php';
 	require_once MYTN_DIR . 'includes/admin-statistika.php';

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 KOR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); von = sys.argv[1]; A = sys.argv[2:]; diel = (0, 1); R = int(os.environ.get('R', 620)); PX = os.environ.get('HTTPS_PROXY')
 if A and '/' in A[0]: diel = tuple(int(v) for v in A.pop(0).split('/'))
 OK = {json.load(open(f))['nazov']: '/data/stanice/' + os.path.basename(f) for f in glob.glob(KOR + '/data/stanice/*.json')}
-CFG = {'version': 't', 'test': 1, 'track': '/assets/siet/', 'trackVer': '', 'okolia': OK, 'api': '/x', 'spravca': False, 'mapa': {'stv': {}, 'url': '/x/'}, 'nonce': '', 'loginUrl': '', 'hraUrl': '/', 'adminUrl': ''}
+CFG = {'version': 't', 'test': 1, 'track': '/assets/siet/', 'trackVer': '', 'okolia': OK, 'api': '/x', 'spravca': False, 'mapa': {'stv': {}, 'url': '/x/'}, 'nonce': '', 'loginUrl': '', 'hraUrl': '/', 'adminUrl': '', 'korytnica': {'zap': 1, 'ma': 1}}
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=KOR, **k)
     def log_message(s, *a): pass

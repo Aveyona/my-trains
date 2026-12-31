@@ -24,7 +24,7 @@ const ZLE = 'Meškaním ani nesplnenou úlohou o misiu neprídeš, len dostaneš
 /** j = { id: misia s príbehom, druh, od, do: mená staníc, co: náklad, nakl: kde sa nakladá, vykl: kde sa vykladá, uloh: počet krokov }; null = k tejto jazde postup nie je */
 export function postupMisie(j) {
   if (!j) return null; const P = POSTUPY[j.id], S = DRUH[j.druh]; if (!P && !S) return null; const dr = j.druh === 'rusen', drez = P && P.rola === 'pumpar', k = [];
-  if (!P || !P.cely) k.push(`${drez ? 'Drezina stojí' : dr ? 'Rušeň stojí' : 'Vlak stojí'} ${j.od ? 'v stanici ' + j.od : 'pripravený v stanici'}. ${drez ? 'Keď je druhý hráč pri tebe, odbrzdi.' : 'Keď rušeň ešte nebeží, naštartuj ho podľa riadku Teraz. Potom počkaj na povolenie odchodu.'}`);
+  if (!P || !P.cely) k.push(`${drez ? 'Drezina stojí' : dr ? 'Rušeň stojí' : 'Vlak stojí'} ${j.od ? 'v stanici ' + j.od : 'pripravený v stanici'}. ${drez ? 'Keď je druhý hráč pri tebe, začnite pumpovať, brzda sa povolí sama.' : 'Keď rušeň ešte nebeží, naštartuj ho podľa riadku Teraz. Potom počkaj na povolenie odchodu.'}`);
   if (P) k.push(...P.k); else { if (j.nakl) k.push(`Vozne sa nakladajú: ${j.nakl}. Postav vlak tak, ako ukazuje riadok Teraz.`); k.push(...S); if (j.uloh) k.push(ULOHY(j.uloh)); }
   if (P && !P.cely) k.push(P.koniec || 'Po zastavení v cieľovej stanici sa misia ukončí sama a uvidíš odmenu.'); else if (!P) k.push(`${j.do ? 'V stanici ' + j.do : 'V cieľovej stanici'} zastav pri ${j.druh === 'naklad' || dr || j.druh === 'servis' ? 'tabuli, ktorú ukáže riadok Teraz' : 'nástupišti'}.${j.vykl ? ` Vykládka: ${j.vykl}.` : ''} Misia sa ukončí sama a uvidíš odmenu.`);
   const r = P && P.rola, dva = r && !P.sam, R = [];

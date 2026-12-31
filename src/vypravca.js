@@ -1,5 +1,6 @@
 // Ľudia, ktorí dávajú odchod. Sprievodca (rola vlak) po nástupe zamáva zeleným terčíkom, zapíska a nastúpi, potom sa zatvoria dvere.
 // Výpravca (rola stanica) je len v staniciach: keď ide vlak, vyjde z budovy, sleduje ho, zakýva mu a vráti sa dnu. Terčík nemá, na zastávkach nie je.
+import { somTu } from './vyhybanie.js';
 import * as THREE from 'three';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
@@ -47,7 +48,7 @@ export class Vypravca {
         if (!W.dal && t.e.povol && this.t - W.od > 7 && (this.ces.hotovo(W.id) || this.t - W.od > 45)) { W.dal = this.t; const z = this.ces.vl.get(W.id), D = ((z && z.D) || []).filter((d) => d.p === q.p); W.dv = D.length ? D.reduce((a, d) => (Math.abs(d.u - q.u) < Math.abs(a.u - q.u) ? d : a)) : null; }
           if (W.dal) { const f = this.t - W.dal; if (f < MAVA) zdvih = mava = 1; else if (f < MAVA + PISK) { piska = 1; if (!W.pis) { W.pis = 1; this.povel(W.id, 'pisk', this.halt); } } } }
     }
-    q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); const g = this.G[1]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka, mava, piska);
+    q.w += ((q.v > 0 ? 1 : 0) - q.w) * Math.min(1, dt * 8); q.f += dt * q.v * 4.4; q.ruka += (zdvih - q.ruka) * Math.min(1, dt * 5); somTu(q.x, q.y, q.z); const g = this.G[1]; g.position.set(q.x, q.y, q.z); g.rotation.y = q.a; g.userData.hyb(q.f, q.w, this.t, q.ruka, mava, piska);
   }
   /** ide tadiaľto vlak? [prichádza alebo práve prechádza, najbližší vlak, komu zakývať]; stojaci vlak výpravcu drží vonku len chvíľu */
   prechod(q, vl, dt) {
