@@ -67,7 +67,7 @@ over( 'bez jedinej splnenej úlohy bonus nie je', array( null, $a[1]['peniaze'] 
 $J = array( 'eur' => array_map( fn( $q ) => $q[1], MYTN_UDALOSTI ), 'xp' => array_map( fn( $q ) => $q[0], MYTN_UDALOSTI ) );
 $B = mytn_misie_moje()['bocne'];
 foreach ( $K as $k => $m ) {
-	over( "$k: má aspoň dve variácie bez podmienky času", true, in_array( $k, MYTN_HANDLOVA, true ) || isset( MYTN_LEJ_MISIE[ $k ] ) || isset( MYTN_LEV[ $k ] ) || in_array( $k, MYTN_FAN, true ) || in_array( $k, MYTN_CIERNA, true ) || in_array( $k, MYTN_CADCA, true ) || 0 === strpos( $k, "hhut" ) /* príbeh s pevnými miestami */ || count( array_filter( $m['var'], fn( $v ) => '' === $v['kedy'] ) ) >= 2 );
+	over( "$k: má aspoň dve variácie bez podmienky času", true, in_array( $k, MYTN_HANDLOVA, true ) || isset( MYTN_LEJ_MISIE[ $k ] ) || isset( MYTN_LEV[ $k ] ) || in_array( $k, MYTN_FAN, true ) || in_array( $k, MYTN_CIERNA, true ) || in_array( $k, MYTN_CADCA, true ) || 0 === strpos( $k, "hhut" ) || 0 === strpos( $k, "hmon" ) /* príbeh s pevnými miestami */ || count( array_filter( $m['var'], fn( $v ) => '' === $v['kedy'] ) ) >= 2 );
 	foreach ( $m['var'] as $i => $v ) {
 		over( "$k/{$v['n']}: všetky úlohy existujú", array( count( $m['bocne'] ), count( $m['bocne'] ) ), array( count( $v['bocne'] ), count( mytn_misia_kroky( array( 'vl' => $k, 'va' => $i + 1 ) ) ) ) );
 		foreach ( array( 'eur', 'xp' ) as $q ) {
