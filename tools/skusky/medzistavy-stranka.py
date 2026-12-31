@@ -38,7 +38,7 @@ def krok():
 zlych = chyb = n = 0; videne = {}
 try:
     print('pred nahrávaním', *krok()); print('druhé kolo', *krok(), flush=True)
-    for i, l in enumerate(x.strip() for x in Z.read_text().splitlines() if x.strip()):
+    for i, l in enumerate(x.strip() for x in Z.read_text().splitlines() if x.strip() and not x.startswith('#')):
         c, _, v = l.partition('@'); (P / c).parent.mkdir(parents=True, exist_ok=True); t = P / (c + '.nahrava'); shutil.copy(B / c, t)
         if v: t.write_text(re.sub(r"(Version:\s*|MYTN_VERSION = ')[0-9.]+", lambda m: m[1] + v, t.read_text()))
         t.replace(P / c)
