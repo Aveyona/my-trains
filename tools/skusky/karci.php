@@ -59,6 +59,13 @@ $wpdb->query( "UPDATE wp_mytn_misie SET start = " . min( MYTN_TRASA_OD - 1000, $
 $r = rest( array( 'akcia' => 'hotovo', 'id' => $p['id'], 'ludia' => 90, 'hod' => array() ) );
 over( 'ráno dokončené, celá odmena obom, otvorí sa večer', array( 1, 100, true, 0, true ), is_wp_error( $r ) ? $chyba( $r ) : array( $r['karci']['laz'], $r['spol']['podiel'], $r['spol']['jeho'] >= $q['eur'] * 0.4 && $r['spol']['jeho'] <= $r['peniaze'], $r['spol']['eur'], in_array( 'hkarci6', $ponuka(), true ) ) );
 over( 'štyri misie ostali štyri', array( 4, array( 'hkarci5' ) ), array( count( mytn_karci_stav( 1 )['s'] ), mytn_karci_stav( 2 )['laz'] ) );
+// nestihnutá úloha: vodič ju po odchode uzavrie bez zásluhy, pri ďalšej zastávke dostane pomocník novú; to isté, keď sa správa o odchode stratí
+foreach ( array( true, false ) as $sprava ) {
+	$wpdb->query( "DELETE FROM wp_mytn_misie WHERE stav = 'ide'" ); $v = mytn_spol_meta( 1 ); foreach ( array( 'kar', 'karc', 'kark', 'karx', 'karn' ) as $x ) { unset( $v[ $x ] ); } mytn_spol_uloz( 1, $v ); $p = $prijmi( 'hkarci5' );
+	mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0 ), $ms() ); if ( $sprava ) { mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0, 'bez' => 1 ), $ms() ); mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 0, 'bez' => 1 ), $ms() ); }
+	mytn_karci_rest( 1, array( 'akcia' => 'karstoj', 'i' => 1 ), $ms() ); $r = mytn_karci_rest( 2, array( 'i' => 1 ), $ms() ); $v = mytn_spol_meta( 1 );
+	over( 'nestihnutá úloha neostane, zásluha je len za druhú' . ( $sprava ? '' : ' (bez správy o odchode)' ), array( 3, 1, 0.33 ), is_wp_error( $r ) ? $chyba( $r ) : array( $v['kar'], $v['karx'], round( mytn_karci_podiel( $v ), 2 ) ) );
+}
 // nové trasy v uložených misiách, čo zmenil správca, ostane
 $T = json_decode( file_get_contents( __DIR__ . '/../../data/misie-karci.json' ), true )['hlavne']; $S = $T; list( $S['hkarci2']['zac'], $S['hkarci2']['ciel'] ) = MYTN_KARCI_TRASY['hkarci2'][0]; list( $S['hkarci3']['zac'], $S['hkarci3']['ciel'] ) = MYTN_KARCI_TRASY['hkarci3'][0];
 foreach ( $S as $k => $m ) { foreach ( $m['var'] as $i => $v ) { $S[ $k ]['var'][ $i ]['zac'] = $S[ $k ]['var'][ $i ]['ciel'] = ''; } }
