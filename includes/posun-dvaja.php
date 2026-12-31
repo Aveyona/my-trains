@@ -95,6 +95,16 @@ function mytn_pd_dnes( $uid, $st, $now ) {
 	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mytn_posun_dvaja WHERE kluc = %s", mytn_pd_kluc( $uid, $st, $now ) ) ); // phpcs:ignore WordPress.DB
 }
 
+/** Posuny, ktoré hráč už niekedy splnil: stanica alebo kľúč misie => 1. */
+function mytn_pd_hotove( $uid ) {
+	global $wpdb;
+	$o = array();
+	foreach ( $uid ? (array) $wpdb->get_col( $wpdb->prepare( "SELECT kluc FROM {$wpdb->prefix}mytn_posun_dvaja WHERE user_id = %d", $uid ) ) : array() as $k ) { // phpcs:ignore WordPress.DB
+		$o[ explode( '|', $k )[2] ?? '' ] = 1;
+	}
+	return $o;
+}
+
 /** Rozohraná misia hráča alebo null. Platí, len kým ju majú obaja rovnakú. */
 function mytn_pd( $uid, $now ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_pd', true ), true );
@@ -191,13 +201,14 @@ function mytn_pd_zoznam( $uid, $now ) {
 /** Posun vo dvojici v spoločnom zozname misií staníc. */
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$uid = get_current_user_id();
+	$uz  = mytn_pd_hotove( $uid );
 	foreach ( mytn_pd_zoznam( $uid, (int) round( microtime( true ) * 1000 ) ) as $q ) {
 		$sam = $q['sam'];
 		if ( $q['stan'] !== $q['st'] ) { // misie s príbehom, podiel v stanici nepotrebujú
-			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => $q['dnes'], 'pod' => $q['dnes'] ? 'Odmenu za túto misiu si dnes už dostal.' : '' ) ) );
+			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) ) );
 			continue;
 		}
-		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
+		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'nema' => ! $q['moja'], 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
 	}
 	return $o;
 } );

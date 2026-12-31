@@ -36,6 +36,11 @@ function mytn_posun_misia_dnes( $uid, $id, $now ) {
 	return $uid && (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND druh = 'posun' AND stav = 'hotova' AND koniec > %d AND data LIKE %s", $uid, $now - 86400000, '%"vl":"' . $id . '"%' ) ) > 0; // phpcs:ignore WordPress.DB
 }
 
+/** Splnil hráč misiu posunu niekedy? */
+function mytn_posun_misia_uz( $uid, $id ) {
+	return mytn_posun_misia_dnes( $uid, $id, 86400000 );
+}
+
 /** Začiatok úlohy: { stanica, vozne, kroky }. */
 function mytn_posun_zac( $uid, $in, $now ) {
 	global $wpdb;

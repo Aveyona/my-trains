@@ -1,11 +1,11 @@
 // Rýchlosti na Korytničke (kor_*) a Čiernohronskej železnici (chz_*) podľa oblúkov, ako ich počíta hra: node tools/uzke-rychlosti.mjs [assets/siet] [--zapis]
-// Majiteľ 31. 12. 2026: misie na úzkych koľajach sú zbytočne pomalé. Najviac 50 a 40 km/h je herná úprava, v skutočnosti sa jazdilo najviac 30 a 15 km/h.
+// Majiteľ 31. 12. 2026: misie na úzkych koľajach sú zbytočne pomalé. Najviac 60 a 40 km/h je herná úprava, v skutočnosti sa jazdilo najviac 30 a 15 km/h.
 // Púšťať po tools/uzkorozchodne.py --kor a --chz, ten zapíše staré rýchlosti. Bočné zrýchlenie A je na Čiernohronskej menšie, než pri akom hra hlási nakláňanie elektrárne (bezpecne() v src/vykolajenie.js). Vedľajšie koľaje sa nemenia.
 import fs from 'node:fs'; import { buildSync } from 'esbuild';
 const zdroj = (f) => import('data:text/javascript;base64,' + Buffer.from(buildSync({ entryPoints: [new URL('../src/' + f, import.meta.url).pathname], bundle: true, format: 'esm', write: false, logLevel: 'error' }).outputFiles[0].contents).toString('base64'));
 globalThis.MYTN_CONFIG = { korytnica: { zap: 1, ma: 1 } };
 const { Net } = await zdroj('net.js'), { krivost } = await zdroj('vykolajenie.js'), D = process.argv.slice(2).find((q) => !q.startsWith('--')) || new URL('../assets/siet', import.meta.url).pathname, ZAPIS = process.argv.includes('--zapis');
-const TRAT = { kor_: { max: 50, min: 20, A: 0.8, kraj: 20 }, chz_: { max: 40, min: 15, A: 0.55 } }, OKO = 40 /* m pred oblúkom aj za ním, aby ním prešiel celý vlak */, KRATKE = 160 /* m, na kratšom kuse sa nezrýchľuje */;
+const TRAT = { kor_: { max: 60, min: 20, A: 0.8, kraj: 20 }, chz_: { max: 40, min: 15, A: 0.55 } }, OKO = 40 /* m pred oblúkom aj za ním, aby ním prešiel celý vlak */, KRATKE = 160 /* m, na kratšom kuse sa nezrýchľuje */;
 const ix = JSON.parse(fs.readFileSync(D + '/index.json')), F = ix.c.map((c) => c[0]).filter((n) => /^(kor|chz)_/.test(n)), T = new Map(F.map((n) => [n, JSON.parse(fs.readFileSync(D + '/' + n + '.json'))])), net = new Net(ix, '', '');
 net.setOrigin(net.stations.find((s) => s.name === 'Podbrezová') || net.stations.find((s) => s.name === 'Hronec')); for (const d of T.values()) net.add(structuredClone(d));
 const konce = net.stations.filter((q) => /^(Ružomberok, Korytnička|Korytnica kúpele)$/.test(q.name)); // koncové stanice Korytničky

@@ -4,6 +4,8 @@ export const ROLE = { pomocnik: { n: 'pomocník', t: 'chystá vlak na odchod, pr
 const VEZIE = ['pomocnik', 'sprievodca', 'domino', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'vapenkar', 'agent', 'stopar', 'dozorca', 'pumpar', 'taxikar', 'postrk'], PRI_VLAKU = ['pomocnik', 'domino', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'vapenkar', 'agent', 'stopar', 'dozorca', 'pumpar', 'banik', 'taxikar', 'policajt', 'druhyvlak', 'postrk']; /* nedávajú odchod, robia prácu pri zastávkach */ // pomocníci, ktorí sa vezú vo vlaku vodiča
 const CAKA_TAXIK = 1800000; // ms, po ktorých vlak odíde aj bez cestujúcich z letiska
 /** v týchto misiách dostanú obaja celú odmenu */
+/** odmena druhého hráča do pozvánky: rozhoduje úloha a misia, tú pozná server (mytn_spol_cela); bez vybranej misie sa ešte nevie */
+export const odmenaDruheho = (rola, misia, cela, ci = '') => (+cela || CELA.includes(rola) ? 'celú odmenu za misiu' : rola === 'pomocnik' && !misia ? 'polovicu až celú odmenu, podľa misie' : `až polovicu ${ci}odmeny`);
 export const CELA = ['vapenkar', 'agent', 'stopar', 'dozorca', 'strelec', 'tunelar', 'usporiadatel', 'vozmajster', 'taxikar', 'banik', 'pumpar', 'policajt', 'druhyvlak', 'postrk'];
 let vyb = null;
 /** misia, ktorú si hráč naposledy vybral v ponuke: { id, n }; pozvánka ju pomenuje a druhý hráč hneď vie, čo v nej bude robiť */
@@ -45,8 +47,8 @@ export class Spolocne {
   sprava(m) {
     if (!/^spol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.on(), kto = m.meno;
     if (m.typ === 'spolpozvi') {
-      const [rola, , misia] = m.text.split('|'), r = ROLE[rola] || ROLE.vypravca, kam = misia ? `do misie „${misia}“` : 'do misie', praca = rola === 'pomocnik' && !misia ? 'Čo budeš robiť, určí misia' : `Budeš ${r.n}, ktorý ${r.t}`; snd.radio(0.7);
-      on.radio(kto, m.ciel ? `Vezmi ma so sebou ${kam}. Ty povedieš vlak, ja ti budem pomáhať${misia ? ` ako ${r.n}` : ''}.` : `Poď so mnou ${kam}. Ja vediem vlak. ${praca}. Ovládaš vlastnú postavu a dostaneš ${CELA.includes(rola) ? 'celú odmenu' : 'až polovicu mojej odmeny'}.`, () => this.volaj({ akcia: 'spolano', pozvanka: m.id }, `Jazdíš spolu s hráčom <b>${esc(kto)}</b>.`).then(() => this.nastup()), () => this.volaj({ akcia: 'spolnie', pozvanka: m.id }), ['Ideme spolu', 'Odmietnuť', 'Idem s tebou.', 'Teraz nemôžem.']);
+      const [rola, , misia, cela] = m.text.split('|'), r = ROLE[rola] || ROLE.vypravca, kam = misia ? `do misie „${misia}“` : 'do misie', praca = rola === 'pomocnik' && !misia ? 'Čo budeš robiť, určí misia' : `Budeš ${r.n}, ktorý ${r.t}`; snd.radio(0.7);
+      on.radio(kto, m.ciel ? `Vezmi ma so sebou ${kam}. Ty povedieš vlak, ja ti budem pomáhať${misia ? ` ako ${r.n}` : ''}.` : `Poď so mnou ${kam}. Ja vediem vlak. ${praca}. Ovládaš vlastnú postavu a dostaneš ${odmenaDruheho(rola, misia, cela, 'mojej ')}.`, () => this.volaj({ akcia: 'spolano', pozvanka: m.id }, `Jazdíš spolu s hráčom <b>${esc(kto)}</b>.`).then(() => this.nastup()), () => this.volaj({ akcia: 'spolnie', pozvanka: m.id }), ['Ideme spolu', 'Odmietnuť', 'Idem s tebou.', 'Teraz nemôžem.']);
     }
     else if (m.typ === 'spolano') { snd.beep(990, 0.2); toast(`<b>${esc(kto)}</b> súhlasí, jazdíte spolu.`); this.nas = 1; }
     else if (m.typ === 'spolbana') { snd.radio(0.7); on.radio(kto, 'Misia v zlatej bani sa začína, poď za mnou dole.', () => this.h.bana(m.text), () => {}); }
