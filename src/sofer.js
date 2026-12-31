@@ -9,6 +9,7 @@ import { cezPlot } from './zasah.js';
 import { textMat } from './world.js';
 import { naVrchu, naVozovke, hlbka, polSirky } from './auto-tvar.js';
 import { Majak } from './majak.js';
+import { Brod } from './brod.js';
 
 const OSOBNE = [0, 1, 5, 6, 7], POLICIA = 15, ZLTA = 0xf2c21c, DOSAH = 1.7, OKOLO = 450;
 const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -17,7 +18,7 @@ const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 export class Sofer {
   /** h = rozhranie hry z main.js */
   constructor(h) {
-    Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
+    Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false, brod: new Brod(h.scene, h.land, h.snd) }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
     h.cars.dalsie = () => bol().concat(this.stoja());
     h.cars.cudzie = () => { const p = this.h.parkovanie && this.h.parkovanie(), J = this.J; return [...this.stoja(), ...this.cudzie.values(), ...(p ? p.L : []), ...(J && !J.tun ? [J.T] : [])]; }; // na tieto autá dáva premávka pozor
   }
@@ -100,7 +101,7 @@ export class Sofer {
 
   // ---------------------------------------------------------------- každý snímok
   krok(dt, noc) {
-    this.noc = noc;
+    this.noc = noc; this.brod.krok(dt, noc, !!this.J);
     const { S, center, online } = this.h, p = this.h.peso(), on = online(); if (!S.run) { if (this.J) this.koniec(); if (this.fl && this.ro) { this.fl.clear(); this.ro = 0; } for (const m of this.tab || []) m.visible = false; return; }
     if ((this.t -= dt) <= 0) { this.t = 0.5; if (p.on && !p.vo && !this.J && this.h.cfg) this.priprav(p.x, p.z); else if (!p.on && this.P.size) this.P.clear(); }
     const L = [], J = this.J; if (J && J.vidno()) L.push(J.T); this.ostatni(on, dt, L); if (this.naviac) this.naviac(L); this.svetla(L); if (L.length && !this.fl) this.fl = new Flota(this.h.scene, 40);
