@@ -7,6 +7,7 @@
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
+//      Piešťany, sklad dreva: stohy guľatiny pri slepých koľajach sú na leteckej snímke, že sa nakladá na vlaky, je úsudok. Bahno a socha sú len v misiách (data/misie-piestany.json).
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
 //      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
 //      Terminál pohonných hmôt pri Hornom Hričove: vlečka a koľajová váha sú v zmluvách z rokov 2018 a 2020 (crz.gov.sk), sklad nafty v zozname okresného úradu (minv.sk, 2022).
@@ -58,6 +59,10 @@ magnezit n: Lubeník=Slovenské magnezitové závody
 magnezit v: Košice=Magnezitka Ťahanovce
 štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
 drevo n: Košice=sklad pri Hornáde
+drevo n: Piešťany=sklad dreva pri stanici
+guľatina n: Piešťany=sklad dreva pri stanici
+liečivé bahno n: Piešťany=krytá hala pri stanici
+železná socha v: Piešťany=žeriav na rampe
 štrk v: Košice=sklad pri Hornáde
 papier n: Žilina osobná stanica=papiereň Žilina
 debny so strojmi n: Žilina osobná stanica=Celulózka

@@ -684,6 +684,10 @@
    "n": "Plošinový vozeň s vyslobodzovacím tankom",
    "c": 3600
   },
+  "SOH": {
+   "n": "Plošinový vozeň so železnou sochou",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

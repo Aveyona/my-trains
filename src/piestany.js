@@ -35,11 +35,11 @@ export function chyba(B, S) { const [a, b] = sucty(B, S), d = Math.max(a[0], b[0
 
 const STAV = { c: null };
 /** obrysnica: do koľkých km/h sa pod ňou ide a čo má hráč robiť; null = vlak pod ňu nejde */
-export const obrysnica = (c) => (c && c.pieB && !c.pieB.ok ? { lim: OBRYS.lim, stoj: c.pieB.stoj ? 'Stoj, vozeň sa pod obrysnicou nezmestil. Prelož kmene tlačidlom.' : '', dalej: 'Celý vlak prejde pod obrysnicou, najviac 10 km/h.' } : null);
+export const obrysnica = (c) => (c && c.pieB && !c.pieB.ok ? { lim: OBRYS.lim, stoj: c.pieB.stoj ? 'Vozeň sa pod obrysnicou nezmestil, prelož kmene tlačidlom.' : '', dalej: 'Celý vlak prejde pod obrysnicou, najviac 10 km/h.' } : null);
 
 export class Piestany {
   /** h = { S, net, scene, center, vlak(), volby, snd, online(), spol, toast } */
-  constructor(h) { this.h = h; this.t = 0; this.nv = 58; this.f = 0; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.1, side: THREE.DoubleSide }); }
+  constructor(h) { this.h = h; this.t = 0; this.nv = 30; this.f = 0; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.1, side: THREE.DoubleSide }); }
   get cp() { const o = this.h.online(); return this.h.S.online && !this.h.S.sleduj && o ? o.cp : null; }
   get p() { const c = this.cp; return (c && c.prace && c.prace.find((q) => typeof q.kos === 'string' && !q.stav)) || null; }
   ukaz(o) { if (!o && !this.pan) return; this.h.volby.ukaz('piestany', o); this.pan = !!o; }
@@ -53,7 +53,7 @@ export class Piestany {
     if (ide) { if (!p.q) p.q = { f: '', i: 0, j: 0, t: 0 }; p.q.t += dt; S.v = 0; this.stoj(); this['prac' + p.kos](c, p, p.q, dt); if (p.stav) this.ukaz(null); return; }
     if (c && c.pieB && !c.pieB.ok && S.run && !S.havaria && this.brana(c, c.pieB, dt)) return; this.ukaz(null);
   }
-  hotova(c, p) { this.h.vlak().odvaz(); this.h.online().praca.hotova(c, p); }
+  hotova(c, p) { this.h.vlak().odvaz(); this.h.online().praca.hotova(c, p); const b = c.body[p.i], t = Date.now() + 45000; if (b && b.od < 8e15 && b.od > t) b.od = t; /* naložené skôr, netreba čakať na čas z rozpisu */ }
 
   // ------------------------------------------------------------ A: kmeň, ktorý nesedí
   pracA(c, p, q) {
@@ -63,7 +63,7 @@ export class Piestany {
       this.kam(w); const roz = k.m - k.l, sedi = `List: číslo ${k.c}, ${des(k.l)} m. Pásmo ukazuje ${des(k.m)} m${roz ? `, o ${Math.round(roz * 100)} cm viac` : ''}.`, let_ = q.vid ? ` Letokruhy: na hrubšom konci ${k.h}, na tenšom ${k.t}.` : '';
       return this.panel(q, NA, pod, sedi + let_ + (q.zle ? ` ${q.zle}` : ''), [...(q.vid ? [] : [{ t: 'Pozrieť letokruhy', f: () => { q.vid = 1; snd.beep(760, 0.07); } }]), { t: 'Naložiť', main: 1, f: () => { q.f = 'nesie'; q.t = 0; q.zle = ''; if (k.zly) q.usiel = 1; snd.hit(0.3, 120); } }, { t: 'Odložiť, nesedí', f: () => { if (!k.zly) { q.zle = q.vid ? 'Letokruhov dole je viac, je to jeden poctivý strom.' : 'Dĺžka sama nestačí, pozri letokruhy.'; q.vid = 1; snd.beep(300, 0.2); return; } q.f = 'nasiel'; q.t = 0; snd.beep(990, 0.25); } }]);
     }
-    if (q.f === 'nesie') { const g = Math.min(1, q.t / NAKL); this.robi = { g, w }; this.panel(q, NA, pod, `Nakladač ukladá zväzok s kmeňom ${k.c}.`); if (g >= 0.72) Vlak.nalozVoz(w, ((q.i % 3) + 1) / 3); if (g >= 1) { this.robi = null; q.i++; q.vid = 0; q.t = 0; q.f = 'pozri'; if (q.i >= n) { q.f = q.nas ? 'koniec' : 'znova'; if (!q.nas) this.hovor('Nakladač', 'váha nesedí, jeden kmeň je dutý a ušiel nám. Nájdite ho podľa letokruhov, vlak zatiaľ nepustím.'); } } return; }
+    if (q.f === 'nesie') { this.kam(w); if (this.ide_(q)) return this.panel(q, NA, pod, 'Nakladač ide k vozňu.'); const g = Math.min(1, q.t / NAKL); this.robi = { g, w }; this.panel(q, NA, pod, `Nakladač ukladá zväzok s kmeňom ${k.c}.`); if (g >= 0.72) Vlak.nalozVoz(w, ((q.i % 3) + 1) / 3); if (g >= 1) { this.robi = null; q.i++; q.vid = 0; q.t = 0; q.f = 'pozri'; if (q.i >= n) { q.f = q.nas ? 'koniec' : 'znova'; if (!q.nas) this.hovor('Nakladač', 'váha nesedí, jeden kmeň je dutý a ušiel nám. Nájdite ho podľa letokruhov, vlak zatiaľ nepustím.'); } } return; }
     if (q.f === 'nasiel') {
       const T = [[`Kmeň ${k.c} má dole ${k.h} letokruhov a hore ${k.t}. Strom takto nerastie, sú to dva kusy zlepené dokopy.`, 'Rozpojiť kmeň'], ['V dutine je zrolované plátno v olejovom papieri. Je to ukradnutý obraz, ktorý hľadá celé Slovensko.', 'Uložiť obraz do kabíny'], ['Obraz odovzdáš polícii v Leopoldove. Kupec nesmie nič tušiť, preto ide vlak načas a s plným nákladom.', 'Naložiť náhradný kmeň']][q.j];
       return this.panel(q, 'Dutý kmeň', pod, T[0], q.t < 1 ? [] : [{ t: T[1], main: 1, f: () => { snd.hit(0.3, 160); q.t = 0; if (++q.j >= 3) { q.nas = 1; q.j = 0; delete k.zly; if (q.usiel) q.f = 'koniec'; else q.f = 'nesie'; } } }]);
@@ -131,7 +131,7 @@ export class Piestany {
       const k = W.B[q.j], z = W.B.slice(q.j + 1), daj = (s) => () => { W.S[q.j] = s; q.f = 'nesie'; q.t = 0; snd.hit(0.3, 120); }, m = (s) => W.S.filter((x) => x === s).length < 2;
       return this.panel(q, NA, pod, `Na rade je zväzok ${pol(k.l)} m, ${k.t} t. ${z.length ? `Potom ${z.map((x) => `${pol(x.l)} m a ${x.t} t`).join(', ')}. ` : ''}${q.j ? na : 'Na každú stranu patria dva zväzky.'}`, [...(m(0) ? [{ t: 'Uložiť k rampe', f: daj(0) }] : []), ...(m(1) ? [{ t: 'Uložiť na druhú stranu', f: daj(1) }] : [])]);
     }
-    const g = Math.min(1, q.t / NAKL); this.robi = { g, w, s: W.S[Math.min(3, q.j)] }; this.panel(q, NA, pod, `${q.f === 'pres' ? 'Nakladač prekladá zväzky.' : 'Nakladač ukladá zväzok.'} ${na}`); if (q.f === 'nesie' && g > 0.72) Vlak.nalozVoz(w, (q.j + 1) / 4); if (g >= 1) { if (q.f === 'nesie') q.j++; q.f = 'vyber'; this.robi = null; }
+    if (this.ide_(q)) return this.panel(q, NA, pod, 'Nakladač ide k vozňu.'); const g = Math.min(1, q.t / NAKL); this.robi = { g, w, s: W.S[Math.min(3, q.j)] }; this.panel(q, NA, pod, `${q.f === 'pres' ? 'Nakladač prekladá zväzky.' : 'Nakladač ukladá zväzok.'} ${na}`); if (q.f === 'nesie' && g > 0.72) Vlak.nalozVoz(w, (q.j + 1) / 4); if (g >= 1) { if (q.f === 'nesie') q.j++; q.f = 'vyber'; this.robi = null; }
   }
   /** výmena jedného zväzku pri rampe s jedným na druhej strane */
   vymeny(W, po) { const A = [0, 1, 2, 3].filter((i) => !W.S[i]), B = [0, 1, 2, 3].filter((i) => W.S[i]), o = []; for (const a of A) for (const b of B) if (o.length < 3 && (a !== A[0] || b !== B[0] || 1)) o.push([a, b]); return o.map(([a, b]) => ({ t: `Vymeniť ${pol(W.B[a].l)} m a ${W.B[a].t} t za ${pol(W.B[b].l)} m a ${W.B[b].t} t`, f: () => { W.S[a] = 1; W.S[b] = 0; this.h.snd.hit(0.4, 130); po(); } })); }
@@ -140,7 +140,7 @@ export class Piestany {
     const { S, snd } = this.h, N = this.h.vlak().nakladne, w = N[b.i]; if (!w || !this.G) { b.ok = !w; if (b.ok && !b.pov) { b.pov = 1; this.hovor('Nakladač', 'obrysnica mlčí, celý náklad sedí. Šťastnú cestu.'); } return false; }
     const v = this.G.worldToLocal(w.G.getWorldPosition(new THREE.Vector3())).z, W = b.W[b.i]; if (b.stoj) {
       S.power = 0; if (S.brake < 5) S.brake = 5; if (Math.abs(S.v) > 0.05) return false; this.kam(w); b.t = (b.t || 0) + dt; const [R, D] = sucty(W.B, W.S), na = `Pri rampe ${pol(R[0])} m a ${R[1]} t, na druhej strane ${pol(D[0])} m a ${D[1]} t.`, pod = `${b.i + 1}. vozeň z ${N.length}`;
-      if (b.robi) { const g = Math.min(1, b.t / NAKL); this.robi = { g, w }; this.panel(b, 'Obrysnica', pod, 'Nakladač prekladá zväzky.'); if (g >= 1) { b.robi = 0; this.robi = null; } return true; }
+      if (b.robi) { if (this.ide_(b)) { this.panel(b, 'Obrysnica', pod, 'Nakladač ide k vozňu.'); return true; } const g = Math.min(1, b.t / NAKL); this.robi = { g, w }; this.panel(b, 'Obrysnica', pod, 'Nakladač prekladá zväzky.'); if (g >= 1) { b.robi = 0; this.robi = null; } return true; }
       const z = chyba(W.B, W.S); if (!z) { b.stoj = 0; b.i++; snd.beep(990, 0.2); this.hovor('Nakladač', 'teraz to sedí. Odbrzdite a pokračujte krokom.'); return false; }
       this.panel(b, 'Obrysnica', pod, `${z} ${na}`, this.vymeny(W, () => { b.robi = 1; b.t = 0; })); return true;
     }
@@ -151,11 +151,13 @@ export class Piestany {
   // ------------------------------------------------------------ čo vidno
   mesh(b) { const m = new THREE.Mesh(b.build(), this.mat); m.castShadow = m.receiveShadow = true; return m; }
   /** nakladač ide k vozňu w */
+  /** nakladač ešte nie je pri vozni: nakládka počká, najviac pol minúty */
+  ide_(q) { if (this.robi || !this.N || Math.abs(this.kv - this.nv) < 1.5 || (q.cn = (q.cn || 0) + q.t) > 30) { q.cn = 0; return false; } q.t = 0; return true; }
   kam(w) { if (this.G) this.kv = Math.max(-60, Math.min(74, this.G.worldToLocal(w.G.getWorldPosition(new THREE.Vector3())).z)); }
   scena(dt, c) {
     const { net, scene, center } = this.h, [lo, la] = piesGeo(0, 0), X = net.X(lo), Z = net.Z(la), D = Math.hypot(X - center.x, Z - center.z); if (D > 1500 || !net.edges[5038]) { if (this.G && D > 1800) this.zahod(); return; } if (!this.G || this.gG !== net.gen) this.postav(X, Z);
     const soc = !!(c && c.misia && c.misia.vl === 'hpie3'); if (soc && !this.Z) this.zeriav(); else if (!soc && this.Z && D > 400) { this.G.remove(this.Z); this.Z = null; } if (this.Z) this.zeriavKrok();
-    if (this.kv !== undefined && !this.robi) { const d = this.kv - this.nv, s = Math.max(-3.2 * dt, Math.min(3.2 * dt, d)); this.nv += s; this.N.position.z = this.nv; this.kol += s / 0.62; for (const k of this.K) k.rotation.x = this.kol; }
+    if (this.kv !== undefined && !this.robi) { const d = this.kv - this.nv, s = Math.max(-3.6 * dt, Math.min(3.6 * dt, d)); this.nv += s; this.N.position.z = this.nv; this.kol += s / 0.62; for (const k of this.K) k.rotation.x = this.kol; }
     this.ramena(dt); if (this.para > 0 && Math.random() < dt * 8 * this.para) { const P = this.G.localToWorld(new THREE.Vector3(40, 5.2, -247.4)); efekty(scene).daj('para', [P.x, P.y, P.z], [0, 0.9, 0], 1, 0.3, 0.3); }
   }
   zahod() { this.h.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.G = this.Z = this.Sg = null; }

@@ -56,7 +56,7 @@ const DVOR = [[-57, -98], [-6, -99], [6, -77], [35, -74], [35, 80], [-14, 80], [
 const sklad = {
   nazov: 'Sklad dreva Piešťany', druh: 'nákladná stanica', p: piesGeo(0, 0), os: PIES_OS, podlazia: 1, nm: NM, zem: 0, stred: [0, 0], obrys: DVOR, skryte: [[-21.5, 87.5], ...[6, 9, 12, 15, 18, 21, 24, 27, 30].flatMap((u) => [83, 86, 89, 92, 95, 98].map((v) => [u, v]))], casti: [[0, 1, 0, 1]],
   uzemia: [DVOR, obd([34, 45, -84, 80])], povrch: [{ pts: DVOR, farba: '#8b6b57', maska: M0 }, { pts: obd([-46, -42, -40, 60]), farba: '#a89c8e', maska: M0 }, { pts: obd([-33, -30, -58, 64]), farba: '#8f8d82', maska: M0 }],
-  plochy: [[5, 8, -72, 78, 0.16], [8, 11, -72, 78, 0.47], [11, 14, -72, 78, 0.79], [14, PIES_RAMPA.u, -72, 78, PIES_RAMPA.y]],
+  plochy: [[5, 8, -72, 78, 0.1], [8, 11, -72, 78, 0.41], [11, 14, -72, 78, 0.73], [14, PIES_RAMPA.u, -72, 78, PIES_RAMPA.y - 0.06]], // zem o chlp nižšie ako doska, inak cez ňu presvitá
   postav() {
     const q = novy(), { b, lampy } = q, R = PIES_RAMPA, c = 0x8a6852;
     for (let z = R.v0, i = 0; z < R.v1; z += 10, i++) { const e = Math.min(R.v1, z + 10), f = [0x8a6a56, 0x886855, 0x8c6c58][i % 3]; b.quad([5, -0.02, e], [14, R.y, e], [14, R.y, z], [5, -0.02, z], c); b.quad([14, R.y, e], [R.u, R.y, e], [R.u, R.y, z], [14, R.y, z], f); }
