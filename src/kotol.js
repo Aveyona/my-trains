@@ -12,6 +12,8 @@ export const PARA = { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, pr
 /** zásoby podľa spec.para: true = rušeň 320.2, inak { drevo: 1 = kúri sa drevom, voda: m³, palivo: t, oblak: mierka dymu } */
 export const zasoby = () => { const p = PARA.sp; return { voda: p.voda || 5, palivo: p.palivo || 2, drevo: !!p.drevo, co: p.drevo ? 'drevo' : 'uhlie', coho: p.drevo ? 'dreva' : 'uhlia' }; };
 export const MAXT = 13;
+/** tlak, ktorý vidí hráč: spec.para.bar = najvyšší tlak kotla (475.1 má 16 barov), výpočet beží vždy v rozsahu 0 až MAXT */
+export const tlakBar = () => PARA.tlak * (PARA.sp.bar || MAXT) / MAXT;
 export function novaPara() { Object.assign(PARA, { tlak: 11.5, voda: 0.65, ohen: 0.65, uhlie: 1, nadrz: 1, prik: 0, nap: 0, dvere: 0, odfuk: 0, slabo: 0, fero: 0 }); }
 /** priloženie uhlia; vráti text, keď sa nedá */
 export function priloz() { const P = PARA, z = zasoby(); if (P.prik > 0) return `${z.drevo ? 'Drevo' : 'Uhlie'} sa práve prikladá.`; if (P.uhlie <= 0.001) return `Zásoba ${z.coho} je prázdna. Doplní sa, keď zastavíš v stanici.`; if (P.ohen > 0.92) return `V ohnisku je ${z.coho} dosť, ďalšie by oheň udusilo.`; P.prik = 5; return ''; }
@@ -36,7 +38,7 @@ export function krokPara(dt, h) {
   if (Math.abs(S.v) < 0.1 && h.stanica()) { P.nadrz = Math.min(1, P.nadrz + dt / 70); P.uhlie = Math.min(1, P.uhlie + dt / 90); }
   if (start || !zap || !S.run) return; const kl = dotyk ? 'ťukni' : 'klikni';
   if (P.druhy && P.ohen < 0.38 && !P.fero) h.povedz('ohen', `Oheň v kotle slabne. Prikladá druhý hráč, zatiaľ uber paru.`, 'bad', 40); if (!P.sam && !P.rucne) { if (P.ohen < 0.38 && !P.druhy) h.povedz('ohen', `Oheň v kotle slabne. Prilož ${Z.co}, ${kl} na <b>dvierka ohniska</b>.`, 'bad', 40); if (P.voda < 0.3) h.povedz('vodaK', `V kotle je málo vody. Zapni <b>napájanie kotla</b>, ${kl} na mosadzný ventil.`, 'bad', 40); }
-  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${P.tlak.toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam || P.druhy ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
+  if (P.tlak < 7) h.povedz('tlakK', `Tlak pary je len ${tlakBar().toFixed(1).replace('.', ',')} baru, ${Z.drevo ? 'stroj' : 'rušeň'} má menšiu silu.${P.sam || P.druhy ? ' Uber paru, kurič tlak zdvihne.' : ' Uber paru a prilož.'}`, 'bad', 60);
   if (P.nadrz < 0.12) h.povedz('nadrz', 'Voda v nádrži sa míňa. Doplní sa, keď zastavíš v stanici.', 'bad', 120); if (P.uhlie < 0.1) h.povedz('uhlie', `${Z.drevo ? 'Drevo' : 'Uhlie'} sa míňa. Doplní sa, keď zastavíš v stanici.`, 'bad', 120);
 }
 
