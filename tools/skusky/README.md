@@ -381,6 +381,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `chrapanie.mjs`: ukážka chrápania z nočného vlaku alebo Matejovej pesničky ako WAV na vypočutie. `node tools/skusky/chrapanie.mjs [výstup.wav] [piesen]`, pár sekúnd.
 - `stali.php`: stáli cestujúci na kóde servera (poradie krokov, prestávka, odmena). `php tools/skusky/stali.php`, sekunda. Všetky štyri príbehy v hre prejde `nastup-mapa.mjs stali`, asi minúta.
 - `sprievodca-ulohy.mjs`: prosby cestujúcich podľa hodnosti sprievodcu, vždy jedna správna odpoveď. `node tools/skusky/sprievodca-ulohy.mjs`, sekunda. V hre ich skúša `nastup-mapa.mjs hodnost`, asi minúta.
+- Misie do huty v Krompachoch: `SADA=krompachy OB=lahka VOZIDLO=754 STANICA=Vrútky ZAC=Ružín node tools/skusky/karci-jazda.mjs hkro1` (až `hkro3`), od Ružína po koniec asi 10 minút každá.
 - `drezina-misie.php`: misie s drezinou na kóde servera: krádež, pokuta, poradie, úlohy parťáka, odmena obom a drezina raz každému. `php tools/skusky/drezina-misie.php`, sekunda.
 - `drezina-hliadka.mjs`: nočná hliadka bez prehliadača: čo vidí a počuje, naháňa a stratí stopu, stály strážnik a rozhovor, polícia pri úteku (sekunda).
 - `drezina-cesta.mjs`: výpočet, či sa dá v každej obtiažnosti prejsť pomedzi strážnikov aj sám, od začiatku ku kľúču a k drezine. Pustiť po každej zmene trás a debien v src/drezina-miesta.js.

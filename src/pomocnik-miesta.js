@@ -13,6 +13,7 @@ export const MIESTO = {
   xhut11: 'vozne', xhut12: 'vozne', xhut13: [V1, V2, V2], xhut14: V2, xhut21: V2, xhut22: 'vozne', xhut23: V2, xhut31: 'vozne', xhut32: 'vozne', xhut33: V1, xhut41: 'vozne', xhut42: 'vozne', xhut43: V1, xhut44: V1, xhut51: 'vozne', xhut52: 'vozne', xhut53: POSL, xhut54: 'vozne',
   xspv11: 'vozne', xspv12: 'vozne', xspv13: V2, xspv21: 'vozne', xspv22: 'vozne', xspv23: 'vozne', xspv24: V2, xspv31: CELO, xspv32: CELO, xspv33: CELO,
   xmon11: 'vozne', xmon12: POSL, xmon13: V1, xmon21: V2, xmon22: 'vozne', xmon23: V2, xmon31: 'vozne', xmon32: 'vozne', xmon33: V1,
+  xkro11: 'vozne', xkro12: V2, xkro13: 'vozne', xkro21: 'vozne', xkro22: POSL, xkro31: V1, xkro32: 'vozne',
   xsvi11: 'vozne', xsvi12: 'vozne', xsvi13: V1, xsvi21: POSL, xsvi22: 'vozne', xsvi31: 'vozne', xsvi32: 'vozne', xsvi33: V2,
   xpil11: 'vozne', xpil12: 'vozne', xpil13: 'vozne', xpil21: 'vozne', xpil22: V1, xpil23: V2,
   xkos11: 'vozne', xkos12: POSL, xkos21: 'vozne', xkos22: 'vozne', xkos23: V2, xkos31: [V1, POSL, POSL], xkos32: 'vozne',
