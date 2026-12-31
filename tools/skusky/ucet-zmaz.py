@@ -7,7 +7,7 @@ import json, os, re, shutil, subprocess, sys, tempfile, time
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0, PL = map(os.path.realpath, sys.argv[1:3])
 D = tempfile.mkdtemp(prefix='mytn-zmaz-'); W, S = D + '/w', D + '/s'; ZLE = []; ja = subprocess.run(['id', '-un'], capture_output=True, text=True).stdout.strip()
 KTO = {'user_id', 'uid', 'kto', 'od', 'komu', 'hrac', 'a', 'b', 'plati', 'dostane', 'autor', 'author_id', 'owner'}  # stĺpce, v ktorých býva číslo hráča
-NIE = {('mytn_oznamy', 'od'), ('mytn_akcie', 'od'), ('mytn_vys_hlas', 'od'), ('mytn_chyby', 'od'), ('mytn_priemysel', 'od'), ('mytn_sypky', 'od'), ('mytn_bane', 'od'), ('mytn_tu', 'od'),
+NIE = {('mytn_oznamy', 'od'), ('mytn_akcie', 'od'), ('mytn_vys_hlas', 'od'), ('mytn_chyby', 'od'), ('mytn_priemysel', 'od'), ('mytn_sypky', 'od'), ('mytn_bane', 'od'), ('mytn_tu', 'od'), ('mytn_vysetrenia', 'od'),
        ('mytn_zasahy_rv', 'kto')}  # tu je „od“ čas; v zasahy_rv je nula „hra“, preto pri správcovi číslo ostáva
 def over(co, ok, x=''): print('ok   ' if ok else 'ZLE  ', co, x if not ok else '', flush=True); ok or ZLE.append(co)
 def sql(q):

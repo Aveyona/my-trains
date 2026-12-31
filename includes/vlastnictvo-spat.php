@@ -104,6 +104,7 @@ function mytn_vlast_tabulky() {
 		'kupalisko' => array( 'mytn_kpa_tab', 'kupalisko' ),
 		'rdepo'     => array( 'mytn_rdp_tab', 'rdepo' ),
 		'urad'      => array( 'mytn_ur_tab', 'urad' ),
+		'psych'     => array( 'mytn_psych_tab', 'budova' ),
 		'stadion'   => array( 'mytn_sta_tab', 'stadion' ),
 		'farma'     => array( 'mytn_far_tab', 'farma' ),
 		'vozidlo'   => array( fn() => $wpdb->prefix . 'mytn_garaz', 'id' ),
@@ -147,7 +148,7 @@ function mytn_vlast_obnov( $z, $d ) {
 	global $wpdb;
 	$typ = $z->typ;
 	$t   = mytn_vlast_tabulky()[ $typ ][0]();
-	$obs = array( 'podiel' => 'V tejto stanici už nie je dosť voľných percent, medzitým ich kúpili iní hráči.', 'cbanka' => 'V banke už nie je dosť voľných percent, medzitým ich kúpili iní hráči.', 'depo' => 'Pozemok už má iný hráč alebo si tento hráč medzitým kúpil iné depo.' )[ $typ ] ?? 'Hráč taký majetok medzitým znova má.';
+	$obs = array( 'podiel' => 'V tejto stanici už nie je dosť voľných percent, medzitým ich kúpili iní hráči.', 'cbanka' => 'V banke už nie je dosť voľných percent, medzitým ich kúpili iní hráči.', 'psych' => 'Vyšetrovňu medzitým kúpil iný hráč.', 'depo' => 'Pozemok už má iný hráč alebo si tento hráč medzitým kúpil iné depo.' )[ $typ ] ?? 'Hráč taký majetok medzitým znova má.';
 	foreach ( $d['r'] as $r ) {
 		if ( ! is_array( $r ) || (int) ( $r['user_id'] ?? 0 ) !== (int) $z->od ) {
 			return 'Záznam tohto zásahu je poškodený.';
@@ -160,6 +161,9 @@ function mytn_vlast_obnov( $z, $d ) {
 		}
 		if ( 'cbanka' === $typ ) { // dni, keď podiel nemal, mohol dostať niekto iný
 			$r['den'] = mytn_ms_datum( mytn_polnoc() );
+		}
+		if ( 'psych' === $typ ) { // kým mu nepatrila, nerátalo sa, či hrá
+			$r['bol'] = time();
 		}
 		$max = 'podiel' === $typ ? MYTN_POD_HRACI : ( 'cbanka' === $typ ? MYTN_CB_DIELY : 0 );
 		$K   = array_filter( array_keys( $r ), fn( $k ) => 1 === preg_match( '/^[a-z_0-9]+$/', $k ) );

@@ -1,5 +1,6 @@
 // Život vo vozni, v ktorom je práve hráč: cestujúci sa prejdú po vlaku, pred stanicou idú k dverám, noví si sadnú, na prudké brzdenie a státie sa ozvú
 // a dá sa s nimi porozprávať. Beží len vo vozni s hráčom, inde sú cestujúci jedna nehybná sieť (modely/vagony/ludia.js).
+import { spolu } from './vyhni-vozen.js';
 import * as THREE from 'three';
 import { sprievodca, obsad, body } from './modely/vagony/ludia.js';
 import { jemna, naKlby, KLBY } from './modely/vagony/clovek.js';
@@ -132,12 +133,20 @@ export class VoVlaku {
     this.deti.krok(dt, v, this.h.huka ? this.h.huka() : false);
     if (K.v) { K.V.ludia = this.L.length ? this.L.map((q) => q.z) : null; K.V.ludiaCar = K.i; } // dvere vo vozni sa pred nimi otvoria
   }
+  /** pred ním niekto stojí (aj hráč) a práve ho obchádza iný človek z druhej strany: traja vedľa seba sa do uličky nezmestia, preto počká, kým prejde */
+  obsadene(q, dx, dz, d) {
+    const H = this.K, vz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), S = this.L.filter((o) => o !== q && !(o.w > 0.35) && !o.koniec && o.p.G.visible && Math.abs(o.y - q.y) < 0.6); S.push(H);
+    return S.some((b) => { const D = vz(b, q); return D < 1.15 && D > 0.62 && (b.x - q.x) * dx + (b.z - q.z) * dz > 0.3 * D * d && this.L.some((w) => w !== q && w !== b && w.w > 0.35 && !w.koniec && w.p.G.visible && Math.abs(w.y - q.y) < 0.6 && !spolu(Math.atan2(-dx, -dz), w.a) && vz(w, b) < 0.95 && (w.x - q.x) * dx + (w.z - q.z) * dz > 0); });
+  }
+  /** koľko metrov mu ostáva do konca cesty */
+  zostava(q) { let s = 0, x = q.x, z = q.z; for (let i = q.i; i < q.c.length; i++) { s += Math.hypot(q.c[i][0] - x, q.c[i][2] - z); x = q.c[i][0]; z = q.c[i][2]; } return s; }
   pohyb(q, dt, v, vSt) {
     let ide = 0, ciel = q.a, hore = 0; const H = this.K, G = q.p.G, sed = this.lu.sedia[q.k]; if (q.bat && q.dv === undefined && q.c.length > 1 && (q.tam ? q.i === 2 || (q.i > 1 && q.c.length === 2) : q.stav === 'sadnut' && q.i === q.c.length - 1)) q.dv = 2.1; // batožina z police alebo na policu
     if (q.dv > 0) { q.dv -= dt; hore = Math.min(1, q.dv * 2.5, (2.1 - q.dv) * 2.5); if (sed) ciel = sed.x < q.x ? Math.PI / 2 : -Math.PI / 2; if (q.dv <= 1.05 && !q.bz) { q.bz = 1; G.userData.batozina(q.tam ? q.bat : 0); } }
     else if (q.i < q.c.length) {
-      const [X, Y, Z] = q.c[q.i], dx = X - q.x, dz = Z - q.z, d = Math.hypot(dx, dz), hx = H.x - q.x, hz = H.z - q.z, hd = Math.hypot(hx, hz), stoji = hd < 0.6 && hx * dx + hz * dz > 0 && (q.uh = (q.uh || 0) + dt) < 4; if (hd > 1) q.uh = 0; const pred = !stoji && (this.casnik ? this.L.concat(this.casnik) : this.L).some((o) => { if (o === q || o.koniec || !o.p.G.visible || Math.abs(o.y - q.y) > 0.6) return false; const ax = o.x - q.x, az = o.z - q.z, D = Math.hypot(ax, az); return D < 0.62 && ax * dx + az * dz > 0.3 * D * d; }); if (pred) q.cak = (q.cak || 0) + dt; else if (q.cak > 0) q.cak -= dt * 0.3; const cakaj = pred && q.cak < 5; // hráčovi v uličke chvíľu počká, aj tomu, kto si práve ukladá batožinu
-      if (d < 0.05) { q.i++; q.y = Y; } else if (!stoji && !cakaj) { const s = Math.min(d, q.r * dt * (Math.abs(Y - q.y) > 0.1 ? 0.7 : 1)); q.x += dx / d * s; q.z += dz / d * s; q.y += (Y - q.y) * s / d; ciel = Math.atan2(-dx, -dz); ide = 1; }
+      const [X, Y, Z] = q.c[q.i], dx = X - q.x, dz = Z - q.z, d = Math.hypot(dx, dz), hx = H.x - q.x, hz = H.z - q.z, hd = Math.hypot(hx, hz), stoji = hd < 0.6 && hx * dx + hz * dz > 0 && (q.uh = (q.uh || 0) + dt) < 1.6; if (hd > 1) q.uh = 0; let pred = false, uzko = hd < 0.9; for (const o of this.casnik ? this.L.concat(this.casnik) : this.L) { if (o === q || o.koniec || !o.p.G.visible || Math.abs(o.y - q.y) > 0.6) continue; const ax = o.x - q.x, az = o.z - q.z, D = Math.hypot(ax, az); if (D > 0.95 || ax * dx + az * dz <= 0.3 * D * d) continue; const c = o.c && o.c.wk !== undefined ? o.c : o, ide1 = (c.wk ?? c.w) > 0.35, sm = Math.atan2(-dx, -dz); if (ide1 && spolu(sm, c.a)) { if (D < 0.62) pred = true; continue; } uzko = true;
+        if (D < 0.6 && !ide1 && q.stav === 'kdveram' && (o.stav === 'kdveram' || o.stav === 'postoj') && o.i >= o.c.length && this.zostava(q) < 1.8) { q.c = q.c.slice(0, q.i); q.c.push([q.x, q.y, q.z]); q.i = q.c.length; return; } } if (this.obsadene(q, dx, dz, d)) pred = true; /* pri dverách už niekto čaká: postaví sa za neho; oproti idúceho a stojaceho obíde bokom (vyhni-vozen.js) */ if (pred) q.cak = (q.cak || 0) + dt; else if (q.cak > 0) q.cak -= dt * 0.3; const cakaj = pred && q.cak < 5; // hráčovi v uličke chvíľu počká, aj tomu, kto si práve ukladá batožinu
+      if (d < 0.05) { q.i++; q.y = Y; } else if (!stoji && !cakaj) { const s = Math.min(d, q.r * dt * (Math.abs(Y - q.y) > 0.1 || uzko ? 0.65 : 1)); q.x += dx / d * s; q.z += dz / d * s; q.y += (Y - q.y) * s / d; ciel = Math.atan2(-dx, -dz); ide = 1; }
     } else if (q.stav === 'sadnut') { q.koniec = 1; if (q.vy) this.deti.sadni(q.k, q.vy); else if (this.skr.has(q.k)) this.ukaz(q.k, true); return; }
     else if (q.stav === 'odchod') { q.koniec = 1; obsad(this.W, -1); this.obs.delete(q.k); this.skr.delete(q.k); this.siet(); if (q.kam) q.kam(); return; } // hosť reštauračného vozňa ide do svojho vozňa
     else if (q.stav === 'prechadzka') { q.stav = 'wc'; q.t = 18 + R() * 25; G.visible = false; } else if (q.stav === 'wc') { if ((q.t -= dt) < 0) { G.visible = true; this.spat(q); } }

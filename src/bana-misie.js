@@ -21,6 +21,12 @@ const lampa = (b) => { b.rod([0.02, -0.72, -0.05], [0.02, -0.56, -0.05], 0.045, 
 /** postavy bane: predák, lampár, vážnik a druhý hráč */
 export const LUDIA = { ondrej: [{ hore: 0x2f4a66, dole: 0x2a3038, ciapka: 0, uniforma: 0, vlasy: 0x4a3526 }, { doplnky: prilba(0xf2f0e6) }], baltazar: [{ hore: 0x4b4238, dole: 0x2f2b27, ciapka: 0, uniforma: 0, vlasy: 0xd8d4cb }, { nastroj: lampa, m: 0.95 }], vaznik: [{ hore: 0x6a6f63, dole: 0x33302c, ciapka: 0, uniforma: 0, vlasy: 0x8a8279 }, { doplnky: Object.assign((b) => { b.rod([0.1, 1.66, 0.05], [0.1, 1.69, -0.13], 0.007, 0xe2b51c, 6); }, { o: { schov: 1 } }) /* ceruzka za uchom */ }], banik: [{ hore: 0xc8641e, dole: 0x2a3038, ciapka: 0, uniforma: 0, vlasy: 0x2a1d14 }, { doplnky: prilba(0xe8b820), nastroj: lampa }] };
 
+/** priebeh misie, ktorý sa ukladá na pokračovanie po obnovení stránky */
+const STAV = ['f', 'kam', 'leg', 'cas', 'br', 'mv', 'pok', 'prvy', 'volal', 'stal', 'minul'];
+/** jednoduché hodnoty objektu (čísla, texty, zoznamy čísel a textov), bez modelov a odkazov; K = len tieto kľúče */
+export const jednoduche = (o, K = Object.keys(o)) => { const j = (x) => x === null || ['number', 'string', 'boolean'].includes(typeof x), r = {}; for (const k of K) if (!NIE.has(k) && (j(o[k]) || (Array.isArray(o[k]) && o[k].length < 40 && o[k].every(j)))) r[k] = o[k]; return r; };
+const NIE = new Set(['uk', 'ide', 'R', 'os', 'mesto', 'kto', 'vlastne5']); // uk a ide = rozpracovaný odkaz zo servera, ten príde znova
+
 export class BanaMisia {
   /** h = { S, net, scene, cam, world, vlak(), loko, look, touch, volby, snd, toast, esc, radio(kto, text), peso(), api(telo), obt(), postav(os, začiatok), umiestni(poloha, osadí vlak), start(obtiažnosť) = postup štartu a brzdy,
    *  startuje() = postup ešte beží, voz(n) = nový počet vozíkov, duch() = nový vlak iného hráča { V, L, krok(poloha, v, dt), zrus() }, koniec(), karta(), hotovo(odpoveď), kreslime(n), cfg() = ponuka, zmena() = nová ponuka } */
@@ -36,12 +42,37 @@ export class BanaMisia {
   // ---------------------------------------------------------------- začiatok a koniec
   async start(id, plat) {
     if (this.on || this.bezi) return; this.bezi = 1; const { toast, esc } = this.h; try {
-      const ob = this.h.obt()[0] || ''; this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.leti = null; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}), ...(plat ? { restart: plat } : {}) });
-      this.stav(r.bana); this.id = id; this.ob = r.bana.ob || ''; this.par = !!r.bana.druhy || this.cfg.m.find((m) => m.id === id).hraci[0] > 1; this.vedie = !!r.bana.vedie; if (id === 'vozik') this.X = new Vozik(this); if (DALSIE[id]) this.X = new DALSIE[id](this); const ME = this.mesto(id), D = DALSIE[id] ? this.X : null; let Z = null; const strojnik = id === 'voda' && !this.vedie, B = id === 'proti' && !this.vedie;
-      await this.h.postav(ME + (strojnik || B ? ', výťah' : ', baňa'), strojnik || (this.X && !this.vedie) ? 0 : this.N, () => { const O = (this.O = new BanskaOs(this.h.net)); if (!O.ok) throw new Error('Banskú trať sa nepodarilo načítať.'); if (D) return (Z = D.zac(O)).p; return this.X && !this.vedie ? O.poloha(O.U[1] + 60, 1, 1) : strojnik ? O.poloha(O.U[6] - 25, -1, 1) : B ? O.poloha(O.L - 155, -1) : O.poloha(id === 'voda' ? O.nakl + 32 : O.nakl - 5, 1); }, () => { const O = this.O; if (D) return Z.pes ? Z.pes(O) : null; if (id === 'fara' || (this.X && (!this.par || !this.vedie))) { const p = O.bod(O.nakl - 45, 0.5); return [p.x, p.z, p.y, p.a]; } if (strojnik) { const p = O.bod(O.U[5] - 8, 0.5); return [p.x, p.z, p.y, p.a + Math.PI]; } return null; });
-      this.priprav(); this.on = 1; this.f = 0; this.cas = 0; this.tP = this.tS = this.tK = 0; this.H = {}; this.leg = 0; this.naloz((id === 'voda' && this.vedie) || (Z && Z.nal) ? 1 : 0); this.uvod();
+      const ob = this.h.obt()[0] || ''; this.nuluj(); const r = await this.h.api({ akcia: 'bmzac', id, ...(ob ? { obt: ob } : {}), ...(plat ? { restart: plat } : {}) });
+      await this.postavM(id, r.bana); this.uvod();
     } catch (e) { if (plat) this.h.api({ akcia: 'bmkoniec' }).catch(() => {}); /* druhý hráč nesmie čakať */ this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
+  /** baňa, vlak, hráč a postavy misie id podľa odpovede servera */
+  async postavM(id, bana) {
+    this.stav(bana); this.id = id; this.ob = bana.ob || ''; this.par = !!bana.druhy || this.cfg.m.find((m) => m.id === id).hraci[0] > 1; this.vedie = !!bana.vedie; if (id === 'vozik') this.X = new Vozik(this); if (DALSIE[id]) this.X = new DALSIE[id](this); const ME = this.mesto(id), D = DALSIE[id] ? this.X : null; let Z = null; const strojnik = id === 'voda' && !this.vedie, B = id === 'proti' && !this.vedie;
+    await this.h.postav(ME + (strojnik || B ? ', výťah' : ', baňa'), strojnik || (this.X && !this.vedie) ? 0 : this.N, () => { const O = (this.O = new BanskaOs(this.h.net)); if (!O.ok) throw new Error('Banskú trať sa nepodarilo načítať.'); if (D) return (Z = D.zac(O)).p; return this.X && !this.vedie ? O.poloha(O.U[1] + 60, 1, 1) : strojnik ? O.poloha(O.U[6] - 25, -1, 1) : B ? O.poloha(O.L - 155, -1) : O.poloha(id === 'voda' ? O.nakl + 32 : O.nakl - 5, 1); }, () => { const O = this.O; if (D) return Z.pes ? Z.pes(O) : null; if (id === 'fara' || (this.X && (!this.par || !this.vedie))) { const p = O.bod(O.nakl - 45, 0.5); return [p.x, p.z, p.y, p.a]; } if (strojnik) { const p = O.bod(O.U[5] - 8, 0.5); return [p.x, p.z, p.y, p.a + Math.PI]; } return null; });
+    this.priprav(); this.on = 1; this.f = 0; this.cas = 0; this.tP = this.tS = this.tK = 0; this.H = {}; this.leg = 0; this.naloz((id === 'voda' && this.vedie) || (Z && Z.nal) ? 1 : 0);
+  }
+  /** čo sa na začiatku misie nuluje */
+  nuluj() { this.z = null; this.k = 0; this.kam = 0; this.ev = []; this.von = []; this.leti = null; this.druhy = this.dz = null; this.pok = this.poslE = this.k2 = this.prvy = this.volal = this.stal = this.chyba = 0; this.dU = this.pos = undefined; this.minul = false; this.X = this.ukaz = null; }
+
+  // ---- pokračovanie po obnovení stránky (src/pokracovanie.js); priebeh sa drží na metroch osi bane, preto prežije aj zmenu koľají
+  get nazovMisie() { const u = this.h.pokr && this.h.pokr(), m = this.cfg && u && this.cfg.m.find((x) => x.id === u.d.id); return (m && m.n) || 'v bani'; }
+  ulozStav() {
+    if (!this.on) return this.bezi ? undefined : null; if (!this.z || this.vyt || this.zmena || !this.O) return undefined; const V = this.h.vlak(), p = this.h.peso();
+    return { z: this.z, d: { id: this.id, M: jednoduche(this, STAV), nal: [...(this.nal || [])], pos: p.on ? [this.uP, this.oP || 0, this.h.look.yaw] : 0, dz: this.id === 'fara' && this.dz ? { u: this.dz.u, t: this.dz.t, d: this.dz.d, v: this.dz.v } : 0, von: [...(this.leti || []), ...this.von], n: V.voz.length, u: this.u, dir: V.H ? V.H.d : 1, bok: this.O.bocna(V.at(0)), vlak: this.h.vlakUloz(), start: this.h.startuje() ? 1 : 0, X: this.X ? this.X.uloz ? this.X.uloz() : jednoduche(this.X) : 0 } };
+  }
+  async pokracuj(d, r) {
+    this.bezi = 1; let presne = true; try {
+      this.nuluj(); this.vedie = !!r.bana.vedie; await this.postavM(d.id, r.bana); const { S } = this.h, p = this.h.peso(), mam = this.ev;
+      Object.assign(this, d.M); this.k = Math.max(r.bana.k, 0); this.kam = Math.max(d.M.kam || 0, this.k); this.von = d.von.filter(([a, n]) => !(a === 'uloha' && n >= 50 && mam.some((e) => e[1] === a && e[2] === n && e[3]))); this.ev = [...mam, ...this.von.map(([a, n]) => [this.cas0(), a, n, 1])]; if (d.dz) this.dz = d.dz;
+      if (this.h.vlak().voz.length !== d.n) this.h.voz(d.n); if (this.X && this.X.obnov) this.X.obnov(d.X); else if (this.X) Object.assign(this.X, d.X);
+      if (d.vlak && !(await this.h.vlakVrat(d.vlak))) { presne = false; this.h.umiestni(this.O.poloha(d.u, d.dir, d.bok)); } if (!presne) S.v = 0;
+      this.nal = d.nal; const V = this.h.vlak(); V.voz.forEach((w, i) => Vlak.nalozVoz(w, d.nal[i] || 0)); V.nl = d.nal.map((k) => (k >= 1 ? '9' : '0')).join(''); V.odvaz(); if (this.X && this.X.D && this.X.zafarbi) this.X.zafarbi(V, this.X.D); this.u = this.O.u(V.at(0)); this.dl = V.len || 26;
+      if (d.pos) { const q = this.O.bod(d.pos[0], d.pos[1]); p.obnov(q.x, q.z, q.y, d.pos[2]); p.drzY = 0; this.pos = [q.x, q.z, q.y]; this.uP = d.pos[0]; } else if (p.on) p.spat(''); if (d.start && Math.abs(S.v) < 0.05) this.h.start(this.ob); this.h.dokresli(); return presne;
+    } catch (e) { this.uprac(); if (this.h.zacate()) this.h.koniec(); throw e; } finally { this.bezi = 0; }
+  }
+  /** misiu medzitým dokončil druhý hráč, ostáva karta s odmenou */
+  hotovoPokr(r, d) { this.nuluj(); this.id = d.id; if (d.id === 'vozik') this.X = new Vozik(this); if (DALSIE[d.id]) this.X = new DALSIE[d.id](this); if (this.X && d.X) for (const k of ['w']) if (d.X[k] !== undefined) this.X[k] = d.X[k]; this.hotovo(r); }
   /** misia od začiatku: plat = kľúč reštartu, ktorý platí vodič (src/restart.js), inak sa pridáva k tomu, čo začal druhý hráč */
   async odznova(id, plat) { if (this.bezi) return; if (this.on) { this.z = null; /* bez odhlásenia, aby druhému hráčovi misia neskončila */ this.zrus(); } await new Promise((q) => setTimeout(q, 300)); await this.start(id, plat); this.resT = this.on ? 0 : Date.now(); }
   /** druhý hráč dostal výzvu, že misia sa začína */

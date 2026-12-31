@@ -1,7 +1,7 @@
 // Reštart misie: začiatok odznova kedykoľvek počas misie aj po zlyhaní, za polovicu ceny odomknutia (cenu, platbu a súhlas dvojice drží includes/restart.php).
 // Funkcie sa pridávajú do triedy Online (src/online.js). Misia vlaku sa spustí s tým istým vlakom, trasou a variáciou, misie bane a nočná misia s drezinou majú vlastný začiatok.
 import { suma, ciele } from './misie.js';
-import { misiaPodla } from './misie-moje.js';
+import { misiaPodla, nastavHlavne } from './misie-moje.js';
 
 const DLHO = 180000; // ms po zlyhaní, počas ktorých sa ešte ponúka reštart
 
@@ -34,6 +34,11 @@ export const RESTART = {
     await Promise.all([this.mapaP, this.grafP]); let q = r.q && r.q.vl && r.q.vl.id === r.vl ? r.q : null; if (!q) { const f = misiaPodla(r.vl, { stanice: this.st, g: this.m.g, mam: (st) => this.mam(st), C: (st) => ciele(this.m.g, this.st, st, true), el: (c) => (this.h.nap ? this.h.nap.trasa(c.p) : true), supravy: this.h.supravy().filter((s) => !s.moj) }); q = f && { ...f.q, zac: f.st, pridel: 1 }; } /* po obnovení stránky hra jazdu nepozná */
     if (!q) return zle('Misia sa teraz nedá pripraviť, vyber si ju v ponuke Hrať online.');
     this.vyKarta = K; await this.vyStart(b, { ...q, znova: 1, restart: kluc });
+  },
+  /** začne misiu podľa čísla bez výberu v menu: druhý hráč v misiách z Košíc (src/kosice-vlaky.js) */
+  async zacniMisiu(id) {
+    await Promise.all([this.mapaP, this.grafP]); const h = await this.api({ akcia: 'kvstav', chcem: 1 }).catch(() => null); if (h && h.hlavne) nastavHlavne(h.hlavne); const f = misiaPodla(id, { stanice: this.st, g: this.m.g, mam: (st) => this.mam(st), C: (st) => ciele(this.m.g, this.st, st, true), el: (c) => (this.h.nap ? this.h.nap.trasa(c.p) : true), supravy: this.h.supravy().filter((s) => !s.moj) }); if (!f) throw new Error('Misia sa teraz nedá pripraviť, obnov stránku a skús to znova.');
+    const K = this.h.karta(); this.h.skryMenu(); K.innerHTML = '<h2>Pripravujem vlak</h2>'; this.vyKarta = K; if (!(await this.vyStart(document.createElement('button'), { ...f.q, zac: f.st, pridel: 1, znova: 1 }))) K.parentNode.hidden = true;
   },
   /** správy dvojice: návrh, súhlas a odmietnutie */
   resSprava(m) {

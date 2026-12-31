@@ -1,0 +1,40 @@
+// Ľudia vo vozni cez seba neprechádzajú: štyria idú oproti sebe, jeden stojí, prechádza aj sprievodca a hráč stojí v uličke; meria sa najmenší odstup stredov s uhýbaním a bez neho a či všetci prídu.
+// node tools/skusky/vagon-uhyb.mjs [priečinok na obrázky]   (treba zostavenú hru, asi dve minúty)
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium, devices } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), DO = process.argv[2] || '/tmp/vagon', mobil = process.argv[3] === 'mobil', CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {} }; await mkdir(DO, { recursive: true });
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await (await b.newContext(mobil ? devices['Pixel 5 landscape'] : { viewport: { width: 1100, height: 640 } })).newPage(), chyby = []; g.setDefaultTimeout(60000); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 400)));
+let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? '  ok ' : '  ZLE', n, x === undefined ? '' : JSON.stringify(x)); };
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo&&MYTN.S.ready', null, { timeout: 90000 });
+const sup = await g.evaluate((postel) => { window.requestAnimationFrame = () => 0; const a = document.querySelector('[data-m=supr]'), o = [...a.options].find((q) => (postel ? /noč|lôž|lež/i : /osob|rých|expres/i).test(q.textContent)) || a.options[1]; a.value = o.value; a.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-m=go]').click(); return o.textContent; }, process.argv[3] === 'postel');
+for (let i = 0; i < 300 && !await g.evaluate('!!(MYTN.S.ready&&MYTN.S.run)'); i++) await g.waitForTimeout(300); await g.waitForTimeout(3000); console.log(mobil ? 'mobil' : 'počítač', sup);
+const foto = async (n) => { for (let i = 0; i < 6; i++) { await g.evaluate(() => { MYTN.step(0.02); MYTN.draw(); }); await g.waitForTimeout(400); } await g.evaluate(() => MYTN.draw());  await g.screenshot({ path: `${DO}/${mobil ? 'm-' : ''}${n}.png`, timeout: 60000 }); };
+const krok = (n = 20) => g.evaluate((n) => { for (let i = 0; i < n; i++) MYTN.step(0.05); }, n), panel = () => g.evaluate(() => { const E = document.querySelector('.mt-volby'), r = E.getBoundingClientRect(); return { vid: !E.hidden && r.width > 0, t: E.innerText.replace(/\s+/g, ' '), v: [r.left, r.top, r.right, r.bottom].map(Math.round), w: innerWidth, h: innerHeight }; });
+await g.evaluate(() => { document.querySelector('.mt-help').hidden = true; MYTN.start.preskoc(); MYTN.S.v = 0; MYTN.S.brake = 8; MYTN.step(0.05); MYTN.setHour(11); MYTN.act.vlak(); }); await krok(40); if (process.argv[3] === 'postel') { await g.evaluate(() => { const M = MYTN; for (let i = 1; i <= M.vlak.voz.length; i++) if ((M.vlak.voz[i - 1].lozka || []).length) { M.vlak.vstup(i); M.S.wx = 0; M.S.wz = 0; break; } }); await krok(20); }
+// vnútro vozňa sa kreslí, až keď sa pripravia materiály
+for (let i = 0; i < 30; i++) { await g.evaluate(() => { MYTN.step(0.02); MYTN.draw(); }); await g.waitForTimeout(350); }
+const beh = (uhyb, hrac) => g.evaluate(([uhyb, hrac]) => {
+  const M = MYTN, V = M.vagon, U = M.vyhniV, c = M.vlak.con, S = M.S, B = M.vlak.spr[1]; let sd = 7; const mr = Math.random; Math.random = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); const k0 = U.krok; if (!uhyb) U.krok = () => {};
+  for (const q of V.L) { q.koniec = 1; q.stav = 'zrus'; if (!V.skr.has(q.k)) continue; V.ukaz(q.k, true); } V.L.forEach((q) => V.zrus(q)); V.L = []; V.rad = []; V.tN = 1e9; S.wx = 0; S.wz = hrac ? 0 : 11; M.step(0.02);
+  const O = M.vlak.voz[M.vlak.car - 1].t.m.os, u = (z) => { let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; return O[i][1]; }, P = V.sediaci(), L = [[-6, 5], [6, -5], [1, 1], [-7.4, 6.2], [3, -3]].map(([z0, z1], i) => { const q = V.vstan(P[i * 3], 'postoj'); if (!q) return null; q.x = u(z0); q.z = z0; q.y = V.P.h0 ?? q.y; q.dv = 0; q.bat = 0; q.r = 0.8 + i * 0.05; q.c = [[q.x, q.y, z0], [u(z1), q.y, z1]]; q.i = z0 === z1 ? 2 : 1; return q; }).filter(Boolean);
+  c.car = M.vlak.car; c.z = -8; c.dir = 1; c.pauza = 0; c.dalsi = 1e9; if (hrac) S.wz = -1.5; let naj = 9, zle = 0, parov = 0, foto = null, najH = 9; const T = 600, bod = (G) => [G.position.x, G.position.y, G.position.z];
+  for (let i = 0; i < T; i++) { M.step(0.05); const A = V.L.filter((q) => q.p.G.visible && !q.koniec).map((q) => ({ n: q.stav, p: bod(q.p.G), w: q.w })); if (B.visible && B.parent === V.koren) A.push({ n: 'spr', p: bod(B), w: c.w });
+    for (let a = 0; a < A.length; a++) { if (hrac) najH = Math.min(najH, Math.hypot(A[a].p[0] - S.wx, A[a].p[2] - S.wz)); for (let b = a + 1; b < A.length; b++) { if (Math.abs(A[a].p[1] - A[b].p[1]) > 0.6) continue; const d = Math.hypot(A[a].p[0] - A[b].p[0], A[a].p[2] - A[b].p[2]); if (d < 0.6) parov++; if (d < 0.28) zle++; if (d < naj) { naj = d; foto = [A[a].n, A[b].n, +A[a].p[2].toFixed(1), i, +A[a].w.toFixed(1), +A[b].w.toFixed(1)]; } } } }
+  const zost = V.L.map((q) => [q.stav, q.i, q.c.length, +(q.cak || 0).toFixed(1)]); U.krok = k0; Math.random = mr; return { vyslo: L.length, naj: +naj.toFixed(2), prekryt: zle, blizko: parov, kde: foto, hrac: +najH.toFixed(2), zost, chodba: M.vlak.voz[M.vlak.car - 1].t.m.id };
+}, [uhyb, hrac]);
+const bez = await beh(false, false); console.log('  bez uhýbania', JSON.stringify(bez)); const so = await beh(true, false); console.log('  s uhýbaním  ', JSON.stringify(so)); const sh = await beh(true, true); console.log('  hráč v uličke', JSON.stringify(sh));
+ok('nik cez nikoho neprejde', so.naj >= 0.28 && sh.naj >= 0.28, [so.naj, sh.naj]); ok('hráčom nik neprejde', sh.hrac >= 0.28, sh.hrac); ok('nikto neostal zaseknutý', [...so.zost, ...sh.zost].every((q) => q[1] >= q[2]), [so.zost, sh.zost]);
+// obrázok: dvaja oproti sebe v uličke
+await g.evaluate(() => { const M = MYTN, V = M.vagon, S = M.S; V.L.forEach((q) => { V.zrus(q); V.ukaz(q.k, true); }); V.L = []; S.wx = 0; S.wz = 3.4; M.look.yaw = 0; M.look.pitch = -0.12; M.vlak.con.car = 99 > 0 ? M.vlak.car : 1; M.vlak.con.z = 9; M.vlak.con.pauza = 1e9; M.step(0.02);
+  const P = V.sediaci().sort((a, b) => V.lu.sedia[a].z - V.lu.sedia[b].z), a = V.vstan(P[1], 'prechadzka'), b = V.vstan(P[P.length >> 1], 'prechadzka'), u = (z) => { const O = M.vlak.voz[M.vlak.car - 1].t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; return O[i][1]; }; [[a, -0.6, 3], [b, 2, -4]].forEach(([q, z, k]) => { if (!q) return; q.x = u(z); q.z = z; q.dv = 0; q.bat = 0; q.c = [[q.x, q.y, z], [u(z + k), q.y, z + k]]; q.i = 1; }); window.__ab = [a, b]; });
+for (let i = 0; i < 200; i++) { const d = await g.evaluate(() => { MYTN.step(0.03); const [a, b] = window.__ab; return Math.abs(a.z - b.z); }); if (d < 0.15) break; } await g.evaluate(() => MYTN.draw()); await g.screenshot({ path: `${DO}/obchadzanie.png` });
+if (chyby.length) { zle++; console.log('  CHYBY', chyby.slice(0, 3)); } await b.close(); srv.close(); process.exitCode = zle ? 1 : 0;

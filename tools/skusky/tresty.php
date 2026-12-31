@@ -5,6 +5,7 @@
  */
 require __DIR__ . '/server-zaklad.php';
 function mytn_server_ohlas() {}
+update_option( 'mytn_psych_nast', array( 'pov' => 0 ) ); // povinné vyšetrenie po 12 bodoch skúša psychiatria.php, tu len samotné tresty
 $teraz = fn() => (int) round( microtime( true ) * 1000 );
 function novy( $eur = 100000, $xp = 5000 ) {
 	global $wpdb, $META, $teraz;
