@@ -295,6 +295,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `cestujuci-mapa.mjs [mobil | navrat]`: nástup z Mapy ako cestujúci s lístkom na hodinu a chôdza po vlaku. Asi dve minúty.
 - `dvaja.mjs`: misia pre dvoch bez prehliadača: rušňovodič aj sprievodca odohrajú všetkých 10 udalostí proti kódu servera (`dvaja-server.php`). `node tools/skusky/dvaja.mjs`, pár sekúnd.
 - `dvaja-hra.mjs`: panely misie pre dvoch a nástup sprievodcu do vlaku hráča v prehliadači. `node tools/skusky/dvaja-hra.mjs [mobil]`, asi minúta.
+- `odtiahni.php` a `odtiahni.mjs [stanica]`: odtiahnutie cudzích vozňov ako servisná misia: server (komu a kedy sa ponúkne, odmena, zneužitie) a celá jazda v prehliadači od ponuky po odmenu, asi 90 sekúnd na stanicu. `MOBIL=1` telefón, `RYCHLO=1` bez obrázkov, `BEZNEHODY=1` bez nehody, `UKAZ=1` vypíše kroky riadka Teraz. Odpovede servera dáva `odtiahni-server.php`.
 - `posun-dvaja.php`, `posun-dvaja.mjs [stanica alebo vsetky]`: posun vo dvojici: server (`php`) a celá misia s dvoma prehliadačmi od pozvánky po odmenu; `vsetky` prejde šesť staníc asi za 20 minút. Po zmene koľají v staniciach najprv `node tools/posun-dvaja.mjs`
 - `mosty-zvuk.cjs priečinok [km/h]`: zvuk oceľového mosta, mosta so štrkom a tunela, vypíše zmenu pásiem v dB oproti trati.
 - `chodec.mjs [mobil]` a `chodec.php`: Pokračovať ako postava (miesto pešo, z koľaje na bezpečné miesto, ten istý vlak, vozeň, sedadlo a lístok, vlak, ktorý medzitým skončil, ponuka v menu aj pri Cestujúcom). Asi dve a pol minúty, časť na serveri sekunda.

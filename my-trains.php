@@ -78,6 +78,7 @@ require_once MYTN_DIR . 'includes/nicenie.php'; // zásahy kanónom
 require_once MYTN_DIR . 'includes/autovlak.php'; // zrážka vlaku s autom, ktoré šoféruje hráč
 require_once MYTN_DIR . 'includes/nehody.php';
 require_once MYTN_DIR . 'includes/vozne.php';
+require_once MYTN_DIR . 'includes/odtiahni.php'; // misia za odtiahnutie cudzích vozňov z trate
 require_once MYTN_DIR . 'includes/mimoriadnosti.php';
 require_once MYTN_DIR . 'includes/kariera.php';
 require_once MYTN_DIR . 'includes/tresty.php';
