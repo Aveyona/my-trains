@@ -188,6 +188,7 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_kupele(); ?>
 		<?php mytn_admin_letiska(); ?>
 		<?php mytn_admin_kupaliska(); ?>
+		<?php mytn_admin_rdepa(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>
 	<?php

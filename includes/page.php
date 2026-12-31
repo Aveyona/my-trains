@@ -262,6 +262,7 @@ function mytn_render() {
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
+		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
 		'naj'     => mytn_najlepsi(),
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
 		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),

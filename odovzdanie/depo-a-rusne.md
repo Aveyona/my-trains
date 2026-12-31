@@ -261,3 +261,11 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Tlačidlo píšťaly: `src/modely/rusne/pistala.js`, miesta `pistala-miesta.js`, nové vozidlo potrebuje riadok (miesto nájde `HLADAJ=pistala`). Poloha a tyrkysová farba sú odhad. Parné rušne, elektráreň, drezina a banský rušeň ho nemajú.
 - Rádio a zápisník sa nesmú klásť na nápisy, miesto nájde tá istá skúška.
 - Náter Zelené listy (`listy` v src/kresby.js): vlastná kresba podľa farieb a rozloženia skutočného rušňa 753 734, bez fotografie a značiek. Štvrtý údaj kresby môže obsahovať farby plôch, ktoré k nej patria (strecha, rám, `lem` čelných okien). Na radoch 750 až 757 je zelený rám okien, inde len strecha. Cena 3 500 / 1 400 € je rovnaká ako pri Štítoch.
+
+## Koľaje a vráta skutočných dep (31. 12. 2026)
+- Vráta vznikajú len pre koľaje v kľúči `e` haly v `assets/depa.json`. Keď pribudnú koľaje a zoznam sa neobnoví, koľaj vedie do steny (Poprad po pridaní TEŽ, Bratislava-Rača). Preto po každej zmene `assets/siet`: `tools/depa-kontrola.py zapis`, `tools/depa-vysky.py`, `tools/skusky/vrata-hal.mjs`. Poradie záznamov sa nemení, visia na ňom kúpené depá.
+- Kľúč `v` = koľaje tesne popri hale, stena im uhne. Roh haly pri vrátach sa posunie najviac o necelé 3 m, kruhové haly majú vráta aj cez zlom steny. Slepá koľaj, ktorá sa končí do 6 m za stenou, vráta nemá.
+- Výšky koľají v halách 1, 4, 5, 6, 47, 52 a 63 sú vyrovnané na stred (údaje z terénu ich mali šikmo, v Poprade o 2 m). Presná výška podlahy je odhad.
+- Hala 126 v Čiernom Balogu je to isté depo, pred ktorým stojí garáž elektrárne, preto sa dom z film.js už nekreslí.
+- Záznam 96 (Zvolen nákladná stanica) je otvorená posuvňa bez strechy (`t: posuvna`, `m` = koľaj, na ktorej stojí most), kreslí ju `posuvna()` v depa.js. Pôdorys a miesto mosta sú z leteckej snímky, farby, búdka a zábradlie sú odhad, most sa nehýbe. Nie je to depo: neopravuje sa v nej, nezačína sa z nej jazda a nepredáva sa.
+- Haly 37 a 98 na snímkach z rokov 2017 až 2019 strechu nemajú. Neopravené.
