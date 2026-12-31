@@ -141,6 +141,7 @@ import { Tocne } from './tocne.js';
 import { NasypkyMiesta } from './nasypky-miesta.js';
 import { Spriahlo } from './spriahlo.js';
 import { rozchod, smie, ozubova, naOzube } from './uzke.js';
+import { DEPA_STAVBY } from './modely/stavby/depa.js';
 import { Vyjazd } from './vyjazd.js';
 import { Napatie, NAP, systemy, moze, slovom, vozidloVlaku } from './napatie.js';
 import { drotySvetlo } from './drot.js';
@@ -896,9 +897,9 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   const markR = () => { { const z = riadZam(), E = M('rzam'); if (E) { E.hidden = !z; E.textContent = z; E.parentNode.setAttribute('aria-disabled', String(!!z)); } if (z && rez === 'riadit') rez = 'volna'; } napText(); M('okol').hidden = !miestna(); { const id = M('rusen').value; M('supr').closest('label').hidden = jeVozen(id) && !zaMotorom(id).length; for (const o of M('supr').options) { const q = SUPRAVY.find((x) => x.id === o.value); o.hidden = o.disabled = !!q && !smieTahat(id, q.voz); } } suhrn(); { const V = M('vyj'), on = !!(vyj && vyj.volba && miestna() && !jazdim()); V.hidden = !on; if (on) { const h = vyj.html(supMoznosti(SUPRAVY.filter((q) => smieTahat(model.id, q.voz)), sup, esc)); if (V.H !== h) { V.innerHTML = V.H = h; } } } M('rezim').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === rez))); M('rezim').hidden = jazdim(); M('popis').hidden = !jazdim() && miestna() && !!CFG.hrac; M('leave').textContent = S.cest ? 'Skončiť cestovanie' : 'Opustiť vlak'; M('popis').innerHTML = jazdim() ? S.cest ? 'Hráš ako cestujúci. Vlastný vlak si vyberieš, keď cestovanie skončíš.' : 'Práve jazdíš. Iný režim, rušeň alebo stanicu vyberieš, keď opustíš vlak.' : POPIS[rez] + (CFG.hrac ? '' : ' Online režimy sú len pre registrovaných, <a href="' + esc(CFG.loginUrl || '/') + '">prihlás sa</a>.'); if (!S.run) M('go').textContent = rez === 'riadit' ? 'Riadiť premávku' : rez === 'online' ? 'Pokračovať' : vyj && vyj.volba ? 'Vyraziť z depa' : 'Jazdiť'; M('go').hidden = jazdim() || rez === 'moje'; M('go').parentNode.hidden = rez === 'moje' && !jazdim(); M('leave').hidden = !jazdim(); M('lock').hidden = !(jazdim() && CFG.hrac && (S.online || S.plne)); kresliZam(); };
   /** presunie rušeň do haly vybraného depa */
   /** Môj biznis, tlačidlo na karte kúpeného depa: vozidlo podľa rozchodu depa, stanica depa a štart v jeho hale */
-  const zKupeneho = (st) => {
+  const zKupeneho = (meno) => { const st = (DEPA_STAVBY.find((m) => m.meno === meno) || {}).stanica;
     openMenu(); if (jazdim()) return toast('Máš rozohranú jazdu. Klikni na <b>Opustiť vlak</b>, potom môžeš vyraziť z depa.'); const i = net.stations.findIndex((s) => s.name === st); if (i < 0) return;
-    rez = 'volna'; store.set('rezim', rez); if (S.sleduj) { poSled = null; sledujVon(); } if (zladRusen(i) === false) return; const d = vyj.zapni(i, 1); mn.otvor('hrat'); if (!d) { choose(i); markR(); return toast('Z tohto depa sa s vybraným rušňom vyjsť nedá, začneš v stanici.'); } vyj.vyber(d.i); naDepo(d);
+    rez = 'volna'; store.set('rezim', rez); if (S.sleduj) { poSled = null; sledujVon(); } if (zladRusen(i) === false) return; const d = vyj.zapni(i, meno); mn.otvor('hrat'); if (!d) { choose(i); markR(); return toast('Z tohto depa sa s vybraným rušňom vyjsť nedá, začneš v stanici.'); } vyj.vyber(d.i); naDepo(d);
   };
   const naDepo = (d) => { if (d.st === sel.st && S.ready) again(); else choose(d.st, 2); markR(); };
   M('vyj').onchange = (e) => { const k = e.target.dataset.vy; if (k === 'd') naDepo(vyj.vyber(+e.target.value)); else if (k === 'v') { M('supr').value = e.target.value; sup = SUPRAVY.find((q) => q.id === e.target.value) || sup; store.set('supr', sup.id); again(); markR(); } const n = M('vyj').querySelector(`[data-vy="${k}"]`); if (n) n.focus({ preventScroll: true }); };
