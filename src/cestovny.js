@@ -56,13 +56,15 @@ export function vedieKu(net, l, st, max = 6e5) {
   const S = net.stations[st], p = net.at(l.e, l.s); if (!S || !p) return null; const R = Math.hypot(S.x - p.x, S.z - p.z); if (R > 15000) return null;
   const t = cestaKolaj(net, l, st, max); return t && t.E.reduce((a, e) => a + net.edges[e].len, 0) < R * 1.8 + 1500 ? t : null;
 }
-export function postavCestu(net, l, B) {
+export function postavCestu(net, l, B, cez = null) {
   // stanica, z ktorej sú načítané len niektoré koľaje, sa ešte neráta: cesta by viedla na tú načítanú, hoci je pre opačný smer
   const je = (q) => net.stations[q].on.some((o) => net.edges[o.e]), cela = (q) => net.nacitane(net.stations[q].x, net.stations[q].z), daj = (sw) => { for (const [k, i] of sw) if ((net.links.get(k) || []).length > 1) net.state.set(k, i); };
   // k stanici bez všetkých koľají sa stavia len po miesto, kde by vlak prešiel na nesprávnu koľaj; tam zatiaľ ostane na svojej
   const smer = (n, z) => !!net.smer && net.smer.get(n >> 1) === (n & 1 ? -z : z), kus = (sw) => { const A = sw.slice().reverse(), x = A.findIndex(([k, i]) => smer(net.links.get(k)[i], -1)); if (x < 0 || smer(l.e * 2 + (l.d > 0 ? 0 : 1), -1)) return sw; for (let m = x; m >= 0; m--) { const [k, i] = A[m], j = net.links.get(k).findIndex((n) => smer(n, 1)); if (j >= 0 && j !== i) return A.slice(0, m).concat([[k, j]]); } return sw; };
   // najprv cesta až k najvzdialenejšej z najbližších staníc, aby vlak pred nimi nezišiel na koľaj, ktorá ďalej nevedie
   for (let j = B.length - 1; j > 0; j--) { if (!je(B[j]) || !cela(B[j])) continue; const t = cestaKolaj(net, l, B[j]); if (t && B.slice(0, j).every((q) => !je(q) || net.stations[q].on.some((o) => t.E.includes(o.e)))) { daj(t.sw); return true; } }
+  // cez prvú stanicu sa len prechádza a z jej koľají sa ďalej nedá (Vrútky nákladná z Turian do Priekopy): vlak ju obíde po vedľajších koľajach
+  if (cez && cez.has(B[0]) && B.length > 1 && je(B[0]) && cela(B[0]) && je(B[1]) && cela(B[1])) { const a = cestaKolaj(net, l, B[0]), t = a && !cestaKolaj(net, a.l, B[1]) && cestaKolaj(net, l, B[1]); if (t) { daj(t.sw); return true; } }
   for (const q of B.slice(0, 3)) { const c = cela(q); if (!c && q !== B[0]) return true; const t = cestaKolaj(net, l, q) || vedieKu(net, l, q); if (!t) return q !== B[0] || !je(q); daj(c ? t.sw : kus(t.sw)); if (!c) return true; l = t.l; } return true;
 }
 /** bez trasy: keď cesta vpredu končí slepou koľajou, zvolí na výhybke smer, ktorý vedie ďalej; rucne = výhybky nastavené na mape */

@@ -62,7 +62,7 @@ function mytn_domov_uloz( $uid, $n ) {
 /** Výcviky a majetok na záložku Kariéra. Stavby, podiely a sýpky sú samostatné časti, ktoré v hre nemusia byť. */
 function mytn_karta_majetok( $uid ) {
 	global $wpdb;
-	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array(), 'priemysel' => array(), 'kupele' => array(), 'letiska' => array(), 'stadiony' => array() );
+	$o = array( 'vycviky' => array(), 'vozidla' => array(), 'depo' => null, 'podiely' => array(), 'sypky' => array(), 'bane' => array(), 'priemysel' => array(), 'kupele' => array(), 'letiska' => array(), 'kupaliska' => array(), 'stadiony' => array() );
 	foreach ( array( 'r' => 'Rušňovodič', 'v' => 'Výpravca', 's' => 'Sprievodca' ) as $kz => $n ) {
 		$s = mytn_vycvik( $uid, $kz );
 		$K = mytn_vycvik_ucivo( $kz );
@@ -110,6 +110,11 @@ function mytn_karta_majetok( $uid ) {
 	foreach ( function_exists( 'mytn_let_prehlad' ) ? mytn_let_prehlad() : array() as $r ) {
 		if ( (int) $r->user_id === (int) $uid ) {
 			$o['letiska'][] = array( MYTN_LETISKA[ $r->letisko ]['n'] ?? (string) $r->letisko, (int) $r->dni, (int) $r->zar );
+		}
+	}
+	foreach ( function_exists( 'mytn_kpa_prehlad' ) ? mytn_kpa_prehlad() : array() as $r ) {
+		if ( (int) $r->user_id === (int) $uid ) {
+			$o['kupaliska'][] = array( MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? (string) $r->kupalisko, (int) $r->dni, (int) $r->zar );
 		}
 	}
 	foreach ( function_exists( 'mytn_sta_prehlad' ) ? mytn_sta_prehlad() : array() as $r ) {

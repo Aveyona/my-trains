@@ -48,7 +48,7 @@ export const nocny = (kde, touch, pokuta) => [
   ['Kam ísť.', 'V paneli je žltá šípka so vzdialenosťou. Otoč sa tak, aby ukazovala hore, a choď. Žltá značka v krajine je nad cieľom, vidíš ju aj cez steny.'],
   ['Vezmi kľúč.', `Začínaš pešo pred stanicou Vrútky, ku kľúču je to 80 až 130 metrov popri koľajach. Visí ${kde}. Podíď až k nemu a stlač ${touch ? '' : '1, '}Vziať kľúč.`],
   ['Prejdi k drezine.', 'Je asi 170 metrov ďalej, za opačným koncom stanice. Choď popri budove po strane od mesta, na jej konci zaboč ku koľajam. Drezina stojí na slepej koľaji hneď pri nástupišti. Na mape ju nenájdeš, drž sa šípky.'],
-  ['Odíď na nej.', `Pri drezine postupne stlač Nastúpiť na drezinu, Odomknúť páku a Odložiť klin${touch ? '' : ' (zakaždým 1)'}. Potom ${touch ? 'povoľ brzdu, pridaj ťah' : 'drž W'} a prejdi 330 metrov preč zo stanice. Tam misia končí.`],
+  ['Odíď na nej.', `Pri drezine postupne stlač Nastúpiť na drezinu, Odomknúť páku a Odložiť klin${touch ? '' : ' (zakaždým 1)'}. Potom pumpuj (${touch ? 'tlačidlo Zaber' : 'W'}) a prejdi 330 metrov preč zo stanice. Tam misia končí.`],
   ['Vyhni sa hliadke.', 'Policajt vidí len tam, kam svieti jeho baterka. Počkaj, kým sa otočí, a prejdi mu za chrbtom. Choď krokom, beh počuje. Schovaj sa za debny, vozne alebo za roh. Pásik v paneli ukazuje, ako veľmi ťa tuší. Keď je plný, utekaj mu z dohľadu, po chvíli to vzdá.'],
   ['Keď ťa chytí.', `Zaplatíš ${pokuta} € a začneš znova pred stanicou. Misia sa tým nekončí a kľúč, ktorý už máš, ti ostane.`],
 ];
@@ -62,11 +62,20 @@ export const prehlad = (pokuta) => [
   ['Keď ťa chytí', `pokuta ${Math.round(pokuta).toLocaleString('sk')} € a začneš znova, kľúč ti ostane`],
   ['Navádzanie', 'žltá šípka ukazuje smer a metre, celý návod je aj v misii'],
 ];
+const DRZ = (touch) => ['Drž sa ďalej od kraja.', `Páku pustíš a znova chytíš ${touch ? 'tlačidlom v paneli' : 'klávesom L'}, potom môžeš chodiť po plošine. Na kraji sa dá za jazdy vypadnúť, hlavne v zákrute. Nič sa ti nestane, drezina zabrzdí a dobehneš ju.`];
+/** jazda na drezine bez parťáka */
+export const jazda = (touch) => [
+  ['Pumpuj.', `${touch ? 'Ťukaj na Zaber' : 'Stláčaj W'} vždy, keď je značka v žltom poli, vtedy je tvoja rukoväť hore. Kto kláves len drží, ide pomaly.`],
+  ['Rýchlosť.', 'Drezina nemá motor ani rýchlomer. Sám v dobrom rytme dosiahneš asi 40 km/h, dvaja až 100 km/h.'],
+  ['Brzdi.', `Drž ${touch ? 'tlačidlo Brzda' : 'S'}, stúpiš na pedál. Keď ho pustíš, drezina ide ďalej. V stoji drží brzda sama.`],
+  DRZ(touch),
+];
 /** návod jazdy pre dvoch */
 export const spolocny = (vediem, touch) => [
-  ['Rozbehnite sa.', vediem ? `Ty vedieš: ${touch ? 'povoľ brzdu a pridaj ťah' : 'drž W, kým brzda nepovolí a drezina sa nepohne'}. Parťák stojí pri páke oproti tebe.` : 'Drezinu vedie tvoj parťák. Ty stojíš pri páke oproti nemu.'],
-  ['Pumpujte v rytme.', `Keď je značka v žltom poli, stlač ${touch ? 'Zaber' : '1'}. Čím lepšie zaberáte obaja, tým ste rýchlejší.`],
-  ['Trikrát zastavte.', vediem ? 'Vysielačka povie prečo. Zastav, prípadne pred prekážkou na koľaji, a stoj, kým parťák nedokončí prácu.' : 'Keď drezina zastaví, objaví sa ti panel Parťák. Stláčaj jeho tlačidlo, kým úloha nie je hotová. Na celú odmenu treba aspoň dve úlohy z troch.'],
+  ['Rozbehnite sa.', vediem ? `Ty vedieš: ${touch ? 'ťukaj na Zaber' : 'stláčaj W'}, kým sa drezina nepohne. Brzda sa povolí sama. Parťák stojí pri páke oproti tebe.` : 'Drezinu vedie tvoj parťák. Ty stojíš pri páke oproti nemu.'],
+  ['Pumpujte v rytme.', `Keď je značka v žltom poli, ${touch ? 'ťukni na Zaber' : 'stlač W'}. Sám dosiahneš asi 40 km/h, dvaja v presnom rytme až 100 km/h.`],
+  DRZ(touch),
+  ['Trikrát zastavte.', vediem ? `Vysielačka povie prečo. Zastav (${touch ? 'drž Brzda' : 'drž S'}), prípadne pred prekážkou na koľaji, a stoj, kým parťák nedokončí prácu.` : 'Keď drezina zastaví, objaví sa ti panel Parťák. Stláčaj jeho tlačidlo, kým úloha nie je hotová. Na celú odmenu treba aspoň dve úlohy z troch.'],
   ['Dôjdite do cieľa.', vediem ? 'Cieľ je na mape modrou značkou stanice. Spomaľ včas a zastav pri nástupišti.' : 'Vodič zastaví v cieľovej stanici a odmenu dostanete obaja.'],
 ];
 /** karta s návodom; zavrie sa tlačidlom */

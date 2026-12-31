@@ -42,7 +42,7 @@ function mytn_zlato_podiel( $uid ) {
 /** Dvojica vodiča a strážcu z pohľadu hráča alebo null. */
 function mytn_zlato_dvojica( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'strazca' === $d['rola'] ? $d : null;
+	return mytn_spol_volna( $d ) ? $d : null;
 }
 
 /** Prečo hráč misiu nemá odomknutú; prázdne = má. */
@@ -89,7 +89,7 @@ function mytn_zlato_dvaja() {
 function mytn_zlato_prijat( $uid, $id, $now ) {
 	$s = in_array( $id, mytn_zlato_dvaja(), true );
 	$d = $s ? mytn_zlato_dvojica( $uid, $now ) : null;
-	return ! $s || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako strážcu zlata: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
+	return ! $s || ( $d && $d['vodic'] === $uid ) ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča v Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Nová ponuka hlavných misií, keď sa hráčovi otvorila ďalšia. */

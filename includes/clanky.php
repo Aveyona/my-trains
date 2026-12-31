@@ -16,6 +16,12 @@ function mytn_clanky() {
 			'Letisko sa dá aj kúpiť, ale nezarobí ani euro. Majiteľ zaň každý deň platí dotáciu 2 500 €. Odmenou sú tri misie:',
 			array( 'Obhliadka vlakov nad SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),
 		), 'k' => 'V ponuke Hrať online zvoľ Cestujúci, začni v stanici Lisková zastávka a klikni na Na letisko k rogalu.' ),
+		array( 's' => 'kupaliska-a-aquaparky', 'v' => '1.0.6', 't' => 'Kúp si aquapark', 'p' => 'Jedenásť skutočných kúpalísk pribudlo na mape a spolu s Bešeňovou ich môžeš vlastniť.', 'i' => array( 'kupaliska', 'AquaCity Poprad v hre.' ), 'o' => array(
+			'Bazény, tobogany, budovy aj parkoviská stoja tam, kde v skutočnosti. AquaCity Poprad a Podhájsku vidno rovno z trate.',
+			'Zisk chodí každý deň sám. Najviac zarobia v júli a auguste, cez víkend viac ako v pracovný deň. Letný Štrand v Nových Zámkoch zarába len od júna do septembra.',
+			'Za každý osobný vlak hráča v najbližšej stanici dostane majiteľ ešte 5 % bežného dňa, za vlak iného živého hráča dvojnásobok.',
+			'To isté kúpalisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Pri predaji sa vráti 80 % ceny.',
+		), 'k' => 'Otvor Môj biznis a na mape klikni na kúpalisko.' ),
 		array( 's' => 'prva-plna-verzia', 'v' => '1.0.0', 't' => 'Prvá plná verzia hry', 'p' => 'Od jednej stanice a holej lúky po trate celého Slovenska: My Trains má prvú plnú verziu.', 'i' => array( 'most-snp', 'Bratislava s Mostom SNP v hre.' ), 'o' => array(
 			'Jazdíš po skutočných tratiach celého Slovenska, sám alebo online s ostatnými hráčmi a vlakmi podľa grafikonu. Začať sa dá pokojnou voľnou jazdou, výcvikom alebo misiou.',
 			'V tejto verzii pribudlo:',

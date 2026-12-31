@@ -1,8 +1,8 @@
 // Hranie na telefóne: rozloženie hlásení na malej obrazovke, nezhasínajúci displej, celá obrazovka a texty bez klávesov.
 export const dotyk = matchMedia('(pointer:coarse)').matches;
 
-/** na dotyku nahradí odkazy na klávesy odkazom na Funkcie vlaku */
-export const bezKlaves = (t) => (!dotyk ? t : String(t).replace(/klávesom <b>[^<]*<\/b>/g, 'vo Funkciách vlaku').replace(/ alebo kláves [A-Z]\b/g, '').replace(/ \((?:alebo )?[A-Z]\)/g, ''));
+/** na dotyku nahradí odkazy na klávesy odkazom na Funkcie rušňovodiča */
+export const bezKlaves = (t) => (!dotyk ? t : String(t).replace(/klávesom <b>[^<]*<\/b>/g, 'vo Funkciách rušňovodiča').replace(/ alebo kláves [A-Z]\b/g, '').replace(/ \((?:alebo )?[A-Z]\)/g, ''));
 
 export class Telefon {
   /** h = { app, jazdi() → jazda na obrazovke, toast, store, cela } */

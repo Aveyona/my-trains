@@ -32,7 +32,7 @@ function mytn_handlova_podiel( $uid ) {
 /** Druhý hráč z dvojice vodiča a pomocníka, inak 0. */
 function mytn_handlova_druhy( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'tunelar' === $d['rola'] ? (int) $d['s'] : 0;
+	return mytn_spol_volna( $d ) ? (int) $d['s'] : 0;
 }
 
 /** Prečo hráč misiu nemá odomknutú; prázdne = má. */
@@ -48,7 +48,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	if ( 'hhan6' !== $id || ! array_diff( MYTN_HANDLOVA, $s, array( 'hhan6' ) ) ) {
 		return '';
 	}
-	return 'Najprv splň prvých päť misií z Handlovej.' . ( array_diff( MYTN_HANDLOVA_DVAJA, $s ) ? ' Voda v tuneli a Kopec, ktorý sa pohol, sú pre dvoch: na Mape klikni na hráča a pozvi ho ako pomocníka z Handlovej.' : '' );
+	return 'Najprv splň prvých päť misií z Handlovej.' . ( array_diff( MYTN_HANDLOVA_DVAJA, $s ) ? ' Voda v tuneli a Kopec, ktorý sa pohol, sú pre dvoch: na Mape klikni na hráča a pozvi ho do misie.' : '' );
 }, 10, 3 );
 
 /** Prečo sa misia teraz nedá začať: treba pomocníka. V ponuke sa ukáže aj bez neho. */
@@ -57,7 +57,7 @@ function mytn_handlova_prijat( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_spol( $uid, $now );
-	return $d && 'tunelar' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Pozvi druhého hráča ako pomocníka z Handlovej: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na Mape. Keď pozvánku prijme, spusti misiu znova.';
+	return $d && 'tunelar' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Táto misia je pre dvoch. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na Mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Misie stanice v spoločnom zozname. */
