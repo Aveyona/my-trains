@@ -1,4 +1,4 @@
-// Krivé mosty: hrby a zlomy mostovky, schod v mieste, kde sa mosty delia alebo spájajú, piliere nad zemou a lávky, ktoré sa končia vo vzduchu. Počíta skutočnými funkciami hry bez kreslenia.
+// Krivé mosty: hrby a zlomy mostovky, schod v mieste, kde sa mosty delia alebo spájajú, piliere nad zemou, lávky, ktoré sa končia vo vzduchu, a zábradlie cez vozovku. Počíta skutočnými funkciami hry bez kreslenia.
 // node tools/skusky/mosty-tvar.mjs miesta.json    miesta = [[šírka, dĺžka], …]; vyrobí ich tools/skusky/mosty-vzduch.py (MIESTA=miesta.json) alebo sa napíšu priamo: 49.13364,18.89621 …
 // VON = výsledok, KOREN = iná kópia hry (porovnanie pred a po), SUBEZNE = počet prehliadačov. Načítanie hry a dlaždíc preberá z auto-mosty.mjs, výšky sú najjemnejšie (priblíženie 14).
 import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -24,6 +24,10 @@ s = s.slice(0, i) + String.raw`
       for (const e of [0, 1]) { const D = Q.rampy ? Q.rampy[e][0] : 0; let b = -1; for (let i = 0; i <= N; i++) { const s = V[i][2], pr = e ? s - Q.L : -s; if (pr <= D + 0.02 && (b < 0 || (e ? s > V[b][2] : s < V[b][2]))) b = i; }
         const p = V[b]; let v = 1e9; for (const [a, c] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) v = Math.min(v, Math.abs(Y[b] - G(p[0] + a, p[1] + c))); if (v < 0.7) continue;
         if (MOS.some((k) => { if (k === Q || !vys(k)) return false; const d = m.bokom(k, p[0], p[1]), r = 4 + (k.rampa || 0); return d[0] < k.w / 2 + 2.5 && d[2] > -r && d[2] < k.L + r && Math.abs(d[1] - Y[b]) < 1.2; })) continue; daj(Q, 'koniec lávky', p[0], p[1], Y[b] - G(p[0], p[1])); }
-    }` + s.slice(s.indexOf('\n', s.indexOf('    }', j)));
+    }
+    { // zábradlie cez vozovku druhého mosta alebo v križovatke: polohy zapíše samo kreslenie mostov
+      const Ms = [...new Set(MOS)].filter((q) => vys(q) && q.cely), Z = (m.zaznam = []); for (const _ of m.kresli({ add() {} }, Ms, ox, oz, () => true)) void _; m.zaznam = null; const P = new Map();
+      for (const [q, x, z, y] of Z) { if (q.w < 4) continue; const da = (d) => { const k = d + Ms.indexOf(q); if (!P.has(k)) P.set(k, [q, d, x, z, 0]); P.get(k)[4]++; }; if (Ms.some((k) => { if (k === q || k.w < 4 || x < k.x0 || x > k.x1 || z < k.z0 || z > k.z1) return false; const e = m.bod(k, x, z); return e[0] < k.w / 2 - 0.2 && Math.abs(e[1] - y) < 1.2; })) da('zábradlie na moste'); else if ((q.dole || []).some((c) => c.w >= 4 && x > c.b[0] - 9 && x < c.b[1] + 9 && z > c.b[2] - 9 && z < c.b[3] + 9 && m.vzd(c.P, [x, z]) < c.w / 2 - 0.2) && Math.abs(G(x, z) - y) < 1.2) da('zábradlie v ceste'); }
+      for (const [q, d, x, z, n] of P.values()) daj(q, d, x, z, n); }` + s.slice(s.indexOf('\n', s.indexOf('    }', j)));
 const e = s.indexOf('await b.close(); srv.close();'); s = s.slice(0, e) + `await b.close(); srv.close(); const P = {}; for (const m of V.values()) (P[m.druh] ||= []).push(m); console.log('mostov', (P.most || []).length, 'nenačítané', chyby.length, chyby.slice(0, 2), 'čas', Math.round((Date.now() - t0) / 1000) + ' s'); delete P.most; for (const k in P) { P[k].sort((a, c) => c.vys - a.vys); console.log(k, P[k].length, P[k].slice(0, +(process.env.VYPIS || 6)).map((m) => m.kde + ' ' + m.v + ' (' + m.c + ' ' + m.L + ' m)').join('; ')); } process.exit(Object.keys(P).length ? 1 : 0);`;
 const F = path.join(TU, '.mosty-tvar-' + process.pid + '.mjs'); writeFileSync(F, s); process.on('exit', () => { try { unlinkSync(F); } catch { /* už je preč */ } }); await import(F);

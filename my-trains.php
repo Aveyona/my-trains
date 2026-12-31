@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.7';
+const MYTN_VERSION = '1.0.8';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -39,6 +39,7 @@ require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo sk
 require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
 require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
+require_once MYTN_DIR . 'includes/policia-zbran.php'; // služobná zbraň, vyšetrovanie výstrelov, pokuty a zákaz práce
 require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/rdepa.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
@@ -101,11 +102,18 @@ require_once MYTN_DIR . 'includes/korytnica-kupele.php'; // kúpele Korytnica na
 require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysuciach
 require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
 require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľova Lehota
+require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
+require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
+require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
 require_once MYTN_DIR . 'includes/pila.php'; // misie pre pílu v Liptovskom Hrádku
+require_once MYTN_DIR . 'includes/kysak.php'; // misie okolo výrobne nosníkov v Kysaku
+require_once MYTN_DIR . 'includes/magnezitka.php'; // misie z areálu bývalej Magnezitky v Ťahanovciach
+require_once MYTN_DIR . 'includes/rampova.php'; // misie z Traťových dielní Rampová v Košiciach
+require_once MYTN_DIR . 'includes/zilina.php'; // misie okolo papierne a teplárne v Žiline
 require_once MYTN_DIR . 'includes/sklad-pb.php'; // misie okolo skladu dreva v Považskej Bystrici
 require_once MYTN_DIR . 'includes/cierna.php'; // misie zo stanice Čierna nad Tisou, Suchý prístav
 require_once MYTN_DIR . 'includes/handlova.php'; // misie z baníckej Handlovej, Posledný kahanec
@@ -119,6 +127,7 @@ require_once MYTN_DIR . 'includes/para-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
 require_once MYTN_DIR . 'includes/listok.php';
+require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
 require_once MYTN_DIR . 'includes/chodec.php'; // kde postava skončila

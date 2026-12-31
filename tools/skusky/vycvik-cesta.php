@@ -6,8 +6,8 @@
  */
 require __DIR__ . '/server-zaklad.php';
 unset( $OPT['mytn_vycvik_nast'] ); // ako po vydaní
-$z  = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
-$c  = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
+$z  = array_key_first( array_filter( $st, fn( $s ) => 'Vrútky' === $s[0] ) );
+$c  = array_key_first( array_filter( $st, fn( $s ) => 'Ružomberok' === $s[0] ) );
 $km = mytn_trasa_km( $z, $c );
 function v( $b ) { $r = mytn_vycvik_rest( new WP_REST_Request( $b ) ); return is_wp_error( $r ) ? $r->get_error_message() : $r; }
 function test( $k ) { // otvorí test a odpovie správne

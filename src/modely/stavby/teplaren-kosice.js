@@ -56,3 +56,5 @@ export const TEPLAREN_KOSICE = O.map((D, i) => {
     casti: K.map((k) => k.slice(0, 4)).concat(i ? [[-46, 30, 88 - Z, 298 - Z]] : [[-39, -26, -134 - Z, -120 - Z], [-42, -27, -85 - Z, -69 - Z], [-14, -6, -125 - Z, -117 - Z], [-20, -12, -28 - Z, -19 - Z]]), stropy: i ? [[-62.3, -47.5, 78 - Z, 156 - Z, 12.4]] : [],
     postav() { const q = novy(); for (const k of K) hala(q, k, K); RUCNE[i](q, Z); return q; } };
 });
+/** pomocné kresby pre ďalšie závody (zilina-areal.js) */
+export { novy, kv, valec, naStene, hala, silo, most, rury };
