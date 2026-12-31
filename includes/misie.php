@@ -415,6 +415,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_res_rest' ) && in_array( $a, array( 'resinfo', 'resziadaj', 'resodp' ), true ) ) {
 		return mytn_res_rest( $uid, $in, $now );
 	}
+	if ( 'pokr' === $a ) {
+		return mytn_pokr_rest( $uid, $in, $now );
+	}
 	if ( 0 === strpos( $a, 'bm' ) ) {
 		return mytn_bm_rest( $uid, $in, $now );
 	}
