@@ -25,7 +25,7 @@ function mytn_zivy( $suma, $kto, $majitel ) {
 function mytn_biz_druh( $druh, $suma, $raz ) {
 	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'kupele', 'letisko', 'kupalisko', 'urad', 'cbanka', 'stadion' ), true );
 	if ( $suma < 0 ) {
-		return $podnik ? 'kupa' : $druh;
+		return 0 === strpos( $raz, 'dotacia-' ) ? 'dotacia' : ( $podnik ? 'kupa' : $druh ); // dotacia = denná dotácia letiska Lisková
 	}
 	if ( 'farma' === $druh && 0 === strpos( $raz, 'farmy-vsetky-' ) ) {
 		return 'uloha'; // odmena za záchranu všetkých fariem

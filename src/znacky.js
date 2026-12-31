@@ -31,9 +31,10 @@ export class Cisla {
 
 const B = 0xf1f1ec, K = 0x16181a, S = 0x8d9296, C = 0xc4261d, Z = 0xf2c200;
 /** voľné miesto vedľa koľaje: najprv vpravo, potom vľavo; null = nikde. V tesnom medzikoľají stačí byť mimo prejazdného profilu. */
-export function miesto(world, x, z, fx, fz, od = 2.45) {
-  const zle = (X, Y) => (world.domMapa && world.domMapa(X, Y, 0.2) === true) || (world.haly && world.haly(X, Y).some((h) => odBudovy(h, X, Y) < 0.2));
-  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95]]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if ((bl && bl(X, Y, 0.2)) || zle(X, Y)) continue; return [X, Y]; } return null;
+export function miesto(world, x, z, fx, fz, od = 2.45, naCeste = false) {
+  const zle = (X, Y) => (!naCeste && world.cestaMapa && world.cestaMapa(X, Y, 0.3, 2.5) === true) || (world.domMapa && world.domMapa(X, Y, 0.2) === true) || (world.haly && world.haly(X, Y).some((h) => odBudovy(h, X, Y) < 0.2));
+  const uz = world.net.around && world.net.around(x, z, 3).some((s) => world.net.edges[s[0]].rz < 1435 && world.net.edges[s[0]].rz > 0);
+  for (const [o, m] of [[od, od - 0.2], [2.25, 2.0], [2.05, 1.95], ...(uz ? [[1.8, 1.7]] : [])]) for (const s of [1, -1]) { const X = x - fz * o * s, Y = z + fx * o * s; if (world.net.near(X, Y, 5) < m) continue; const bl = world.blocked(X, Y, 4); if ((bl && bl(X, Y, 0.2)) || zle(X, Y)) continue; return [X, Y]; } return null;
 }
 /** stojí už tu rovnaká značka (druh, hodnota, smer) v tom istom páse popri koľaji? Potom platí jedna pre obe koľaje */
 const rovnaka = (q, z, m) => { const w = q[3], x = q[0] - m[0], y = q[1] - m[1]; return w !== z && w.t === z.t && w.v === z.v && w.fx * z.fx + w.fz * z.fz > 0.7 && x * x + y * y < 196 && Math.abs(x * z.fz - y * z.fx) < 2.2; };
@@ -42,7 +43,7 @@ export function volneMiesto(world, z, od) {
   if (!world.navPri) return [miesto(world, z.x, z.z, z.fx, z.fz, od), z.x, z.z]; const G = world.znG;
   // znG: štvorčeky 4 m, položka [x, z, popis, značka]; pri prestavbe štvorca sa tá istá značka len presunie
   const okolo = (x, y, r) => { const o = [], a = Math.floor(x / 4), b = Math.floor(y / 4); for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const l = G.get((a + i) + ',' + (b + j)); if (l) o.push(...l); } return o; }, prec = () => { const L = G.get(z.znk), i = L ? L.findIndex((q) => q[3] === z) : -1; if (i >= 0) { L.splice(i, 1); if (!L.length) G.delete(z.znk); /* prázdny štvorček nesmie ostať, číta ho world.js */ } z.znk = undefined; };
-  for (const d of [0, -2.5, 2.5, -5, 5, -8, 8]) { const x = z.x + z.fx * d, y = z.z + z.fz * d, m = miesto(world, x, y, z.fx, z.fz, od); if (!m) continue; const pri = okolo(m[0], m[1], 4); if (pri.some((q) => rovnaka(q, z, m))) { prec(); return [null, x, y, 1]; }
+  for (const [d, nc] of [...[0, -2.5, 2.5, -5, 5, -8, 8, -12, 12].map((d) => [d]), ...(z.t === 'km' ? [] : [0, -2.5, 2.5, -5, 5, -8, 8].map((d) => [d, true]))]) { const x = z.x + z.fx * d, y = z.z + z.fz * d, m = miesto(world, x, y, z.fx, z.fz, od, nc); if (!m) continue; const pri = okolo(m[0], m[1], 4); if (pri.some((q) => rovnaka(q, z, m))) { prec(); return [null, x, y, 1]; }
     if (world.net.near(x, y, 3) > 0.6 || world.navPri(m[0], m[1], 1.3).length || (world.stlpy || []).some((q) => Math.abs(q.x - m[0]) < 0.8 && Math.abs(q.z - m[1]) < 0.8) || pri.some((q) => q[3] !== z && Math.hypot(q[0] - m[0], q[1] - m[1]) < 1.1)) continue;
     prec(); const k = z.znk = Math.floor(m[0] / 4) + ',' + Math.floor(m[1] / 4); if (!G.has(k)) G.set(k, []); G.get(k).push([m[0], m[1], z.t + z.v + ',' + Math.round(z.x) + ',' + Math.round(z.z), z]); return [m, x, y]; }
   prec(); return [null];

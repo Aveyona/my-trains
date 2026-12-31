@@ -1,5 +1,5 @@
 // Policajt v prehliadači: ponuka Polícia, policajné auto s majákmi, kontroly, konflikt, nehoda a štyri misie. Server je napodobený, texty misií sa berú z includes/policia-misie.php.
-// node tools/skusky/policia.mjs   (treba zostavenú hru, php a internet kvôli mape)   LEN=sluzba|hpol1|hpol2|hpol3|hpol4|hpol5 len časť, SNIM=1 uloží snímky do VYSTUP
+// node tools/skusky/policia.mjs   (treba zostavenú hru, php a internet kvôli mape)   LEN=menu|sluzba|hpol1|hpol2|hpol3|hpol4|hpol5 len časť, SNIM=1 uloží snímky do VYSTUP
 import http from 'node:http';
 import { mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), V = process.env.VYSTUP || '/tmp/policia'; mkdirSync(V, { recursive: true });
-const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', grafikon: '/assets/grafikon.json', trate: '/assets/trate.json', auto: { js: '/assets/auto.js', cesty: '/assets/cesty-sr.json', st: '/assets/auto-stanice.json' }, okolia: {}, supravy: null, modely: {}, vzhladUrl: '/api/vzhlad', depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { vycvik: { spr: true }, uroven: 9, xp: 6000, peniaze: 900, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
+const MS = [['hpol1', 'Biela dodávka', 'Senec', 1, 6000], ['hpol5', 'Korunný vlak', 'Sereď', 2, 12000]].map(([id, n, st, hraci, eur]) => ({ id, n, st, hraci, eur: [eur, eur, eur], t: '', pod: '', ok: 1, druh: 'pribeh', kde: '', typ: 'specialna', hl: 1, kup: ['urad', 'bratislava', 2500000, 0] }));
+const CFG = { misieStanic: MS, version: 't', test: 1, track: '/assets/siet/', trackVer: '', grafikon: '/assets/grafikon.json', trate: '/assets/trate.json', auto: { js: '/assets/auto.js', cesty: '/assets/cesty-sr.json', st: '/assets/auto-stanice.json' }, okolia: {}, supravy: null, modely: {}, vzhladUrl: '/api/vzhlad', depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { vycvik: { spr: true }, uroven: 9, xp: 6000, peniaze: 900, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
 const { execFileSync } = await import('node:child_process'), { m: PM, p: PRIEC } = JSON.parse(execFileSync('php', ['-r', 'define("ABSPATH",1); function add_action(){} function add_filter(){} include $argv[1]; echo json_encode(array("m"=>MYTN_PM,"p"=>MYTN_PM_PRIEC));', R + '/includes/policia-misie.php']).toString());
 const LEN = process.env.LEN || '', stavP = () => ({ ma: 1, prac: { eur: { vodic: 400, spr: 250, cest: 100, konf: 800, nehoda: 3000 }, den: {}, h: 6 }, dnes: {}, misia: { dnes: [], hot: [], priec: PRIEC } }); let mi = 0, mid = '';
 const pol = (j) => { switch (j.akcia) {
@@ -36,6 +37,11 @@ const kCielu = async () => { await MA(() => !!(J() && J().G && J().koncovy)); aw
 const pesi = async () => { const p = await MA(() => !!(MYTN.polM.bod && MYTN.polM.fig)); await g.evaluate(() => { const b = MYTN.polM.bod, p = MYTN.peso; p.x = b.x; p.z = b.z; }); return p; };
 const odpovede = async (n) => { ok(n + ': otázka', await MA(() => !!MYTN.polM.O), await panel()); await g.evaluate(() => MYTN.polM.O.volby[1].f()); await MA(() => !MYTN.polM.ide); ok(n + ': zlá odpoveď zmizne', await g.evaluate(() => MYTN.polM.O && MYTN.polM.O.volby.length === 2), await panel()); await g.evaluate(() => MYTN.polM.O.volby[0].f()); await MA(() => !MYTN.polM.ide); };
 const koniecM = async (n) => { ok(n + ': splnená', await panel1('/Misia je splnená/'), await panel()); await klik('Hotovo'); await krok(20); ok(n + ': po misii je hráč pešo', await g.evaluate(() => !J() && MYTN.peso.on && !MYTN.polM.r)); };
+if (chod('menu')) {
+  const text = () => g.evaluate(() => document.querySelector('.jo-z').innerText.replace(/\s+/g, ' ')), otvor = async () => { await g.evaluate(async () => { const O = MYTN.online; MYTN.sel.st = O.st.findIndex((s) => s.name === 'Senec'); await O.vstup(O.h.karta()); }); await g.locator('.jo [data-typ=pol]').click(); await g.waitForTimeout(700); };
+  await otvor(); ok('ponuka Policajt', /Služba.*Nastúpiť do služby v stanici Senec.*Biela dodávka/.test(await text()), await text()); if (process.env.SNIM) await g.screenshot({ path: V + '/menu.png' }); ok('odomknuté', !await g.evaluate(() => !!document.querySelector('.jo [data-typ=pol].zam')));
+  await g.evaluate(() => { MYTN.polH.ma = 0; }); await otvor(); ok('bez úradu zamknuté', /Najprv kúp Dopravný úrad/.test(await text()) && await g.evaluate(() => !!document.querySelector('.jo [data-typ=pol].zam .zk')), await text()); if (process.env.SNIM) await g.screenshot({ path: V + '/menu-zam.png' }); await g.evaluate(() => { MYTN.polH.ma = 1; });
+}
 if (chod('sluzba')) {
   await stanica('Senec'); ok('tlačidlo Polícia', await cakaj(() => [...document.querySelectorAll('.mt-volby [data-i]')].some((q) => /Polícia$/.test(q.textContent.trim()))), await panel()); await klik('Polícia'); await krok(10); ok('ponuka', /Policajné auto.*Riešiť konflikt.*Nehody/.test(await panel()), await panel());
   await klik('Riešiť konflikt'); ok('konflikt', await panel1('/Miestenka/')); await klik('Zlá'); ok('zlá odpoveď', await panel1('/nepomohlo/')); await klik('Dobrá'); ok('konflikt vyriešený', await panel1('/Vyriešené.*800/'), await panel()); await klik('Zavrieť'); await krok(10);
