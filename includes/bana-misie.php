@@ -62,7 +62,7 @@ function mytn_bm_preco( $uid, $id, $now, $zoznam = false ) {
 	$on = $d ? (int) $d['s'] : 0;
 	$b  = mytn_bm_bana( $id );
 	if ( ! mytn_ban_ma( $uid, $b['bana'] ) && ! ( $on && mytn_ban_ma( $on, $b['bana'] ) ) ) {
-		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Môj biznis, vo dvojici stačí, že ju má jeden z vás.';
+		return 'Misie bane majú jej majitelia. ' . $b['n'] . ' sa kupuje v časti Moje impérium, vo dvojici stačí, že ju má jeden z vás.';
 	}
 	if ( '' !== $m['po'] && ! isset( mytn_bm_stav( $uid )['s'][ $m['po'] ] ) && ! ( $on && isset( mytn_bm_stav( $on )['s'][ $m['po'] ] ) ) ) {
 		return 'Najprv splň misiu ' . mytn_bm_misie()[ $m['po'] ]['n'] . '.';

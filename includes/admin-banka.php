@@ -31,7 +31,7 @@ function mytn_admin_banka() {
 	$L = (array) $wpdb->get_results( 'SELECT * FROM ' . mytn_banka_tab() . ' WHERE aktivna IS NOT NULL ORDER BY dlzne DESC, istina DESC LIMIT 200' ); // phpcs:ignore WordPress.DB
 	echo '<div class="wrap"><h1>Banka</h1>';
 	echo isset( $_GET['ok'] ) ? '<div class="notice notice-success"><p>Nastavenia sú uložené.</p></div>' : ''; // phpcs:ignore WordPress.Security.NonceVerification
-	echo '<p>Hráč si v Mojom biznise požičia herné eurá a banka mu každý deň strhne splátku. Naraz môže mať jednu pôžičku. Zmena podmienok platí pre nové pôžičky, pokuty aj pre trvajúce.</p><h2>Trvajúce pôžičky</h2><table class="widefat striped" style="max-width:900px"><thead><tr><th>Hráč</th><th>Požičané</th><th>Dlhuje</th><th>Splátka za deň</th><th>Zostáva dní</th><th>Omeškané</th></tr></thead><tbody>';
+	echo '<p>Hráč si v časti Moje impérium požičia herné eurá a banka mu každý deň strhne splátku. Naraz môže mať jednu pôžičku. Zmena podmienok platí pre nové pôžičky, pokuty aj pre trvajúce.</p><h2>Trvajúce pôžičky</h2><table class="widefat striped" style="max-width:900px"><thead><tr><th>Hráč</th><th>Požičané</th><th>Dlhuje</th><th>Splátka za deň</th><th>Zostáva dní</th><th>Omeškané</th></tr></thead><tbody>';
 	foreach ( $L as $r ) {
 		echo '<tr><td><a href="' . esc_url( mytn_fin_url( (int) $r->user_id ) ) . '">' . esc_html( mytn_meno( (int) $r->user_id ) ) . '</a></td><td>' . esc_html( mytn_rv_eur( (int) $r->suma ) ) . '</td><td>' . esc_html( mytn_rv_eur( $r->istina + $r->dlzne ) ) . '</td><td>' . esc_html( mytn_rv_eur( (int) $r->splatka ) ) . '</td><td>' . (int) max( 0, $r->dni - $r->n ) . '</td><td>' . ( $r->dlzne > 0 ? esc_html( mytn_rv_eur( (int) $r->dlzne ) ) : 'Nič' ) . '</td></tr>';
 	}

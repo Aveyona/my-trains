@@ -15,6 +15,7 @@ import { psychHtml } from './psychiatria.js';
 import { stadionHtml, stavkyHtml } from './stadiony.js';
 import { spocitaj, stlpce } from './biznis-financie.js';
 import { misieStanic, jeSpecialna, jeMiesto, nastavMisieStanic } from './misie-stanic.js';
+import { polohy } from './nacitanie-mapy.js';
 import { nastavHlavne } from './misie-moje.js';
 
 const HRACI = 49, siroko = () => innerWidth >= 1100 && innerHeight >= 600 /* karty ležia na mape, rovnaká hranica je v trains.css */, cislo = (n) => Math.round(n).toLocaleString('sk'), SKUPINY = [['depo', 'Pozemky pri trati'], ['rdepo', 'Rušňové depá'], ['stanica', 'Podiely v staniciach'], ['sypka', 'Obilné silá'], ['farma', 'Farmy'], ['priemysel', 'Priemyselné podniky'], ['kupele', 'Kúpele'], ['bana', 'Zlaté bane'], ['letisko', 'Letiská'], ['kupalisko', 'Kúpaliská'], ['urad', 'Dopravný úrad'], ['psych', 'Vyšetrovňa'], ['cbanka', 'Centrálna banka'], ['stadion', 'Štadióny']], cas = (s) => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
@@ -23,6 +24,9 @@ const IKONA = { psych: '<path d="M8 3h8v2h3v16H5V5h3zm2 2v1.6h4V5zM11 9.5V12H8.5
 
 /** časti údajov: názov pre hráča, náhrada pri výpadku, kontrola odpovede */
 const NIC = { maj: [], dni: [], spolu: { plat: 0, zar: 0, den: 0, predaj: 0 } }, CASTI = { R: ['zárobky', NIC, (r) => r && r.maj && r.dni && r.spolu], S: ['stanice', [], Array.isArray], P: ['tvoje podiely', { ja: [], nast: { hrac: 0, zap: 0 } }, (r) => r && r.ja && r.nast], Y: ['silá', { ja: [], sila: [], nast: { cena: 0, zap: 0 } }, (r) => r && r.ja && r.sila && r.nast], D: ['depá hráčov', [], Array.isArray], A: ['farmy', { farmy: [], zap: 0, opak: 0 }, (r) => r && Array.isArray(r.farmy)], Z: ['zlaté bane', { bane: [], zap: 0 }, (r) => r && Array.isArray(r.bane)], I: ['priemyselné podniky', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], K: ['kúpele', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], L: ['letiská', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], C: ['centrálna banka', null, (r) => r && Array.isArray(r.v)], W: ['kúpaliská', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], H: ['rušňové depá', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], U: ['dopravný úrad', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], V: ['vyšetrovňa', { p: [], zap: 0 }, (r) => r && Array.isArray(r.p)], T: ['futbalové štadióny', { p: [], z: [], s: {}, zap: 0 }, (r) => r && Array.isArray(r.p) && Array.isArray(r.z) && r.s] };
+
+/** koľko častí sa sťahuje, pre načítaciu obrazovku */
+export const POCET_CASTI = Object.keys(CASTI).length;
 
 /** letisko Lisková: nezarába, má dennú dotáciu a tri misie s rogalom */
 function liskovaHtml(B, p) {
@@ -38,13 +42,15 @@ export class Biznis {
   constructor(h) { this.h = h; this.vyb = null; this.ks = 1; this.filter = { z: 1, s: 1, depo: 1, rdepo: 1, stanica: 1, sypka: 1, farma: 1, priemysel: 1, kupele: 1, bana: 1, letisko: 1, kupalisko: 1, urad: 1, psych: 1, cbanka: 1, stadion: 1 }; this.tip = null; }
   async otvor(B) {
     this.B = B; if (this.M) this.M.zrus(); this.M = null; B.innerHTML = '<p>Načítavam mapu a zárobky…</p>';
-    try { await this.nacitaj(); if (this.B === B) { this.kresli(); this.znova(B, 0); } } catch (e) { B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
+    try { await this.nacitaj(); if (this.B === B) { this.kresli(); this.znova(B, 0); if (this.h.hotovo) this.h.hotovo(); } } catch (e) { if (this.h.hotovo) this.h.hotovo(); B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   /** každá časť sa načíta zvlášť: keď jedna zlyhá, mapa sa ukáže bez nej (alebo so starým stavom) a znova() ju doplní; co = len tieto časti */
   async nacitaj(co = Object.keys(CASTI)) {
     const { nacitaj, posli, url } = this.h, stav = (k) => posli(url(k), { akcia: 'stav' }), Z = { R: () => posli(url('biznis'), {}), S: () => nacitaj(url('podiely')), P: () => stav('podiely'), Y: () => stav('sypky'), D: () => nacitaj(url('pozemky')), A: () => stav('farmy'), Z: () => stav('bane'), I: () => stav('priemysel'), K: () => stav('kupele'), L: () => stav('letiska'), W: () => stav('kupaliska'), H: () => stav('rdepa'), U: () => stav('urad'), V: () => stav('psychiatria'), C: () => stav('centrala'), T: () => stav('stadiony') };
-    this.chyba = (await Promise.all(co.map(async (k) => { try { const r = await Z[k](); if (!CASTI[k][2](r)) throw new Error('neúplná odpoveď'); this[k] = r; } catch (e) { console.warn('Môj biznis, ' + CASTI[k][0], e.message); this[k] = this[k] || CASTI[k][1]; return k; } }))).filter(Boolean);
+    this.chyba = (await Promise.all(co.map(async (k) => { try { const r = await Z[k](); if (!CASTI[k][2](r)) throw new Error('neúplná odpoveď'); this[k] = r; } catch (e) { console.warn('Moje impérium, ' + CASTI[k][0], e.message); this[k] = this[k] || CASTI[k][1]; return k; } finally { if (this.h.krok) this.h.krok(CASTI[k][0], k === 'S' ? this.polohyStanic() : polohy(this[k])); } }))).filter(Boolean);
   }
+  /** stanice s podielmi pre načítaciu obrazovku */
+  polohyStanic() { const S = new Set(this.S.filter((s) => !s.bez).map((s) => s.n)); return this.h.stanice.filter((s) => S.has(s.name)).map((s) => [s.lon / 1e7, s.lat / 1e7]); }
   /** chýbajúce časti skúša po 3, 6, 12, 24 a 48 sekundách, kým je karta otvorená */
   async znova(B, n) {
     if (!this.chyba.length || n > 4) return; await new Promise((r) => setTimeout(r, 3000 * 2 ** n)); if (this.B !== B || !B.offsetParent) return;

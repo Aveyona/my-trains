@@ -109,7 +109,7 @@ function mytn_misie_skrat( $o, $n ) {
 
 add_action( 'init', function () {
 	$hotove = (array) get_option( 'mytn_misie_kratke', array() );
-	$sady   = array_diff( array( 'hkarci1', 'hkarci5', 'hkor1' ), $hotove ); // každá sada zvlášť, Korytnička sa načíta až po zapnutí
+	$sady   = array_diff( array( 'hkarci1', 'hkarci5', 'hkor1', 'hbardotka' ), $hotove ); // každá sada zvlášť, Korytnička sa načíta až po zapnutí; hbardotka = všetky ostatné misie
 	if ( ! $sady || ! get_option( 'mytn_karci_benzin' ) ) {
 		return;
 	}
@@ -120,7 +120,7 @@ add_action( 'init', function () {
 		return;
 	}
 	update_option( 'mytn_misie_kratke', array_merge( array_values( $hotove ), $sady ) );
-	$moje = fn( $id ) => in_array( preg_match( '/^[hx]kor/', $id ) ? 'hkor1' : ( preg_match( '/^(hkarci[1-4]|xkar)/', $id ) ? 'hkarci1' : 'hkarci5' ), $sady, true );
+	$moje = fn( $id ) => in_array( preg_match( '/^[hx]kor/', $id ) ? 'hkor1' : ( preg_match( '/^(hkarci[1-4]|xkar)/', $id ) ? 'hkarci1' : ( preg_match( '/^(hkarci|xlaz)/', $id ) ? 'hkarci5' : 'hbardotka' ) ), $sady, true );
 	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
 }, 23 ); // až po prechode na benzín
 

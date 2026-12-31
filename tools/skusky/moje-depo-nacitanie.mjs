@@ -1,0 +1,12 @@
+// Načítacia obrazovka mapy s majetkom (src/nacitanie-mapy.js). Spúšťa ju moje-depo.mjs s LEN=nacitanie, odpovede servera sú umelo pomalé.
+export async function nacitanie({ g, kam, over, vypadok }) {
+  const otvor = () => g.evaluate(() => { const m = MYTN.mojeDepo; m.zavri(); m.tab = 'ma'; window.__t = {}; const h = m.karty.ma.h; h.p0 = h.p0 || h.hotovo; h.hotovo = () => { __t.h = performance.now(); h.p0(); }; new MutationObserver(() => { if (!document.querySelector('.mt-nm') && __t.h && !__t.z) __t.z = performance.now(); }).observe(m.el, { childList: true }); m.otvor(); });
+  for (const [k, width, height] of [['pc', 1280, 800], ['tel', 390, 844], ['sirka', 844, 390]]) {
+    await g.setViewportSize({ width, height }); await otvor(); await g.waitForFunction(() => document.querySelectorAll('.mt-nm').length === 1 && parseInt(document.querySelector('.nm-t b').textContent, 10) >= 55, null, { timeout: 15000 }); await g.screenshot({ path: `${kam}-n-${k}.png` });
+    const s = await g.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), t = r('.nm-t'), b = r('.mt-nm button'); return [document.querySelector('.nm-t h2').textContent, t.left >= 0 && t.right <= innerWidth && t.bottom <= innerHeight, b.right <= innerWidth && b.height >= 44, b.bottom < r('.nm-t h2').top]; }); over(k + ': názov, text aj tlačidlo sa zmestia', ['Moje impérium', true, true, true], s);
+    await g.waitForFunction(() => window.__t.z, null, { timeout: 15000 }); const [r, mapa] = await g.evaluate(() => [Math.round(__t.z - __t.h), !!document.querySelector('.bz-c canvas')]); over(k + ': po načítaní je mapa a obrazovka zmizne', [true, true], [r < 600, mapa]); console.log('     rozplynutie', r, 'ms'); await g.screenshot({ path: `${kam}-n-${k}-potom.png` });
+  }
+  await otvor(); await g.waitForSelector('.mt-nm'); await g.click('.mt-nm [data-x]'); over('Späť do hry počas načítania', [true, 0], await g.evaluate(() => [MYTN.mojeDepo.el.hidden, document.querySelectorAll('.mt-nm').length]));
+  await otvor(); await g.waitForSelector('.mt-nm'); await g.keyboard.press('Escape'); over('Escape počas načítania', [true, 0], await g.evaluate(() => [MYTN.mojeDepo.el.hidden, document.querySelectorAll('.mt-nm').length]));
+  vypadok.add('/x/priemysel'); await otvor(); await g.waitForFunction(() => window.__t.z, null, { timeout: 15000 }); over('výpadok jednej časti obrazovku nezasekne', true, await g.evaluate(() => /priemyselné/.test(document.querySelector('.bz-ch').textContent))); vypadok.clear();
+}
