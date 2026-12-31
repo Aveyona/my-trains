@@ -267,4 +267,5 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Kľúč `v` = koľaje tesne popri hale, stena im uhne. Roh haly pri vrátach sa posunie najviac o necelé 3 m, kruhové haly majú vráta aj cez zlom steny. Slepá koľaj, ktorá sa končí do 6 m za stenou, vráta nemá.
 - Výšky koľají v halách 1, 4, 5, 6, 47, 52 a 63 sú vyrovnané na stred (údaje z terénu ich mali šikmo, v Poprade o 2 m). Presná výška podlahy je odhad.
 - Hala 126 v Čiernom Balogu je to isté depo, pred ktorým stojí garáž elektrárne, preto sa dom z film.js už nekreslí.
-- Hala 96 (Zvolen nákladná stanica) je na leteckej snímke otvorená posuvňa bez strechy, hra tam kreslí halu. Haly 37 a 98 na snímkach z rokov 2017 až 2019 strechu nemajú. Neopravené.
+- Záznam 96 (Zvolen nákladná stanica) je otvorená posuvňa bez strechy (`t: posuvna`, `m` = koľaj, na ktorej stojí most), kreslí ju `posuvna()` v depa.js. Pôdorys a miesto mosta sú z leteckej snímky, farby, búdka a zábradlie sú odhad, most sa nehýbe. Nie je to depo: neopravuje sa v nej, nezačína sa z nej jazda a nepredáva sa.
+- Haly 37 a 98 na snímkach z rokov 2017 až 2019 strechu nemajú. Neopravené.
