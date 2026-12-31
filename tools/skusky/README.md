@@ -73,8 +73,11 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - Misie s obilím do Okoličného skúša `SADA=krmiva VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs hkrm1` až `hkrm3` (`ZAC=Štrba` začne až od danej stanice).
 - Misie s obilím do sila Spišské Vlachy skúša `SADA=silo VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=280 node tools/skusky/karci-jazda.mjs hspv1` až `hspv3` (pri `hspv1` pridaj `ZAC=Spišská Nová Ves`, pri `hspv2` `ZAC=Margecany`).
 - Kontajnerové prekladisko Žilina: `SADA=prekladisko VOZIDLO=754 STANICA=Vrútky OB=lahka … karci-jazda.mjs hkon1`, `hkon2` (`ZAC=Bytča` skráti jazdu) a `hkon3` (`CIEL="Kysucké Nové Mesto"`; robot pripojí aj druhú časť vlaku). Číslicu, nenápadnú jazdu a kačičky skúša `K=dvojca,nenapad,kacky radio-misie.mjs`.
+- Misie do sila a výrobne krmív Zlatovce: `SADA=zlatovce-silo VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=280 node tools/skusky/karci-jazda.mjs hsiz1` až `hsiz3` (pri `hsiz2` pridaj `ZAC=Trenčianska Teplá`). `areal-obr.mjs` urobí snímky areálu z hry: `node tools/skusky/areal-obr.mjs meno=u,v,výška,cieľ u,cieľ v,cieľ výška,uhol`, iný areál cez `STRED=lat,lon,otočenie,výška`.
+- Závod na pneumatiky v Púchove: `SADA=puchov OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hpuc1` až `hpuc4`, `hlas-puchov.mjs` hlásenie metrov z prvého vozňa. Pohľad na areál: `STRED=49.1025,18.3165,-9,258` a `svit-areal.py`.
 - Píla v Liptovskom Hrádku: `SADA=pila … karci-jazda.mjs hpil1` a `hpil2` (`ZAC=Ružomberok` pri hpil1 skráti jazdu), `posun-pila.mjs` ranný posun, `pila-pohlad.mjs` záber nakladača na vlečke, `pila.php` odmena za posun na serveri.
 - Terminál a Prefa pri Hornom Hričove: `SADA=hricov VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=200 node tools/skusky/karci-jazda.mjs hhri1` až `hhri3`. Úlohy po vyložení v areáli majú v dátach `kde: "areal"`.
+- Liehovar v Zlatovciach: `SADA=lieh VOZIDLO=754 OB=lahka node tools/skusky/karci-jazda.mjs hlie1` až `hlie3`, úlohy cez vysielačku `K=tichy,pena,kotol1,kotol2 ST='Nové Mesto nad Váhom' node tools/skusky/radio-misie.mjs`, záber areálov `STRED=48.8999,18.0322,38.5,209.7 svit-areal.py` (liehovar) a `STRED=48.9022,18.0250,-15.5,209.6` (sklady).
 - Misie s meniarňou v Kráľovej Lehote: `SADA=menaren OB=lahka node tools/skusky/karci-jazda.mjs hmen2` až `hmen4`, kratšia jazda s `ZAC=Východná`. Slabý prúd (`setrit`) skúša `K=setrit node tools/skusky/radio-misie.mjs`, platby majiteľovi `priemysel.php`.
 - Misie okolo PREFA Kysak: `SADA=kysak VOZIDLO=754 OB=lahka node tools/skusky/karci-jazda.mjs hkys1` až `hkys3`. Nosník v oblúkoch a skúšku mosta skúša `K=nosnik,mosttest ST=Kysak node tools/skusky/radio-misie.mjs`, záber areálu `kysak-areal.py`.
 - Misie zo starej stanice Kostoľany: `SADA=kostolany OB=lahka VOZIDLO=754 STANICA=Vrútky LAD=280 node tools/skusky/karci-jazda.mjs hkos1` (`CIEL=Ťahanovce`), `hkos2` (`CIEL=Kysak`, koniec cesty cez hory `ZAC="Dobšinská Ľadová Jaskyňa" CIEL=Telgárt … hkos9`), `hkos3` (`ZAC=Ťahanovce`). Robot sám obsluhuje navijak, žeriav aj výkoľajku. Areál odfotí `kostolany-areal.py`, prácu pri rampe premenná `FOTO`. `LAD` je zároveň najdlhší čas jazdy v sekundách.
@@ -100,6 +103,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz` alebo `UZKE=tez` `python3 -I tools/vyhlad-kolaje.py assets/siet`, v Tatrách aj sklon `python3 -I tools/vyhlad-sklon.py assets/siet tez`; spustiť po každom behu `uzkorozchodne.py`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
 - `plan.mjs "Ružomberok" 08:58:00`: koľajový plán stanice v riadení premávky na počítači a mobile, pri Ružomberku aj stavanie cesty, zámky výhybiek a návrat k automatike (asi 20 s). `KROKY=súbor.mjs` pridá vlastné kroky.
+- `server-vymena.mjs <starý program> <nový program> <priečinok so starými údajmi>`: výmena programu servera premávky a návrat, všetko len na tomto počítači (asi 30 s).
+- `server-zhoda.mjs [program]`: stojí a ide vlak na serveri premávky tam, kde v hre? Skúša hotový zostavený program, so starším ukáže rozdiel (asi 8 s).
 - `vyprav-server.mjs`: server premávky bez siete: zmena koľaje automatického vlaku, viac výpravcov naraz (asi 2 s).
 - `plan-vlak.mjs`: kroky pre `plan.mjs` (`KROKY=tools/skusky/plan-vlak.mjs`), automatický vlak prejde stanicou po inej koľaji.
 - `prednost.mjs`: prednosť pri výhybkách pre najväčší podiel v stanici, odovzdanie po dobehnutí cesty. `KROKY=tools/skusky/prednost.mjs node tools/skusky/plan.mjs "Vrútky" 09:00:00`, asi dve minúty. Časť webu skúša `riadenie-gvd.php`.
@@ -398,7 +403,13 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
 - `para-misie.php`: misia Posledná para na kóde servera: začiatok, dvojica, pokuta, odmena, rušeň 475.1 raz. `php tools/skusky/para-misie.php`, sekunda.
 - `para-hra.mjs`: celá misia v prehliadači od páky po útek, asi 5 minút. `CAST=utek` začne až na točni, `VOLNY=0/1/2` vyberie voľný smer (Pravno, Handlová, Chynorany), `ZLE=smer` alebo `ZLE=vozik` skúša chytenie, `BEZ_SNIMOK=1` bez snímok, `mobil`.
+- `vykres.php`: misia Výkres z roku 1940 na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/vykres.php`, sekunda.
+- `vykres-hra.mjs`: tá istá misia v prehliadači od výkresu po odchod z vlečky, asi 2 minúty, skontroluje aj miesta skrýš a strážnikov. `OBM=číslo` vyberie skrýšu, `NAHLAS=1` skúša priveľmi hlasný odchod, `CAST=mapa` vypíše voľné miesta v areáli, `BEZ_SNIMOK=1` bez snímok.
 - `para-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
+- `kocka-misia.php`: misia Kocka číslo sedem na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/kocka-misia.php`, sekunda.
+- `kocka-hra.mjs`: celá misia v prehliadači od dvora po Vrútky, asi 5 minút. `HLUK=1` skúša chytenie, `CAST=scena` len dvor, `CAST=den` dvor cez deň, `BEZ_SNIMOK=1` rýchlejšie.
+- `kocka-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
+- Misie Prefy Sučany s nákladom: `LAD=520 SADA=sucany OB=lahka VOZIDLO=754 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hsuc2`, pre `hsuc3` `STANICA=Martin`.
 - `depo-ulozenie.mjs`: nákup v obchode depa a uloženie úpravy odošlú požiadavku na server. `node tools/skusky/depo-ulozenie.mjs`, asi pol minúty.
 - `vlastne-znacky.php`: nahratie, schválenie a zamietnutie vlastnej značky, výber vzhľadu do misií a pole `vz` v polohe vlaku na kóde servera. `php tools/skusky/vlastne-znacky.php`, sekunda.
 - `vlastny-vzhlad.mjs`: riadok Moje vlaky v menu, vlastný vzhľad v misii, cudzí vlak, prepínač v depe a nahratie obrázka. `node tools/skusky/vlastny-vzhlad.mjs /tmp/vz` (`MOBIL=1` telefón, len menu a depo), asi minúta.
@@ -407,6 +418,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `okolie-zvuk.cjs priečinok [scéna …]`: ukážky ozveny húkačky (rovina, údolie, mesto), zvukov stanice a noci, vypíše oneskorenie a silu odrazov.
 - `depo-kupa.mjs`: animácia po kúpe vozidla v depe (príchod, nápis, preskočenie, mobil). `node tools/skusky/depo-kupa.mjs [priečinok na snímky]`, asi minúta.
 - `kupa-zvuk.cjs priečinok [rad alebo vozen …]`: zvuk po kúpe vozidla v hale depa.
+- `elektraren-zvuk.cjs priečinok [k alebo v]`: motor Karčiho elektrárne od naštartovania po plný ťah, z kabíny a zvonku. Na porovnanie `HLASY=` iný hlasy.js a `OT=550:1800`.
 - `hermes-chat.php`: výpravca Hermes v chate: rozoznanie otázok a príkazov, práva správcu, potvrdenie, strop AI, reporty a komentáre, na kóde servera s napodobneným chatom. `php tools/skusky/hermes-chat.php`, sekunda.
 - `dennik.php` a `dennik.mjs`: novinky, články, denník zmien, údaje pre základný kameň a novinky v hlavnom menu. `php tools/skusky/dennik.php /tmp/novinky && node tools/skusky/dennik.mjs /tmp/novinky`, pol minúty.
 - `ai-naraz.php`: strop na AI a denný limit otázok pri skutočnom súbehu, 12 procesov naraz nad dočasnou databázou MariaDB, AI je napodobnená. `php tools/skusky/ai-naraz.php`, asi 10 sekúnd, treba balíky mariadb-server a php-mysql.

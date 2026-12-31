@@ -157,6 +157,10 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Pri vydaní nahrať `includes/opotrebenie.php` pred `includes/garaz.php`.
 - Poistka: `stanica: 'Čierny Balog'` v modeli a `MYTN_VOZIDLA_TRATE` v `includes/garaz.php`. Kým stanica v sieti nie je, vozidlo sa v obchode neukáže a server ho nepredá.
 
+- Motor je BENZÍNOVÝ (majiteľ 31. 12. 2026 podľa opisu filmu), `spec.benzin: 1`: svetlý slabý dym, rýchlejšia odozva, 950 až 3 000 ot/min. Že bol benzínový, sa na internete nepodarilo overiť, konkrétny typ motora preto v hre nie je. Počet valcov, karburátor, rozdeľovač a otáčky sú odhad. Ťah, výkon na kolesách a spotreba ostali, aby sa nezmenili schválené misie.
+- Texty misií mení raz `mytn_karci_benzin` (includes/karci.php, data/karci-benzin.json), úpravy správcu nechá.
+- Hlas motora (`B4` v src/hlasy.js) je odhad, ukážka `tools/skusky/elektraren-zvuk.cjs`.
+
 ## Páková drezina (id `drezina`)
 - Model a ovládanie `src/modely/rusne/drezina.js`, pohyb páky a človek pri nej `src/drezina.js`. Predloha: fotky dreziny ČHŽ vo Vydrovskej doline a dreziny Rosnička na Wikimedia Commons. Rozmery, hmotnosť 620 kg, výkon 520 W, 25 km/h a cena 2 900 € sú odhad. Predávať ani požičať sa nesmie (MYTN_LEN_ODMENA, m.odmena, m.lenKupa), majiteľ ju chce len ako odmenu za misie, misia ju hráčovi požičia sama; cena slúži na opravy a vylepšenia. Rozchod 1435 mm.
 - `spec.rucna` = poháňa ju človek: bez motora, paliva, vzduchu a ich porúch, bez zvuku motora, pri každom zdvihu ticho klepne. Číta to pristroje.js, start.js, start-navod.js, poruchy.js, technika.js, zoradenie.js a depo.js.
