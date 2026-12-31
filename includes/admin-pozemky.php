@@ -18,12 +18,13 @@ const MYTN_POZ_CISLA = array(
 	'hala'    => array( 'Hala zlacní opravy o (%)', 0, 100 ),
 	'sklad'   => array( 'Sklad zlacní opravy ešte o (%)', 0, 100 ),
 	'vykup'   => array( 'Pri predaji a zbúraní sa vráti (%)', 0, 100 ),
-	'spolu'   => array( 'Najviac objektov na pozemku', 1, 60 ),
+	'stavieb' => array( 'Najviac stavieb na malom pozemku, na strednom o polovicu viac, na veľkom dvakrát toľko', 1, 80 ),
+	'pct'     => array( 'Ceny nových pozemkov pri trati (% základnej ceny)', 1, 1000 ),
 );
 
 /** Miesta, kde sa pozemky predávajú. */
 function mytn_poz_mesta() {
-	return array_values( array_unique( array_column( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ), 'm' ) ) );
+	return array_values( array_unique( array_column( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) && empty( $m['nv'] ) ), 'm' ) ) );
 }
 
 add_action( 'admin_post_mytn_poz_nast', function () {
@@ -47,6 +48,32 @@ add_action( 'admin_post_mytn_poz_nast', function () {
 	update_option( 'mytn_pozemky_nast', $n );
 	mytn_poz_admin_spat( 1 );
 } );
+
+add_action( 'admin_post_mytn_poz_text', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_poz_text' ) ) {
+		wp_die( 'Na toto nemáš oprávnenie.' );
+	}
+	$ok = mytn_poz_zmaz_text( absint( $_POST['id'] ?? 0 ), absint( $_POST['i'] ?? 0 ), (string) base64_decode( sanitize_text_field( wp_unslash( $_POST['b'] ?? '' ) ) ), get_current_user_id() ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions -- presný text, aby sa nezmazal medzitým zmenený
+	mytn_poz_admin_spat( $ok ? 1 : 2 );
+} );
+
+/** Texty hráčov na billboardoch s tlačidlom Zmazať. */
+function mytn_admin_billboardy() {
+	$T = mytn_poz_texty();
+	?>
+		<h2>Texty na billboardoch</h2>
+		<?php if ( ! $T ) : ?>
+			<p>Žiadny hráč zatiaľ nenapísal vlastný text.</p>
+		<?php else : ?>
+			<table class="widefat striped"><thead><tr><th>Text</th><th>Hráč</th><th>Pozemok</th><th></th></tr></thead><tbody>
+			<?php foreach ( $T as $q ) : ?>
+				<tr><td><b><?php echo esc_html( $q['b'] ); ?></b></td><td><?php echo esc_html( mytn_meno( $q['uid'] ) ); ?></td><td><?php echo esc_html( mytn_poz_miesta()[ $q['poz'] ]['n'] ?? $q['poz'] ); ?></td><td><form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><input type="hidden" name="action" value="mytn_poz_text"><input type="hidden" name="id" value="<?php echo (int) $q['id']; ?>"><input type="hidden" name="i" value="<?php echo (int) $q['i']; ?>"><input type="hidden" name="b" value="<?php echo esc_attr( base64_encode( $q['b'] ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions ?>"><?php wp_nonce_field( 'mytn_poz_text' ); ?><button class="button">Zmazať text</button></form></td></tr>
+			<?php endforeach; ?>
+			</tbody></table>
+			<p>Billboard hráčovi ostane, len bude prázdny. Hráč dostane v hre správu.</p>
+		<?php endif; ?>
+	<?php
+}
 
 add_action( 'admin_post_mytn_pod_nast', function () {
 	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'mytn_pod_nast' ) ) {
@@ -128,7 +155,7 @@ function mytn_admin_pozemky() {
 	<div class="wrap">
 		<h1>Stavby hráčov</h1>
 		<?php if ( isset( $_GET['ok'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification ?>
-			<div class="notice notice-success"><p>Uložené.</p></div>
+			<div class="notice notice-success"><p><?php echo 2 === absint( $_GET['ok'] ) ? 'Billboard sa medzitým zmenil, nič sa nestalo.' : 'Uložené.'; // phpcs:ignore WordPress.Security.NonceVerification ?></p></div>
 		<?php endif; ?>
 		<p>Kto čo vlastní, prevod, odobratie a zbúranie nájdeš na stránke <a href="<?php echo esc_url( admin_url( 'admin.php?page=my-trains-vlastnictvo' ) ); ?>">Vlastníctvo</a>. Tu sa nastavujú len ceny, výhody a vypínače.</p>
 		<h2>Ceny a výhody</h2>
@@ -152,6 +179,7 @@ function mytn_admin_pozemky() {
 			<p>Nové ceny platia pre ďalšie nákupy. Pri zbúraní sa vracia podiel z ceny, ktorú hráč naozaj zaplatil.</p>
 			<?php submit_button( 'Uložiť' ); ?>
 		</form>
+		<?php mytn_admin_billboardy(); ?>
 		<?php mytn_admin_podiely(); ?>
 		<?php mytn_admin_sypky(); ?>
 		<?php mytn_admin_farmy(); ?>
@@ -159,6 +187,9 @@ function mytn_admin_pozemky() {
 		<?php mytn_admin_priemysel(); ?>
 		<?php mytn_admin_kupele(); ?>
 		<?php mytn_admin_letiska(); ?>
+		<?php mytn_admin_kupaliska(); ?>
+		<?php mytn_admin_rdepa(); ?>
+		<?php mytn_admin_urad(); ?>
 		<?php mytn_admin_zivy(); ?>
 	</div>
 	<?php

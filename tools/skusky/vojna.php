@@ -22,8 +22,8 @@ over( 's vlakom chýba bunker', true, str_contains( $pre( 1, 'hbun1' ), 'bunker'
 $BUNKER[] = 1; if ( ! mytn_bunker_ma( 1 ) ) { $wpdb->query( 'DELETE FROM ' . mytn_poz_tab() ); $wpdb->insert( mytn_poz_tab(), array( 'poz' => 'TT1', 'user_id' => 1, 'druh' => 'depo', 'data' => '[{"i":1,"t":"bunker"}]' ) ); }
 over( 'vlak aj bunker otvoria prvých päť', array( 'hbun1', 'hbun2', 'hbun3', 'hbun4', 'hbun5' ), $pon( 1 ) );
 over( 'cudzí hráč nič', array(), $pon( 2 ) );
-over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hbun1' ), 'ako strelca' ) );
-$par( 1, 2, 0, 'vozmajster' ); over( 'ani s vozmajstrom', true, str_contains( (string) $prijmi( 'hbun1' ), 'ako strelca' ) );
+over( 'sám nezačne', true, str_contains( (string) $prijmi( 'hbun1' ), 'nemôžeš hrať sám' ) );
+$par( 1, 2, 0, 'vozmajster' ); $prijmi( 'hbun1' ); over( 'vozmajstrovi misia zmení prácu na strelca', 'strelec', mytn_spol_meta( 2 )['rola'] );
 $par( 2, 1 ); over( 'vlak a bunker má strelec, vodič misie vidí', 5, count( $pon( 2 ) ) );
 $par( 1, 2 ); $i = $prijmi( 'hbun1' ); over( 'so strelcom ide', true, is_int( $i ) );
 $a = function ( $u, $x, $k ) { $GLOBALS['UID'] = $u; $r = rest( array( 'akcia' => $x, 'i' => $k ) ); return is_wp_error( $r ) ? $r->m : $r['spol']['kar']; };

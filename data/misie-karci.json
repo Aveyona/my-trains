@@ -12,7 +12,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Karči a Fero dokončujú vynález: elektráreň, ktorá jazdí po koľajniciach. Naložte drevo, prikúrte a rozsvieťte stanicu v Čiernom Balogu.",
+   "t": "Karči a Fero dokončujú vynález: elektráreň, ktorá jazdí po koľajniciach. Naložte benzín, naštartujte agregát a rozsvieťte stanicu v Čiernom Balogu.",
    "z": "Stanica svieti a okolo elektrárne sa zišla polovica dediny. Fero už kreslí ďalší nápad.",
    "zz": "Stanica svieti, aj keď nie všetko vyšlo na prvý raz. Vynálezy to tak majú.",
    "eur": 3000,
@@ -28,7 +28,7 @@
    ],
    "var": [
     {
-     "n": "Mokré polená",
+     "n": "Voda v benzíne",
      "druh": "",
      "zac": "Prostredná dolina",
      "ciel": "",
@@ -69,16 +69,16 @@
    "nazov": "Automatické brzdy",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Nový Krám",
-   "ciel": "Hronec námestie",
+   "zac": "Čierny Balog",
+   "ciel": "Prostredná dolina",
    "kmod": 3,
    "kmdo": 12,
    "co": "",
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Elektráreň dostala nové brzdy a treba ich vyskúšať. Zastavujte presne, v oblúkoch choďte pomaly, úzka koľaj rýchlosť neodpustí.",
-   "z": "Brzdy držia a na kolesách niet škrabanca. Fero ich pomenoval automatické, aj keď páku ťaháš ty.",
+   "t": "Je noc a Fero má na elektrárni nové automatické brzdy. Vyskúšajte ich cestou do Prostrednej doliny a dajte pozor na zákrutu pred cieľom, úzka koľaj rýchlosť neodpustí.",
+   "z": "Brzdy držia, zákruta je za vami a na kolesách niet škrabanca. Fero ich pomenoval automatické, aj keď páku ťaháš ty.",
    "zz": "Skúška je za vami. Fero si zapísal, čo treba ešte dotiahnuť.",
    "eur": 4000,
    "xp": 350,
@@ -88,8 +88,8 @@
    "kroky": 1,
    "bocne": [
     "xkar21",
-    "xkar22",
-    "xkar23"
+    "xkar25",
+    "xkar22"
    ],
    "var": [
     {
@@ -143,7 +143,7 @@
    "supr": "",
    "poc": "",
    "t": "Domino sa vybral za Zlatkou a vezie jej kyticu. Cesta je samý výmoľ a klinčeky neznášajú prudké brzdenie.",
-   "z": "Kytica je vo váze a Zlatka pozvala Domina na kávu. Karči zatiaľ stráži kotol.",
+   "z": "Kytica je vo váze a Zlatka pozvala Domina na kávu. Karči zatiaľ stráži motor.",
    "zz": "Kytica došla trochu pokrčená, ale došla. Zlatke to neprekážalo.",
    "eur": 5000,
    "xp": 400,
@@ -280,14 +280,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Drevo do kotla",
+   "n": "Benzín do suda",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Vynález je skoro hotový, chýba mu už len drevo. Zastav v najbližšej stanici pri sklade, naložíme suché polená.",
-   "u": "Zastav pri sklade dreva.",
-   "stoji": "Polená sa nakladajú.",
+   "t": "Vynález je skoro hotový, chýba mu už len benzín. Zastav v najbližšej stanici pri sklade, naložíme plné kanistre.",
+   "u": "Zastav pri sklade, nakladá sa benzín.",
+   "stoji": "Kanistre s benzínom sa nakladajú.",
    "konce": [
-    "Drevo je naložené. Fero každé poleno poklopal, či dobre horí."
+    "Benzín je naložený. Fero ku každému kanistru privoňal, či je pravý."
    ]
   },
   "xkar12": {
@@ -308,14 +308,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Zohriať kotol",
+   "n": "Naštartovať agregát",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Kotol je ešte studený. V najbližšej stanici zastav, prikúrime a pozrieme sa, či sa generátor točí.",
-   "u": "Zastav, treba prikúriť.",
-   "stoji": "Do kotla sa prikladá.",
+   "t": "Vlak už ide, ale generátor na svetlo ešte stojí. V najbližšej stanici zastav, roztočíme ho kľukou.",
+   "u": "Zastav, treba naštartovať agregát.",
+   "stoji": "Agregát sa štartuje kľukou.",
    "konce": [
-    "Generátor sa roztočil a kontrolka prvý raz blikla."
+    "Agregát chytil na tretí raz a kontrolka prvýkrát blikla."
    ]
   },
   "xkar13": {
@@ -364,14 +364,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Mokré polená",
+   "n": "Voda v benzíne",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Polená na kraji zmokli a len dymia. V stanici ich vymeníme za suché, nech nás nevidno až z Brezna.",
-   "u": "Zastav, vymenia sa polená.",
-   "stoji": "Mokré polená idú preč, suché dnu.",
+   "t": "Motor kašle, do benzínu sa dostala voda. V stanici ju vypustíme z filtra, nech nás nepočuť až v Brezne.",
+   "u": "Zastav, čistí sa filter.",
+   "stoji": "Z filtra sa vypúšťa voda.",
    "konce": [
-    "Dym zbelel a kotol konečne hreje."
+    "Filter je čistý a motor zase pradie."
    ]
   },
   "xkar15": {
@@ -451,11 +451,11 @@
    "n": "Pomaly do oblúka",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Pred nami sú ostré oblúky a na úzkej koľaji sa ľahko vykoľají. Do ďalšej stanice choď najviac 10 km/h.",
+   "t": "Pred nami je najhoršia zákruta v doline, práve v nej sa elektráreň raz vykoľajila. Do ďalšej stanice choď najviac 10 km/h.",
    "u": "Choď najviac 10 km/h a zastav v stanici.",
    "stoji": "Domino obchádza kolesá.",
    "konce": [
-    "Všetky kolesá sú na koľajniciach. Fero si vydýchol nahlas."
+    "Zákruta je za nami a všetky kolesá sú na koľajniciach. Fero si vydýchol nahlas."
    ]
   },
   "xkar23": {
@@ -512,6 +512,34 @@
    "stoji": "Z kolies sa čistí lístie.",
    "konce": [
     "Kolesá sú čisté a brzda zase chytá."
+   ]
+  },
+  "xkar25": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 60,
+   "body": 15,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Stretnutie v noci",
+   "kto": "Fero",
+   "stoj": 26,
+   "t": "Vidíš tie svetielka? Chlapi sa vracajú domov na bicykloch a stoja pri stanici. Zastav, nech im ukážeme nové brzdy.",
+   "u": "Zastav pri chlapoch s bicyklami.",
+   "stoji": "Domino svieti baterkou a chlapi si obzerajú brzdy.",
+   "konce": [
+    "Chlapi pokývali hlavami. Jeden by chcel také brzdy aj na bicykel."
    ]
   },
   "xkar31": {
@@ -672,14 +700,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Prikúriť na svadbu",
+   "n": "Benzín na svadbu",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Celý hostinec potrebuje veľa prúdu. V najbližšej stanici zastav a poriadne prikúrime.",
-   "u": "Zastav, treba prikúriť.",
-   "stoji": "Do kotla sa prikladá.",
+   "t": "Celý hostinec potrebuje veľa prúdu. V najbližšej stanici zastav, naplníme nádržku až po okraj.",
+   "u": "Zastav, prečerpáva sa benzín.",
+   "stoji": "Benzín sa pumpuje do nádržky.",
    "konce": [
-    "Generátor ide naplno. Vydrží aj na poslednú pesničku."
+    "Nádržka je plná a generátor ide naplno. Vydrží aj na poslednú pesničku."
    ]
   },
   "xkar43": {

@@ -82,7 +82,8 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 		mytn_spol_sprava( $uid, $komu, 'sprodp', mb_substr( sanitize_text_field( (string) ( $in['text'] ?? '' ) ), 0, 200 ), empty( $in['ano'] ) ? 0 : 1, $now );
 		return array( 'ok' => true );
 	}
-	if ( ! mytn_spr_smie( $uid ) ) {
+	$par = function_exists( 'mytn_spol' ) ? mytn_spol( $uid, $now ) : null;
+	if ( ! mytn_spr_smie( $uid ) && ! ( $par && 'sprievodca' === $par['rola'] && $par['vodic'] !== $uid ) ) { // v misii pre dvoch určila prácu misia, výcvik netreba
 		return $zle( 'Ako sprievodca môžeš pracovať po krátkom výcviku.', 403 );
 	}
 	if ( 'sprstart' === $a ) {

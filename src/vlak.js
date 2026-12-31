@@ -15,6 +15,7 @@ import { plosiny, poloz as polozPl } from './modely/vagony/plosina.js';
 import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
+import { zjednodus } from './zjednodus.js';
 import { Ludia, nahoda, sprievodca, hruba as hrubaS, hrubaPrec, hrubiSklad, PRAZDNA } from './modely/vagony/ludia.js';
 
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -28,11 +29,13 @@ const kopiaVn = (g) => { const k = kopia(g); k.userData.bezKufrov = g.userData.b
 function mojTyp(id, m, skin) {
   const zak = m.moj ? m.zaklad : m.id, z = typ(zak), n = nalepka(bok(zak, [[z.telo, null]])), t = HOTOVE[id] = { ...z, m, skin, telo: kopia(z.telo), mat: z.dvv ? latka(TELO) : TELO.clone(), nal: n, ...(z.vn ? { vn: kopiaVn(z.vn), vz: kopiaVn(z.vz), svm: SV.clone() } : {}) }; pripravSiet(t.telo); t.kresba = drziak(); snimac(t.mat, t.kresba); if (t.svm) { t.svm.userData.f = new THREE.Color(1, 1, 1); SVM.push(t.svm); } prelakuj(t, skin || id); return t;
 }
+/** strecha vozňa vo farbe, ktorá patrí ku kresbe */
+const strechaKresby = (g, id) => { const F = (kresba(id) || [])[4]; return F ? paletaZvonku(g).filter((q) => q[1] === 'Strecha').map((q) => [q[0], F.strecha].map((f) => parseInt(f.slice(1), 16))) : []; };
 const mapaF = (f) => Object.entries(f || {}).map(([a, b]) => [parseInt(a.replace(/^f(?=.{6}$)/, ''), 16), parseInt(b.slice(1), 16)]);
 /** po zmene vzhľadu prefarbí všetky postavené kusy vozňa naraz, geometria je spoločná; velke = práve sa upravuje */
 export function obnovVozen(id, velke) { for (const t of [HOTOVE[id], HOTOVE['~' + id]]) if (t && (t.m.moj || t.skin)) prelakuj(t, id, velke); }
 function prelakuj(t, id, velke) {
-  const d = vzhlad(id), l = (LAKY[d.l || 0] || LAKY[0])[1]; prefarbi(t.telo, new Map([...(t.m.nove || []), ...mapaF(d.f)])); if (t.vn) { for (const g of [t.vn, t.vz]) prefarbi(g, new Map(mapaF(d.i))); t.svm.userData.f.set(d.s || '#ffffff'); } t.mat.roughness = l ? l[0] : TELO.roughness; t.mat.metalness = l ? l[1] : TELO.metalness; kresliNalepku(t.nal.material, t.nal.geometry, d.v, velke); if ((d.k || '') !== t.kresba.id) { const k = kresba(d.k); prekry(t.telo, skupiny(t.telo), new Map(k ? paletaZvonku(t.telo).filter((q) => k[3] || q[1] !== 'Strecha').map((q) => [parseInt(q[0].slice(1), 16), 1]) : [])); nastavKresbu(t.kresba, d.k); }
+  const d = vzhlad(id), l = (LAKY[d.l || 0] || LAKY[0])[1]; prefarbi(t.telo, new Map([...(t.m.nove || []), ...mapaF(d.f), ...strechaKresby(t.telo, d.k)])); if (t.vn) { for (const g of [t.vn, t.vz]) prefarbi(g, new Map(mapaF(d.i))); t.svm.userData.f.set(d.s || '#ffffff'); } t.mat.roughness = l ? l[0] : TELO.roughness; t.mat.metalness = l ? l[1] : TELO.metalness; kresliNalepku(t.nal.material, t.nal.geometry, d.v, velke); if ((d.k || '') !== t.kresba.id) { const k = kresba(d.k); prekry(t.telo, skupiny(t.telo), new Map(k ? paletaZvonku(t.telo).filter((q) => k[3] || q[1] !== 'Strecha').map((q) => [parseInt(q[0].slice(1), 16), 1]) : [])); nastavKresbu(t.kresba, d.k); }
 }
 export const paletaMojho = (id) => paletaZvonku(typ(id).telo);
 /** farebné plochy vnútra vozňa */
@@ -280,4 +283,12 @@ export class Vlak {
 Vlak.prit = 1;
 export { F as PODLAHA };
 /** samotný vozeň mimo vlaku, napríklad prekážka v misii (src/kanon.js) */
+const DIALKA = new Map();
+/** vozidlo pre hromadné kreslenie (src/odstavene-dialka.js): { telo, mat, naklad } a hrube(naklad) = to isté zlúčené na pár plôch; kým nie je postavené a postav je false, vráti null. Pri rušni je telo null */
+export function vozenDialky(id, postav) {
+  let o = DIALKA.get(id); if (o) { o.nove = 0; return o; } if (!postav) return null;
+  if (Vlak.jeRusen(id)) { const L = Vlak.rusen(id.slice(1).toLowerCase()), D = [], zber = (k, p) => { if (!k.visible) return; const m = p.clone().multiply(new THREE.Matrix4().compose(k.position, k.quaternion, k.scale)); if (k.isMesh && !k.isInstancedMesh && !k.userData.nalepka && k.geometry.attributes.position && !Array.isArray(k.material) && !k.material.map && k.material.blending !== THREE.AdditiveBlending) D.push([k.geometry, m, k.material.color, k.material.transparent ? 0x2a3236 : 0]); for (const q of k.children) zber(q, m); }; L.body.position.set(0, 0, 0); L.body.rotation.set(0, 0, 0); L.body.updateMatrix(); if (!(L.spec.diely > 1)) zber(L.body, new THREE.Matrix4()); o = { telo: null, H: D.length ? zjednodus(D) : null, hrube: () => o.H }; }
+  else { const t = typ(id), n = t.naklad && !(t.kryty && !t.kryty.volny) ? t.naklad : null, I = new THREE.Matrix4(), T = [t.telo, I, null, 0], os = !t.m.nakl; o = { telo: os ? null : t.telo, /* osobný vozeň má okná zvlášť, preto sa v diaľke kreslí len zjednodušený */ mat: t.mat || TELO, naklad: n, hrube: (plny) => (plny && n ? o.Hn || (o.Hn = zjednodus([T, [n, I, null, 0]])) : o.H || (o.H = zjednodus(os && t.sklo ? [T, [t.sklo, I, null, 0x2a3236]] : [T]))) }; }
+  o.nove = 1; DIALKA.set(id, o); return o;
+}
 export function vozenSam(id) { const t = typ(id), z = t.m.roz || ROZ, O = new THREE.Group(), m = new THREE.Mesh(t.telo, t.mat || TELO); m.castShadow = m.receiveShadow = true; O.add(m); for (const e of [-1, 1]) { const B = t.m.podv ? t.m.podv() : podvozok(); B.position.z = e * z.bogie; O.add(B); } return { O, l: z.len / 2 }; }

@@ -18,7 +18,7 @@ function odpovedz( $zle = 0 ) {
 	}
 	return v( array( 'akcia' => 'odpovede', 'o' => $o ) );
 }
-function misia( $druh, $km, $hod, $stav = 'hotova', $start = 0 ) { global $wpdb, $teraz; $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => $druh, 'zac' => 1, 'ciel' => 2, 'km' => $km, 'start' => $start ? $start : $teraz - 9000000, 'koniec' => $teraz - 8000000, 'stav' => $stav, 'hod' => $hod, 'data' => '', 'gvd' => 0 ) ); }
+function misia( $druh, $km, $hod, $stav = 'hotova', $start = 0, $zac = 1 ) { global $wpdb, $teraz; $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 1, 'druh' => $druh, 'zac' => $zac, 'ciel' => 2, 'km' => $km, 'start' => $start ? $start : $teraz - 9000000, 'koniec' => $teraz - 8000000, 'stav' => $stav, 'hod' => $hod, 'data' => '', 'gvd' => 0 ) ); }
 
 // učivo
 $K = mytn_vycvik_ucivo();
@@ -32,7 +32,7 @@ foreach ( $K as $k => $c ) {
 }
 echo 'kapitol ', count( $K ), ', otázok ', $ot, ', situácií ', $us, ', slov ', array_sum( array_map( fn( $c ) => mytn_vycvik_slov( $c['c'] ), $K ) ), "\n";
 over( 'učivo a otázky sú úplné', array(), $zla );
-over( 'zoznam značiek je z učiva', array( 44, 0 ), array( array_sum( array_map( fn( $q ) => count( $q[1] ), mytn_vycvik_znacky() ) ), count( array_filter( mytn_vycvik_znacky(), fn( $q ) => 2 !== count( $q[1][0] ) ) ) ) );
+over( 'zoznam značiek je z učiva', array( 43, 0 ), array( array_sum( array_map( fn( $q ) => count( $q[1] ), mytn_vycvik_znacky() ) ), count( array_filter( mytn_vycvik_znacky(), fn( $q ) => 2 !== count( $q[1][0] ) ) ) ) );
 over( 'na záverečný test je dosť otázok', true, $ot >= 2 * MYTN_VY_PISOM && $us >= MYTN_VY_USTNA[0] && count( $K ) <= MYTN_VY_PISOM );
 
 // čítanie
@@ -75,15 +75,21 @@ misia( 'servis', 25, 70 );
 $OPT['mytn_misie'] = $OPT['mytn_misie'] ?? array(); $nar = (bool) mytn_obtiaznosti();
 over( 'skúšobná jazda sa otvorí', true, v( array( 'akcia' => 'jazda' ) )['jazda']['od'] > 0 );
 $d = array( 'ob' => 'narocna' );
-function jazda( $km, $b, $c = array(), $d = array( 'ob' => 'narocna' ), $druh = 'osobak' ) { return mytn_vycvik_po( 1, (object) array( 'druh' => $druh, 'km' => $km, 'start' => mytn_vycvik_teraz() + 10 ), array( 'b' => $b, 'c' => $c ), 0, $d ); }
+define( 'VRUTKY', array_search( 'Vrútky', array_column( mytn_stanice_siet(), 0 ), true ) );
+function jazda( $km, $b, $c = array(), $d = array( 'ob' => 'narocna' ), $druh = 'osobak', $zac = null ) { return mytn_vycvik_po( 1, (object) array( 'zac' => $zac ?? VRUTKY, 'druh' => $druh, 'km' => $km, 'start' => mytn_vycvik_teraz() + 10 ), array( 'b' => $b, 'c' => $c ), 0, $d ); }
 over( 'krátka jazda sa nehodnotí', array( 'nie' => 'jazda musí mať aspoň 10 km' ), jazda( 5, 90 ) );
 over( 'nákladný vlak sa nehodnotí', array( 'nie' => 'skúša sa na osobnom vlaku' ), jazda( 50, 90, array(), $d, 'naklad' ) );
 if ( $nar ) { over( 'ľahká jazda sa nehodnotí', array( 'nie' => 'jazda musí byť v náročnej obtiažnosti' ), jazda( 20, 90, array(), array( 'ob' => 'lahka' ) ) ); }
+over( 'jazda z inej stanice sa nehodnotí a prihláška ostáva', array( array( 'nie' => 'skúšobná jazda začína v stanici Vrútky' ), true, 'Vrútky' ), array( jazda( 20, 90, array(), array( 'ob' => 'narocna' ), 'osobak', VRUTKY + 1 ), mytn_vycvik( 1 )['j'] > 0, mytn_vycvik_profil( 1 )['jst'] ) );
 over( 'vynechaná zastávka je neúspech aj pri 92 bodoch', array( false, array( 'vlak nezastavil v jednej predpísanej stanici' ) ), array( ( $r = jazda( 20, 92, array( 'zastavky' => 8 ) ) )['ok'], $r['zle'] ) );
-stav( array( 'n' => 0, 'j' => 1 ) );
+stav( array( 'n' => 0, 'j' => 1, 'jm' => 0 ) );
+over( 'kto sa prihlásil pred presunom do Vrútok, smie začať kdekoľvek', array( '', '', true ), array( mytn_vycvik_profil( 1 )['jst'], v( array( 'akcia' => 'jazda' ) )['jazda']['st'], isset( jazda( 20, 60, array(), array( 'ob' => 'narocna' ), 'osobak', VRUTKY + 1 )['ok'] ) ) );
+stav( array( 'n' => 0, 'j' => 1, 'jm' => 1 ) );
 over( 'prejdené Stoj je neúspech aj pri 80 bodoch', array( false, array( 'prejdené návestidlo Stoj' ) ), array( ( $r = jazda( 20, 80, array( 'navestidla' => 20 ) ) )['ok'], $r['zle'] ) );
 over( 'po neúspechu treba jazdu začať znova', null, jazda( 20, 95 ) );
-v( array( 'akcia' => 'jazda' ) ); misia( 'osobak', 20, 0, 'havaria', mytn_vycvik_teraz() + 5 );
+v( array( 'akcia' => 'jazda' ) ); misia( 'osobak', 20, 0, 'havaria', mytn_vycvik_teraz() + 5, VRUTKY + 1 );
+over( 'nehoda na vlaku z inej stanice skúšku nezruší', true, v( array( 'akcia' => 'stav' ) )['jazda']['od'] > 0 );
+misia( 'osobak', 20, 0, 'havaria', mytn_vycvik_teraz() + 6, VRUTKY );
 $r = v( array( 'akcia' => 'stav' ) );
 over( 'zavinená nehoda je neúspech', array( 0, 2, array( 'zavinená nehoda' ) ), array( $r['jazda']['od'], $r['n'], $r['jazda']['zapis']['zle'] ) );
 

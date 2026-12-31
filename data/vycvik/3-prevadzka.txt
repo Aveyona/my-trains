@@ -192,8 +192,6 @@ Dosky sú od seba 75 metrov, na tratiach s rýchlosťou nad 100 km/h je to 100 m
 ## Zastávka a nástupište
 @ zz | Tabuľa pred zastávkou. Biela doska s čiernymi šikmými pruhmi. Blížiš sa k zastávke, priprav sa na brzdenie.
 @ zn | Koniec nástupišťa. Biela doska s čiernym rámom. Vlak má zastaviť tak, aby cestujúci vystúpili na nástupište.
-@ zm | Miesto zastavenia. Číslo je dĺžka vlaku v metroch. S takým dlhým vlakom zastav čelom pri tabuli.
-! Tabuľu Miesto zastavenia sme si navrhli pre hru, v predpise Ž 1 sme ju nenašli.
 Prvé dve značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
 & - | Šikmé pruhy: blíži sa zastávka. Biela doska s rámom: koniec nástupišťa.
 ## Zberač a trakčné vedenie
@@ -793,7 +791,7 @@ Test má 30 otázok zo všetkých kapitol a trvá 30 minút. Na úspech treba 80
 Komisia ti dá tri situácie. V každej zoradíš správny postup krokov. Dve z troch musia byť bez chyby. Pripomeň si skúšku brzdy, rozjazd, zastavenie, pripájanie vozňov a postup po nehode.
 & trate4 | Tri situácie, dve musia byť bez chyby. Rozhoduje poradie krokov.
 ## Čo ťa čaká na skúšobnej jazde
-Pred ňou musíš mať za sebou cvičné jazdy. Potom vedieš skutočný osobný vlak v jazde online a komisia sleduje:
+Pred ňou musíš mať za sebou cvičné jazdy. Potom vedieš skutočný osobný vlak zo stanice Vrútky, kde sídli skúšobná komisia. Komisia sleduje:
 - či si rušeň správne pripravil a potvrdzoval bdelosť,
 - či si neprešiel návestidlo Stoj,
 - rýchlosť, plynulosť brzdenia, presnosť zastavenia a čas príchodu.

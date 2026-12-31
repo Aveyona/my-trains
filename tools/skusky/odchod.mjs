@@ -13,8 +13,9 @@ const srv = http.createServer(async (q, o) => {
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), g = await b.newPage({ viewport: { width: 640, height: 360 } }), chyby = []; g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500))); g.on('console', (m) => m.text().startsWith('> ') && console.log(m.text()));
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready&&MYTN.graf&&MYTN.ai.trate&&MYTN.online&&MYTN.online.m', null, { timeout: 120000 });
-const zle = await g.evaluate(async (LEN) => {
-  const M = MYTN, { S, ai, net, vlak: V, navest } = M, G = M.graf, Z = [], ok = (n, v, i = '') => { console.log('> ' + (v ? 'OK  ' : 'ZLE ') + n + (i ? ' | ' + i : '')); if (!v) Z.push(n); }; window.requestAnimationFrame = () => 0; M.stop = true;
+const VL = JSON.parse(await readFile(path.join(import.meta.dirname, 'vlaky-skusok.json'))); // dva vlaky so stálym poriadkom, aby skúška nezávisela od zmien grafikonu
+const zle = await g.evaluate(async ([LEN, VL]) => {
+  const M = MYTN, { S, ai, net, vlak: V, navest } = M, G = M.graf, Z = [], ok = (n, v, i = '') => { console.log('> ' + (v ? 'OK  ' : 'ZLE ') + n + (i ? ' | ' + i : '')); if (!v) Z.push(n); }; window.requestAnimationFrame = () => 0; M.stop = true; Object.assign(G.d.g, VL.g); for (const [c, q] of Object.entries(VL.vlaky)) { const i = G.d.tr.findIndex((t) => t[0] === c), X = ai.trate; G.d.tr[i] = [...G.d.tr[i].slice(0, 5), q.z]; X.t[i] = q.u.map((u) => { X.r.push([]); return X.u.push(u) - 1; }); } G.V = null; ai.reset();
   const sk = net.stations.findIndex((s) => s.name === 'Šíd'); await M.goTo(sk, false); const c = M.center; await net.load(c.x, c.z, 16000, (o, d) => M.world.add ? M.world.add(o, d) : 0).catch(() => {}); for (let i = 0; i < 40 && !net.edges[31960]; i++) await new Promise((r) => setTimeout(r, 200));
   // umelý čas
   let cas = Date.now(), pn = performance.now(); Date.now = () => cas; performance.now = () => pn; let hav = null; const zr = ai.zrazka; ai.zrazka = (o, q) => { hav = { o, ...q }; }; let havAi = null; ai.nehoda = (h, q) => { havAi = q; }; const hod = (t) => { cas = Date.parse('2026-12-30T' + t + '+01:00'); G.zmena = true; G.zdr.clear(); G.odis.clear(); G.tRV = null; ai.reset(); ai.pos = 0; ai.tV = 0; ai.tN = 0; hav = havAi = null; };
@@ -41,5 +42,5 @@ const zle = await g.evaluate(async (LEN) => {
     const o = { id: T.id, T, cislo: T.cislo, v: 0, M: new Map() }, skus = (x) => { hod('03:00:00'); poloz(hrac, x0); let z = null; const h0 = O.havaria; O.havaria = (q) => { z = q; }; S.online = true; O.cp = { cislo: 'X', body: [{}], i: 1, ...x }; S.v = 6; S.ev = { cervena: 0, vystraha: performance.now() - 25000, brzdil: false, nadrych: 0 }; zr(o, { typ: 'oproti', naraza: 'ja', vr: 6 }); O.havaria = h0; S.online = false; O.cp = null; S.havaria = null; return z && z.ja; };
     const s = skus({ odch: cas }), b = skus({ odch: 0 }); ok('po povolenom odchode sa neráta neskorá brzda', s && s.vystraha === 0 && b && b.vystraha === 25, JSON.stringify([s && s.vystraha, b && b.vystraha])); }
   return Z;
-}, LEN).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return []; });
+}, [LEN, VL]).catch((e) => { chyby.push(String(e.stack || e).slice(0, 900)); return []; });
 console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); srv.close(); if (zle.length || chyby.length) process.exitCode = 1;

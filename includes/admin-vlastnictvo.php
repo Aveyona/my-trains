@@ -108,6 +108,9 @@ function mytn_vlast_plan_svg( $r ) {
 		if ( ! isset( mytn_poz_druhy()[ $o['t'] ] ) ) {
 			continue;
 		}
+		if ( 'prijazd' === $o['t'] ) { // vedie mimo pozemku
+			continue;
+		}
 		$q = '<polygon points="' . implode( ' ', array_map( fn( $p ) => round( $p[0], 2 ) . ',' . round( $p[1], 2 ), mytn_poz_rohy( $o ) ) ) . '" fill="' . ( $F[ $o['t'] ] ?? 'none' ) . '" stroke="#50575e" stroke-width=".3"/>';
 		if ( mytn_poz_druhy()[ $o['t'] ]['w'] < 2 ) { // lampa a tabuľa sú na pláne príliš malé
 			$q = '<circle cx="' . (float) $o['x'] . '" cy="' . (float) $o['z'] . '" r="1.6" fill="' . ( $F[ $o['t'] ] ?? '#8c8f94' ) . '" stroke="#50575e" stroke-width=".3"/>';
@@ -297,6 +300,21 @@ function mytn_vlast_letiska( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'letisko', $s, $hlas, 'Letiská, ktoré si hráči kúpili. To isté letisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne podľa skutočných letov.', array( 'Kúpené letiská', 'Vyplatené dni', 'Letiská zarobili' ), 'Zatiaľ si nikto letisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
 }
 
+/** Kúpaliská a aquaparky hráčov. */
+function mytn_vlast_kupaliska( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'kupalisko', $s, $hlas, 'Kúpaliská a aquaparky, ktoré si hráči kúpili. To isté kúpalisko môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne zo vstupného a z vlakov, ktoré hráči doviezli do najbližšej stanice.', array( 'Kúpené kúpaliská', 'Vyplatené dni', 'Kúpaliská zarobili' ), 'Zatiaľ si nikto kúpalisko nekúpil.', 'Dni', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
+}
+
+/** Rušňové depá hráčov. */
+function mytn_vlast_rdepa( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'rdepo', $s, $hlas, 'Skutočné rušňové depá, ktoré si hráči kúpili. To isté depo môže mať viac hráčov, každý za plnú cenu. Depo nezarába, majiteľ z neho začína voľnú jazdu.', array( 'Kúpené depá', 'Staníc s majiteľom', 'Depá zarobili' ), 'Zatiaľ si nikto depo nekúpil.', 'Hál', fn( $r ) => (int) ( mytn_rdepa()[ $r->rdepo ]['hal'] ?? 0 ), fn( $R ) => count( array_unique( array_column( $R, 'rdepo' ) ) ) );
+}
+
+/** Dopravný úrad v Bratislave a jeho majitelia. */
+function mytn_vlast_urad( $s, $hlas ) {
+	mytn_vlast_kusy_tab( 'urad', $s, $hlas, 'Areál Dopravného úradu v Bratislave môže mať viac hráčov, každý za plnú cenu. Sám nezarába. Majiteľ pracuje ako policajt a zarába kontrolami, vyšetrovaním a misiami.', array( 'Kúpené areály', 'Kontroly a vyšetrenia', 'Policajti zarobili' ), 'Zatiaľ si nikto úrad nekúpil.', 'Práca', fn( $r ) => (int) $r->dni, fn( $R ) => (int) array_sum( array_column( $R, 'dni' ) ) );
+}
+
 /** Futbalové štadióny hráčov. */
 function mytn_vlast_stadiony( $s, $hlas ) {
 	mytn_vlast_kusy_tab( 'stadion', $s, $hlas, 'Futbalové štadióny, ktoré si hráči kúpili. Ten istý štadión môže mať viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí za každý domáci zápas. Zápasy a výsledky sú na stránke Futbal.', array( 'Kúpené štadióny', 'Vyplatené zápasy', 'Štadióny zarobili' ), 'Zatiaľ si nikto štadión nekúpil.', 'Zápasy', fn( $r ) => (int) $r->zapasy, fn( $R ) => (int) array_sum( array_column( $R, 'zapasy' ) ) );
@@ -384,13 +402,13 @@ function mytn_vlast_formular( $r, &$hlas ) {
 			<?php
 			if ( 'prevod' === $in['co'] ) :
 				$H = array();
-				foreach ( (array) $wpdb->get_col( "SELECT p.user_id FROM {$wpdb->prefix}mytn_profil p JOIN {$wpdb->users} u ON u.ID = p.user_id WHERE p.user_id NOT IN (SELECT user_id FROM " . mytn_poz_tab() . $wpdb->prepare( ' WHERE druh = %s)', $r->druh ) ) as $u ) { // phpcs:ignore WordPress.DB
+				foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT p.user_id FROM {$wpdb->prefix}mytn_profil p JOIN {$wpdb->users} u ON u.ID = p.user_id WHERE p.user_id <> %d", $r->user_id ) ) as $u ) { // phpcs:ignore WordPress.DB
 					$H[ (int) $u ] = mytn_meno( (int) $u );
 				}
 				uasort( $H, 'strnatcasecmp' );
 				?>
 				<label>Nový majiteľ<select name="komu" required><option value="">Vyber hráča</option><?php foreach ( $H as $u => $m ) : ?><option value="<?php echo (int) $u; ?>"<?php echo $u === $in['komu'] ? ' selected' : ''; ?>><?php echo esc_html( $m ); ?></option><?php endforeach; ?></select></label>
-				<p>V zozname sú hráči, ktorí depo ešte nemajú. Vozidlá vystavené na koľajach ostanú pôvodnému majiteľovi v garáži.</p>
+				<p>Vozidlá vystavené na koľajach ostanú pôvodnému majiteľovi v garáži.</p>
 			<?php elseif ( 'nazov' === $in['co'] ) : ?>
 				<label>Nový názov<input type="text" name="nazov" maxlength="28" required value="<?php echo esc_attr( $in['nazov'] ? $in['nazov'] : $r->nazov ); ?>"></label>
 			<?php endif; ?>

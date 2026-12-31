@@ -55,6 +55,9 @@ add_action( 'wp_loaded', function () {
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && 0 === strpos( $path, '/trains/novinky' ) && mytn_novinky_cesta( substr( $path, 7 ) ) ) {
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && 0 === strpos( $path, '/trains/ochrana-udajov' ) && mytn_ochrana_cesta( substr( $path, 7 ) ) ) {
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/editor' === untrailingslashit( $path ) ) {
 			mytn_editor_render();
 			exit;
@@ -75,7 +78,7 @@ add_action( 'wp_loaded', function () {
 		mytn_grafikony_render();
 		exit;
 	}
-	if ( mytn_novinky_cesta( $path ) ) {
+	if ( mytn_ochrana_cesta( $path ) || mytn_novinky_cesta( $path ) ) {
 		exit;
 	}
 	if ( '/editor' === untrailingslashit( $path ) ) {
@@ -146,7 +149,7 @@ function mytn_chat_cfg() {
 			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
 		}
 	}
-	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out ) : null;
+	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out, 'sklad' => is_user_logged_in() && function_exists( 'mys_rest_start' ) ? (string) wp_make_link_relative( rest_url( 'my-storage/v1/' ) ) : '' ) : null; // sklad = prílohy správ (snímka chyby zo servisného vlaku)
 }
 
 /**
@@ -253,7 +256,7 @@ function mytn_render() {
 		'grafikon' => mytn_data( 'grafikon.json' ),
 		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
 		'trate'   => mytn_data( 'trate.json' ),
-		'auto'    => array( 'js' => mytn_data( 'auto.js' ), 'cesty' => mytn_data( 'cesty-sr.json' ), 'st' => mytn_data( 'auto-stanice.json' ) ), // jazda autom sa načíta až po nasadnutí
+		'auto'    => array( 'js' => mytn_data( 'auto.js' ), 'cesty' => mytn_data( 'cesty/kostra.json' ), 'st' => mytn_data( 'auto-stanice.json' ) ), // jazda autom sa načíta až po nasadnutí
 		'napatie' => mytn_data( 'napatie.json' ),
 		'odstavene' => mytn_data( 'odstavene.json' ),
 		'radia'   => function_exists( 'mpl_public_list' ) && function_exists( 'mpl_hls_src' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-player/v1/' ) ), 'hls' => mpl_hls_src() ) : null, // stanice pre rádio v kabíne dáva doplnok My Player
@@ -262,6 +265,7 @@ function mytn_render() {
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => mytn_hrac_cfg(),
+		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
 		'naj'     => mytn_najlepsi(),
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
 		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),
@@ -274,6 +278,7 @@ function mytn_render() {
 		'adminUrl' => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=my-trains-modely' ) : '',
 		'verziaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/verzia' ) ),
 		'novinky' => mytn_novinky_cfg(),
+		'ochranaUrl' => mytn_ochrana_url(),
 		'dennikUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik' ) ),
 		'dennikPrecitane' => wp_make_link_relative( rest_url( 'my-trains/v1/dennik-precitane' ) ),
 		'homeUrl' => 'https://' . mytn_base_host() . '/',
@@ -314,7 +319,6 @@ function mytn_render() {
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
 <?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>
-<?php do_action( 'my_stats_beacon', 'trains' ); ?>
 </body>
 </html>
 	<?php

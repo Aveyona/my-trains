@@ -12,7 +12,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Lazníčky idú do lesa sadiť stromčeky. Cestou nalož sadenice, počkaj na dve oneskorené a odvez ich na miesto. Do elektrárne sa zmestia najviac tri.",
+   "t": "Lazníčky idú do lesa sadiť stromčeky. Cestou nalož sadenice a v ďalšej stanici počkaj na modrú Aviu: auto po rozbitej ceste ďalej nejde, tak ženy prestúpia k tebe. Do elektrárne sa zmestia najviac tri.",
    "z": "Lazníčky sadia a les bude raz vyšší než komín. Večer treba po ne prísť, druhá časť misie je otvorená.",
    "zz": "Do lesa ste dorazili, aj keď nie všetko vyšlo. Večer treba po lazníčky prísť, druhá časť misie je otvorená.",
    "eur": 2500,
@@ -178,14 +178,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Dve oneskorené",
+   "n": "Avia s lazníčkami",
    "kto": "Lazníčka Anna",
-   "stoj": 28,
-   "t": "Dve naše ešte len dobiehajú. Počkaj na ne v stanici, bez nich to dnes nezasadíme.",
-   "u": "Zastav, dve lazníčky dobiehajú.",
-   "stoji": "Lazníčky nastupujú a sadajú si.",
+   "stoj": 40,
+   "t": "V ďalšej stanici stojí modrá Avia a v nej tri lazníčky. Cesta do lesa je rozbitá, auto to vzdalo. Zastav, prestúpia k tebe.",
+   "u": "Zastav pri Avii, lazníčky prestúpia do vlaku.",
+   "stoji": "Lazníčky vystupujú z Avie a prestupujú do elektrárne.",
    "konce": [
-    "Všetky tri sedia, môžeme ísť hore."
+    "Všetky tri sedia a Avia sa vracia do dediny. Môžeme ísť hore."
    ]
   },
   "xlaz13": {
@@ -262,14 +262,14 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Schovali sa pred dažďom",
+   "n": "Avia uviazla v blate",
    "kto": "Lazníčka Anna",
-   "stoj": 28,
-   "t": "Leje a dve naše sa schovali pod strechou stanice. Zastav po ne, nech nezmoknú.",
-   "u": "Zastav, dve lazníčky čakajú pod strechou.",
-   "stoji": "Lazníčky bežia k vlaku a sadajú si.",
+   "stoj": 40,
+   "t": "Leje a Avia s lazníčkami ďalej neprejde, cesta je samé blato. Čaká v stanici, zastav a vezmi ženy do vlaku.",
+   "u": "Zastav pri Avii, lazníčky prestúpia do vlaku.",
+   "stoji": "Lazníčky bežia z Avie do elektrárne.",
    "konce": [
-    "Všetky tri sedia pri kotle a sušia si šatky."
+    "Všetky tri sedia pri teplom motore a sušia si šatky."
    ]
   },
   "xlaz21": {

@@ -21,7 +21,7 @@ Majiteľ 30. 12.: zoznam značiek s 3D modelmi, vysvetlením a otázkami v testo
 Význam návestí 40, 41, 53, 55, 56, 81, 82 a 123 a 124 je z predpisu Ž 1 (iwan.eu07.pl/sk/Z1), pri návestiach pre elektrickú prevádzku sme overili názvy, opis postupu pri zberači je z ich názvu a z poradia v hre. Označník je návesť 90, námedzník 53, húkanie od výstražného kolíka čl. 303c pri návesti 104. `zar` + číslo je druh zarážadla (0 až 4), `kriz` je priecestie bez svetiel. Miesto zastavenia je náš návrh, v učebnici je to napísané. Skúška `tools/skusky/znacky.mjs`.
 
 ## Cvičné jazdenie
-`src/trenazer.js`, päť cvičení na úvodnej strane učebnice (ovládače, rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Zoznam je v `CVICENIA` v `src/vycvik.js`, najkratšie časy v `MYTN_VY_CVIC`. Jazdí sa na rušni 742 so štyrmi vozňami v Liptovskej Teplej, na poludnie, bez ostatných vlakov. Počas cvičenia sa neukladá jazda, po návrate má hráč svoj vlak, stanicu aj dennú dobu. Hviezdičky pamätá účet (akcia `cvicenie`), počíta ich hra, server stráži len začiatok a najkratší čas. Hranice hviezdičiek sú náš odhad. Pred cvičením aj pred skúšobnou jazdou je obrazovka načítania (`nacCakaj` v `src/main.js`). Skúška `tools/skusky/trenazer.mjs`, `CAST=4` skúša obrazovku načítania.
+`src/trenazer.js`, päť cvičení na úvodnej strane učebnice (ovládače, rozjazd, presné zastavenie, skúška brzdy, príkaz Stoj). Zoznam je v `CVICENIA` v `src/vycvik.js`, najkratšie časy v `MYTN_VY_CVIC`. Jazdí sa na rušni 742 so štyrmi vozňami v stanici Vrútky (od 1.0.7), na poludnie, bez ostatných vlakov. Počas cvičenia sa neukladá jazda, po návrate má hráč svoj vlak, stanicu aj dennú dobu. Hviezdičky pamätá účet (akcia `cvicenie`), počíta ich hra, server stráži len začiatok a najkratší čas. Hranice hviezdičiek sú náš odhad. Pred cvičením aj pred skúšobnou jazdou je obrazovka načítania (`nacCakaj` v `src/main.js`). Skúška `tools/skusky/trenazer.mjs`, `CAST=4` skúša obrazovku načítania.
 
 ## Inštruktor
 Majiteľ 30. 12. 2026 súhlasil. `src/instruktor.js`: v misiách online ide s hráčom, ktorý ešte nemá preukaz a výcvik ho zamyká (`profil.vycvik.zam`), hneď napíše, čo robí zle a prečo, a na karte po misii je zhrnutie. Len text, bez hlasu a zvuku. Zapína a vypína sa v učebnici pri kroku Cvičné jazdy (`instruktor` v store), v jazde tlačidlom Bez inštruktora. Na skúšobnej jazde nie je. Body ani odmenu nemení. V cvičeniach v kabíne ukazuje chyby hneď v okne trenažéra (`rada()` v `src/trenazer.js`). Hranice (kedy je brzdenie neskoré, prudké, ťah naraz) sú náš odhad. Skúška `tools/skusky/instruktor.mjs`.
@@ -60,6 +60,17 @@ Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča
 
 ## Odhady
 Hranica 80 %, počty otázok, časy, tri cvičné jazdy a 60 km, 75 bodov na skúšobnej jazde, zoradenie krokov ako ústna skúška, rozdelenie hodín medzi kapitoly v okruhoch 7.2 až 7.4. Texty o používaní vozňov vychádzajú z ich konštrukcie. Podiel bodov a časy sú konštanty `MYTN_VY_*`.
+
+## Skúšobná komisia vo Vrútkach (od 1.0.7)
+Majiteľ 31. 12. 2026: testy rušňovodičov, jazdy aj skúšky, sa robia v stanici Vrútky. Miesto určuje `MYTN_VY_MIESTO` v `includes/vycvik.php`. Skúšobná jazda sa uzná len z misie, ktorá sa vo Vrútkach začala (`mytn_vycvik_miesto`), nehoda na vlaku odinakiaľ skúšku neruší. Prihláška si pamätá `jm`; kto sa prihlásil ešte pred zmenou, `jm` nemá a smie jazdu začať kdekoľvek. Učebnica má tlačidlo „Ísť do stanice Vrútky“ a v ponuke Hrať online sú vhodné vlaky označené. Písomná a ústna skúška sa otvoria v menu Výcvik alebo pešo dverami komisie (`DVERE_V` v `src/stanica-vnutri.js`), miestnosť vnútro nemá. Otázky, ceny a podmienky preukazu sa nezmenili. Skúška `tools/skusky/skuska-vrutky.mjs`.
+
+## Psychotest (od 1.0.8)
+Majiteľ 31. 12.: psychotesty do výcviku pre rušňovodičov a ďalších, nie sú povinné, povinné až po zlyhaní rušňovodiča, dobrovoľne kedykoľvek. Tlačidlo je v kurze rušňovodiča aj výpravcu, na preukaz ani skúšku nemá vplyv.
+- `includes/psychotesty.php`: výber úloh, bodovanie, REST `/psychotest`, meta `mytn_psychotest`. `src/psychotesty.js`: okno.
+- Pre iný súbor: `mytn_psy_vysledok( $uid )` vráti null alebo `ok`, `b`, `t` (ms); akcia `mytn_psy_hotovo( $uid, array( ok, b, t, kde ) )`; v hre `psy.otvor( { kde: 'nemocnica', hotovo: ( v ) => {} } )`, null = zavreté bez dokončenia. Miesto `kde` hlási hra, oprávnenie na vyšetrenie si preto overuje vyšetrovňa sama.
+- Povinnosť po zlyhaní, predvolanie a zákaz drží vyšetrovňa v Pezinku, nie tento súbor.
+- Doložené: oblasti skúšania podľa prílohy č. 9 vyhlášky 245/2010 Z. z. (od 1. 1. 2027 ju mení vyhláška 368/2026 Z. z.). Náš návrh: podoba piatich úloh, časy, priemer 70 a najmenej 40 bodov v každej, 16 situácií v `MYTN_PSY_SITUACIE`.
+- Reakcie a riadenie rýchlosti meria hra, server kontroluje len rozsah a najkratší čas. Neskúšané na skutočnom telefóne.
 
 ## Neskúšané
 Celá skúšobná jazda v skutočnej hre so serverom na webe. Vyhodnotenie sa skúša len na serverovom kóde.

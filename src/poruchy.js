@@ -12,7 +12,7 @@ export const PORUCHY = {
   kompresor: { n: 'Kompresor sa nezapína', t: 'Tlakový spínač nereaguje a vzduch vo vzduchojeme klesá.', mozna: (h) => h.ma('kompresor') && h.P.kompresor === 1, zac: (h) => { h.S.vzd = Math.min(h.S.vzd, 6.6); h.snd.click(0.4); },
     kroky: [['kompresor', 'Prepni kompresor na trvalo zapnutý', (h) => h.P.kompresor === 2], ['vzduch', 'Počkaj na 8 barov', (h) => h.S.vzd >= 8]] },
   unik: { n: 'Uniká vzduch z potrubia', t: 'Pod rušňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', tv: 'Pod vozňom syčí prasknutá hadica. Kým stojíš, pomocník ju uzavrie.', mozna: (h) => !h.rucna && (!h.S.online || h.S.v < 18), zac: (h) => { h.snd.puff(0.4, 2.5); },
-    kroky: [['brzda', 'Zastav vlak', (h) => Math.abs(h.S.v) < 0.05], ['brzda', 'Zabrzdi aspoň na 4 a počkaj 15 sekúnd', (h, t) => Math.abs(h.S.v) < 0.05 && h.S.brake >= 4 && t > 15]] },
+    kroky: [['brzda', 'Zastav vlak', (h) => Math.abs(h.S.v) < 0.05], ['brzda', 'Zabrzdi aspoň na 4 a počkaj 15 sekúnd', (h, t) => Math.abs(h.S.v) < 0.05 && h.S.brake >= 4 && t > 15 && !(h.por.h.pomoc && h.por.h.pomoc())]] },
   motor: { n: 'Porucha trakčného motora', t: 'Ochrana odpojila motory druhého podvozka a s nimi celý ťah.', mozna: (h) => h.ma('radenie') && h.P.radenie === 0 && h.S.power > 3, zac: (h) => { h.S.tract = 0; h.snd.hit(0.5, 70); },
     kroky: [['radenie', 'Prepni voľbu motorov na podvozok 1, ťah bude polovičný', (h) => h.P.radenie === 1]], trva: 'Druhý podvozok nechaj do konca jazdy odpojený.' },
   palivo: { n: 'Motor stráca palivo', t: 'V palivovom potrubí je vzduch. Motor o chvíľu zhasne.', mozna: (h) => !h.el && h.ma('cerpadlo') && h.ma('motorzap') && h.P.cerpadlo === 1, zac: (h) => { h.por.zhas = 9; },

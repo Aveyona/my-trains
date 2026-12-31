@@ -8,6 +8,7 @@ import { ziadaj } from './podklad.js';
 import { Mapka } from './mapka.js';
 import { naMape } from './drezina-navod.js';
 import { cielMisie, useky, znackaCiela } from './ciel-misie.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -76,7 +77,7 @@ export class Mapa {
   zastavky() {
     const { I, net } = this.h, o = this.h.online(), c = o && o.cp, T = this.h.trasa(); if (c && c.body) { const nx = c.body.findIndex((b, i) => i >= c.i && b.zast), a = c.body[c.i], d0 = a && I.st && I.st.i === a.st ? a.d - Math.max(0, I.st.d) : null; return { nazov: c.cislo + ' › ' + net.stations[c.ciel].name, vsetky: c.body.map((b) => b.st), Z: c.body.map((b, i) => ({ st: b.st, i, zast: b.zast, t: c.zav ? 0 : b.pr, bol: i < c.i, dalsia: i === nx, ciel: i === c.body.length - 1, d: d0 === null ? null : b.d - d0 })).filter((b) => b.zast) }; }
     if (T) return { nazov: 'Trasa › ' + net.stations[T.st[T.st.length - 1]].name, vsetky: T.st, Z: T.st.map((st, i) => ({ st, i, zast: true, t: 0, bol: i < T.i, dalsia: i === T.i, ciel: i === T.st.length - 1, d: null })) };
-    return { nazov: 'Pred tebou', vsetky: [], Z: I.st ? [{ st: I.st.i, i: 0, zast: true, t: 0, bol: false, dalsia: true, d: I.st.d }] : [] };
+    return { nazov: 'Pred tebou', vsetky: [], Z: I.st ? [{ st: I.st.i, i: 0, zast: !bezOsobnej(net.stations[I.st.i]), t: 0, bol: false, dalsia: true, d: I.st.d }] : [] };
   }
   /** čiara celej trasy po koľajach (z mapy Slovenska), počíta sa raz po zmene trasy */
   async trasaCiara(st) {
@@ -100,7 +101,7 @@ export class Mapa {
     const cis = (E, s0, s1) => { const q = net.at(E.i, s0), w = net.at(E.i, s1, {}); g.moveTo(...T(q.x, q.z)); if (s0 < s1) { for (let k = 0; k < E.n; k++) if (E.s[k] > s0 && E.s[k] < s1) g.lineTo(...T(E.x[k], E.z[k])); } else for (let k = E.n - 1; k >= 0; k--) if (E.s[k] < s0 && E.s[k] > s1) g.lineTo(...T(E.x[k], E.z[k])); g.lineTo(...T(w.x, w.z)); };
     if (mpp < 9) for (const kr of [1, 0]) for (const hl of [0, 1]) { g.strokeStyle = kr ? (noc ? '#0a0f1c' : '#ffffff') : noc ? (hl ? '#a9bcff' : '#6d7cb8') : hl ? '#14248c' : '#5562b4'; g.lineWidth = ((hl ? 3.4 : 2) + (kr ? 3 : 0)) * p; g.beginPath(); for (const E of net.list) { if (!!E.main !== !!hl) continue; const m = E.n >> 1; if (Math.min(Math.hypot(E.x[0] - X0, E.z[0] - Z0), Math.hypot(E.x[m] - X0, E.z[m] - Z0), Math.hypot(E.x[E.n - 1] - X0, E.z[E.n - 1] - Z0)) - E.len / 2 > R) continue; cis(E, 0, E.len); } g.stroke(); }
     const Q = this.zastavky(), CM = this.cielM(), max = Math.min(9001, CM ? CM.d : 9001), vid = !!CM && CM.d < 9001 && !CM.obrat; this.trasaCiara(Q.vsetky); const om = (fn) => { for (const [col, w] of noc ? [['#0a0f1c', 9.4], ['#ff3348', 5]] : [['#ffffff', 10], ['#7d0010', 7.4], ['#f0142f', 5]]) { g.strokeStyle = col; g.lineWidth = w * p; g.beginPath(); fn(); g.stroke(); } };
-    const cesta = (I.path || []).filter((q) => q.d0 < max && net.edges[q.e]), dalej = []; let kon = 0; useky(net, cesta, max, (e, a, b) => { kon = net.at(e, b, {}); });
+    const cesta = ((!(this.h.tajne && this.h.tajne()) && I.path) || []).filter((q) => q.d0 < max && net.edges[q.e]), dalej = []; let kon = 0; useky(net, cesta, max, (e, a, b) => { kon = net.at(e, b, {}); });
     if (mpp >= 7 && this.P.L.length && !vid) { const r = net.raw, o = this.h.online(), od = o && o.cp ? o.cp.i : (this.h.trasa() || { i: 0 }).i, B = []; for (const q of this.P.L) { if (q.i < od) continue; for (let i = q.c.length - 2; i >= 0; i -= 2) B.push([(q.c[i] - r.lon) * r.kx, -(q.c[i + 1] - r.lat) * r.ky]); }
       let k = 0; if (kon) { let m = 1500; B.forEach((b, i) => { const d = Math.hypot(b[0] - kon.x, b[1] - kon.z); if (d < m) { m = d; k = i + 1; } }); if (k) dalej.push([kon.x, kon.z]); } dalej.push(...B.slice(k)); }
     om(() => { useky(net, cesta, max, (e, a, b) => cis(net.edges[e], a, b)); dalej.forEach((b, i) => (i ? g.lineTo(...T(...b)) : g.moveTo(...T(...b)))); });

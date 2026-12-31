@@ -24,7 +24,7 @@ $prijmi = function ( $id, $u = 1 ) use ( $H, $men ) { $GLOBALS['UID'] = $u; $r =
 $hotovo = function ( $i, $id, $u = 1 ) use ( $H, $men, $st, $wpdb ) { $GLOBALS['UID'] = $u; $c = $st[ array_search( $H['hlavne'][ $id ]['ciel'], $men, true ) ]; $wpdb->query( "UPDATE wp_mytn_misie SET start = 1000 WHERE id = $i" ); $wpdb->replace( 'wp_mytn_hraci', array( 'user_id' => $u, 'rezim' => 'online', 'data' => json_encode( array( 'x' => $c[1] / 1e7, 'y' => $c[2] / 1e7, 'v' => 0, 'voz' => array( 'GBQ' ) ) ), 'cas' => time() * 1000 ) ); $r = rest( array( 'akcia' => 'hotovo', 'id' => $i, 'prace' => 2 ) ); return is_wp_error( $r ) ? $r->m : $r; };
 $dvojica = function ( $a, $b, $rola = 'strazca' ) { foreach ( array( $a => $b, $b => $a ) as $x => $y ) { mytn_spol_uloz( $x, array( 's' => $y, 'vodic' => $a, 'rola' => $rola, 'od' => time() * 1000, 'cis' => 5, 'st' => array(), 'voz' => 0 ) ); } };
 over( 'sám misiu stanice nezačne', true, str_contains( $prijmi( 'hzlato4' ), 'nemôžeš hrať sám' ) );
-$dvojica( 1, 2, 'vypravca' ); over( 'ani s výpravcom', true, str_contains( $prijmi( 'hzlato4' ), 'nemôžeš hrať sám' ) );
+$dvojica( 1, 2, 'vypravca' ); $prijmi( 'hzlato4' ); over( 'výpravcovi misia zmení prácu na strážcu', 'strazca', mytn_spol( 1, (int) round( microtime( true ) * 1000 ) )['rola'] ?? '' );
 $dvojica( 2, 1 ); over( 'podiel má strážca, vodič misiu vidí a prijme', array( 6, true ), array( count( $pon( 2 ) ), is_int( $prijmi( 'hzlato4', 2 ) ) ) );
 $dvojica( 2, 3 ); over( 'bez podielu u oboch nie', array( 3, true ), array( count( $pon( 2 ) ), str_contains( $prijmi( 'hzlato4', 2 ), 'aspoň 10 %' ) ) );
 $i = $prijmi( 'hzlato1', 3 ); $r = $hotovo( $i, 'hzlato1', 3 ); over( 'percentá kúpené dnes ešte nezarobia', array( 900000, 0 ), array( $ma(), $r['zlato'] ?? $r ) );

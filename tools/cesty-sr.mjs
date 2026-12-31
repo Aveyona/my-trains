@@ -1,7 +1,7 @@
 // Hlavné cesty Slovenska z OpenStreetMap (dlaždice OpenFreeMap, schéma OpenMapTiles) a stanovištia taxíkov pri staniciach.
 //   node tools/cesty-sr.mjs [priečinok na stiahnuté dlaždice]   (prvý raz asi dve minúty, potom číta z priečinka)
 // Vyrobí:
-//   assets/cesty-sr.json   sieť na jazdenie a hľadanie trasy (src/auto.js), hra ju načíta až po nasadnutí do auta
+//   assets/cesty-sr.json   sieť na jazdenie a hľadanie trasy (src/auto.js), hra ju načíta až po nasadnutí do auta; potom spustiť tools/cesty-kusky.mjs, hra číta až jeho súbory (assets/cesty)
 //     { v, zdroj, T: [triedy], N: [lon, lat, …] uzly ×1e5 rozdielovo, E: [[uzol a, uzol b, trieda, jednosmerná 0|1, tunel 0|1, číslo cesty (index do R, -1), [dlon, dlat, …] body medzi uzlami ×1e5 rozdielovo od a]], R: ["D1", "18", …] }
 //   assets/auto-stanice.json  { "Názov stanice": { t: [lon, lat] stanovište taxíkov do 260 m, p: [lon, lat, …] najviac tri parkoviská do 220 m } }
 import fs from 'node:fs';

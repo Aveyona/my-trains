@@ -11,7 +11,7 @@ export const ZACHRANA = {
   xzach22: ['Rozbehni čerpadlo pri napájadle.', ['Pripojiť čerpadlo', 'Zapnúť čerpadlo'], 2, 'Voda tečie, kravy pijú.'],
   xzach23: ['Zapoj chladenie mlieka.', ['Rozvinúť kábel', 'Zapojiť chladenie', 'Skontrolovať teplotu'], 3, 'Mlieko sa chladí.'],
   xzach24: ['Zapoj ohradník a odveď teliatko domov.', ['Zapojiť ohradník', 'Privolať teliatko', 'Zavrieť bránku'], 3, 'Teliatko je doma.'],
-  xzach25: ['Vyhoď mokré polená, prilož suché a pusti dojačky.', ['Vyhodiť mokré', 'Priložiť suché', 'Zapojiť do maštale', 'Pustiť dojačky'], 4, 'Dojačky idú, kravy stíchli.'],
+  xzach25: ['Vypusti vodu z benzínu, dolej čistý a pusti dojačky.', ['Vypustiť vodu', 'Doliať čistý benzín', 'Zapojiť do maštale', 'Pustiť dojačky'], 4, 'Dojačky idú, kravy stíchli.'],
   // 3 Závory bez prúdu
   xzach31: ['Nalož zástavky a nabité baterky.', ['Naložiť zástavky', 'Naložiť baterku', 'Naložiť baterku'], 3, 'Výbava je naložená.'],
   zavprud: ['Zastav autá z oboch strán a daj znamenie vlaku.', ['Vystúpiť so zástavkou', 'Zastaviť autá zľava', 'Zastaviť autá sprava', 'Dať znamenie vlaku'], 4, 'Autá stoja, vlak môže prejsť.'],
@@ -19,18 +19,18 @@ export const ZACHRANA = {
   xzach33: ['Vezmi poistky a zástavku.', ['Vziať poistky', 'Vziať zástavku'], 2, 'Poistky aj zástavka sú vo vlaku.'],
   xzach34: ['Vymeň vyhorenú poistku v závorách.', ['Vybrať starú poistku', 'Vložiť novú poistku', 'Zapnúť istič', 'Skúsiť závory'], 4, 'Závory zase chodia.'],
   // 4 Zamrznuté výhybky v Štrbe
-  xzach41: ['Nalož suché drevo a prikúr.', ['Naložiť poleno', 'Naložiť poleno', 'Priložiť do kotla', 'Priložiť do kotla'], 4, 'Kotol je pripravený na stúpanie.'],
+  xzach41: ['Nalož kanistre a dolej benzín do suda.', ['Naložiť kanister', 'Naložiť kanister', 'Doliať benzín', 'Doliať benzín'], 4, 'Motor je pripravený na stúpanie.'],
   xzach42: ['Očisti kolesá a brzdy od snehu.', 'Očistiť koleso', 4, 'Brzdy zase berú.'],
   xzach43: ['Odhádž sneh z výhybky a pusti ohrev.', ['Odhádzať sneh', 'Odhádzať sneh', 'Zapojiť kábel', 'Zapnúť ohrev'], 4, 'Výhybky sa rozmrazili.'],
-  xzach44: ['Rozohrej hadicu od nádrže.', ['Priložiť horúcu handru', 'Poklepať na ľad', 'Pustiť vodu'], 3, 'Voda tečie do kotla.'],
+  xzach44: ['Rozohrej zamrznutú hadicu od suda.', ['Priložiť horúcu handru', 'Poklepať na hadicu', 'Pustiť benzín'], 3, 'Benzín tečie do motora.'],
   xzach45: ['Rozdaj čatu horúci čaj a vezmi lopaty.', ['Naliať čaj', 'Podať čaj', 'Vziať lopaty'], 3, 'Čata je zohriata a lopaty sú vo vlaku.'],
 };
 /** čím je Domino pri úlohe; ostatné robí ako Domino */
-export const ZACHRANA_REMESLO = { xzach25: 'Kurič', xzach41: 'Kurič', ...Object.fromEntries(['11', '12', '13', '14', '15', '21', '22', '23', '32', '34', '43'].map((k) => ['xzach' + k, 'Elektrikár'])) };
+export const ZACHRANA_REMESLO = { xzach25: 'Strojník', xzach41: 'Strojník', ...Object.fromEntries(['11', '12', '13', '14', '15', '21', '22', '23', '32', '34', '43'].map((k) => ['xzach' + k, 'Elektrikár'])) };
 /** po týchto úlohách sa na elektrárni rozsvieti: v každej misii pri prvom zapojení */
 export const ZACHRANA_SVETLO = Object.fromEntries(['11', '14', '21', '25', '32', '34', '43'].map((k) => ['xzach' + k, 0]));
 /** kam Domino pri kroku ide a čo robí (src/domino.js, PRACA); zavprud chýba, na priecestí ho kreslí src/trat-ulohy.js */
-export const zachranaPraca = ({ KOLESA, NOS, KOTOL, PANEL }) => {
+export const zachranaPraca = ({ KOLESA, NOS, PANEL }) => {
   const KABEL = [[1.8, 3, 'praca', 2], [2.6, 1, 'klaci', 3]], SPINAC = [2.6, 1, 'praca', 2], HADICA = [1.5, -1.2, 'klaci', 2];
   return {
     xzach11: [...KABEL, SPINAC], xzach12: [PANEL, PANEL, PANEL], xzach13: [...KABEL, SPINAC], xzach14: [[2.6, 1, 'klaci', 3], SPINAC, SPINAC, SPINAC], xzach15: [PANEL, PANEL],
@@ -45,6 +45,6 @@ const GAZDA = O(0x4a6a3c, 0x3a3228, 0x5a4a30, 0x8a8580, 0xdca683), TECHNIK = O(0
 export const ZACHRANA_LUDIA = { xzach11: [0, O(0x54606a, 0x2f3b4c, 0, 0x6a6660, 0xe8b896), O(0x7a3b4e, 0x26262c, 0x3a4a6a, 0x4a3020, 0xe3b08c)], xzach21: [0, GAZDA], xzach22: [0, GAZDA], xzach23: [0, GAZDA], xzach24: [0, GAZDA], xzach25: [0, GAZDA], xzach33: [0, TECHNIK], xzach43: [0, TECHNIK], xzach45: [0, CATA, TECHNIK] };
 /** vzhľad vozidiel do misie vl; v misiách záchrannej elektrárne ide elektráreň vždy po bežných koľajach (vSkine v src/moje.js) */
 export const skinyMisie = (vl, sk) => (/^hzach/.test(vl || '') ? { ...sk, sir: 1 } : sk);
-/** misia elektrárne s kuričom: číslo pre druhého hráča (stav kotla) a naspäť jej id kvôli postupu */
+/** misia elektrárne: číslo pre druhého hráča (posiela sa so stavom benzínu) a naspäť jej id kvôli postupu */
 export const misiaCislo = (vl) => { const m = /^h(karci|zach)(\d)$/.exec(vl || ''); return m ? (m[1] === 'zach' ? 10 : 0) + +m[2] : 0; };
 export const misiaId = (n) => { const q = n % 40, j = q % 10; return (q > 10 && j < 5 ? 'hzach' : 'hkarci') + j; }; // pri misiách 5 a 6 sú desiatky počet lazníčok, štyridsiatky hovoria, kde Domino pracuje

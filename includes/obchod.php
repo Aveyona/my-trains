@@ -85,7 +85,7 @@ function mytn_obchod_nast() {
 
 /** Herné meno pre iných hráčov. */
 function mytn_obch_meno( $uid ) {
-	return mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč';
+	return (int) $uid ? ( mytn_text_von( mytn_meno( (int) $uid ), 40 ) ?: 'Hráč' ) : 'Zrušený účet';
 }
 
 // ---------------------------------------------------------------- kto smie
@@ -636,7 +636,7 @@ function mytn_obchod_rest( WP_REST_Request $q ) {
 			return $zle( $x );
 		}
 		mytn_rv_zapis( (int) $r->kto, 0, 'obchod', mytn_obch_meno( $uid ) . ( $kup ? ' od teba kúpil: ' : ' ti predal: ' ) . $r->popis . ' za ' . mytn_rv_eur( (int) $r->cena ) . '.' );
-		$m = 'stanica' === $r->druh || isset( mytn_obch_dalsie()[ $r->druh ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) : array(); // podiel môže otvoriť misie
+		$m = in_array( $r->druh, array( 'stanica', 'priemysel' ), true ) || isset( mytn_obch_dalsie()[ $r->druh ] ) ? array( 'hlavne' => mytn_misie_cfg()['hlavne'] ) + ( function_exists( 'mytn_misie_stanic_cfg' ) ? array( 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) : array(); // podiel môže otvoriť misie
 		return $ok( array( 'zmena' => $r->druh ) + $m );
 	}
 	return $zle( 'Neznáma akcia.', 400 );
@@ -659,7 +659,7 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-trains/v1', '/obchod', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_obchod_rad' ) );
 } );
 
-add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča zaniknú, hotové prevody ostanú v zázname
+add_action( 'deleted_user', function ( $uid ) { // otvorené ponuky zmazaného hráča hneď zaniknú, záznamy potom zmaže includes/ucet-zmaz.php
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_obch_tab() . " SET stav = 'zrus', koniec = %d WHERE stav = 'ide' AND (kto = %d OR komu = %d)", time(), $uid, $uid ) ); // phpcs:ignore WordPress.DB
 } );

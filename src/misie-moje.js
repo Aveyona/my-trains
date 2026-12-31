@@ -7,18 +7,20 @@ import { povolOpravar, povolTaxikara, povolVojnu, povolFanusikov, povolHandlovu 
 import { FAN } from './fanusikovia-ulohy.js';
 import { typ } from './moje.js';
 import { SUPRAVY_MUV } from './modely/vagony/servisne.js';
+import { bezTroleja, jeOkruh, okruh, obratnaStanica } from './mondi.js';
 import { nastavPosledne, obmena, poradieVariacii } from './variacie.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 /** poruchy vlaku už nie sú úlohami za odmenu, aj keby ich mala uložená misia */
 export const ZRUSENE = new Set(['dym', 'unik']);
 export const TYP_DRUHU = { osobak: 'osobny', rychlik: 'osobny', ic: 'osobny', nocny: 'osobny', naklad: 'nakladny', rusen: 'nakladny', servis: 'servis' };
 let HLAVNE = [];
 /** misie so snehom a mrazom sa ponúkajú len od novembra do marca */
-export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htatdol', 'hzach4']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
+export const ZIMNE = new Set(['hlavina', 'hvyhybky', 'htatlad', 'htatces', 'htatdol', 'hzach4', 'hkrm1']), jeZima = (t = Date.now()) => [10, 11, 0, 1, 2].includes(new Date(t).getMonth());
 
 /** použije nastavenie z administrácie, volá sa raz pri štarte hry */
 export function nastavMisie(cfg) {
-  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4)$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
+  if (!cfg) return; HLAVNE = Array.isArray(cfg.hlavne) ? cfg.hlavne : []; nastavPosledne(cfg.posl); povolOpravar(HLAVNE.some((m) => /^(hmik[456]|hzvo5|hcie5|hcad4|hhut[1-5]|hmen[1-4]|hmon[1-3]|hkrm[1-3]|hspv[1-3]|hsiz[1-3]|hsvi[1-3]|hpil[12]|hcuk[1-3]|hkys[1-3]|hkos[1-3]|hkro[1-3]|hmag[1-3]|hram[1-3]|hkna1|hzil[1-3]|hbyt[1-3]|hsla[1-3]|hlad[1-4]|hhri[1-3]|hpst[23]|hkon[1-3]|hpbs[23]|hkub[1-4]|hlie[1-3]|hpuc[1-4]|htur[1-4]|hsuc[23]|hvar4|hvru[1-4]|hvko[12])$/.test(m.id))); /* pozvánka vozmajstra hneď po kúpe podielu, bez nového načítania */ povolVojnu(HLAVNE); povolFanusikov(HLAVNE); povolHandlovu(HLAVNE); povolTaxikara(HLAVNE);
   for (const [d, r] of Object.entries(cfg.druhy || {})) if (DRUHY[d]) Object.assign(DRUHY[d], { eur: r.eur, xp: r.xp, vyp: !r.zap });
   for (const [k, b] of Object.entries(cfg.bocne || {})) {
     if (ZRUSENE.has(k)) continue;
@@ -29,12 +31,14 @@ export function nastavMisie(cfg) {
 }
 /** misia s príbehom nesmie uviaznuť v stúpaní: s 9 naloženými vozňami prejde aj 19 ‰ */
 const NAJ_VOZNOV = 9;
+/** so 60 % ťahu musí vlak do Štrby vyjsť aj so slabším elektrickým rušňom */
+const KRATSI = { hvar3: 6 /* toľko vozňov má druhý hráč naplniť, HUB_VOZ v src/varin-ulohy.js */, hkys1: 6, hmen4: 6, hkos2: 4 /* vozne pri šrotovisku */, hpbs1: 6, hpbs2: 5, hpbs3: 6, hlie1: 13 };
 /** nová ponuka hlavných misií zo servera, keď sa počas hry niečo odomkne (farmy-misia.js) */
 export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne: L }); };
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
-const FARMY = [['železná ruda', Array(7).fill('FAN')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['trámy', Array(5).fill('SPS')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')]];
+const FARMY = [['mostné diely a žeriav', ['UDI', 'UKO', 'SGS', 'UZE']], ['podbíjačka', ['UPO', 'UDI']], ['stožiare na trolej', ['UKO', 'UTR', 'UDI']], ['debny so strojmi', Array(6).fill('GBQ')], ['toaletný papier', Array(8).fill('HBB')], ['dolomit', Array(5).fill('FAC')], ['prázdne vozne na dolomit', Array(5).fill('FAC')], ['námorné kontajnery', Array(8).fill('SGS')], ['prevodovky', Array(8).fill('SGS')], ['rozložené autá', Array(5).fill('SGS')] /* druhá časť vlaku je v src/druha-cast.js */, ['starý výkres', ['GBQ']], ['tlejúce piliny', Array(2).fill('ES')], ['vysielač a náradie', Array(2).fill('GBQ')], ['prázdne vozne na obilie', Array(8).fill('TDS')], ['koks', Array(8).fill('FAL')], ['vyslobodzovací tank a koľajnice', ['VTT', 'RKO', 'RKO', 'RKO']], ['prázdne cisterny na cement', Array(7).fill('UAC')], ['pojazdná meniareň', Array(4).fill('GBQ')], ['železná ruda', Array(7).fill('FAN')], ['vápno a múka', Array(8).fill('UAC')], ['prázdne vozne', ['SHI', 'SHB', 'SHI', 'SHI', 'SHB', 'SHI', 'SHB', 'SHI', 'SHI']], ['ruda v kontajneroch', Array(9).fill('SGS')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['trámy', Array(5).fill('SPS')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')], ['štiepky', Array(9).fill('ES')], ['mostný nosník', ['NOK', 'NOS', 'NOK']], ['sutina', Array(8).fill('FAC')], ['magnezit', Array(9).fill('FAC')], ['slad na vývoz', Array(8).fill('TDS')], ['slad a syry', ['HBB', 'TDS', 'TDS', 'TDS']], ['slad vo vreciach', Array(5).fill('HBB')], ['štrk na cestu', Array(2).fill('FAC')], ['obrábacie stroje', Array(6).fill('HBB')], ['mopedy', Array(6).fill('HBB')], ['medený kotol', ['GBQ', 'KOT', 'GBQ']], ['betónové rúry', Array(7).fill('RIS')], ['náradie na trať', Array(3).fill('GBQ')], ['skúšobné vozne s novým podvozkom', ['BMZ', 'BPZ', 'BDZ']], ['opravené lôžkové vozne', ['WLM', 'WLM', 'WLP']], ['električka z Tatier', ['TEJ', 'GBQ']]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
-export const POZICANE = new Set(['elektraren', 'drezina', '3202', 'u37', 't47']);
+export const POZICANE = new Set(['elektraren', 'drezina', '3202', '4751', 'u37', 't47']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */
 const HURBAN = ['HTU', 'HGU', 'HTA', 'HTA', 'HDE', 'HTY']; // súprava „hurban“ v src/modely/vagony/index.js
 /** misie Korytničky majú vždy dobový vlak na úzky rozchod: osobný podľa rušňa, s vodou podľa nákladu */
@@ -60,10 +64,12 @@ export function misiaPodla(id, o, rnd = Math.random) {
   for (const i of poradieVariacii(z0, rnd)) { const m = obmena(z0, i), st = idx(m.zac); if (st < 0) continue; const q = zostav(m, { ...o, st, mam: o.mam(st), C: m.ciel ? [] : o.C(st) }, rnd, idx); if (typeof q === 'object') return { q, st }; }
   return null;
 }
+/** trasa zo stanice st do stanice i a tou istou cestou späť, vlak v nej zmení smer; null = cesta nevedie */
+const tamSpat = (g, st, i) => { const a = i < 0 ? null : ciel(g, st, i), b = a && ciel(g, i, st); return b && { ciel: st, s: a.s, d: a.d + b.d, p: [...a.p, ...b.p.slice(1).map((q) => ({ k: q.k, d: a.d + q.d }))] }; };
 /** misia zo stanice o.st s trasou a vlakom; číslo = začína v inej stanici (-1 = nedá sa) */
 function zostav(m, o, rnd, idx) {
-  const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; if (c === o.st) return -1;
-  let k = null; if (c >= 0) { const cez = (m.cez || []).map(idx); k = cez.length && !cez.includes(-1) ? cielCez(o.g, o.st, cez, c) : ciel(o.g, o.st, c); } else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
-  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && [...NAKLADY, ...FARMY].find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : m.rus === '3202' && typ(rus) === '3202' ? HURBAN : KORYTNICA[m.rus] && !nak ? KORYTNICA[m.rus] : KORYTNICA[m.rus] ? nak[1] : jeVozen(rus) || POZICANE.has(m.rus) ? [] : FAN[m.id] ? FAN[m.id].voz /* pevná súprava fanúšikov */ : nak ? nak[1].slice(0, NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
+  const z = idx(m.zac), c = idx(m.ciel); if ((m.zac && z < 0) || (m.ciel && c < 0)) return -1; if (z >= 0 && z !== o.st) return z; const kruh = c === o.st && jeOkruh(m.id); if (c === o.st && !kruh) return -1;
+  let k = null; if (kruh) k = obratnaStanica(m.id) ? tamSpat(o.g, c, idx(obratnaStanica(m.id))) : okruh(c, m.id); else if (c >= 0) { const cez = (m.cez || []).map(idx); k = cez.length && !cez.includes(-1) ? cielCez(o.g, o.st, cez, c) : ciel(o.g, o.st, c); } else { const v = o.C.filter((q) => q.d >= m.kmod * 1000 && q.d <= m.kmdo * 1000 && !(q.bez && TYP_DRUHU[m.druh] === 'osobny')); k = v.length ? v[rnd() * v.length | 0] : null; } if (!k) return -1;
+  const rus = (m.rus && (o.mam.find((q) => typ(q) === m.rus) || (POZICANE.has(m.rus) && m.rus))) || rusenPre(m.druh, o.mam, m.rus === 'diesel' ? false /* úsek je v príbehu bez prúdu */ : !bezTroleja(m.id) /* v areáli nie je trolej */ && o.el(k), rnd, k.d), sup = m.supr && o.supravy.find((q) => q.id === m.supr), nak = m.druh === 'naklad' && [...NAKLADY, ...FARMY].find((q) => q[0] === m.co), srv = m.druh === 'servis' && SERVIS.find((q) => q[0] === m.co), voz = sup ? sup.voz : m.rus === '3202' && nak ? nak[1].slice(0, KRATSI[m.id] || NAJ_VOZNOV) : m.rus === '3202' && typ(rus) === '3202' ? HURBAN : KORYTNICA[m.rus] && !nak ? KORYTNICA[m.rus] : KORYTNICA[m.rus] ? nak[1] : jeVozen(rus) || (POZICANE.has(m.rus) && !(m.rus === '4751' && nak) /* rýchliková para môže ťahať aj vozne */) ? [] : FAN[m.id] ? FAN[m.id].voz /* pevná súprava fanúšikov */ : nak ? nak[1].slice(0, KRATSI[m.id] || NAJ_VOZNOV) : srv ? SUPRAVY_MUV[srv[1]].voz : DRUHY[m.druh].voz, od = odhad(m.sadz || m.druh, k.d);
   return { druh: m.druh, ...k, voz, rus, co: m.co || (m.druh === 'naklad' ? 'uhlie' : ''), od: { eur: m.eur || od.eur, xp: m.xp || od.xp }, vl: m };
 }
