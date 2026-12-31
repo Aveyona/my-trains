@@ -70,8 +70,8 @@ function mytn_biznis( $uid ) {
 	global $wpdb;
 	$now = time();
 	$M   = array();
-	$daj = function ( $k, $n, $kde, $ks, $plat, $zar, $cas, $predaj ) use ( &$M, $now ) {
-		$den = $zar / max( 1, ( $now - $cas ) / 86400 );
+	$daj = function ( $k, $n, $kde, $ks, $plat, $zar, $cas, $predaj, $nic = false ) use ( &$M, $now ) {
+		$den = $nic ? 0 : $zar / max( 1, ( $now - $cas ) / 86400 ); // $nic = už nezarába, zarobené je len z minulosti
 		$M[] = array( 'k' => $k, 'n' => $n, 'kde' => $kde, 'ks' => $ks, 'plat' => $plat, 'zar' => $zar, 'cas' => $cas, 'den' => (int) round( $den ), 'predaj' => $predaj, 'vrati' => $zar >= $plat ? 0 : ( $den > 0 ? (int) ceil( ( $plat - $zar ) / $den ) : null ) );
 	};
 	$ph  = "{$wpdb->prefix}mytn_pohyby";
@@ -79,7 +79,7 @@ function mytn_biznis( $uid ) {
 	if ( $r ) {
 		$o = mytn_poz_objekty( $r );
 		$z = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM(suma) FROM $ph WHERE user_id = %d AND druh = 'depo' AND raz LIKE %s AND cas >= %d", $uid, 'depo-%', (int) $r->cas * 1000 ) ); // phpcs:ignore WordPress.DB
-		$daj( 'depo', $r->nazov, $r->poz, count( $o ), (int) $r->plat + (int) array_sum( array_column( $o, 'c' ) ), $z, (int) $r->cas, mytn_poz_vykup( $r ) );
+		$daj( 'depo', $r->nazov, $r->poz, count( $o ), (int) $r->plat + (int) array_sum( array_column( $o, 'c' ) ), $z, (int) $r->cas, mytn_poz_vykup( $r ), true ); // z pozemkov sa nezarába
 	}
 	$v = array_column( mytn_pod_stav( $uid )['ja'], 'vykup', 'n' );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT st, COUNT(*) ks, SUM(plat) plat, MIN(cas) cas, SUM(zar) zar FROM ' . mytn_pod_tab() . ' WHERE user_id = %d GROUP BY st ORDER BY plat DESC', $uid ) ) as $q ) { // phpcs:ignore WordPress.DB
@@ -168,7 +168,7 @@ add_action( 'admin_post_mytn_biz_nast', function () {
 function mytn_admin_zivy() {
 	?>
 		<h2>Živý hráč</h2>
-		<p>Keď stanicu, depo, silo, podnik alebo baňu použije iný živý hráč, majiteľ dostane viac. Za vlastnú jazdu ostáva základná suma. 200 % je dvojnásobok, 100 % odmenu vypne.</p>
+		<p>Keď stanicu, silo, podnik alebo baňu použije iný živý hráč, majiteľ dostane viac. Za vlastnú jazdu ostáva základná suma. 200 % je dvojnásobok, 100 % odmenu vypne.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="mytn_biz_nast">
 			<?php wp_nonce_field( 'mytn_biz_nast' ); ?>
