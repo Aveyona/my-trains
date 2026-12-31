@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Nákladné a servisné vlaky do grafikonu: python3 -I tools/naklad.py assets [počet]
 
-Spustiť po tools/grafikon.py. Trasy sú vymyslené (náhodné, ale vždy rovnaké), koľaje skutočné. Každý vlak ide medzi stanicami s vedľajšou
+Spustiť po tools/grafikon.py, po ňom mimoriadne.py a nakladne-prejazd.mjs (zruší zbytočné státie). Trasy sú vymyslené (náhodné, ale vždy rovnaké), koľaje skutočné. Každý vlak ide medzi stanicami s vedľajšou
 koľajou a v nich čaká, kým je pred ním voľno: osobným vlakom z grafikonu sa vyhne. Pridá vlaky do grafikon.json (číslo Pn/Sl, názov = náklad)
 a ich koľajové sledy do trate.json. Opakované spustenie najprv odstráni predošlé Pn a Sl.
 """
