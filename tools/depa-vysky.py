@@ -34,13 +34,18 @@ def dnu(O, x, y):
     for (a, b), (c, d) in zip(O, O[1:] + O[:1]):
         if (b > y) != (d > y) and x < (c - a) * (y - b) / (d - b) + a: v = not v
     return v
+SPOL = {}  # výška haly = stred medzi najnižším a najvyšším miestom jej koľají
+for i, d in enumerate(D):
+    kx = 111320 * math.cos(math.radians(d['p'][1] / 1e7)) / 1e7; ky = 111200 / 1e7; O = [(a * kx, b * ky) for a, b in d['o']]; vn = [vysky(n)[k] for n in d['e'] for k, q in enumerate(body(n, *d['p'], kx, ky)[0]) if dnu(O, *q)]
+    if vn and (max(vn) - min(vn)) / 100 > PRAH: SPOL[i] = round((max(vn) + min(vn)) / 2)
+if 4 in SPOL and 5 in SPOL: SPOL[4], SPOL[5] = 16905, 16855  # Bratislava hl. st.: haly na jednej stúpajúcej koľaji za sebou, zvolené tak, aby medzi nimi nebol prudký sklon
 zle = 0; zmenene = set()
 for i, d in enumerate(D):
     X, Y = d['p']; kx = 111320 * math.cos(math.radians(Y / 1e7)) / 1e7; ky = 111200 / 1e7; O = [(a * kx, b * ky) for a, b in d['o']]; okraj = lambda q: 0 if dnu(O, *q) else min(math.hypot(a + (c - a) * t - q[0], b + (e - b) * t - q[1]) for (a, b), (c, e) in zip(O, O[1:] + O[:1]) for t in [max(0, min(1, ((q[0] - a) * (c - a) + (q[1] - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2 or 1)))])
     B = {n: body(n, X, Y, kx, ky) for n in d['e']}; vn = [(math.hypot(*q), vysky(n)[k]) for n in d['e'] for k, q in enumerate(B[n][0]) if okraj(q) < 1]
     if not vn: continue
-    y0 = min(vn)[1]; r = max(abs(v - y0) for _, v in vn) / 100
-    if r <= PRAH: continue
+    y0 = SPOL.get(i, min(vn)[1]); r = max(abs(v - y0) for _, v in vn) / 100
+    if i not in SPOL: continue
     zle += 1; print(i, d['s'], d.get('t', 'depo'), 'rozdiel výšok koľají v hale', round(r, 2), 'm')
     if not ZAPIS: continue
     # okolité koľaje do DOSAH metrov po koľaji
@@ -68,7 +73,7 @@ for i, d in enumerate(D):
         for k, q in enumerate(L):
             u = par((n, k)); C.setdefault(u, 0); o = okraj(q)
             if o < 1: P[u] = y0 - h[k]
-            elif any(dnu(R, q[0], q[1]) for R in INE): P.setdefault(u, 0)  # susedná hala ostáva, ako je
+            elif any(dnu(R, *q) for R in INE): P.setdefault(u, 0)  # susedná hala, má vlastný krok
             elif o > DOSAH or H[n].get('m'): P.setdefault(u, 0)
             if k: v = par((n, k - 1)); S1.setdefault(u, []).append((v, B[n][1])); S1.setdefault(v, []).append((u, B[n][1]))
     P[par(('pevne', 0))] = 0; C.update(P)

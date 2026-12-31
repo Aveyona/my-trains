@@ -79,6 +79,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `troleje.py`: dĺžka drôtov, stožiare a brány okolo zadaných miest; porovnaním výstupu pred zmenou a po nej sa overí, že sa troleje nestratili.
 - `priecestia-foto.py`: obrázky priecestí z cesty (obe strany), pozdĺž koľaje a zhora.
 - `../kontrola-priecestia.js`: prejde každé priecestie, každý stĺp a koľajnice (stĺp v ceste, vozovka v tráve alebo cez cudziu cestu, nástupište v ceste, zem nad koľajou). Celá trať: `JS=tools/kontrola-priecestia.js R=400 python3 tools/kontrola.py výstup.json $(python3 -I tools/priecestia-miesta.py 400 chz kor)`, asi 7 s na miesto, `všetko` namiesto predpôn dá 2 432 miest celej siete. Treba zostavenú hru.
+- `stlpy-foto.py`: každé zadané miesto z dvoch strán a zhora (stožiare, konce koľají).
+- `../koniec-v-ceste.py <priečinok na dlaždice> [zapis]`: kusé koľaje, ktoré sa končia uprostred cesty, na celej sieti. `../kusa-priecestia.py`: priecestia do 25 m od konca kusej koľaje.
 - `../priecestia-uzke.py`: ručné opravy priecestí a nástupíšť v údajoch Čierneho Hrona a Korytničky, spustiť po každom behu `uzkorozchodne.py`.
 - `../zlomy-uzke.py`: plynulosť úzkych koľají (zlomy, polomery, sklon), počty pre Tatry, Čierny Hron, bane a Korytničku. Vyhladenie: `UZKE=chz` alebo `UZKE=tez` `python3 -I tools/vyhlad-kolaje.py assets/siet`, v Tatrách aj sklon `python3 -I tools/vyhlad-sklon.py assets/siet tez`; spustiť po každom behu `uzkorozchodne.py`, potom `tools/zastavenia.mjs` a zvýšiť VERZIA.
 - `zlomy-hra.mjs`: zlomy koľají na celej sieti tak, ako ich vidí hra; miesta a stanice vypíše `tools/zlomy.py`, vyhladenie siete robí `tools/vyhlad-kolaje.py`.
