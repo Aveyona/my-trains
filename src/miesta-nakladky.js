@@ -5,17 +5,18 @@
 //      Vlečka Poľnonákupu Liptov v Okoličnom: povolenie č. 94 z roku 1997 (zoznam Dopravného úradu, 2014) a mikulas.dnes24.sk z roku 2011. V [1] nie je, dovoz obilia je odvodený z činnosti firmy (sušenie a skladovanie obilia, výroba krmív).
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
+//      Prefa Sučany: vlečka je v [1] pri Vrútkach nákladnej stanici, jej kilometer 311,54 aj koľaje sú však pri stanici Sučany. Že sa po nej vozil cement, štrk a rúry, je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
 drevo n: Betliar=Lesy SR; Brezno=Lesy SR; Hronec=Lesy SR; Dobšiná=Mestské lesy Dobšiná; Dunajská Streda=Lesy SR; Jasov=Lesy Svätého Huberta; Kriváň=Lesy SR; Lietavská Lúčka=Lesy SR; Lipovník=Lesy SR; Lučenec=Lesy SR; Malá Lodina=Mestské lesy Košice; Michalovce=Lesy SR; Mníšek nad Hnilcom=Lesy SR; Muráň=Lesy SR; Nitrianske Pravno=Lesy SR; Nižná Slaná=Lesy SR; Nováky=Lesy SR; Polomka=Lesy SR; Heľpa=Lesy SR; Považská Bystrica=Lesy SR; Príbovce-Rakovo=Lesy SR; Radvaň nad Laborcom=Lesy SR; Revúca=Lesy SR; Rimavská Baňa=Lesy SR; Rimavská Sobota=Lesy SR; Ružomberok=Lesy SR; Sečovce=Lesy SR; Slanec=Lesy SR; Švedlár=Lesy SR; Topoľčany=Lesy SR; Topoľčianky=Lesy SR; Trenčianska Turná=Lesy SR; Trnovec nad Váhom=Lesy SR; Udavské=Lesy SR; Veľké Kozmálovce=Lesy SR; Veľké Uherce=Lesy SR; Vígľaš=Lesy SR; Vranov nad Topľou=Lesy SR; Vrútky=Lesy SR
 drevo v: Ružomberok=Mondi SCP; Nižný Hrabovec=Bukocel; Zvolen nákladná stanica=Bučina DDD; Malacky=Swedspan; Banská Bystrica=Doka Drevo
 štrk n: Varín=Dolvap; Mníchova Lehota=Kameňolomy; Kostoľany nad Hornádom=Carmeuse; Slavec jaskyňa=Carmeuse; Žirany=Calmit; Tisovec=Calmit; Slanec=VSK Mineral; Šajdíkove Humence=Kerkosand; Lubeník=Slovenské magnezitové závody; Ruskov=kameňolom; Hačava skálie=kameňolom; Uľanka=kameňolom; Lučenec=kameňolom; Bytča=štrkopiesky
-štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
+štrk v: Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Kysak=Inžinierske stavby; Čaňa=ŽPSV; Dolný Hričov=Váhostav Prefa; Sučany=Prefa Sučany; Siladice=TSS Grade; Haniska pri Košiciach=Železničné stavby; Barca=Železničné stavby; Zvolen osobná stanica=TBG Doprastav; Sereď=ZIPP
 vápenec n: Turňa nad Bodvou=lom Včeláre
 vápenec v: Haniska pri Košiciach=U. S. Steel
 cement n: Ladce=Považská cementáreň; Horné Srnie=Cemmac; Lietavská Lúčka=Cementáreň Lietavská Lúčka; Rohožník=Holcim; Dvorníky-Zádiel=cementáreň Turňa nad Bodvou
-cement v: Zvolen osobná stanica=TBG Doprastav; Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Dolný Hričov=Váhostav Prefa; Vrútky nákladná stanica=Prefa Sučany; Čaňa=ŽPSV; Sereď=ZIPP; Kysak=Inžinierske stavby
+cement v: Zvolen osobná stanica=TBG Doprastav; Ružomberok=Doprastav; Senec=Doprastav; Komárno=Doprastav; Dolný Hričov=Váhostav Prefa; Sučany=Prefa Sučany; Čaňa=ŽPSV; Sereď=ZIPP; Kysak=Inžinierske stavby
 uhlie n: Handlová=Hornonitrianske bane; Prievidza=Hornonitrianske bane; Nováky=Baňa Nováky; Kúty=Baňa Čáry; Maťovce ŠRT=Transmat, prekládka z Ukrajiny
 uhlie v: Zemianske Kostoľany=Slovenské elektrárne; Vojany=Slovenské elektrárne; Košice=Tepláreň Košice; Vrútky=Stredoslovenská energetika; Považská Bystrica=Tepláreň; Žilina osobná stanica=Žilinská teplárenská; Haniska pri Košiciach=U. S. Steel; Snina=Energy Snina; Šaľa=Palivá Šaľa; Šarišské Lúky=Palivá; Komárno=Prvá uhoľná spoločnosť
 palivo n: Podunajské Biskupice=Slovnaft
@@ -41,6 +42,7 @@ fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier
 štiepky v: Ružomberok=Mondi SCP
+betónové rúry n: Sučany=Prefa Sučany
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };

@@ -65,6 +65,8 @@ const MYTN_UDALOSTI = array(
 	'kahan1'    => array( 80, 0, 20, 10 ),
 	'kahan2'    => array( 80, 0, 20, 10 ),
 	'kahan3'    => array( 80, 0, 20, 10 ),
+	'supas1'    => array( 80, 0, 20, 15 ), // pásy so štrkom ponad trať, data/misie-sucany.json
+	'supas2'    => array( 80, 0, 20, 15 ),
 );
 /** misie cez vysielačku => array( smie sa splniť počas jazdy, zdržia vlak ); zdržanie sa neráta ako meškanie, rovnako ako bezc v src/udalosti.js */
 const MYTN_RADIO_MISIE = array(
