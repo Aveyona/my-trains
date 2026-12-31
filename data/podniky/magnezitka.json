@@ -1,0 +1,14 @@
+{
+  "historia": [
+    ["1947", "Začala sa stavba závodu na pálenie magnezitu."],
+    ["1951", "Závod spustili do skúšobnej prevádzky. Magnezit doň z bane Bankov vozila lanovka."],
+    ["1995", "Lanovka prestala jazdiť, závod potom skončil a časť hál zbúrali."],
+    ["2021", "Po vlečke ešte prešli historické motorové vozne."]
+  ],
+  "vlak": "Vlečka odbočuje z trate severne od stanice Košice. K hornej hale sa vlak dostane, len keď dva razy zmení smer. Pravidelne sa na nej nejazdí.",
+  "zdroje": [
+    ["Košice online, príbeh Magnezitky", "https://kosiceonline.sk/90-rocny-pribeh-kosickej-magnezitky"],
+    ["Blog SME, Magnezit", "https://blog.sme.sk/bajer/nezaradene/magnezit"],
+    ["Detská železnica, košické vlečky", "https://detskazeleznica.sk/urbex-po-kosickych-vleckach-a6-653"]
+  ]
+}
