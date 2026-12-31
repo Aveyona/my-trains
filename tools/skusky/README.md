@@ -419,3 +419,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `miesto-obr.py výstup.jpg šírka,dĺžka [diaľka] [sklon] [otočenie]`: obrázok miesta, `KOR=` iná kópia hry na porovnanie pred a po zmene.
 - `editor-korytnica.py`: Korytnička v Map editore (koľaje, stanice, hľadanie, kúpele, misie) pre správcu, návštevníka a po vypnutí. Asi 2 minúty.
 - `kominy.mjs`: majú všetky vysoké komíny (od 45 m) červené svetlo? Modely, komíny a chladiace veže z merania aj vysielače, bez prehliadača. `kominy-obr.py výstup šírka,dĺžka`: komín na obrázku cez deň, večer a v noci.
+- `hrady-mapa.mjs` (v tools/): zoznam hradov a zámkov pri tratiach z mapy pre nočné nasvietenie (src/hrady-noc.js). Obrázok hradu za šera a v noci: `CASY=21,23 kominy-obr.py výstup šírka,dĺžka`.
