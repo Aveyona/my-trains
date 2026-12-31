@@ -3,7 +3,7 @@
 // Z[hrana] = [[stanica, s, P, B, N1, N2], …]: s = bod stanice v metroch od začiatku hrany, P = [od, do] nástupište alebo 0, B = [od, do, …] miesta, kde by vlak prekážal
 // na výhybke alebo susednej koľaji (po námedzník), N1 a N2 = hlavné návestidlá v smere hrany a proti nej. Všetko v metroch od bodu stanice, kladné v smere hrany.
 // Za nimi je ešte s v dĺžkach zo sledov trate.json: počítajú v nich automatické vlaky aj server premávky, na dlhej hrane sa od skutočných metrov líši aj o desiatky metrov.
-const VERZIA = 23; // zvýšiť pri každej novej výrobe súboru, aby prehliadače nedržali starý
+const VERZIA = 24; // zvýšiť pri každej novej výrobe súboru, aby prehliadače nedržali starý
 const PRED = 12, DOSAH = 450, KROK = 2;
 
 /** záznam pre staničnú koľaj; st = číslo stanice, bez neho prvý záznam na hrane */

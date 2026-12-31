@@ -16,7 +16,7 @@ def f(m):
         g=os.path.join(d,n);open(g,'w',encoding='utf-8',newline='').write(''.join(q.replace('\n','␤').replace('\r','␍')+'\n' for q in t(x)));F.append(g)
     r=sp.run(['git','merge-file','-p','--diff3',*F],capture_output=True);o=r.stdout.decode('utf-8')
     if r.returncode and os.environ.get('OBA'): # obe strany len vkladajú na to isté miesto: nechá našu a za ňu ich
-        o=re.sub(r'<<<<<<< [^\n]*\n([^<>]*?|.*?)\|\|\|\|\|\|\| [^\n]*\n=======\n(.*?)>>>>>>> [^\n]*\n',lambda q:(print('OBA:',q[1].replace('\n','')[:200],'+',q[2].replace('\n','')[:200]),q[1]+q[2])[1],o,flags=re.S)
+        o=re.sub(r'<<<<<<< [^\n]*\n((?:(?!<<<<<<<|\|\|\|\|\|\|\| ).)*?)\|\|\|\|\|\|\| [^\n]*\n=======\n((?:(?!>>>>>>> ).)*?)>>>>>>> [^\n]*\n',lambda q:(print('OBA:',q[1].replace('\n','')[:200],'+',q[2].replace('\n','')[:200]),q[1]+q[2])[1],o,flags=re.S)
         def vloz(b,x): # kde a čo pridáva x oproti b, ak len vkladá na jedno miesto (napr. ďalšia skupina v regulárnom výraze)
             i=len(os.path.commonprefix([b,x])); return (i,x[i:i+len(x)-len(b)]) if len(x)>len(b) and x.endswith(b[i:]) else None
         def g2(q):
