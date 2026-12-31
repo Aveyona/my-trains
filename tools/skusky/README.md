@@ -382,3 +382,5 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `web-listok.mjs`: hodinový lístok a nástup z Mapy na skutočnom webe, skúšobný účet.
 - `pozvanka-dvaja.mjs`: pozvánka do Prvého svetla hráčovi, ktorý je len v menu, dva prehliadače a skutočná databáza, potom opakovanie splnenej misie na pozvánku (`SKUSKA=pozvanka-dvaja.mjs python3 -I tools/skusky/server-hra.py /wordpress`). `ZNOVA=9000` pri `karci-dvaja-misie.mjs` odohrá opakovanie až po odmenu.
 - `stretnutie-dvaja.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu. `NESKORO=1` stretnutie uprostred trate, `ZAVRI=1` druhý hráč zavrie okno, `LADI=` ukáže stav vyhýbania.
+- `web-pozvanka.mjs`: pozvánka v hlavnom menu a začiatok misie pre dvoch na webe, dva skúšobné účty (kúpi a predá 1 % stanice, na konci všetko zruší). Potom vždy `web-odist.mjs`.
+- `dvaja-online/misia-dvaja.py`: `NESTIHNE=n` druhý hráč neurobí n-tú úlohu (od 0), `VON=1` pri nej stojí vonku.
