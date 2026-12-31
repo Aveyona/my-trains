@@ -135,6 +135,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `mapka.mjs [priečinok] [stanica]`: kruhová mapka a tri tlačidlá v jazde na počítači, notebooku a mobile: prepínanie, zapamätanie, veľká mapa, prekrývanie, čas kreslenia, obrázky. `LEN=pc,vyska` vyberie obrazovky, `HODINA=12` dennú dobu (asi minúta).
 - `kamera-tunel.mjs`: vlak prejde tunelom, meria sa poloha vonkajšej kamery (v klenbe, nad terénom, bez skokov). `node tools/skusky/kamera-tunel.mjs /tmp/obr Čremošné vonku` (alebo `trat`, `spredu`), do dvoch minút, ďalší údaj sú metre od portálu pre obrázky.
 - `tunely.py`: čo zasahuje do prierezu železničných tunelov (kopec, stromy, domy, ploty, mosty) a kde klenba trčí zo zeme. Bez miest prejde všetky tunely na mape (asi 15 minút), so súradnicami `šírka,dĺžka` trvá pár sekúnd na miesto.
+- `kamera-mapa.py`: obrázok ktoréhokoľvek miesta mapy z ľubovoľného pohľadu, aj na porovnanie pred a po (`KOREN`). `python3 tools/skusky/kamera-mapa.py /tmp/obr -120_-210_75_60_0_10 49.0572,19.6935`.
 - `rovnaky-svet.mjs [stanica] [susedná stanica]`: dvaja hráči na tom istom mieste s iným časovým pásmom a začiatkom súradníc vidia tie isté čaty, pochôdzkara, autá a zver.
 - `caty.mjs /tmp/obr [zima|leto] [druh,druh] [stanica]`: pracovné čaty pri trati, každý druh postaví na skutočné miesto, odfotí a overí, že do 9 s všetci ustúpia z koľaje.
 - `vzad.mjs`: tlačidlo Vzad v prehliadači, podstránky menu, karta, mapa, depo, jazda a otázka na ukončenie, na počítači aj telefóne. `node tools/skusky/vzad.mjs /tmp/obr`, do dvoch minút.

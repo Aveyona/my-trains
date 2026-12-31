@@ -1,6 +1,7 @@
 // Cestné mosty: cesta pred mostom, na ňom a za ním má jeden plynulý výškový profil, terén sa mu prispôsobí (násyp, podjazd).
 // Úseky mosta z mapy sa najprv spoja do jedného celku, aj cez hranicu mapových dlaždíc.
 import { strop } from './tunel.js';
+import { podpery as skutocne, TVARY } from './mosty-podpery.js';
 import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { ROADS, sirka } from './paint.js';
@@ -116,7 +117,8 @@ export class Mosty {
     if (this.c.size > 60) this.c.delete(this.c.keys().next().value); this.c.set(k, o); this.zm++; return o;
   }
   /** body [x, z, vzdialenosť od začiatku mosta]; na nájazdoch záporná alebo väčšia než dĺžka */
-  novy(P, a, b, c) {
+  novy(P, a, b, c) { const M = this.nakres(P, a, b, c); if (M) Object.defineProperty(M, 'piliere', { get: () => { this.podpery(M); return M.kruhy || []; } }); return M; }
+  nakres(P, a, b, c) {
     const jem = (Q, s0, sg, max) => { const o = []; let s = 0; for (let i = 1; i < Q.length; i++) { const p = Q[i - 1], q = Q[i], d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 5) || 1; for (let k = 1; k <= n; k++) { const e = s + d * k / n; if (e > max + 0.01) { const f = (max - s) / d; if (max - (o.length ? Math.abs(o[o.length - 1][2] - s0) : 0) > 0.3) o.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, s0 + sg * max]); return o; } o.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, s0 + sg * e]); } s += d; } return o; };
     const B = [[P[0][0], P[0][1], 0], ...jem(P, 0, 1, 1e9)], L = B[B.length - 1][2]; if (L < 3) return null; const A = jem(a.P, 0, -1, a.D).reverse(), E = jem(b.P, L, 1, b.D), V = [...A, ...B, ...E], xs = V.map((p) => p[0]), zs = V.map((p) => p[1]);
     return { c, w: ROADS[c], L, La: a.D, Lb: b.D, B, V, na: A.length, nb: E.length, th: L < 15 ? 0.9 : L < 45 ? 1.25 : 1.7, x0: Math.min(...xs) - 32, x1: Math.max(...xs) + 32, z0: Math.min(...zs) - 32, z1: Math.max(...zs) + 32 };
@@ -127,6 +129,38 @@ export class Mosty {
     const blizko = (l) => { let n = 0; for (const p of V) for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1e-9))); if (Math.hypot(a[0] + dx * k - p[0], a[1] + dz * k - p[1]) < 0.6) { n++; break; } } return n; }; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of V) { a0 = Math.min(a0, p[0] - 1); a1 = Math.max(a1, p[0] + 1); b0 = Math.min(b0, p[1] - 1); b1 = Math.max(b1, p[1] + 1); }
     for (const l of L) { if (l.m || ROADS[l.c] < 2.5) continue; if (!l.ob) { const o = l.ob = [1e9, -1e9, 1e9, -1e9]; for (const p of l.P) { o[0] = Math.min(o[0], p[0]); o[1] = Math.max(o[1], p[0]); o[2] = Math.min(o[2], p[1]); o[3] = Math.max(o[3], p[1]); } const r = 1 + 0.03 * Math.max(o[1] - o[0], o[3] - o[2]); o[0] -= r; o[1] += r; o[2] -= r; o[3] += r; } if (l.ob[0] > a1 || l.ob[1] < a0 || l.ob[2] > b1 || l.ob[3] < b0) continue; /* ďaleko od mosta */ let c = 1e9; for (let j = 1; j < V.length; j++) for (let i = 1; i < l.P.length; i++) { const a = l.P[i - 1], b = l.P[i], p = V[j - 1], q = V[j], d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]); if (Math.abs(d) < 1e-6) continue; const t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, u = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d; if (t < -0.02 || t > 1.02 || u < 0 || u > 1) continue; c = Math.min(c, p[2] + (q[2] - p[2]) * u); } if (c < m && blizko(l) < 3) m = c; }
     return m;
+  }
+  /** leží bod v dome alebo v rieke z mapy? */
+  naPloche(x, z, vr) { for (const t of this.land.t.v.values()) if (t.z === 14 && t.ok === 1) for (const f of t.data[vr] || []) if (f.t === 3 && x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) { let v = false; for (const g of f.r) for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) if (g[i + 1] > z !== g[j + 1] > z && x < (g[j] - g[i]) * (z - g[i + 1]) / (g[j + 1] - g[i + 1]) + g[i]) v = !v; if (v) return true; } return false; }
+  /** výška komorového nosníka v mieste q: nízko nad zemou, cestou alebo koľajou sa stráca, aby neprekážal */
+  nosnik(M, q) { return Math.max(M.th, Math.min(M.komora, q.y - this.ter(q.x, q.z) - 7.8)); }
+  /** podpery mosta: skutočné, kde ich poznáme (src/mosty-podpery.js), inde podľa dĺžky a výšky mosta. Každá má q = miesto na osi, T = tvar, y0 a y1 = spodok a vrch.
+   *  M.piliere = [{ x, z, r, y0, y1 }] sú tie isté podpery ako kruhy vo svetových metroch, podľa nich do nich narážajú autá */
+  podpery(M) {
+    const Y = M.Yk || M.Y, { V, L, w, c } = M; if (!Y) return []; if (M.pilY === Y && M.pilL === L) return M.pil; M.pilY = Y; M.pilL = L;
+    const pesi = w < 4, W = w / 2 + kraj(c) + (pesi ? 0.2 : 0.55), mostik = M.rampa || 0, od = mostik ? -M.rampy[0][0] : 0, kon = mostik ? L + M.rampy[1][0] : L, spod = pesi ? 0.55 : M.th;
+    const na = (s) => { let i = 1; while (i < V.length - 1 && V[i][2] < s) i++; const p = V[i - 1], q = V[i], t = (s - p[2]) / (q[2] - p[2] || 1), a = V[Math.max(0, i - 2)], e = V[Math.min(V.length - 1, i + 1)], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1; return { x: p[0] + (q[0] - p[0]) * t, z: p[1] + (q[1] - p[1]) * t, y: Y[i - 1] + (Y[i] - Y[i - 1]) * t, tx: (e[0] - a[0]) / l, tz: (e[1] - a[1]) / l }; };
+    const uV = (s) => { let i = 1; while (i < V.length - 1 && V[i][2] < s) i++; const A = V[i - 1][2], B = V[i][2]; return M.zn.U[i - 1] + (M.zn.U[i] - M.zn.U[i - 1]) * (s - A) / Math.max(0.01, B - A); }, hlb = (s) => (M.zn && !pesi && uV(s) >= M.zn.Z.od && uV(s) <= M.zn.Z.do ? M.zn.Z.nosnik : spod);
+    const net = this.land.net, zn = M.zn, o = [], kr = [];
+    const vys = (s) => { const q = na(s); return q.y - this.ter(q.x, q.z); }, sk = pesi || zn ? null : skutocne(V, L, this.land.t), a0 = mostik ? od : 0, dl = mostik ? kon - od : L; M.komora = 0;
+    const skut = sk && sk.some((k) => /stena|pilier|vysoky|pylon/.test(k[1])); let vm = 0; if (!pesi && dl > 60) for (let i = 1; i < 8; i++) vm = Math.max(vm, vys(a0 + dl * i / 8));
+    const vysoky = M.w >= 8 && dl > 150 && vm > 16, pole = pesi ? (L > 150 ? 34 : 19) : vysoky ? 60 : dl > 150 ? 40 : dl > 60 ? 30 : 22, tv = pesi || M.w < 6.5 ? 'jeden' : vysoky ? 'ipilier' : 'male'; if (!mostik && !zn && (skut || (!sk && vysoky)) && vm > 9) M.komora = 3.2;
+    let kde = []; const n = dl > 24 ? Math.max(dl > 30 ? 2 : 1, Math.round(dl / pole)) : 0; for (let i = 1; i < n; i++) kde.push([a0 + dl * i / n, tv]);
+    if (sk) { const p = sk[0][0], k = sk[sk.length - 1][0]; kde = kde.filter(([s]) => s < p - pole * 0.6 || s > k + pole * 0.6).concat(sk.map(([s, t]) => [s, t, 1])); }
+    // známy most: medzi krajnými podperami stoja len skutočné, v rieke nijaké
+    if (zn) { const Z = zn.Z, [u0, u1] = pesi ? Z.voda : [Z.od - 8, Z.do + 8]; kde = kde.filter(([s]) => { const u = uV(s); return u < u0 || u > u1; }); if (!pesi) for (const u of Z.podpery) for (let i = 1; i < V.length; i++) { const p = zn.U[i - 1], q = zn.U[i], s = V[i - 1][2] + (V[i][2] - V[i - 1][2]) * (u - p) / (q - p || 1); if ((u - p) * (u - q) <= 0 && p !== q && s > 4 && s < L - 4) { kde.push([s, tv]); break; } } }
+    kde.sort((a, b) => a[0] - b[0]); const sir = 2 * W - 1; let pos = -1e9;
+    for (const [sp, t, isty] of kde) {
+      const T = pesi ? [[0, 0, 0.4, 0.4, 1]] : TVARY[t].map(([u, v, l, s, k]) => { const m = Math.max(0, W - 0.5 - s / 2); return [u, Math.max(-m, Math.min(m, v)), l, Math.min(s, sir), k]; });
+      const body = []; for (const [u, v, l, s] of T) { const k = Math.max(1, Math.ceil(s / 1.6)); for (let i = 0; i <= k; i++) for (const e of l > 1.5 ? [-l / 2, l / 2] : [0]) body.push([u + e, v - s / 2 + s * i / k]); }
+      const kol = (q) => body.some(([u, v]) => { const x = q.x + q.tx * u - q.tz * v, z = q.z + q.tz * u + q.tx * v; return (net && net.near(x, z, 6) < 2.9) || (M.dole || []).some((c) => x > c.b[0] - 8 && x < c.b[1] + 8 && z > c.b[2] - 8 && z < c.b[3] + 8 && this.vzd(c.P, [x, z]) < c.w / 2 + (pesi ? 0.8 : 1.1)); }); /* podpera nestojí na koľaji ani na vozovke */
+      const plocha = (q, vr) => T.some(([u, v]) => this.naPloche(q.x + q.tx * u - q.tz * v, q.z + q.tz * u + q.tx * v, vr)); let q = null, vo = null;
+      for (const d of isty ? [0, 1, -1, 2, -2, 3, -3, 4, -4, 6, -6] : [0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12]) { const s = sp + d; if (s < a0 + 3 || s > a0 + dl - 3) continue; const v = na(s); if (kol(v)) continue; if (!isty && !zn && !pesi) { if (plocha(v, 'building')) continue; if (plocha(v, 'water')) { vo = vo || v; continue; } } q = v; break; }
+      if (!q && vo && sp - pos > 55) q = vo; /* cez širokú rieku stojí v prúde len málo pilierov */ if (!q) continue; pos = sp;
+      const y1 = q.y - (pesi ? 0.55 : M.komora && T[0][3] > 3 ? this.nosnik(M, q) : hlb(sp)), y0 = Math.max(this.ter(q.x, q.z) - 1.5, this.podTunel(q.x, q.z, 6)); if (y1 - y0 < 2) continue; o.push({ q, T, y0, y1 });
+      for (const [u, v, l, s] of T) { const r = Math.min(l, s) / 2, k = Math.max(1, Math.ceil(Math.max(l, s) / 2 / r)), d = Math.max(l, s) - 2 * r; for (let i = 0; i < k; i++) { const e = k > 1 ? -d / 2 + d * i / (k - 1) : 0, a = u + (l > s ? e : 0), c = v + (l > s ? 0 : e); kr.push({ x: q.x + q.tx * a - q.tz * c, z: q.z + q.tz * a + q.tx * c, r, y0, y1 }); } }
+    }
+    M.pil = o; M.kruhy = kr; return o;
   }
   /** základ opory a piliera nesmie siahať do železničného tunela pod mostom */
   podTunel(x, z, r) { return strop(this.land.segs(x - r, z - r, x + r, z + r).filter((s) => s[6] === 2), x, z, r); }
@@ -354,7 +388,7 @@ export class Mosty {
   /** výška vozovky pre auto na úseku mosta f; null = most ešte nie je pripravený */
   vyska(f, x, z) { const N = []; for (const q of this.pri(x, z)) { const e = this.bod(q, x, z), r = (q.rampa || 0) + 1.1; if (e[0] < 4 && e[2] > -r && e[2] < q.L + r) N.push([Math.max(0, e[0] - q.w / 2 - 0.3), e[1]]); } return this.vrch(N, 0.5); }
   /** stojí bod na moste, nájazde alebo tesne pri nich? */
-  naMoste(Ms, x, z) { return Ms.some((M) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1 && this.bod(M, x, z)[0] < M.w / 2 + 4.5); }
+  naMoste(Ms, x, z, od = 4.5) { return Ms.some((M) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1 && this.bod(M, x, z)[0] < M.w / 2 + od); }
 
   /** poloha v prerušovanej čiare cesty na teréne v mieste q, meraná v smere mosta (0 = začiatok čiarky); null = cesta tu čiaru nemá */
   faza(M, q, P) {
@@ -405,14 +439,12 @@ export class Mosty {
       // opory s krídlami
       if (!mostik) for (const [s, sg] of [[0, -1], [L, 1]]) { const q = na(s); if (!inC(q.x, q.z)) continue; const ry = Math.atan2(-q.tz, q.tx), H = Math.max(1.5, Math.min(9, q.y - Math.max(this.ter(q.x, q.z) - 6, this.podTunel(q.x, q.z, M.w / 2 + 6)))), hr = 1.0, k = [q.x + q.tx * sg * 0.35 - ox, q.z + q.tz * sg * 0.35 - oz]; let kol = false; for (let o = -W; !kol && o <= W; o += Math.min(1.2, W / 2)) kol = this.vProfile(KO, k[0] + ox - q.tz * o, k[1] + oz + q.tx * o, q.y, 2.3, H + 5.2); if (!kol) for (const c of M.dole || []) { if (q.x < c.b[0] - W - 2 || q.x > c.b[1] + W + 2 || q.z < c.b[2] - W - 2 || q.z > c.b[3] + W + 2 || [c.P[0], c.P[c.P.length - 1]].some((p) => Math.hypot(p[0] - q.x, p[1] - q.z) < 1.5)) continue; /* cesta, ktorá na most nadväzuje */ for (let o = -W; !kol && o <= W; o += Math.min(1.2, W / 2)) { const x = k[0] + ox - q.tz * o, z = k[1] + oz + q.tx * o; kol = this.vzd(c.P, [x, z]) < c.w / 2 + 0.9 && (q.y - this.ter(x, z) > 3 || M.pod.some((r) => r.P === c.P)); } if (kol) break; } if (kol) continue; /* opora nesmie stáť v koľaji ani na vozovke, ktorá ide popod koniec mosta */ b.box(k[0], q.y - 0.4 - H / 2, k[1], hr, H, 2 * W - 0.1, BE2, ry); if (pesi) continue;
         for (const sd of [-1, 1]) { if (naInom(q, { ...q, x: q.x + q.tx * sg * 3, z: q.z + q.tz * sg * 3 }, sd)) continue; const o = (W - 0.2) * sd, kr = (d) => { const x = q.x + q.tx * sg * d - q.tz * o, z = q.z + q.tz * sg * d + q.tx * o; return (!net || net.near(x, z, 6) > 2.7) && this.bod(M, x, z)[0] > w / 2 + 0.2 && !SM.some((k) => { const e = this.bod(k, x, z); return e[0] < k.w / 2 + 0.2 && Math.abs(e[1] - q.y) < 1.4; }); }; let l = Math.min(5, 1.8 + H * 0.4); /* krídlo nesmie ležať cez koľaj ani cez vozovku */ while (l > 0.4 && ![0.6, 0.6 + l / 2, 0.6 + l].every(kr)) l -= 0.4; if (l <= 0.4) continue; const x = q.x + q.tx * sg * (l / 2 + 0.6) - q.tz * o - ox, z = q.z + q.tz * sg * (l / 2 + 0.6) + q.tx * o - oz; b.box(x, q.y - 1.35, z, l, 3.0, 0.38, BET, ry); } }
-      // piliere: mimo koľají, ciest a vody popod mostom
-      const od = mostik ? Q[0].s : 0, dl = mostik ? Q[Q.length - 1].s - od : L, n = dl > 24 ? Math.round(dl / (L > 150 ? 34 : 19)) : 0, kde = []; for (let i = 1; i < n; i++) kde.push(od + dl * i / n);
-      // známy most: medzi krajnými podperami stoja len skutočné, v rieke nijaké
-      if (zn) { const Z = zn.Z, [u0, u1] = pesi ? Z.voda : [Z.od - 8, Z.do + 8], K = kde.filter((s) => { const u = uV(s); return u < u0 || u > u1; }); if (!pesi) for (const u of Z.podpery) for (let i = 1; i < V.length; i++) { const p = zn.U[i - 1], q = zn.U[i], s = V[i - 1][2] + (V[i][2] - V[i - 1][2]) * (u - p) / (q - p || 1); if ((u - p) * (u - q) <= 0 && p !== q && s > 4 && s < L - 4) { K.push(s); break; } } kde.splice(0, kde.length, ...K); }
-      const sP = W - 1.35, stlpy = pesi ? [0] : W > 4.2 ? (W > 6.8 ? [-0.62, 0, 0.62] : [-0.55, 0.55]) : [0], vCeste = (v) => stlpy.some((f) => { const x = v.x - v.tz * f * sP, z = v.z + v.tx * f * sP; return (M.dole || []).some((c) => x > c.b[0] - 8 && x < c.b[1] + 8 && z > c.b[2] - 8 && z < c.b[3] + 8 && this.vzd(c.P, [x, z]) < c.w / 2 + (pesi ? 0.5 : 1.1)); }); /* nijaký stĺp piliera nestojí na vozovke */
-      for (const sp of kde) { let q = null; for (const o of [0, 2, -2, 4, -4, 6, -6, 8, -8]) { const v = na(sp + o); if ((net && net.near(v.x, v.z, W + 5) < (W > 4 ? W * 0.55 : 1) + 2.9) || M.pod.some((r) => Math.hypot(r.x - v.x, r.z - v.z) < r.w / 2 + 2.2) || vCeste(v)) continue; q = v; break; } if (!q || !inC(q.x, q.z)) continue;
-        const ry = Math.atan2(-q.tz, q.tx), y = q.y - (pesi ? 0.55 : -hlb(sp)), t = Math.max(this.ter(q.x, q.z) - 1.5, this.podTunel(q.x, q.z, 6)), H = y - t; if (H < 2) continue; if (pesi) { b.rod([q.x - ox, t, q.z - oz], [q.x - ox, y, q.z - oz], 0.2, OCEL, 8); continue; }
-        const s = sP; b.box(q.x - ox, y - 0.45, q.z - oz, 1.3, 0.9, 2 * s + 0.4, BET, ry); const m = stlpy; for (const f of m) { const x = q.x - q.tz * f * s - ox, z = q.z + q.tx * f * s - oz; b.rod([x, t, z], [x, y - 0.8, z], m.length > 1 ? 0.5 : 0.65, BE2, 14); } }
+      // piliere: poloha a tvar z jedného zoznamu, podľa ktorého narážajú aj autá (M.piliere)
+      for (const p of this.podpery(M)) { const q = p.q; if (!inC(q.x, q.z)) continue; const H = p.y1 - p.y0; if (pesi) { b.rod([q.x - ox, p.y0, q.z - oz], [q.x - ox, p.y1, q.z - oz], 0.2, OCEL, 8); continue; }
+        const ry = Math.atan2(-q.tz, q.tx), hlav = p.T.length > 1 && !p.T[0][0] && p.T[0][1]; if (hlav) { const s = Math.min(W - 0.9, Math.abs(p.T[0][1]) + p.T[0][3] / 2 + 0.25); b.box(q.x - ox, p.y1 - 0.45, q.z - oz, Math.max(1.5, p.T[0][2] + 0.2), 0.9, 2 * s, BET, ry); }
+        for (const [u, v, l, s, okr] of p.T) { const x = q.x + q.tx * u - q.tz * v - ox, z = q.z + q.tz * u + q.tx * v - oz, h = hlav ? 0.8 : 0; if (okr) b.rod([x, p.y0, z], [x, p.y1 - h, z], l / 2, BE2, 14); else b.box(x, p.y0 + (H - h) / 2, z, l, H - h, s, BE2, ry); } }
+      // vysoké mosty s dlhými poľami majú pod vozovkou komorový nosník
+      if (M.komora) { const o = Math.min(3.4, W - 1.4), n = Q.map((q) => q.s >= 0 && q.s <= L && q.x > ox - 12 && q.x < ox + 212 && q.z > oz - 12 && q.z < oz + 212 ? -this.nosnik(M, q) : 0); for (let i = 1; i < Q.length; i++) { const p = Q[i - 1], q = Q[i], k = n[i - 1], l = n[i]; if (!k || !l || (k > hlb(p.s) - 0.05 && l > hlb(q.s) - 0.05) || !inC((p.x + q.x) / 2, (p.z + q.z) / 2)) continue; b.quad(P(p, o, hlb(p.s)), P(p, o, k), P(q, o, l), P(q, o, hlb(q.s)), BE2); b.quad(P(q, -o, hlb(q.s)), P(q, -o, l), P(p, -o, k), P(p, -o, hlb(p.s)), BE2); b.quad(P(p, -o, k), P(q, -o, l), P(q, o, l), P(p, o, k), BE3); } }
     }
     const pridaj = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.userData.most = 1; grp.add(o); }; yield; if (!b.empty) pridaj(b.build(), this.land.deckM); yield;
     for (const r of cesty.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(r.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(r.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(r.u, 2)); pridaj(g, r.m); }
