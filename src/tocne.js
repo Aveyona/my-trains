@@ -20,6 +20,7 @@ export class Tocne {
   cely(T) { const { vlak, net } = this.h, L = net.edges[T.e].len; return [vlak.H, vlak.T].every((l) => l.e === T.e && l.s > 0.7 && l.s < L - 0.7); }
   /** vozidlo s rázvorom r sa na most nezmestí; kde oproti nie je koľaj, zastaví ho predkom už kraj mosta */
   dlhy(T, r) { const k = this.h.vlak.loko; return r + 1.4 > 2 * T.r || (!(T.spoj[0] && T.spoj[1]) && r + 0.7 + k.len / 2 - k.bogie > 2 * T.r); }
+  dlheT(T) { const k = this.h.vlak.loko, m = (x) => x.toFixed(1).replace('.', ','); return `Toto vozidlo má ${m(k.len + posunDielu(k))} m a na most dlhý ${m(2 * T.r)} m sa nezmestí. Skús kratší rušeň.`; }
   /** vlak s vozňami na moste: rus = rušeň je na moste celý, m = o koľko metrov viac než meter vozne zasahujú na most, dlhy = rušeň sa na most nezmestí */
   svozmi(T) {
     const { vlak, net } = this.h, L = net.edges[T.e].len, k = vlak.loko, v = vlak.voz[0], dl = k.bogie + v.D - v.z.len / 2, zad = vlak.at(2 * k.bogie + posunDielu(k)), c = vlak.at(dl), na = c.e === T.e ? (c.d > 0 ? c.s : L - c.s) : 0;
@@ -69,8 +70,8 @@ export class Tocne {
     if (na) {
       if (this.ide) t = hl('') + '<p>Most sa otáča, stoj.</p>'; else if (this.vozne(T)) t = hl('') + '<p>Na moste stoja odpojené vozne. Pripoj ich a odtiahni, potom sa točňa bude dať otočiť.</p>'; else if (!this.cely(T) && vlak.voz.length) {
         const q = this.svozmi(T), st = Math.abs(S.v) <= 0.05, spat = S.flip > 0 ? 'Cúvni' : 'Popojdi dopredu';
-        t = hl('') + (q.dlhy && !q.rus ? '<p>Tento rušeň je na túto točňu dlhý.</p>' : !q.rus ? '<p>Na točňu sa zmestí len rušeň. Zájdi ním celým na most a zastav, vozne nechaj za okrajom.</p>' : q.m > 0 ? `<p>Vozne zasahujú na most. ${spat} asi o ${Math.max(1, Math.round(q.m + 0.4))} m a zastav.</p>` : !st ? '<p>Dobre, teraz zastav.</p>' : '<p>Rušeň je na moste celý. Odpoj vozne a točňu môžeš otočiť.</p><div class="tl"><button type="button" class="main" data-t="odpoj">Odpojiť vozne</button></div>');
-      } else if (!this.cely(T)) t = hl('') + `<p>${this.dlhy(T, vlak.L) ? 'Toto vozidlo je na túto točňu dlhé.' : 'Zájdi celým rušňom na most a zastav v strede.'}</p>`; else if (Math.abs(S.v) > 0.05) t = hl('') + '<p>Zastav na moste.</p>';
+        t = hl('') + (q.dlhy && !q.rus ? `<p>${this.dlheT(T)}</p>` : !q.rus ? '<p>Na točňu sa zmestí len rušeň. Zájdi ním celým na most a zastav, vozne nechaj za okrajom.</p>' : q.m > 0 ? `<p>Vozne zasahujú na most. ${spat} asi o ${Math.max(1, Math.round(q.m + 0.4))} m a zastav.</p>` : !st ? '<p>Dobre, teraz zastav.</p>' : '<p>Rušeň je na moste celý. Odpoj vozne a točňu môžeš otočiť.</p><div class="tl"><button type="button" class="main" data-t="odpoj">Odpojiť vozne</button></div>');
+      } else if (!this.cely(T)) t = hl('') + `<p>${this.dlhy(T, vlak.L) ? this.dlheT(T) : 'Zájdi celým rušňom na most a zastav v strede.'}</p>`; else if (Math.abs(S.v) > 0.05) t = hl('') + '<p>Zastav na moste.</p>';
       else { const q = T.spoj[this.predok], z = T.spoj[1 - this.predok]; if (this.vyber === null || !T.K.some((k) => k.k === this.vyber)) this.vyber = (q || T.K[0]).k; t = hl('') + `<p>Vpredu: ${q ? esc(this.meno(q)) : 'bez koľaje'}. Vzadu: ${z ? esc(this.meno(z)) : 'bez koľaje'}.</p><div class="tl"><select aria-label="Kam otočiť rušeň">${T.K.map((k) => `<option value="${k.k}"${k.k === this.vyber ? ' selected' : ''}>${esc(this.meno(k))}</option>`).join('')}</select><button type="button" class="main" data-t="na">Otočiť na vybranú koľaj</button>${T.K.length > 1 ? '<button type="button" data-t="-1">Susedná vľavo</button><button type="button" data-t="1">Susedná vpravo</button>' : ''}<button type="button" data-t="obrat">Obrátiť rušeň o 180°</button></div>`; }
     } else {
       // rušeň pri jame: ktorý koniec vlaku je na koľaji vedúcej k točni
