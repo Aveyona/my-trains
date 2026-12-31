@@ -46,7 +46,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const each = (l, fn) => { for (const t of tiles) for (const f of t[l] || []) if (f.x1 > ox - 8 && f.x0 < ox + C + 8 && f.z1 > oz - 8 && f.z0 < oz + C + 8) fn(f); };
   const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
   each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
-  const cover = function* (want) { const L = []; each('landcover', (f) => { if (f.t === 3 && (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) === want) L.push(f); }); for (const f of L) {
+  const cover = function* (want) { const L = []; each('landcover', (f) => { if (f.t === 3 && !f.navrch && (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) === want) L.push(f); }); for (const f of L) {
     if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); yield* lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); yield; }
     else if (f.c === 'farmland') { if (rola !== false || f.pl !== undefined) fields(g, m, f, ox, oz, C, fine, rola); }
     else if (f.c === 'rock' || f.c === 'sand') fill(f, '#94907f', '#000000');
@@ -56,6 +56,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   yield; yield* cover(0); yield; yield* cover(1); yield* cover(2); yield; yield* cover(3); yield;
   each('landuse', (f) => { if (f.t === 3 && (f.c === 'pitch' || f.c === 'quarry' || f.c === 'parking' || f.c === 'parking_strk' || f.c === 'parking_svetly')) fill(f, f.c === 'pitch' && ihr ? '#668539' : LAND[f.c], '#000000'); });
   yield; g.lineWidth = 0.8; each('landuse', (f) => { if (f.c === 'areal') { fill(f, f.farba, f.maska); g.strokeStyle = f.farba; g.stroke(pathOf(f)); } }); yield; // povrch areálov podľa leteckých snímok
+  { const L = []; each('landcover', (f) => { if (f.navrch) L.push(f); }); for (const f of L) { fill(f, '#50602b', '#0000ff'); yield* lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); yield; } }
   if (ihr && ihr.length) malujIhriska(g, m, ihr, k);
   const line = (f, w, c, mk, dash) => { const p = pathOf(f); if (dash) g.setLineDash(dash); g.strokeStyle = c; g.lineWidth = w; g.stroke(p); g.setLineDash([]); if (mk) { m.strokeStyle = mk; m.lineWidth = w; m.stroke(p); } };
   each('waterway', (f) => { if (f.t !== 2 || f.b === 'tunnel') return; const w = f.c === 'river' ? 9 : f.c === 'canal' ? 5 : f.c === 'stream' ? 2.4 : 1.4; line(f, w + 3, '#56682f', '#000000'); line(f, w, '#2f4a4a', '#00ff00'); });
