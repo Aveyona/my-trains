@@ -454,7 +454,7 @@ export class World {
     } else for (const [, k] of todo.slice(0, max)) { this.stavalo = true; hotovo(k, this.build(k)); if (max > 1 && performance.now() - tS > 60) break; }
     for (const [k, g] of this.loaded) {
       const d = Math.hypot(g.position.x + C / 2 - cam.x, g.position.z + C / 2 - cam.z);
-      for (const [s, m] of [[g.userData.sleepers, this.lahky ? 260 : 900], [g.userData.podvalyUz, this.lahky ? 260 : 900], [g.userData.zuby, this.lahky ? 60 : 160], [g.userData.wire, this.lahky ? 500 : 1500], ...(g.userData.znacky || []).map((o) => [o, this.lahky ? 350 : 550]) /* ďalej je doska menšia než bod obrazu a len by mihotala */]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
+      for (const [s, m] of [[g.userData.sleepers, this.lahky ? 260 : this.podvaly || 900], [g.userData.podvalyUz, this.lahky ? 260 : this.podvaly || 900], [g.userData.zuby, this.lahky ? 60 : 160], [g.userData.wire, this.lahky ? 500 : 1500], ...(g.userData.znacky || []).map((o) => [o, this.lahky ? 350 : 550]) /* ďalej je doska menšia než bod obrazu a len by mihotala */]) if (s) { s.blizko = d < m; if (!s.vBaliku) s.visible = s.blizko; }
       if (d > this.range + 250 && !pre.has(k)) { this.dispose(g); this.loaded.delete(k); }
     }
     return todo.length;
