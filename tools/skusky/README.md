@@ -70,6 +70,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `pohlad.py`: krajina zhora z Map editora.
 - `oceliarne.py`: záber areálu U. S. Steel Košice z ľubovoľného miesta (popis v hlavičke). Údaje hál vyrába `tools/oceliarne.py`. Misie s oceľou skúša `SADA=ocel … karci-jazda.mjs hhut1` až `hhut5`. Drevo do papierne Mondi skúša `SADA=mondi … karci-jazda.mjs hmon1` až `hmon3`.
 - Magnezitka Ťahanovce: `SADA=magnezitka VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=250 … karci-jazda.mjs hmag1` až `hmag3` (`ZAC="Košice predmestie"` pri hmag2 skráti jazdu), server `magnezitka.php`, záber areálu `magnezitka.py`, nakladanie `SADA=magnezitka MISIA=hmag1 pila-pohlad.mjs`.
+- Opravovňa vozňov Trnava: `SADA=trnava VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs htrn1` až `htrn4` (`ZAC=Brestovany` pri htrn1 skráti jazdu; naraz púšťať najviac dve), server `trnava.php`.
 - Misie s obilím do Okoličného skúša `SADA=krmiva VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs hkrm1` až `hkrm3` (`ZAC=Štrba` začne až od danej stanice).
 - Misie s obilím do sila Spišské Vlachy skúša `SADA=silo VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=280 node tools/skusky/karci-jazda.mjs hspv1` až `hspv3` (pri `hspv1` pridaj `ZAC=Spišská Nová Ves`, pri `hspv2` `ZAC=Margecany`).
 - Píla v Liptovskom Hrádku: `SADA=pila … karci-jazda.mjs hpil1` a `hpil2` (`ZAC=Ružomberok` pri hpil1 skráti jazdu), `posun-pila.mjs` ranný posun, `pila-pohlad.mjs` záber nakladača na vlečke, `pila.php` odmena za posun na serveri.

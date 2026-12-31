@@ -7,6 +7,7 @@
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
+//      Opravovňa vozňov v Trnave: vlečka je v opise stanice (vlaky.net, objekt 532), opravy opisuje zostt.sk.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
 const T = `
@@ -53,14 +54,18 @@ sutina v: Haniska pri Košiciach=Železničné stavby
 magnezit n: Lubeník=Slovenské magnezitové závody
 magnezit v: Košice=Magnezitka Ťahanovce
 štrk na cestu v: Košice=dvor pri hornej hale Magnezitky
+vozne na opravu v: Trnava=opravovňa vozňov
+opravené vozne n: Trnava=opravovňa vozňov
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie']), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */]) };
 const N = {}, V = {}; for (const r of T.trim().split('\n')) { const [h, m] = r.split(/: (.*)/s), k = h.lastIndexOf(' '), co = h.slice(0, k); for (const q of m.split('; ')) { const [st, kto] = q.split('='); if (h.includes('n', k) && !BEZ.n.has(st)) (N[st] = N[st] || {})[co] = kto; if (h.includes('v', k) && !BEZ.v.has(st)) (V[st] = V[st] || {})[co] = kto; } }
 /** druhy tovaru, ktoré sa v stanici naozaj nakladajú a vykladajú */
 export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => Object.keys(V[st] || {});
+/** vozne do opravy a po oprave sú samy nákladom: idú prázdne a stroj ich nenakladá ani nevykladá */
+export const jeOprava = (co) => /^(vozne na opravu|opravené vozne|vozeň na opravu|šatňa futbalistov)$/.test(co || '');
 /** kto tovar naloží v stanici z a kto ho vyloží v stanici c; '' = nedoložené, tam sa nenakladá ani nevykladá */
-export const kde = (co, z, c) => ({ n: (N[z] || {})[co] || '', v: (V[c] || {})[co] || '' });
+export const kde = (co, z, c) => (jeOprava(co) ? { n: '', v: '' } : { n: (N[z] || {})[co] || '', v: (V[c] || {})[co] || '' });
 /** krátky popis pre ponuku misií */
 export const kdeText = (k) => [k.n ? 'Naloží ťa ' + k.n + '.' : 'Vozne sú už naložené.', k.v ? 'V cieli vykladá ' + k.v + '.' : 'V cieli vlak odovzdáš naložený.'];
 /** stanice, kde sa tovar naozaj nakladá (odkiaľ) a vykladá (kam), pre opisy podnikov v Mojom biznise */

@@ -31,15 +31,19 @@ export const AREALY = {
   [-83]: { name: 'Magnezitka, prvá úvrať', k: -85, e: 19265, s: 68, lon: 212577337, lat: 487523741, m: 3610, r: 35, kam: 'na prvú úvrať', vNazve: /$^/, z: 'z prvej úvrate', pri: 'na prvej úvrati', co: 'Prvá úvrať', v: 'na prvej úvrati', dalej: 'krokom zatlačte vozne cez cestu na druhú úvrať.', trolej: 0 },
   [-84]: { name: 'Magnezitka, druhá úvrať', k: -85, e: 19267, s: 15, lon: 212626850, lat: 487509713, m: 340, r: 9, kam: 'na druhú úvrať', vNazve: /$^/, z: 'z druhej úvrate', pri: 'na druhej úvrati', co: 'Druhá úvrať', v: 'na druhej úvrati', dalej: 'choďte krokom k hornej hale.', trolej: 0 },
   [-85]: { name: 'Magnezitka, horná hala', e: 19268, s: 190, lon: 212606768, lat: 487522527, m: 210, r: 60, kam: 'k hornej hale Magnezitky', vNazve: /$^/, z: 'od hornej haly', pri: 'pri vykládke pri hornej hale', co: 'Horná hala Magnezitky', v: 'pri hornej hale', trolej: 0, zem: -1 },
+  // Opravovňa vozňov v Trnave: všetky vlečky vychádzajú na západ do stanice. Dve koľaje vo veľkej hale sú slepé; z Leopoldova vlak v stanici zmení smer a vozne tam zatlačí (−105), od Pezinka ide rušňom napred (−106). −107 = vozeň za rušňom stojí pod žeriavom (src/trnava.js)
+  [-105]: { name: 'Opravovňa vozňov Trnava', e: 3944, s: 440, r: 60, lon: 176090300, lat: 483723720, m: 1430, kam: 'do opravovne vozňov', vNazve: /$^/, z: 'z opravovne', pri: 'v hale opravovne', co: 'Opravovňa vozňov', v: 'v hale opravovne vozňov', trolej: 0, slepa: 1 },
+  [-106]: { name: 'Opravovňa vozňov Trnava', e: 3945, s: 500, r: 60, lon: 176099570, lat: 483724590, m: 1500, kam: 'do opravovne vozňov', vNazve: /$^/, z: 'z opravovne', pri: 'v hale opravovne', co: 'Opravovňa vozňov', v: 'v hale opravovne vozňov', trolej: 0, slepa: 1 },
+  [-107]: { name: 'Opravovňa vozňov Trnava', e: 3944, s: 466, r: 45, lon: 176093530, lat: 483724450, m: 1460, kam: 'do haly pod žeriav', vNazve: /$^/, z: 'z opravovne', pri: 'pod žeriavom v hale', co: 'Hala opravovne', v: 'v hale opravovne pod žeriavom', trolej: 0, slepa: 1 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
 const Z_AREALU = { hpil2: -8, hmag1: -81 };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85 };
+const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7, hspv1: -21, hspv2: -21, hspv3: -21, hsvi1: -11, hsvi2: -12, hpil1: -8, hpil2: -7, hkys1: -551, hkro1: -86, hkro2: -87, hkro3: -86, hmag2: -82, hmag3: -85, htrn1: -105, htrn2: -106, htrn3: -107 };
 /** misie zo stanice do areálu a späť: dĺžka celej cesty v metroch; na serveri MYTN_OKRUHY v includes/mondi.php */
-const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160 };
+const OKRUHY = { hmon1: 3600, hspv3: 3200, hkos3: -564, hmag3: 4160, htrn3: 1500 };
 export const jeOkruh = (id) => !!OKRUHY[id];
 const BEZ_TROLEJA = new Set(['hsvi3', 'hkos1', 'hkos2']); /* začína v areáli, cieľ má v stanici */
 /** číslo areálu, do ktorého misia vedie, 0 = končí v stanici */
@@ -59,6 +63,10 @@ export function doArealu(cp, id) {
     if (id === 'hspv3') { const a = B[0].od + C(o), b = a + C(m), c = b + 5 * MIN + C(m); B.splice(1, 0, p(-22, o, a, { uvrat: true }), p(-21, o + m, b, { uvrat: true, od: b + 5 * MIN }), p(-22, o + 2 * m, c, { uvrat: true })); z.pr = z.od = c + C(o); if (v) v.i = 2; return cp; }
     if (id === 'hspv1') B.pop(); /* z Popradu je výhybka na vlečku ešte pred stanicou */ else { z.zast = false; z.od = z.pr; B.push(p(-22, z.d + o, z.pr + C(o), { uvrat: true })); }
     B.push(p(-21, z.d + (id === 'hspv1' ? 0 : o + m), z.pr + (id === 'hspv1' ? 0 : C(o) + C(m)))); if (v) v.i = B.length - 1; return cp;
+  }
+  if (st <= -105 && st >= -107) { /* opravovňa v Trnave: z Leopoldova sa v stanici mení smer, z ostatných strán ide vlak rovno do haly */
+    const { r } = AREALY[st]; if (id === 'htrn3') { cp.prace = [{ typ: 'vykladka', i: 1, g: 0, kos: 4 }]; const t = B[0].od + 15 * MIN; B.splice(1, B.length - 1, { st, k: z.k, d: m, pr: t, od: t, zast: true, stav: '', okr: r }); return cp; }
+    if (id === 'htrn1') Object.assign(z, { zast: true, uvrat: true, musi: 1, od: z.pr + 2 * MIN }); else { z.zast = false; z.od = z.pr; } B.push({ st, k: z.k, d: z.d + m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: true, stav: '', okr: r }); return cp;
   }
   if (id === 'hmag3') { /* dve úvrate: na prvú rušňom napred, na druhú vozne tlačí, k hale ide zase rušňom napred */
     const C = (a) => a / 4 * 1000 + MIN; let d = 0, t = B[0].od; B.pop(); for (const q of [-83, -84, st]) { d += AREALY[q].m; t += C(AREALY[q].m); B.push({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...(q === st ? {} : { uvrat: true }) }); }

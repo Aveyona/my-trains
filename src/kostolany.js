@@ -22,7 +22,7 @@ export class Kostolany {
   constructor(h) { this.h = h; this.t = 0; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.1, side: THREE.DoubleSide }); }
   get cp() { const o = this.h.online(); return this.h.S.online && !this.h.S.sleduj && o ? o.cp : null; }
   /** rozrobená práca v areáli */
-  get p() { const c = this.cp; return (c && c.prace && c.prace.find((q) => q.kos && !q.stav)) || null; }
+  get p() { const c = this.cp; return (c && c.prace && c.prace.find((q) => q.kos && q.kos < 4 && !q.stav)) || null; }
   ukaz(o) { this.h.volby.ukaz('kostolany', o); this.pan = !!o; }
   hovor(kto, t) { this.h.online().radio(kto, `Vlak ${this.cp.cislo}, ${t}`); }
 
