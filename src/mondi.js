@@ -135,7 +135,7 @@ export const jeNocnaZmena = (id) => id === 'hmon1', jePrekladka = (id) => id ===
 export const okruh = (st, id) => { const s = id === 'hspv3' || id === 'hmag3' || id === 'hnmt3' /* na juh */ ? 0 : 1 /* k silu sa ide na západ, k Magnezitke na sever */, k = 2 * st + s; return { ciel: st, s, d: OKRUHY[id], p: [{ k, d: 0 }, { k, d: OKRUHY[id] }] }; };
 /** cesta zo stanice do areálu s viacerými zmenami smeru: [miesto, koľko metrov je od predošlého], posledné je cieľ */
 const RETAZ = { hvko1: [[-118, 490], [-117, 820]], hvko2: [[-127, 510], [-128, 950], [-129, 400], [-118, 400], [-117, 820]], hvko3: [[-126, 220], [-119, 1180], [-120, 760]], hvko4: [[-126, 220], [-119, 1180], [-120, 760]] };
-const MIN = 60000, DLHSIE = { hkys2: 4 /* s nosníkom pomaly */, hkys3: 11 /* skúška mosta */ };
+const MIN = 60000, DLHSIE = { hkys2: 4 /* s nosníkom pomaly */, hkys3: 11 /* skúška mosta */, hnmt1: 8 /* stopa v snehu dvakrát, 15 km/h */ };
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu, cp.miesta = všetky miesta mimo zoznamu staníc, na ktorých misia zastaví */
 export function doArealu(cp, id) {
   if (id === 'hpbs1') cp.prace = cp.prace.filter((p) => p.typ !== 'nakladka'); /* vlak je naložený, hráč zatiaľ hľadá falošné ciachy */ if (id === 'hvar3') { cp.body[0].st = -42; cp.miesta = [-42]; cp.zaciatok = cp.zArealu = -42; return cp; } /* stanica ostáva za vlakom */ zArealu(cp, id); if (DLHSIE[id]) { const z = cp.body[cp.body.length - 1]; z.pr += DLHSIE[id] * MIN; z.od = Math.max(z.od, z.pr); }
