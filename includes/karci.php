@@ -140,7 +140,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_ELEKTRAREN, 'vozmajster' => array_merge( defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), defined( 'MYTN_OCEL' ) ? MYTN_OCEL : array(), defined( 'MYTN_MENAREN' ) ? MYTN_MENAREN : array(), defined( 'MYTN_MONDI' ) ? MYTN_MONDI : array(), defined( 'MYTN_KRMIVA' ) ? MYTN_KRMIVA : array(), defined( 'MYTN_SILO' ) ? MYTN_SILO : array(), defined( 'MYTN_SVIT' ) ? MYTN_SVIT : array(), defined( 'MYTN_PILA' ) ? MYTN_PILA : array(), defined( 'MYTN_HRICOV' ) ? MYTN_HRICOV : array(), defined( 'MYTN_KYSAK' ) ? MYTN_KYSAK : array(), defined( 'MYTN_KOSTOLANY' ) ? MYTN_KOSTOLANY : array(), defined( 'MYTN_KROMPACHY' ) ? MYTN_KROMPACHY : array(), defined( 'MYTN_MAGNEZIT' ) ? array_slice( MYTN_MAGNEZIT, 0, 2 ) : array(), defined( 'MYTN_RAMPOVA' ) ? MYTN_RAMPOVA : array(), defined( 'MYTN_KNA' ) ? MYTN_KNA : array(), defined( 'MYTN_ZILINA' ) ? MYTN_ZILINA : array(), defined( 'MYTN_SROT' ) ? MYTN_SROT : array(), defined( 'MYTN_LADCE' ) ? MYTN_LADCE : array(), defined( 'MYTN_STROJ_VOZ' ) ? MYTN_STROJ_VOZ : array(), defined( 'MYTN_PREKLAD' ) ? MYTN_PREKLAD : array() ), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array() );
+	return array( 'domino' => MYTN_ELEKTRAREN, 'vozmajster' => array_merge( defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), defined( 'MYTN_OCEL' ) ? MYTN_OCEL : array(), defined( 'MYTN_MENAREN' ) ? MYTN_MENAREN : array(), defined( 'MYTN_MONDI' ) ? MYTN_MONDI : array(), defined( 'MYTN_KRMIVA' ) ? MYTN_KRMIVA : array(), defined( 'MYTN_SILO' ) ? MYTN_SILO : array(), defined( 'MYTN_SVIT' ) ? MYTN_SVIT : array(), defined( 'MYTN_PILA' ) ? MYTN_PILA : array(), defined( 'MYTN_HRICOV' ) ? MYTN_HRICOV : array(), defined( 'MYTN_KYSAK' ) ? MYTN_KYSAK : array(), defined( 'MYTN_KOSTOLANY' ) ? MYTN_KOSTOLANY : array(), defined( 'MYTN_KROMPACHY' ) ? MYTN_KROMPACHY : array(), defined( 'MYTN_MAGNEZIT' ) ? array_slice( MYTN_MAGNEZIT, 0, 2 ) : array(), defined( 'MYTN_RAMPOVA' ) ? MYTN_RAMPOVA : array(), defined( 'MYTN_KNA' ) ? MYTN_KNA : array(), defined( 'MYTN_ZILINA' ) ? MYTN_ZILINA : array(), defined( 'MYTN_SROT' ) ? MYTN_SROT : array(), defined( 'MYTN_LADCE' ) ? MYTN_LADCE : array(), defined( 'MYTN_STROJ_VOZ' ) ? MYTN_STROJ_VOZ : array(), defined( 'MYTN_PREKLAD' ) ? MYTN_PREKLAD : array(), defined( 'MYTN_PBS_SPOLU' ) ? MYTN_PBS_SPOLU : array() ), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array() );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -163,7 +163,7 @@ function mytn_karci_podiel( $d ) {
 
 /** Misie povinne pre dvoch, ktoré sa zapíšu, len keď pomocník urobil aspoň jednu úlohu: id => jeho rola. */
 function mytn_dvaja_povinne() {
-	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA => 'usporiadatel' ) : array() ) + ( defined( 'MYTN_LADCE_DVAJA' ) ? array( MYTN_LADCE_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_CIERNA_DVAJA' ) ? array( MYTN_CIERNA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_CADCA_DVAJA' ) ? array( MYTN_CADCA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_STROJ_DVAJA' ) ? array( MYTN_STROJ_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_PREKLAD_DVAJA' ) ? array( MYTN_PREKLAD_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_HANDLOVA_DVAJA' ) ? array_fill_keys( MYTN_HANDLOVA_DVAJA, 'tunelar' ) : array() ) + ( defined( 'MYTN_LEJ_DVAJA' ) ? array( MYTN_LEJ_DVAJA => 'taxikar' ) : array() ) + ( defined( 'MYTN_PM_DVAJA' ) ? array( MYTN_PM_DVAJA => 'policajt' ) : array() );
+	return ( defined( 'MYTN_VOJNA' ) ? array_fill_keys( MYTN_VOJNA, 'strelec' ) : array() ) + ( defined( 'MYTN_PANCIER_DVAJA' ) ? array( MYTN_PANCIER_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA => 'usporiadatel' ) : array() ) + ( defined( 'MYTN_LADCE_DVAJA' ) ? array( MYTN_LADCE_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_CIERNA_DVAJA' ) ? array( MYTN_CIERNA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_CADCA_DVAJA' ) ? array( MYTN_CADCA_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_STROJ_DVAJA' ) ? array( MYTN_STROJ_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_PREKLAD_DVAJA' ) ? array( MYTN_PREKLAD_DVAJA => 'vozmajster' ) : array() ) + ( defined( 'MYTN_HANDLOVA_DVAJA' ) ? array_fill_keys( MYTN_HANDLOVA_DVAJA, 'tunelar' ) : array() ) + ( defined( 'MYTN_LEJ_DVAJA' ) ? array( MYTN_LEJ_DVAJA => 'taxikar' ) : array() ) + ( defined( 'MYTN_PM_DVAJA' ) ? array( MYTN_PM_DVAJA => 'policajt' ) : array() ) + ( defined( 'MYTN_PBS_DVAJA' ) ? array( MYTN_PBS_DVAJA => 'vozmajster' ) : array() );
 }
 
 /** Prečo sa misia pre dvoch v cieli nezapíše: 0 = zapíše sa, 1 = pomocník nič neurobil, 2 = pomocník už vo dvojici nie je. Volať pred odmenou, tá prácu dvojice vynuluje. */
@@ -205,7 +205,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */
 function mytn_karci_uloha( $v ) {
-	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ), 'karp' => (array) ( $v['karp'] ?? array( -1, 0 ) ), 'karx' => (int) ( $v['karx'] ?? 0 ) );
+	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ), 'karp' => (array) ( $v['karp'] ?? array( -1, 0 ) ), 'karx' => (int) ( $v['karx'] ?? 0 ), 'karh' => (array) ( $v['karh'] ?? array( -1, 0, 0 ) ) );
 }
 
 /** Akcia karstoj: Karči zastavil pri kroku i a Domino má prácu. Akcia karkrok: Domino ju splnil. Ráta sa len v Karčiho misii vodiča a po poradí. */
@@ -228,6 +228,14 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	}
 	$v = mytn_spol_meta( $d['vodic'] );
 	$h = (int) ( $v['kar'] ?? 0 );
+	if ( $st && isset( $in['hvizd'] ) ) { // vodič zahvízdal brzdárovi povel (src/sklad-ulohy.js): úloha, poradie povelu, ktorý
+		if ( $i < 0 || $i >= (int) ( $v['karc'] ?? 0 ) || $h >> $i & 1 ) {
+			return $zle( 'Brzdár teraz na povel nečaká.' );
+		}
+		$v['karh'] = array( $i, max( 0, min( 20, (int) ( $in['n'] ?? 0 ) ) ), max( 1, min( 3, (int) $in['hvizd'] ) ) );
+		mytn_spol_uloz( $uid, $v );
+		return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
+	}
 	if ( $st ) {
 		$k = $U[ $i ] ?? '';
 		if ( '' === $k ) {

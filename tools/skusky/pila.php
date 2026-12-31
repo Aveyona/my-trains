@@ -1,7 +1,7 @@
 <?php
 /** Skúška servera: ranný posun na píle (includes/pila.php a posun.php) a ponuka troch misií. Spustenie: php tools/skusky/pila.php */
 require __DIR__ . '/server-zaklad.php';
-require_once MYTN_DIR . 'includes/pila.php';
+// pila.php je v server-zaklad.php
 $now = 1798700000000;
 $st  = array_flip( array_column( mytn_stanice_siet(), 0 ) );
 $zac = function ( $s = 'Liptovský Hrádok', $m = 'hpil3' ) use ( &$now, $st ) { return mytn_posun_zac( 1, array( 'stanica' => $st[ $s ], 'vozne' => 5, 'kroky' => 4 ) + ( $m ? array( 'misia' => $m ) : array() ), $now ); };
