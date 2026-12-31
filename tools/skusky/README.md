@@ -67,7 +67,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `oceliarne.py`: záber areálu U. S. Steel Košice z ľubovoľného miesta (popis v hlavičke). Údaje hál vyrába `tools/oceliarne.py`. Misie s oceľou skúša `SADA=ocel … karci-jazda.mjs hhut1` až `hhut5`. Drevo do papierne Mondi skúša `SADA=mondi … karci-jazda.mjs hmon1` až `hmon3`.
 - Misie s meniarňou v Kráľovej Lehote: `SADA=menaren OB=lahka node tools/skusky/karci-jazda.mjs hmen2` až `hmen4`, kratšia jazda s `ZAC=Východná`. Slabý prúd (`setrit`) skúša `K=setrit node tools/skusky/radio-misie.mjs`, platby majiteľovi `priemysel.php`.
 - Misie s obilím do Okoličného skúša `SADA=krmiva VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs hkrm1` až `hkrm3` (`ZAC=Štrba` začne až od danej stanice).
-- Misie Traťových dielní Rampová: `SADA=rampova VOZIDLO=754 STANICA=Košice OB=lahka LAD=420 VSETKO=1 node tools/skusky/karci-jazda.mjs hram1` až `hram3`, kratšia jazda s `ZAC=Krompachy` (hram1) a `ZAC='Kostoľany nad Hornádom' STANICA=Barca` (hram2). `FOTO=/priečinok` uloží zábery z práce pri trati (most, stožiare). Vzhľad areálu: `rampova-areal.py`.
+- Misie Traťových dielní Rampová: `SADA=rampova VOZIDLO=754 STANICA=Košice OB=lahka LAD=420 VSETKO=1 node tools/skusky/karci-jazda.mjs hram1` až `hram3`, kratšia jazda s `ZAC=Krompachy` (hram1) a `ZAC='Kostoľany nad Hornádom' STANICA=Barca` (hram2). `FOTO=/priečinok` uloží zábery z práce pri trati (most, stožiare), `BOK=-1` z druhej strany. Vzhľad areálu: `rampova-areal.py`.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
 - `mosty.py`: výšky cestných mostov na skutočnej mape, porovnanie pred zmenou `src/mosty.js` a po nej.
