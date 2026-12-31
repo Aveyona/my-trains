@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: letiská Bratislava, Košice a Poprad na kúpu. To isté letisko si môže kúpiť viac hráčov, každý za plnú cenu a s celým ziskom.
+ * My Trains: letiská Bratislava, Košice, Poprad a Lisková na kúpu. Lisková nezarába, má dennú dotáciu (includes/letisko-liskova.php), všetko ostatné tu platí pre prvé tri. To isté letisko si môže kúpiť viac hráčov, každý za plnú cenu a s celým ziskom.
  * Zisk závisí od skutočných príletov a odletov za predošlý deň (v UTC), ktoré zachytila sieť FlyItalyADSB (CC BY-SA 4.0, zdroj sa musí uvádzať). Kľúč a mesačný strop otázok má doplnok My Map.
  * Počíta len server v úlohe mytn_letiska_tik, raz pre všetkých: mytn_let_dopln() doplní chýbajúce dni, mytn_let_vyplat() ich vyplatí. Keď zdroj neodpovie do MYTN_LET_ODHAD hodín, použije sa priemer posledných dní.
  * Poprad v zozname letísk zdroja nie je, preto sa predáva, až keď hra napočíta MYTN_LET_TYZDEN dní. Zisk za let sa vtedy raz doladí tak, aby bežný deň ostal na schválenej sume.
@@ -14,6 +14,7 @@ const MYTN_LETISKA = array(
 	'bratislava' => array( 'n' => 'Letisko Bratislava', 'kod' => 'LZIB', 'st' => 'Bratislava hlavná stanica', 'lo' => 17.2127, 'la' => 48.1702, 'cena' => 4000000, 'let' => 400, 'letov' => 78, 'meraj' => 0 ),
 	'kosice'     => array( 'n' => 'Letisko Košice', 'kod' => 'LZKZ', 'st' => 'Košice', 'lo' => 21.2411, 'la' => 48.6631, 'cena' => 1600000, 'let' => 700, 'letov' => 18, 'meraj' => 0 ),
 	'poprad'     => array( 'n' => 'Letisko Poprad', 'kod' => 'LZTT', 'st' => 'Poprad-Tatry', 'lo' => 20.2411, 'la' => 49.0736, 'cena' => 800000, 'let' => 240, 'letov' => 27, 'meraj' => 1 ),
+	'liskova'    => array( 'n' => 'Letisko Lisková', 'kod' => '', 'st' => 'Lisková zastávka', 'lo' => 19.3686, 'la' => 49.0855, 'cena' => 400000, 'let' => 0, 'letov' => 0, 'meraj' => 0, 'dot' => 2500 ), // športové letisko: nezarába, majiteľ platí dennú dotáciu (includes/letisko-liskova.php), 2 500 € určil majiteľ 31. 12. 2026
 );
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_LET_CISLA  = array(
@@ -60,11 +61,20 @@ function mytn_letiska_install() {
 function mytn_let_polia() {
 	$p = MYTN_LET_CISLA;
 	foreach ( MYTN_LETISKA as $id => $b ) {
-		$p[ 'cena_' . $id ]  = array( $b['n'] . ': cena (€)', 1, 100000000, $b['cena'] );
+		$p[ 'cena_' . $id ] = array( $b['n'] . ': cena (€)', 1, 100000000, $b['cena'] );
+		if ( ! empty( $b['dot'] ) ) {
+			$p[ 'dot_' . $id ] = array( $b['n'] . ': dotácia, ktorú platí majiteľ (€ za deň)', 0, 1000000, $b['dot'] );
+			continue;
+		}
 		$p[ 'let_' . $id ]   = array( $b['n'] . ': zisk za jeden prílet alebo odlet (€)', 0, 1000000, $b['let'] );
 		$p[ 'letov_' . $id ] = array( $b['n'] . ': letov za bežný deň', 1, 3000, $b['letov'] );
 	}
 	return $p + ( function_exists( 'mytn_lej_polia' ) ? mytn_lej_polia() : array() );
+}
+
+/** Letiská, ktoré zarábajú zo skutočných letov. */
+function mytn_let_ziskove() {
+	return array_filter( MYTN_LETISKA, fn( $b ) => empty( $b['dot'] ) );
 }
 
 function mytn_let_nast() {
@@ -158,7 +168,7 @@ function mytn_let_dopln( $now ) {
 	$ide = true;
 	for ( $i = 1; $i <= MYTN_LET_DNI; $i++ ) {
 		$den   = gmdate( 'Y-m-d', $dnes - $i * DAY_IN_SECONDS );
-		$chyba = array_filter( array_keys( MYTN_LETISKA ), fn( $id ) => ! isset( $mam[ $id . $den ] ) );
+		$chyba = array_filter( array_keys( mytn_let_ziskove() ), fn( $id ) => ! isset( $mam[ $id . $den ] ) );
 		$hotov = ! isset( $chyba[0] ); // Bratislava má lety každý deň: kým ich zdroj nemá, deň ešte nie je spracovaný a nuly inde nič neznamenajú
 		foreach ( $chyba as $id ) {
 			if ( ! $ide || $i > MYTN_LET_TYZDEN || $ot + 2 > MYTN_LET_OTAZOK || ( ! $hotov && 'bratislava' !== $id ) ) {
@@ -240,6 +250,7 @@ add_action( 'init', function () {
 add_action( 'mytn_letiska_tik', function () {
 	mytn_let_dopln( time() );
 	mytn_let_vyplat( time() );
+	mytn_lis_dotacie( time() );
 } );
 
 // ---------------------------------------------------------------- hra
@@ -253,10 +264,12 @@ function mytn_let_stav( $uid ) {
 	}
 	$o = array();
 	foreach ( MYTN_LETISKA as $id => $b ) {
+		$n  += empty( $b['dot'] ) ? array() : array( 'let_' . $id => 0, 'letov_' . $id => 0 );
 		$V   = $K[ $id ] ?? array();
 		$r   = current( array_filter( $V, fn( $q ) => (int) $q->user_id === (int) $uid ) );
 		$o[] = array( 'id' => $id, 'n' => $b['n'], 'st' => $b['st'], 'lo' => $b['lo'], 'la' => $b['la'], 'cena' => $n[ 'cena_' . $id ], 'let' => $n[ 'let_' . $id ], 'letov' => $n[ 'letov_' . $id ], 'bezny' => $n[ 'let_' . $id ] * $n[ 'letov_' . $id ], 'taxi' => $n[ 'taxi_' . $id ] ?? 0, 'caka' => mytn_let_caka( $id ), 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ),
 			'd' => array_map( fn( $q ) => array( $q->den, (int) $q->pril, (int) $q->odl, (int) $q->eur, (int) $q->skut ), mytn_let_posledne( $id ) ) )
+			+ ( empty( $b['dot'] ) ? array() : array( 'dot' => $n[ 'dot_' . $id ], 'zatv' => mytn_lis_zatvorene( $r ?: null ), 'mis' => mytn_lis_stav( $uid )['m'] ) )
 			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) : array() );
 	}
 	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
@@ -284,6 +297,9 @@ function mytn_let_rest( WP_REST_Request $q ) {
 	}
 	if ( in_array( $a, array( 'jazdy', 'jazda', 'krok', 'ciel', 'jzrus' ), true ) ) { // taxík na letisko
 		return mytn_lej_rest( $uid, $in, (int) round( microtime( true ) * 1000 ) );
+	}
+	if ( in_array( $a, array( 'rogalo', 'rzac', 'rkrok', 'rzrus', 'rotvor' ), true ) ) { // letisko Lisková
+		return mytn_lis_rest( $uid, $in, (int) round( microtime( true ) * 1000 ) );
 	}
 	if ( ! isset( MYTN_LETISKA[ $id ] ) ) {
 		return $zle( 'Toto letisko nie je v ponuke.', 400 );
@@ -352,7 +368,7 @@ add_filter( 'mytn_obchod_druhy', function ( $D ) {
 		'pct'     => 0,
 		'majetok' => function ( $uid, $star ) {
 			$n = mytn_let_nast();
-			return array_map( fn( $r ) => array( 'vec' => $r->letisko, 'n' => MYTN_LETISKA[ $r->letisko ]['n'], 'ks' => 1, 'hodnota' => $n[ 'cena_' . $r->letisko ], 'nie' => (int) $r->cas <= $star ? '' : 'Letisko máš krátko, predať inému hráčovi ho môžeš neskôr.' ), array_values( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $uid && isset( MYTN_LETISKA[ $r->letisko ] ) ) ) );
+			return array_map( fn( $r ) => array( 'vec' => $r->letisko, 'n' => MYTN_LETISKA[ $r->letisko ]['n'] . ( empty( $n[ 'dot_' . $r->letisko ] ) ? '' : ', nezarába, dotácia ' . number_format( $n[ 'dot_' . $r->letisko ], 0, ',', ' ' ) . ' € za deň' ), 'ks' => 1, 'hodnota' => $n[ 'cena_' . $r->letisko ], 'nie' => (int) $r->cas <= $star ? '' : 'Letisko máš krátko, predať inému hráčovi ho môžeš neskôr.' ), array_values( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $uid && isset( MYTN_LETISKA[ $r->letisko ] ) ) ) );
 		},
 		'miesto'  => fn( $vec, $ks, $uid ) => ! isset( MYTN_LETISKA[ $vec ] ) || 1 !== (int) $ks ? 'Toto letisko nie je v ponuke.' : ( mytn_let_riadok( $vec, $uid ) ? 'Kupujúci už toto letisko má.' : '' ),
 		'presun'  => function ( $vec, $ks, $od, $komu, $star ) {
@@ -403,9 +419,9 @@ function mytn_admin_letiska() {
 	$n = mytn_let_nast();
 	?>
 		<h2>Letiská</h2>
-		<p>Letisko si môže kúpiť viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne sám podľa skutočných príletov a odletov za predošlý deň. Lety: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a> (CC BY-SA 4.0), kľúč je v nastaveniach My Map.<?php echo function_exists( 'mymap_opt' ) && mymap_opt( 'adsb_key' ) ? '' : ' <strong>Kľúč teraz chýba, zisk sa počíta odhadom a Poprad sa nepredáva.</strong>'; ?></p>
+		<p>Letisko si môže kúpiť viac hráčov, každý za plnú cenu a s celým ziskom. Zisk chodí raz denne sám podľa skutočných príletov a odletov za predošlý deň. Letisko Lisková je iné: nezarába, majiteľ zaň každý deň platí dotáciu a má tri misie s rogalom. Lety: <a href="https://flyitalyadsb.com/" target="_blank" rel="noopener">FlyItalyADSB</a> (CC BY-SA 4.0), kľúč je v nastaveniach My Map.<?php echo function_exists( 'mymap_opt' ) && mymap_opt( 'adsb_key' ) ? '' : ' <strong>Kľúč teraz chýba, zisk sa počíta odhadom a Poprad sa nepredáva.</strong>'; ?></p>
 		<table class="widefat striped" style="max-width:760px"><thead><tr><th>Letisko</th><th>Predaj</th><th>Posledné dni (letov)</th></tr></thead><tbody>
-			<?php foreach ( MYTN_LETISKA as $id => $b ) : ?>
+			<?php foreach ( mytn_let_ziskove() as $id => $b ) : ?>
 			<tr><td><?php echo esc_html( $b['n'] ); ?></td><td><?php echo mytn_let_caka( $id ) ? 'O ' . (int) mytn_let_caka( $id ) . ' spočítaných dní' : 'Otvorený'; ?></td><td><?php echo esc_html( implode( ', ', array_map( fn( $q ) => gmdate( 'j. n.', strtotime( $q->den . ' UTC' ) ) . ' ' . ( $q->pril + $q->odl ) . ( $q->skut ? '' : ' (odhad)' ), mytn_let_posledne( $id ) ) ) ?: 'zatiaľ nič' ); ?></td></tr>
 			<?php endforeach; ?>
 		</tbody></table>
