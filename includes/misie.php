@@ -625,6 +625,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'zrusit' === $a ) {
 		mytn_odt_zrus( $m );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		mytn_spol_po_misii( $uid, $now );
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
 	}
 	if ( 'nastartovane' === $a ) { // náročná misia: čas spúšťania rušňa nie je meškanie, posunie sa raz
@@ -793,6 +794,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( $pom ) {
 		mytn_spol_sprava( $uid, $pom, 'spolnic', '', -1, $now );
 	}
+	mytn_spol_po_misii( $uid, $now, $spol ? (int) $spol['podiel'] : 0 );
 	$zmena = mytn_zmena_misia( $uid, $m, $zakl, $xp, max( 1, $hod['b'] ), $mes, $now );
 	$vyzvy = mytn_vyzvy_vyhodnot( $uid, $now );
 	$skus  = mytn_vycvik_po( $uid, $m, $hod, $mes, $dat ); // skúšobná jazda výcviku, inak null
