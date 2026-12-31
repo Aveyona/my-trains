@@ -410,3 +410,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
+- `stanica-zblizka.py`: snímky stanice z výšky očí, miesto kamery sa zadáva v osiach modelu stanice (príklad na začiatku súboru, `n…` je noc). Asi minúta. Okolie stanice Vrútky vyrába `tools/okolie-vrutky.py`, nákladnej stanice `tools/okolie-vrutky-nakladna.py`.
