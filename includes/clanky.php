@@ -17,7 +17,7 @@ function mytn_clanky() {
 			'Pokutu smie dať len za priestupok, ktorý zaznamenal vlak: 300 € za rýchlosť, 1 000 € za Stoj, tomu istému hráčovi najviac raz za šesť hodín. Za kontrolu dostane rovnako, či pokutu dá, alebo nie. Cudzí vlak zastaviť nemôže.',
 			'Čaká naňho päť misií za 6 000 až 12 000 €. Korunný vlak hrajú dvaja: jeden vedie vlak s korunou zo Serede do Piešťan, druhý pred ním policajným autom zabezpečuje priecestia.',
 		), 'k' => 'Otvor Môj biznis, kúp Dopravný úrad a v ponuke Hrať online zvoľ Policajt.' ),
-		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.7', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a tri nové misie s vozňami.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
+		array( 's' => 'nakladna-stanica-kosice', 'v' => '1.0.8', 't' => 'Nákladná stanica Košice ožila', 'p' => 'Sklad pri Hornáde, dlhá rampa, opravovne vozňov a tri nové misie s vozňami.', 'i' => array( 'kosice-nakladna', 'Sklad a rampa pri Hornáde v Košiciach.' ), 'o' => array(
 			'Veľké koľajisko južne od košickej stanice dostalo budovy podľa skutočnosti: krytý sklad s rampou a portálovým žeriavom, hromady dreva, kameniva a uhlia, dve opravovne vozňov a vysoké osvetľovacie veže.',
 			'V Príbehoch staníc na teba čakajú tri misie:',
 			array( 'Vozeň, ktorý klope: poklepaním nájdi zlé koleso a doveď vlak do opravovne tak, aby sa ložisko neprehrialo. Základ je 6 000 €.', 'Tri adresy pri Hornáde: zoraď tri vozne a rozvez ich do skladu, k rampe a na skládku. Dostaneš 3 500 €.', 'Noc na pahorku pre dvoch hráčov: jeden tlačí vozne cez zvážny pahorok, druhý stavia výhybky a vozne odvesuje. Každý dostane 5 000 €.' ),
