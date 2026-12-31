@@ -173,6 +173,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `ochrana.php, ochrana.mjs`: stránka Ochrana osobných údajov, text a vzhľad
 - `misie-vsetky.php [začiatok id]`: všetky hlavné misie aj s variáciami na kóde servera v poradí, v akom sa odomykajú: začať, opustiť, začať znova, zavretá hra, dokončiť, výplata len raz vodičovi aj pomocníkovi, opakovanie. Asi 5 sekúnd. `VYPIS=1` vypíše odmeny, `ROZPIS=1` aj ich časti.
 - `mimo-pozemkov.mjs`: zvieratá a ohrady nesmú stáť na pozemkoch pre depá (všetky pozemky, bez prehliadača).
+- `misie-majetok.php`: misie areálov a dep vidí a hrá len majiteľ, každú raz za deň, vo dvojici sa pokus ráta tomu, kto pozval (`includes/misie-majetok.php`, pár sekúnd). V iných skúškach areál hráčovi kúpi `podnik( 'id' )`.
 - `misie-stanic.php`: zoznam misií podľa staníc pre Mapu vlakov a Môj biznis (`includes/misie-stanic.php`), podmienka s podielom, úroveň a doplnenie z iných častí. `php tools/skusky/misie-stanic.php`
 - `karci.php`: Karčiho misie na kóde servera (`includes/karci.php`): odomknutie kúpou podielu, poradie, úlohy Domina, odmena vo dvojici a elektráreň raz každému. `php tools/skusky/karci.php`, pár sekúnd.
 - `php tools/skusky/zachrana.php`: misie Záchranná elektráreň na kóde servera (odomknutie kúpou prestavby, poradie, úlohy Domina, celá odmena obom), sekunda.

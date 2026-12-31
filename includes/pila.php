@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: tri misie pre pílu Rettenmeier v Liptovskom Hrádku (data/misie-pila.json, história v data/historia.json).
- * Sú otvorené všetkým. Vlak dreva a štiepky idú samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Odomkne ich kúpa areálu, každá ide raz za deň (includes/misie-majetok.php). Vlak dreva a štiepky idú samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  * Ranný posun hrá jeden hráč, koľaje a kroky sú v src/posun-misie.js, odmenu a čas stráži server tu.
  */
 if ( ! defined( 'ABSPATH' ) ) {

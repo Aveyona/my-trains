@@ -132,6 +132,7 @@ require_once MYTN_DIR . 'includes/drezina-misie.php';
 require_once MYTN_DIR . 'includes/para-misie.php';
 require_once MYTN_DIR . 'includes/misie-stanic.php';
 require_once MYTN_DIR . 'includes/posun-dvaja.php'; // posunové misie pre dvoch
+require_once MYTN_DIR . 'includes/misie-majetok.php'; // misie areálov: len pre vlastníka, raz za deň
 require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/zlatovce-silo.php'; // misie do sila a výrobne krmív v Zlatovciach
 require_once MYTN_DIR . 'includes/liehovar.php'; // misie pre liehovar v Trenčíne-Zlatovciach

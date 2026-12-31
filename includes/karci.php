@@ -191,7 +191,7 @@ function mytn_dvaja_nezapise( $uid, $id, $now ) {
 }
 
 /** Koľko dnes hráč za misiu už dostal [eurá, XP]. Nezapísaná misia sa dá ísť hneď znova, ale jej odmena sa za deň vyplatí len raz. */
-function mytn_dvaja_dnes( $uid, $id, $now ) {
+function mytn_dvaja_dnes( $uid, $id, $now, $mj = 0 ) { // mj = na koho areál sa hralo, jazda na pozvánku od iného vlastníka sa neráta
 	global $wpdb;
 	$o = array( 0, 0 );
 	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) && ! ( defined( 'MYTN_LEV' ) && isset( MYTN_LEV[ $id ] ) ) ) {
@@ -199,7 +199,7 @@ function mytn_dvaja_dnes( $uid, $id, $now ) {
 	}
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec, peniaze, xp FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec > %d", $uid, $now - 90000000 ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( (string) $r->data, true );
-		if ( ( $d['vl'] ?? '' ) === $id && wp_date( 'Ymd', (int) ( $r->koniec / 1000 ) ) === wp_date( 'Ymd', (int) ( $now / 1000 ) ) ) {
+		if ( ( $d['vl'] ?? '' ) === $id && (int) ( $d['mj'] ?? 0 ) === $mj && wp_date( 'Ymd', (int) ( $r->koniec / 1000 ) ) === wp_date( 'Ymd', (int) ( $now / 1000 ) ) ) {
 			$o = array( $o[0] + (int) $r->peniaze, $o[1] + (int) $r->xp );
 		}
 	}

@@ -415,6 +415,10 @@ function mytn_hlavna_over( $uid, $id, $druh, $z, $c, $km, $va = 0 ) {
 	if ( $pre ) {
 		return $zl( $pre );
 	}
+	if ( mytn_mj_viazana( $id ) ) { // misia areálu: vlastníctvo a denný limit stráži includes/misie-majetok.php
+		$pre = mytn_mj_preco( $uid, $id );
+		return $pre ? $zl( $pre ) : ( mytn_mj_vlastnik( $uid, $id ) !== (int) $uid ? array( 'op' => 1 ) : array() ) + $m; // pozvanému sa platí celá odmena vždy
+	}
 	if ( ! mytn_hlavna_volna( $m, mytn_hlavne_hotove( $uid )[ $id ] ?? 0 ) ) {
 		if ( mytn_spol_znova( $uid, (int) round( microtime( true ) * 1000 ) ) ) { // pozvali ho: ide znova za celú odmenu
 			return array( 'op' => 1 ) + $m;
@@ -445,8 +449,9 @@ function mytn_misie_cfg() {
 	$l = array();
 	$D = function_exists( 'mytn_dna_dnes' ) ? mytn_dna_dnes() : array(); // misie dňa
 	$h = mytn_spol_znova( get_current_user_id(), (int) round( microtime( true ) * 1000 ) ) ? array() : mytn_hlavne_hotove( get_current_user_id() ); // pozvaný vodič smie aj misie, ktoré dnes už mal
+	$S = mytn_mj_hrac( get_current_user_id() );
 	foreach ( $o['hlavne'] + $D as $k => $m ) {
-		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) {
+		if ( ! empty( $m['zap'] ) && '' === (string) apply_filters( 'mytn_misia_preco', function_exists( 'mytn_karci_preco' ) ? mytn_karci_preco( get_current_user_id(), (string) $k ) : '', get_current_user_id(), (string) $k ) && '' === mytn_drez_preco( get_current_user_id(), (string) $k, true ) && ( mytn_mj_viazana( $k ) ? '' === mytn_mj_preco( get_current_user_id(), $k, $S ) : mytn_hlavna_volna( $m, $h[ $k ] ?? 0 ) ) ) {
 			$l[] = array( 'id' => (string) $k, 'eur' => (int) apply_filters( 'mytn_misia_eur', (int) $m['eur'], get_current_user_id(), (string) $k ) ) + ( in_array( (string) $k, MYTN_ELEKTRAREN, true ) ? array( 'mim' => 1 ) : array() ) + $m; // mim = mimoriadny vlak, neberie cestujúcich (src/elektrikari.js)
 		}
 	}

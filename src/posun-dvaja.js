@@ -2,6 +2,7 @@
 // Úlohy sú v assets/posun-dvaja.json, poradie krokov a odmenu stráži server (includes/posun-dvaja.php). Hľadanie cesty, pokyny a vozne sú zo src/posun.js, plán zo src/plan.js.
 import { Posun } from './posun.js';
 import { PlanStanice } from './plan.js';
+import { nastavMisieStanic } from './misie-stanic.js';
 import { slova } from './navod-nakladky.js';
 import { suma } from './misie.js';
 import { VAGONY } from './modely/vagony/index.js';
@@ -128,7 +129,7 @@ export class PosunMisia {
   /** h = { app, S, net, esc, toast, snd, store, api(telo), on() → Online, posun = PosunDvaja, priprav(stanica, vozne) → Promise, profil(p), stavby(), vycvik() } */
   constructor(h) { this.h = h; this.d = null; h.posun.dv = this; const E = (this.el = document.createElement('div')); E.className = 'mt-pdv'; E.hidden = true; h.app.append(E); E.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) this[b.dataset.v](b); }); if (h.store.get('pd', 0)) setTimeout(() => this.pytaj(), 4000); }
   // ------------------------------------------------------------ spojenie
-  async posli(b) { const id = this.d && this.d.id, r = await this.h.api({ ...b, ...(id ? { id } : {}) }); if (r.pd !== undefined) this.stav(r.pd); if (r.hotovo) { if (r.profil) this.h.profil(r.profil); this.odmena(r.hotovo); } return r; }
+  async posli(b) { const id = this.d && this.d.id, r = await this.h.api({ ...b, ...(id ? { id } : {}) }); if (r.pd !== undefined) this.stav(r.pd); if (r.hotovo) { nastavMisieStanic(r.misieStanic); if (r.profil) this.h.profil(r.profil); this.odmena(r.hotovo); } return r; }
   async pytaj() {
     if (this.bezi) return; this.bezi = 1; const d0 = this.d, p = this.h.posun, tu = d0 && d0.posunovac && this.h.S.run && p.u ? this.kde() : undefined; try { const r = await this.h.api({ akcia: 'pdstav', ...(tu ? { tu } : {}) }); if (this.d === d0 || !this.d || (r.pd && r.pd.id === this.d.id)) this.stav(r.pd); this.vyp = 0; } catch (e) { this.vyp = (this.vyp || 0) + 1; if (this.vyp === 3) this.h.toast('Spojenie s druhým hráčom vypadlo, skúšam znova.', 'bad'); } this.bezi = 0;
     clearTimeout(this.tk); if (this.d) this.tk = setTimeout(() => this.pytaj(), PYTAJ);

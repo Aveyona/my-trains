@@ -47,13 +47,13 @@ function mytn_kocka_spol( $vodic, $druhy, $now ) {
 }
 
 /** Vyplatí odvezenú kocku jednému hráčovi: plná odmena je raz, potom štvrtina raz za deň. */
-function mytn_kocka_vyplat( $uid, $ob, $now ) {
+function mytn_kocka_vyplat( $uid, $ob, $now, $mj = 0 ) { // mj = na koho areál sa hralo, pozvaný hráč tak svoj denný pokus neminie
 	$m    = mytn_kocka_stav( $uid );
 	$prvy = ! $m['u'];
 	$eur  = (int) round( MYTN_KOCKA_EUR * (float) ( mytn_obtiaznosti()[ $ob ] ?? 1 ) / ( $prvy ? 1 : MYTN_KOCKA_OPAK ) );
 	update_user_meta( $uid, 'mytn_kocka', array( 'u' => $m['u'] ? $m['u'] : $now, 'z' => 0 ) + $m );
 	mytn_pripis( $uid, $prvy ? MYTN_KOCKA_XP : 0, 0, 0, false, 'kocka', false ); // založí aj herný účet
-	$ma  = mytn_na_ucet( $uid, $eur, 'uloha', 'Misia Kocka číslo sedem', 'kocka:' . $uid . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) ) );
+	$ma  = mytn_na_ucet( $uid, $eur, 'uloha', 'Misia Kocka číslo sedem', 'kocka:' . $uid . ':' . ( $prvy ? 'prvy' : wp_date( 'Y-m-d' ) . ( $mj && $mj !== (int) $uid ? ':' . $mj : '' ) ) );
 	return array( 'eur' => $ma ? $eur : 0, 'xp' => $prvy ? MYTN_KOCKA_XP : 0, 'prvy' => $prvy ? 1 : 0 );
 }
 
@@ -76,10 +76,14 @@ function mytn_kocka_rest( $uid, $in, $now ) {
 		if ( $par && ! $par[1] ) {
 			return $zle( 'Misiu začína ' . mytn_meno( $par[0] ) . ', ten povedie rušeň. Keď ju spustí, príde ti výzva a pridáš sa.' );
 		}
+		$pre = mytn_mj_preco( $uid, 'kocka' );
+		if ( $pre ) {
+			return $zle( $pre );
+		}
 		$ob = mytn_obtiaznosti() ? (string) ( $in['obt'] ?? '' ) : '';
 		$ob = isset( mytn_obtiaznosti()[ $ob ] ) ? $ob : '';
 		update_user_meta( $uid, 'mytn_kocka', array( 'z' => $now, 'ob' => $ob ) + $m );
-		update_user_meta( $uid, 'mytn_kockanoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) );
+		update_user_meta( $uid, 'mytn_kockanoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) + mytn_mj_data( $uid, 'kocka' ) );
 		return array( 'ok' => true, 'z' => $now, 'druhy' => $par ? mytn_meno( $par[0] ) : '' );
 	}
 	if ( 'kockaprid' === $a ) {
@@ -147,10 +151,12 @@ function mytn_kocka_rest( $uid, $in, $now ) {
 	if ( $now - $m['z'] < MYTN_KOCKA_NAJM ) {
 		return $zle( 'Do Vrútok sa tak rýchlo prísť nedá.' );
 	}
-	$o = mytn_kocka_vyplat( $uid, $m['ob'], $now );
+	$mj = (int) ( $n['mj'] ?? 0 );
+	$o  = mytn_kocka_vyplat( $uid, $m['ob'], $now, $mj );
+	mytn_mj_zapis( $mj, 'kocka' );
 	if ( $e ) { // druhý hráč má tú istú odmenu, keď aspoň raz pomohol
 		update_user_meta( $on, 'mytn_kocka', array( 'z' => 0 ) + mytn_kocka_stav( $on ) );
-		update_user_meta( $on, 'mytn_kockanoc', array( 'o' => (int) ( $e['d']['d'] ?? 0 ) > 0 ? mytn_kocka_vyplat( $on, $m['ob'], $now ) : array( 'eur' => 0, 'xp' => 0, 'prvy' => 0, 'nic' => 1 ) ) + $e );
+		update_user_meta( $on, 'mytn_kockanoc', array( 'o' => (int) ( $e['d']['d'] ?? 0 ) > 0 ? mytn_kocka_vyplat( $on, $m['ob'], $now, $mj ) : array( 'eur' => 0, 'xp' => 0, 'prvy' => 0, 'nic' => 1 ) ) + $e );
 	}
 	delete_user_meta( $uid, 'mytn_kockanoc' );
 	return $o + mytn_kocka_po( $uid );
