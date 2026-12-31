@@ -108,4 +108,10 @@ export function drobneNaKoniec(g) {
   return g;
 }
 /** skladačka stavieb: to isté, len sa v nej nebijú plochy v tej istej rovine */
-export class Stavbar extends Builder { constructor() { super(); this.stena = new Steny(); } }
+export class Stavbar extends Builder {
+  constructor() { super(); this.stena = new Steny(); /** zvislé tyče od 3 m [x, z] v súradniciach skladačky: stožiare, vysielače a lampy, ktorým sa vyhýbajú stromy (land.stoziare) */ this.zvisle = []; }
+  rod(a, b, r, col, seg) {
+    const h = Math.abs(a[1] - b[1]); if (h >= 3 && Math.hypot(a[0] - b[0], a[2] - b[2]) < h * 0.2) { const d = a[1] < b[1] ? a : b; if (!this.zvisle.some((q) => Math.abs(q[0] - d[0]) < 0.1 && Math.abs(q[1] - d[2]) < 0.1)) this.zvisle.push([d[0], d[2]]); }
+    return super.rod(a, b, r, col, seg);
+  }
+}
