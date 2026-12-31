@@ -6,6 +6,7 @@ import { Stavbar as Builder } from './build.js';
 import { Vlak } from './vlak.js';
 import { banskyMat, tma, tmaOs } from './bana.js';
 import { efekty } from './efekty.js';
+import { jednoduche } from './bana-misie.js';
 
 const ONDR = 'Predák Ondrej', des = (x) => Math.max(0, Math.round(x / 10) * 10), met = (x) => (x > 60 ? des(x) : Math.max(0, Math.round(x)));
 const HL = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -50,8 +51,17 @@ class Zaklad {
   zloz(D, u, d = 1, bok = 0) { const B = this.B, V = B.h.vlak(); B.h.voz(D.length); B.h.umiestni(B.O.poloha(u, d, bok)); B.naloz(1); this.D = D; this.zafarbi(V, D); B.u = u; B.dl = V.len; }
   zafarbi(V, D) { V.voz.forEach((w, i) => { const f = FARBY[D[i]]; if (f && w.nk) { w.nk.material = w.nk.material.clone(); w.nk.material.color.setHex(f); } }); }
   /** odstavené vozíky: G = skupiny, u = predný okraj prvého */
-  odstav(V, od, bok = 0) { const q = { bok, W: V.voz.slice(od).map((w) => ({ G: w.G.clone(), dy: 0 })) }; const O = this.B.O; for (const [i, w] of V.voz.slice(od).entries()) { const g = q.W[i].G; g.traverse((o) => { o.visible = true; }); g.position.copy(w.G.position); g.quaternion.copy(w.G.quaternion); this.B.h.scene.add(g); this.kusy.push(g); q.W[i].u = O.blizko(g.position.x, g.position.z).u; q.W[i].dy = g.position.y - O.bod(q.W[i].u, 0, bok).y; q.W[i].l = w.z.len; } return q; }
+  odstav(V, od, bok = 0) { const q = { bok, W: V.voz.slice(od).map((w) => ({ G: w.G.clone(), dy: 0 })) }; const O = this.B.O; for (const [i, w] of V.voz.slice(od).entries()) { const g = q.W[i].G; g.traverse((o) => { o.visible = true; }); g.position.copy(w.G.position); g.quaternion.copy(w.G.quaternion); this.B.h.scene.add(g); this.kusy.push(g); q.W[i].u = O.blizko(g.position.x, g.position.z).u; q.W[i].dy = g.position.y - O.bod(q.W[i].u, 0, bok).y; q.W[i].l = w.z.len; q.W[i].d = this.D ? this.D[od + i] : ''; } return q; }
   poloz(q) { for (const w of q.W) { const p = this.B.O.bod(w.u, 0, q.bok); w.G.position.set(p.x, p.y + w.dy, p.z); w.G.rotation.set(0, p.a, 0); } }
+  // pokračovanie po obnovení stránky: priebeh misie a miesta odstavených vozíkov
+  uloz() { return { ...jednoduche(this), par: this.odstavene().map((q) => q.W.map((w) => [w.u, w.d || ''])) }; }
+  obnov(d) { const { par, ...o } = d; Object.assign(this, o); this.vrat((L, bok) => this.zaparkuj(L, bok), par || []); }
+  odstavene() { return []; } vrat() {}
+  /** odstavené vozíky na miesta L = [[u, druh]] koľaje bok */
+  zaparkuj(L, bok) {
+    const B = this.B, q = { bok, W: [] }; if (!L.length) return q; const D = B.vedie && B.h.vlak().voz.length ? null : B.h.duch(1); if (D) D.krok(B.O.poloha(B.O.U[1] + 60, 1, 1), 0, 1, 0); const v = (D ? D.V : B.h.vlak()).voz[0], y = v.G.position.y - ((p) => B.O.bod(p.u, 0, p.bok).y)(B.O.blizko(v.G.position.x, v.G.position.z)); if (!D) Vlak.nalozVoz(v, 1);
+    for (const [u, d] of L) { const g = v.G.clone(); g.traverse((o) => { o.visible = true; if (v.nk && FARBY[d] && o.material === v.nk.material) { o.material = o.material.clone(); o.material.color.setHex(FARBY[d]); } }); B.h.scene.add(g); this.kusy.push(g); q.W.push({ G: g, u, l: v.z.len, dy: y, d }); } this.poloz(q); if (D) D.zrus(); return q;
+  }
   zober(q) { for (const w of q.W) w.G.removeFromParent(); }
   /** dĺžka rušňa od čela po prvý vozík */
   lokD(V) { return V.len - V.voz.reduce((a, w) => a + w.z.len, 0); }
@@ -65,6 +75,7 @@ class Spad extends Zaklad {
   zac(O) { return { voz: 10, p: O.poloha(O.nakl - 5, 1) }; }
   uvod() { this.hovor([ONDR, 'Hore ťa brzdí kopec. Dolu ťa nebrzdí nič, len ty.']); }
   priprav(kus) { const B = this.B, O = B.O; this.uR = 380 + this.nah(1) * 90; this.lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff2a18 })); const p = O.bod(this.uR, 0.95); this.lamp.position.set(p.x, p.y + 1.25, p.z); B.g.add(this.lamp); kus(this.uR, 0.95, 0.45, 0.04, 1.4, 0.04, 0x3a3f42); this.zam = B.postava('banik', this.uR + 7, 0.1, -1); this.zam.cakaj(1e9); }
+  vrat() { if (this.st >= 4) this.lamp.material.color.setHex(0x35d06a); if (this.ode) { const O = this.B.O, p = O.bod(this.uR + 9, O.sirka(this.uR) + 0.1); this.zam.zrus(); this.zam.na(p.x, p.z, p.y); this.zam.cakaj(1e9); } }
   vodic(dt) {
     const B = this.B, O = B.O, S = B.h.S, v = Math.abs(S.v), u = B.u;
     if (this.st >= 2 && !B.vyt) { if (v > 10.8 / 3.6) { this.rych = (this.rych || 0) + dt; if (this.rych > 2) { this.rych = -8; this.chyba('Vlak ide prirýchlo a ruda padá z vozíkov.'); const i = Math.floor(Math.random() * 10), w = B.h.vlak().voz[i]; if (w) Vlak.nalozVoz(w, 0.6); } } else this.rych = Math.min(0, this.rych || 0); if (v > 10.2 / 3.6) B.povedz('spad', 'Vlak zrýchľuje do kopca dolu, pribrzdi.', 8); }
@@ -97,6 +108,7 @@ class Smena extends Zaklad {
     this.uG = (O.vyh[0] + O.vyh[1]) / 2 + 8; const s = 1.25; kus(this.uG, s, 0.12, 0.6, 0.66, 1.2, 0x2e5b46); kus(this.uG + 0.1, s, 0.52, 0.42, 0.2, 0.7, 0x3a3f42); kus(this.uG - 0.5, s - 0.3, 0.3, 0.06, 0.12, 0.12, 0xc4261d); tyc(this.uG + 0.45, s + 0.1, 0.4, 1.9, 0.035, 0x5d6a6e);
   }
   zrus() { super.zrus(); tma(); }
+  vrat() { tma(this.od, this.B.O.L + 40); if (this.ma(5)) this.sv1 = 1; }
   spolu() { const q = this.B.O; for (const p of this.P) p.m.visible = !this.ma(10 + p.i); if (this.ma(5) && this.od < q.L + 40) { this.od += 0.7; tma(this.od, q.L + 40); } }
   get cista() { return this.P.every((p) => this.ma(10 + p.i)); }
   vodic(dt) {
@@ -184,6 +196,8 @@ class Nadva extends Zaklad {
   uvod() { this.hovor([ONDR, 'Ruda je mokrá a ťažká. Do kopca vytiahneš najviac päť vozíkov, tak ju vyvezte na dvakrát.']); }
   priprav(kus) { const O = this.B.O; this.uS = O.U[2] + 14; this.PI = [0, 1, 2, 3, 4, 5].map((i) => this.uS + 26 + i * 38); kus(this.uS + 1, O.sirka(this.uS), 1.3, 0.05, 0.4, 0.5, 0xf2f0e6); kus(this.uS + 1, O.sirka(this.uS) - 0.03, 1.3, 0.03, 0.12, 0.4, 0xe2b51c); this.pm = this.PI.map((u) => { const m = this.predmet((box) => { for (const s of [-0.3, 0.3]) for (let i = 0; i < 16; i++) box(u - 6 + i * 0.8, s, 0.0, 0.16, 0.02, 0.7, i % 2 ? 0xc9ad74 : 0xbda068); }); m.visible = false; return m; }); this.predmet((box) => { for (let i = 0; i < 5; i++) box(this.uS + 6 + i * 0.35, 1.05, -0.05 + (i % 2) * 0.12, 0.34, 0.2, 0.5, 0xa89468, i); }); }
   get piesok() { return this.PI.filter((_, i) => this.ma(10 + i)).length; }
+  odstavene() { return this.Q && !this.Q.von ? [this.Q] : []; }
+  vrat(f, par) { if (par[0] && par[0].length) this.Q = f(par[0], 0); else if (this.uF !== undefined) this.Q = { bok: 0, W: [], von: 1 }; }
   /** odstavená polovica u toho, kto práve vidí celý vlak V */
   odpoj(V) { if (this.Q || V.voz.length < 10) return false; this.Q = this.odstav(V, 5); this.uF = this.Q.W[0].u + this.Q.W[0].l / 2; return true; }
   spolu() { this.pm.forEach((m, i) => { m.visible = this.ma(10 + i); }); if (this.ma(4) && this.Q && !this.Q.von) { this.Q.von = 1; this.zober(this.Q); } }
@@ -222,6 +236,8 @@ class Kamen extends Zaklad {
   kresli() { const r = this.nah(3), A = r < 0.33 ? [1, 2, 2, 1, 2, 2] : r < 0.66 ? [2, 1, 2, 2, 1, 2] : [1, 2, 1, 2, 2, 2]; let k = 0; this.DR = A.flatMap((n, i) => Array(n).fill(0).map(() => (i % 2 === 0 ? 'zlato' : this.nah(60 + k++) < 0.6 ? 'antimon' : 'pyrit'))); }
   uvod() { this.hovor([ONDR, 'Pri výťahu stojí desať vozíkov a nikto nevie, čo je v ktorom. Hore smie len zlato.'], ['Vážnik', 'Antimón je sivý a ťažký. Pyrit sa tvári ako zlato, ale má hrany. Pozerajte dobre.']); this.D = [...this.DR]; this.B.O.prehod(5, 1, 0); this.par = [{ bok: 0, W: [] }, { bok: 1, W: [] }]; }
   priprav(kus) { const O = this.B.O, u = (this.uV = O.U[6] - 1); kus(u, 1.35, 0.1, 0.2, 0.5, 0.2, 0x24282a); kus(u, 1.35, 0.5, 0.06, 0.5, 0.06, 0xe2b51c); }
+  odstavene() { return this.par || []; }
+  vrat(f, par) { this.D = this.D || [...this.DR]; this.par = [0, 1].map((b) => f(par[b] || [], b)); }
   /** rozhodnutie pomocníka o vozíku i (číslo podľa pôvodného poradia): 1 zlato, 0 nie, -1 ešte nič */
   roz(i) { return this.ma(21 + i * 2) ? 1 : this.ma(20 + i * 2) ? 0 : -1; }
   get prezrete() { let n = 0; for (let i = 0; i < 10; i++) if (this.roz(i) >= 0) n++; return n; }

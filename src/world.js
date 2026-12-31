@@ -1,4 +1,5 @@
 // Svet pozdĺž trate po kúskoch 200 × 200 m: štrk, podvaly, koľajnice, trolej, návestidlá, nástupištia, stanice.
+import { Mriezka } from './mriezka.js';
 import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
@@ -29,6 +30,7 @@ import { ROADS, sirka } from './paint.js';
 import { odstup, opakovacia, tratove } from './navest-strana.js';
 
 /** je bod v mnohouholníku? */
+const PRAZDNE = [];
 export const vnutri = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
 /** vzdialenosť bodu od budovy: preddefinovaná stanica má presné obdĺžniky (ob), ostatné sa merajú od obrysu; kruh okolo dlhej haly by zrovnal aj cestu ďaleko od nej */
 export const odBudovy = (b, x, z) => { if (!b.ob) { const P = b.pts, q = Math.hypot(b.c[0] - x, b.c[1] - z) - b.r; if (q > 40 || !P || P.length < 3) return q; if (vnutri(P, x, z)) return 0; let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const dx = P[i][0] - P[j][0], dz = P[i][1] - P[j][1], k = Math.max(0, Math.min(1, ((x - P[j][0]) * dx + (z - P[j][1]) * dz) / (dx * dx + dz * dz || 1e-9))), d = Math.hypot(P[j][0] + dx * k - x, P[j][1] + dz * k - z); if (d < m) m = d; } return m; } const [ox, oz, ux, uz, x0, x1, z0, z1] = b.ob, dx = x - ox, dz = z - oz, u = dx * ux + dz * uz, v = dz * ux - dx * uz; return Math.hypot(Math.max(x0 - u, 0, u - x1), Math.max(z0 - v, 0, v - z1)); };
@@ -242,8 +244,20 @@ export class World {
 
   /** funkcia, ktorá povie, či je bod na nástupišti alebo v budove; null = v okolí nič nie je */
   obr = new WeakMap(); // obdĺžnik okolo nástupišťa
+  /** budovy, ktoré môžu byť do 95 m od bodu; celý zoznam má tisíce budov z celého Slovenska a prechádzať ho pri každom strome, dome a stožiari brzdilo hru */
+  budPri(x, z) {
+    const B = this.buildings; let g = this.budG; if (!g || g.B !== B || g.n > B.length) g = this.budG = { B, n: 0, M: new Mriezka() };
+    for (; g.n < B.length; g.n++) { const b = B[g.n], d = b.r + 95, a1 = Math.floor((b.c[0] + d) / 128), c1 = Math.floor((b.c[1] + d) / 128); for (let a = Math.floor((b.c[0] - d) / 128); a <= a1; a++) for (let c = Math.floor((b.c[1] - d) / 128); c <= c1; c++) { const l = g.M.na(a, c); if (l) l.push(b); else g.M.set(a + ',' + c, [b]); } }
+    return g.M.na(Math.floor(x / 128), Math.floor(z / 128)) || PRAZDNE;
+  }
+  /** leží bod v areáli s vlastným modelom? */
+  vOblasti(x, z) {
+    const O = this.oblasti; let g = this.oblG; if (!g || g.O !== O || g.H.length > O.length) g = this.oblG = { O, H: [] };
+    for (let i = g.H.length; i < O.length; i++) { const h = [1e9, -1e9, 1e9, -1e9]; for (const q of O[i]) { h[0] = Math.min(h[0], q[0]); h[1] = Math.max(h[1], q[0]); h[2] = Math.min(h[2], q[1]); h[3] = Math.max(h[3], q[1]); } g.H.push(h); }
+    for (let i = 0; i < O.length; i++) { const h = g.H[i]; if (x >= h[0] && x <= h[1] && z >= h[2] && z <= h[3] && vnutri(O[i], x, z)) return true; } return false;
+  }
   blocked(x, z, r) {
-    const dos = r + 12, pl = this.platforms.filter((p) => { let o = this.obr.get(p); if (!o || o.n !== p.rows.length) { o = { n: p.rows.length, a: 1e9, b: -1e9, c: 1e9, d: -1e9 }; for (const q of p.rows) { o.a = Math.min(o.a, q[0]); o.b = Math.max(o.b, q[0]); o.c = Math.min(o.c, q[1]); o.d = Math.max(o.d, q[1]); } this.obr.set(p, o); } return x > o.a - dos && x < o.b + dos && z > o.c - dos && z < o.d + dos; }).filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = this.buildings.filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
+    const dos = r + 12, pl = this.platforms.filter((p) => { let o = this.obr.get(p); if (!o || o.n !== p.rows.length) { o = { n: p.rows.length, a: 1e9, b: -1e9, c: 1e9, d: -1e9 }; for (const q of p.rows) { o.a = Math.min(o.a, q[0]); o.b = Math.max(o.b, q[0]); o.c = Math.min(o.c, q[1]); o.d = Math.max(o.d, q[1]); } this.obr.set(p, o); } return x > o.a - dos && x < o.b + dos && z > o.c - dos && z < o.d + dos; }).filter((p) => p.rows.some((q) => Math.hypot(q[0] - x, q[1] - z) < r + 12)), bl = (r <= 85 ? this.budPri(x, z) : this.buildings).filter((b) => Math.hypot(b.c[0] - x, b.c[1] - z) < b.r + r + 10);
     if (!pl.length && !bl.length) return null;
     return (u, w, m = 0.4) => {
       for (const b of bl) if (odBudovy(b, u, w) < m) return true;
