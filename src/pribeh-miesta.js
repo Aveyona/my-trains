@@ -29,7 +29,8 @@ export class PribehMiesta {
     if (!this.el.hidden) { this.t -= d; if (this.t <= 0 || this.ine() || S.emerg) this.zavri(); return; }
     if ((this.ticho -= d) > 0 || S.emerg || S.start || this.ine()) return;
     const L = this.h.st(), i = q.m.findIndex(([s], j) => !this.bolo.has(j) && L.some((x) => x.name === s && Math.hypot(x.x - center.x, x.z - center.z) < BLIZKO)); if (i < 0) return;
-    const b = c.body[c.i]; if (b && b.zast !== false && this.h.st()[b.st] && this.h.st()[b.st].name === q.m[i][0] && Math.abs(S.v) > 0.3) return; // do tejto stanice práve brzdí
+    const b = c.body.slice(c.i).find((x) => x.zast !== false), z = b && L[b.st]; // najbližšie zastavenie; môže to byť aj koľaj areálu vedľa stanice
+    if (z && Math.abs(S.v) > 0.3 && L.some((x) => x.name === q.m[i][0] && Math.hypot(x.x - z.x, x.z - z.z) < BLIZKO)) return; // tu práve brzdí
     this.bolo.add(i); const e = this.h.esc, [s, n, t] = q.m[i]; this.el.innerHTML = `<div class="hl"><b>${e(n)}</b><span>${e(s)}</span></div><p>${e(t)}</p><button type="button">Zavrieť</button>`; this.el.hidden = false; this.t = UKAZ;
   }
 }
