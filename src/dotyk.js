@@ -4,6 +4,7 @@
 
 const P = {
   bdelost: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M12 5V3',
+  snimka: 'M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   noviny: 'M4 4h13v15a2 2 0 0 0 3 0V8h-3M4 4v14a2 2 0 0 0 2 2h12M7 8h7M7 12h7M7 16h4',
   hudba: 'M3 9h18v11H3zM6 9l11-6M8 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM14 13h4M14 16h4',
   trasa: 'M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h5',
@@ -13,7 +14,7 @@ const ik = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"
 const but = (a, t, c = '') => `<button data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}<span>${t}</span><kbd></kbd></button>`;
 /** tlačidlá pri pákach na dotykovom displeji */
 const rych = (a, t, c = '') => `<button type="button" data-d="${a}" class="${c}" aria-label="${t}">${ik(a)}</button>`;
-const VIAC = [['okno', 'Okienko'], ['walk', 'Vstať'], ['view', 'Pohľad'], ['von', 'Vystúpiť'], ['vlak', 'Do vlaku'], ['cabin', 'Druhý koniec'], ['spriahlo', 'Odpojiť vozne'], ['trasa', 'Trasa a cieľ'], ['noviny', 'Noviny'], ['chat', 'Nahlásiť poruchu'], ['light', 'Svetlá'], ['wiper', 'Stierače'], ['ostrek', 'Ostriekať sklo'], ['rev', 'Smer'], ['emerg', 'Rýchlobrzda', 'stop'], ['radio', 'Vysielačka'], ['hudba', 'Rádio']];
+const VIAC = [['okno', 'Okienko'], ['walk', 'Vstať'], ['view', 'Pohľad'], ['von', 'Vystúpiť'], ['vlak', 'Do vlaku'], ['cabin', 'Druhý koniec'], ['spriahlo', 'Odpojiť vozne'], ['trasa', 'Trasa a cieľ'], ['noviny', 'Noviny'], ['chat', 'Nahlásiť poruchu'], ['snimka', 'Nahlásiť chybu so snímkou'], ['light', 'Svetlá'], ['wiper', 'Stierače'], ['ostrek', 'Ostriekať sklo'], ['rev', 'Smer'], ['emerg', 'Rýchlobrzda', 'stop'], ['radio', 'Vysielačka'], ['hudba', 'Rádio']];
 /** funkcia → prvky na pulte, ktoré robia to isté. Húkačku má každé vozidlo. */
 const NAPULTE = { light: ['svetla'], wiper: ['stierace'], ostrek: ['ostrek'], rev: ['smer'], emerg: ['hribik'], radio: ['vysiel', 'telefon', 'mikro'], hudba: ['autoradio'] };
 
@@ -31,7 +32,7 @@ export class Dotyk {
   tah(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, v)); if (v === S.power && !S.brake) return; S.emerg = false; if (v > 0) S.brake = 0; S.power = v; snd.stupen('tah'); this.brn(); this.krok(); }
   brzda(v) { const { S, snd } = this.h; v = Math.max(0, Math.min(10, v)); if (v === S.brake && !S.power) return; const u = v < S.brake; if (v < 10) S.emerg = false; if (v > 0) S.power = 0; S.brake = v; snd.stupen('brzda', u); this.brn(); this.krok(); }
   brn() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* bez vibrácií */ } }
-  ponuka(on) { if (on) this.skratky(); this.V.hidden = !on; this.T.setAttribute('aria-expanded', String(on)); }
+  ponuka(on) { if (on) this.skratky(); this.V.querySelector('[data-d=snimka]').hidden = !(this.h.servis && this.h.servis()); /* len servisné vlaky */ this.V.hidden = !on; this.T.setAttribute('aria-expanded', String(on)); }
   /** klávesové skratky podľa nastavenia hráča; na dotykovom displeji ich skryje trains.css */
   skratky() { for (const k of this.el.querySelectorAll('.viac kbd')) k.textContent = this.h.klaves(k.parentNode.dataset.d); this.el.querySelector('[data-k=map]').textContent = this.h.klaves('map'); }
   /** ponuka ukáže ovládač pultu, len keď ho pult nemá; vysielačku a rádio aj vtedy, keď hráč pri pulte práve nesedí */
