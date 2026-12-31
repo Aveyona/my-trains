@@ -11,7 +11,7 @@ const TM = 0x43494b, OC = 0x7f878a, BET = 0xaba79c, OK = 0x2f3b40;
 export const piesGeo = (u, v) => [Math.round((LO0 + (u * CA - v * SA) / KX) * 1e7), Math.round((LA0 - (u * SA + v * CA) / KZ) * 1e7)];
 export const PIES_OS = [CA, SA];
 /** hrana rampy pri nakladacej koľaji, rozsah a výška nad koľajou */
-export const PIES_RAMPA = { u: 35.2, v0: -72, v1: 78, y: 0.95 };
+export const PIES_RAMPA = { u: 35.2, v0: -72, v1: 78, y: 1.15 };
 /** krytá hala: u, v, spodok strechy; po u = stena trvá sklad, východnejšie je prístrešok nad koľajou */
 export const PIES_HALA = { u0: 34, u1: 52, stena: 46.4, v0: -243, v1: -167 };
 const kv = (b, x0, x1, y0, y1, z0, z1, c) => b.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c);
@@ -47,21 +47,21 @@ for (const [u, v, f] of [[-23, -57, 's'], [-17.5, -43, 'o'], [-17, -37.8, 's'], 
 STOHY.push(['v', -7, 12, -46, -42, 2.2, 'o'], ['v', 4, 14, -40.4, -36.4, 2.2, 'o'], ['v', -9, 3.6, -37, -33, 2.4, 'b'], ['v', -9, 10, -31.6, -27.6, 2.4, 'b'], ['v', -9, 2.6, -26, -22, 2.2, 'b'], ['u', 3.4, 16, -26.4, -8, 2.6, 'b'],
   ['v', -1, 14.6, -66, -53.4, 2.2, 'b'], ['v', 15, 26, -66, -53.4, 2.2, 's'], ['u', 6.6, 19.4, 29, 60, 3.2, 't'],
   ['u', -53, -48.6, -68, -55, 2.3, 'o'], ['u', -53, -48.6, -50, -29, 2.3, 'o'], ['u', -53, -48.6, -27, -5, 2.4, 'o'], ['v', -47.5, -39.5, -84, -72, 2.2, 's'], ['v', -36, -25, -94, -82, 2.2, 'b'],
-  ['u', 23.6, 27.6, -33, -19, 2.1, 'o'], ['u', 28.6, 32.8, -31, -19, 2.1, 'o'], ['u', 27, 32.4, -13.4, -7, 1.6, 's'], ['u', 27.6, 32.6, 28, 37, 1.8, 's'], ['u', 28.4, 32.6, 41, 53, 2, 'o'], ['u', 28.4, 32.6, 57, 68, 2, 'o'], ['u', 28.6, 32.8, -71, -64, 1.6, 's']);
+  ['u', 18.4, 22.4, -33, -19, 2.1, 'o'], ['u', 23.4, 27.6, -31, -19, 2.1, 'o'], ['u', 22.2, 27.6, -13.4, -7, 1.6, 's'], ['u', 23, 27.8, 28, 37, 1.8, 's'], ['u', 23.4, 27.6, 41, 53, 2, 'o'], ['u', 23.4, 27.6, 57, 68, 2, 'o'], ['u', 23.4, 27.6, -71, -67, 1.6, 's'] /* pri koľaji je voľný pruh pre nakladač, na snímke stohy siahajú až k hrane */);
 
 const obd = ([u0, u1, v0, v1], S = 0) => [[u0, v0 - S], [u1, v0 - S], [u1, v1 - S], [u0, v1 - S]], M0 = '#000000';
 const novy = () => ({ G: new THREE.Group(), b: new Builder(), o: new Mur(1.1), t: new Mur(0.62), svetla: [], lampy: [] });
 const DVOR = [[-57, -98], [-6, -99], [6, -77], [35, -74], [35, 80], [-14, 80], [-30, 70], [-57, 68]];
 
 const sklad = {
-  nazov: 'Sklad dreva Piešťany', druh: 'nákladná stanica', p: piesGeo(0, 0), os: PIES_OS, podlazia: 1, nm: NM, zem: 0, stred: [0, 0], obrys: DVOR, skryte: [[-21.5, 87.5], [12, 88.5], [22, 88.5]], casti: [[0, 1, 0, 1]],
+  nazov: 'Sklad dreva Piešťany', druh: 'nákladná stanica', p: piesGeo(0, 0), os: PIES_OS, podlazia: 1, nm: NM, zem: 0, stred: [0, 0], obrys: DVOR, skryte: [[-21.5, 87.5], ...[6, 9, 12, 15, 18, 21, 24, 27, 30].flatMap((u) => [83, 86, 89, 92, 95, 98].map((v) => [u, v]))], casti: [[0, 1, 0, 1]],
   uzemia: [DVOR, obd([34, 45, -84, 80])], povrch: [{ pts: DVOR, farba: '#8b6b57', maska: M0 }, { pts: obd([-46, -42, -40, 60]), farba: '#a89c8e', maska: M0 }, { pts: obd([-33, -30, -58, 64]), farba: '#8f8d82', maska: M0 }],
   plochy: [[5, 8, -72, 78, 0.16], [8, 11, -72, 78, 0.47], [11, 14, -72, 78, 0.79], [14, PIES_RAMPA.u, -72, 78, PIES_RAMPA.y]],
   postav() {
     const q = novy(), { b, lampy } = q, R = PIES_RAMPA, c = 0x8a6852;
-    for (let z = R.v0, i = 0; z < R.v1; z += 10, i++) { const e = Math.min(R.v1, z + 10), f = [0x8a6852, 0x846450, 0x8f6d57][i % 3]; b.quad([5, -0.02, e], [14, R.y, e], [14, R.y, z], [5, -0.02, z], c); b.quad([14, R.y, e], [R.u, R.y, e], [R.u, R.y, z], [14, R.y, z], f); }
+    for (let z = R.v0, i = 0; z < R.v1; z += 10, i++) { const e = Math.min(R.v1, z + 10), f = [0x8a6a56, 0x886855, 0x8c6c58][i % 3]; b.quad([5, -0.02, e], [14, R.y, e], [14, R.y, z], [5, -0.02, z], c); b.quad([14, R.y, e], [R.u, R.y, e], [R.u, R.y, z], [14, R.y, z], f); }
     for (const [v0, v1] of [[-2, 4], [14, 24]]) b.quad([22, R.y + 0.03, v1], [34.6, R.y + 0.03, v1], [34.6, R.y + 0.03, v0], [22, R.y + 0.03, v0], 0xc3b5a2); // svetlý prach z kôry
-    kv(b, R.u - 0.35, R.u, -1.2, R.y + 0.12, R.v0, R.v1, BET); for (const z of [R.v0, R.v1]) { b.tri(...(z < 0 ? [[5, 0, z], [14, R.y, z], [14, -1, z]] : [[5, 0, z], [14, -1, z], [14, R.y, z]]), BET); kv(b, 14, R.u, -1.2, R.y + (z < 0 ? 0.12 : 0), z - 0.15, z + 0.15, BET); } // betónová hrana
+    kv(b, R.u - 0.35, R.u, -1.2, R.y + 0.01, R.v0, R.v1, BET); for (const z of [R.v0, R.v1]) { b.tri(...(z < 0 ? [[5, 0, z], [14, R.y, z], [14, -1, z]] : [[5, 0, z], [14, -1, z], [14, R.y, z]]), BET); kv(b, 14, R.u, -1.2, R.y + (z < 0 ? 0.12 : 0), z - 0.15, z + 0.15, BET); } // betónová hrana
     STOHY.forEach((s, i) => stoh(b, ...s, i * 97 + 5));
     kopa(b, 1.5, -0.5, 7, 6, 1.7, [0xb9b0a0, 0xa89f8f, 0xc7bfb0, 0x8f887a], 3); kopa(b, 5, 8.5, 5.5, 2, 1, [0x6d6555, 0x5c5548, 0x7d7463], 8);
     // búdy pri vjazde, výšky z laserového merania
