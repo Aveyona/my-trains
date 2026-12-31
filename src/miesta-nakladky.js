@@ -9,6 +9,7 @@
 //      Prefa Sučany: vlečka je v [1] pri Vrútkach nákladnej stanici, jej kilometer 311,54 aj koľaje sú však pri stanici Sučany. Že sa po nej vozil cement, štrk a rúry, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
+//      Piešťany, sklad dreva: stohy guľatiny pri slepých koľajach sú na leteckej snímke, že sa nakladá na vlaky, je úsudok. Bahno a socha sú len v misiách (data/misie-piestany.json).
 //      Košice, sklady pri Hornáde (vlaky.net, objekt 217): hromady kmeňov pod portálovým žeriavom a kameniva pri koľaji sú na leteckej snímke. Že sa drevo nakladá a kamenivo vykladá, je úsudok.
 //      Papiereň v Žiline: vlečka je na mape aj na leteckej snímke, odvoz papiera po koľaji je úsudok. Debny a toaletný papier sú len v misiách (data/misie-zilina.json).
 //      Železničné opravovne vo Vrútkach: vlečka je na vlaky.net, dovoz ocele po nej je úsudok.
@@ -79,6 +80,10 @@ magnezit v: Košice=Magnezitka Ťahanovce
 vozne na opravu v: Trnava=opravovňa vozňov
 opravené vozne n: Trnava=opravovňa vozňov
 drevo n: Košice=sklad pri Hornáde
+drevo n: Piešťany=sklad dreva pri stanici
+guľatina n: Piešťany=sklad dreva pri stanici
+liečivé bahno n: Piešťany=krytá hala pri stanici
+železná socha v: Piešťany=žeriav na rampe
 štrk v: Košice=sklad pri Hornáde
 papier n: Žilina osobná stanica=papiereň Žilina
 debny so strojmi n: Žilina osobná stanica=Celulózka

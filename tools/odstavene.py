@@ -165,7 +165,9 @@ PEVNE = {
     # drevársky závod Pezinok: koľaje v areáli, úvrať a cesta do stanice
     2976, 2979, 2988, 2989, 2990, 2991, 2992, 2993, 2994, 2995, 2996, 3002, 3016,
     # strojárne a skláreň vlákien na západe Trnavy, výťažná a kusá koľaj
-    *range(3553, 3559), 3561, 3563, *range(3565, 3594), 3610, 3611, 3657, 3658, 3679, 3716, *range(3737, 3743), 3747, 3761, 3775}
+    *range(3553, 3559), 3561, 3563, *range(3565, 3594), 3610, 3611, 3657, 3658, 3679, 3716, *range(3737, 3743), 3747, 3761, 3775,
+    # sklad dreva a krytá hala v Piešťanoch
+    5026, 5030, 5034, 5036, 5037, 5038, 5039, 5040, 5041, 5042}
 
 
 def vynechane():
