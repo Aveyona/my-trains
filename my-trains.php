@@ -130,6 +130,7 @@ require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestn
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/editor-misie.php';
 require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov
+require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
 require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
 if ( is_admin() ) {

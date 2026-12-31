@@ -106,11 +106,6 @@ function mytn_ochrana_text() {
 			'Keď sa v hre niečo pokazí alebo ide pomaly, pošle nám správu o chybe, počte snímok za sekundu, type zariadenia, prehliadači, grafickej karte, verzii hry a čísle účtu, ak si prihlásený. Pomáha nám to hru opravovať.',
 		) ),
 	);
-	if ( has_action( 'my_stats_beacon' ) ) { // Meranie My Stats volá page.php. Keď ho hra prestane volať, zmazať aj túto časť.
-		$o['navstevnost'] = array( 'Meranie návštevnosti', array(
-			'Meriame, koľko ľudí hru otvorí a ako dlho v nej ostanú. Ukladáme denne sa meniaci odtlačok IP adresy a prehliadača, krajinu a mesto, typ zariadenia, prehliadač, systém a web, z ktorého si prišiel. V pamäti prehliadača je na to číslo návštevy, ktoré zmizne po zatvorení karty.',
-		) );
-	}
 	if ( function_exists( 'mytn_navst' ) ) { // includes/navstevnost.php
 		$o['statistika'] = array( 'Štatistika hry', array(
 			'Počítame, koľko ľudí hru otvorí, ako dlho sú v menu a v jazde, či hrajú na mobile alebo počítači a z akého webu prišli. Do prehliadača kvôli tomu nič neukladáme a nič z neho nečítame.',
@@ -126,7 +121,9 @@ function mytn_ochrana_text() {
 				array( 'Dočasné cookie prihlásenia cez Google, Facebook alebo Microsoft', 'Ochrana prihlásenia pred zneužitím', 'Najviac niekoľko minút' ),
 				array( '_GRECAPTCHA (Google)', 'Ochrana formulárov pred robotmi, až po odoslaní prihlásenia alebo registrácie e-mailom', 'Podľa Googlu 6 mesiacov' ),
 				array( 'Nastavenia a rozohratá hra (mytn_…, mytned_…)', 'Grafika, zvuk, ovládanie, posledná jazda, rozpracovaná úprava mapy', 'Kým ich nezmažeš v prehliadači' ),
-				array( 'Číslo hosťa (mytn_host)', 'Náhodné číslo, aby sa hosťovi neukazoval ten istý oznam znova a správca videl, koľko ľudí práve hrá', 'Kým ho nezmažeš v prehliadači' ),
+				function_exists( 'mytn_navst' ) // includes/oznamy.php: číslo vznikne až po zavretí oznamu
+					? array( 'Zavreté oznamy (mytn_ozn)', 'Náhodné číslo, aby sa ti zavretý oznam neukázal znova. Vznikne, až keď bez prihlásenia nejaký oznam zavrieš.', 'Kým ho nezmažeš v prehliadači' )
+					: array( 'Číslo hosťa (mytn_host)', 'Náhodné číslo, aby sa hosťovi neukazoval ten istý oznam znova a správca videl, koľko ľudí práve hrá', 'Kým ho nezmažeš v prehliadači' ),
 				array( 'Záznamy jázd', 'Prehratie posledných 10 jázd', 'Staré nahradí nová jazda' ),
 			) ),
 			'Cookies aj pamäť hry zmažeš v nastaveniach prehliadača pri údajoch webov. Prídeš tým o nastavenia a uložené záznamy, postup na účte ostane.',
@@ -166,11 +163,17 @@ function mytn_ochrana_text() {
 				array( 'Správy v chate', 'Kým ich nezmažeš, v niektorých miestnostiach sa mažú samy' ),
 				array( 'Hlásenia chýb a plynulosti', '90 dní' ),
 				array( 'Zdieľaný záznam jazdy', '90 dní alebo kým ho nezrušíš' ),
-			), has_action( 'my_stats_beacon' ) ? array( array( 'Meranie návštevnosti', 'Bez určenej lehoty' ) ) : array(), function_exists( 'mytn_navst' ) ? array( array( 'Štatistika hry', '400 dní, po zrušení účtu bez spojenia s tebou' ) ) : array() ) ),
+			), function_exists( 'mytn_navst' ) ? array( array( 'Štatistika hry', '400 dní, po zrušení účtu bez spojenia s tebou' ) ) : array() ) ),
 		) ),
 		'zmazanie'   => array( 'Zrušenie účtu', array(
-			'Účet zrušíš v časti Môj účet. Zmaže sa meno, e-mail, prihlasovacie údaje, prístupové kľúče, upozornenia, hlásenia chýb a väčšina herných údajov.',
-			'Časť herných záznamov ostane pod číslom bez mena a e-mailu: skúsenosti a herné peniaze, splnené misie, vozidlá, výsledky pretekov a ukončené obchody s inými hráčmi. Správy v chate si zmaž pred zrušením účtu v časti Moje údaje. Ak chceš zmazať aj zvyšok, napíš nám.',
+			'Účet zrušíš v časti Môj účet. Zmaže sa všetko, čo k nemu patrí, a vrátiť sa to nedá:',
+			array(
+				'meno, e-mail, prihlasovacie údaje a prístupové kľúče,',
+				'skúsenosti, herné peniaze, misie, výsledky pretekov, tresty, vozidlá, budovy a podiely,',
+				'obchody s inými hráčmi, nehody, správy z vysielačky, zdieľané jazdy a hlásenia chýb,',
+				'správy a prílohy v chate vrátane súkromných, reakcie a hlasy v anketách.',
+			),
+			'Iným hráčom ostane, čo od teba kúpili alebo dostali, len bez tvojho mena. Na mieste zmazaných správ v chate ostane oznam, že správa bola vymazaná. Dnešné obchody sa zmažú po polnoci. Ponecháme si aj nečitateľný odtlačok e-mailu, aby sa peniaze na uvítanie nedali získať opakovane. Záznam otázok pre Hermesa v chate sa zmaže tiež.',
 		) ),
 		'prava'      => array( 'Tvoje práva', array(
 			'Môžeš žiadať o prístup k svojim údajom a ich kópiu, o opravu, zmazanie, obmedzenie spracúvania a prenos údajov. Proti spracúvaniu z oprávneného záujmu môžeš namietať. Napíš na ' . mytn_ochrana_pole( 'email' ) . ', odpovieme najneskôr do mesiaca.',
