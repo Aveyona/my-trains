@@ -24,7 +24,7 @@ export function usekPB(M, t) { const s = naPase(M, t); return !s ? null : s[0] >
 export function konceP(M, t, a, b) { const u = usekPB(M, t); if (!u) return; const k = u[0] < 0 ? a : b; k.e = SPOJ + SKLON * (u[0] < 0 ? u[1] : M.L - u[0]) - t.h0; k.g = SKLON; }
 /** obidva jazdné pásy ležia na jednom nosníku, preto majú rovnakú výšku s rovnomerným sklonom. Za spojom diaľnica ďalej klesá k Vrtižeru (296,7 m n. m. o 460 m ďalej), pás, z ktorého mapa pokračuje slučkou do mesta, sa až za odbočením vráti k svojej výške */
 export function vyskaPB(M, t) {
-  const u = usekPB(M, t); if (!u) return void vetva(M, t); const J = u[0] < 0 ? u[1] : u[0], z = u[0] < 0 ? 1 : -1, V = M.V, zv = z > 0 ? M.L - J : J, drz = zv > 400 ? 255 : zv * 0.6, cel = (e) => SPOJ - t.h0 - (e < 0 ? SKLON : 0.0157) * e, E = (v) => (v[2] - J) * z, kon = zv > 400 ? [[zv - 324, 297.7], [zv - 228, 296.2], [zv - 184, 295.3], [zv, 289]] : [[zv, 300.8]];
+  const u = usekPB(M, t); if (!u) return void vetva(M, t); const J = u[0] < 0 ? u[1] : u[0], z = u[0] < 0 ? 1 : -1, V = M.V, zv = z > 0 ? M.L - J : J, drz = zv > 400 ? 255 : zv * 0.6, cel = (e) => SPOJ - t.h0 - (e < 0 ? SKLON : 0.0157) * e, E = (v) => (v[2] - J) * z, kon = zv > 400 ? [[zv - 324, 297.7], [zv - 228, 296.2], [zv - 184, 295.3], [zv - 34, 289.1], [zv, 289]] : [[zv, 300.8]];
   const f = krivka([0, drz * 0.5, drz].map((e) => [e, cel(e) + t.h0]).concat(kon)); V.forEach((v, i) => { if (v[2] < -0.01 || v[2] > M.L + 0.01) return; const e = E(v); M.Y[i] = e <= drz ? cel(e) : f(e) - t.h0; });
 }
 /** vetvy križovatky: začiatok, koniec, výšky [podiel dĺžky, m n. m.]; null = výška, ktorú má most na konci sám. Vetvy idú popod diaľnicu aj popod slučku od Trenčína s voľnou výškou aspoň 4,5 m.
