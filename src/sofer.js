@@ -38,9 +38,9 @@ export class Sofer {
     c.nejde = 1;
   }
   sklon(c) { const s = -Math.sin(c.a), k = -Math.cos(c.a), Y = (a, b) => this.zem(c.x + s * a - k * b, c.z + k * a + s * b, c.y + 0.5, s, k) ?? c.y; c.p = Math.atan2(Y(1.4, 0) - Y(-1.4, 0), 2.8); c.r = Math.atan2(Y(0, 0.78) - Y(0, -0.78), 1.56); c.y = (Y(1.4, 0) + Y(-1.4, 0)) / 2; }
-  /** výška vozovky pod kolesom: most v smere jazdy, priecestie alebo terén; null = krajina tu ešte nie je */
-  zem(x, z, y, tx, tz) {
-    const { land, cars } = this.h, m = land.t && land.at(x, z), o = this._o || (this._o = {}); o.x = x; o.z = z; o.tx = tx; o.tz = tz; let n = land.t ? land.mosty.auto(o, x, z) : null; if (n !== null && n > y + 1.4) n = null; if (n === null) { if (!m) return null; n = m[0]; }
+  /** výška vozovky pod kolesom: mostovka, priecestie alebo terén; null = krajina tu ešte nie je. y = výška auta (1e8 a viac = nemá ju), kr = most, na ktorom auto je; po volaní je v this.most most pod kolesom */
+  zem(x, z, y, tx, tz, kr = null) {
+    const { land, cars } = this.h, m = land.t && land.at(x, z), M0 = land.t ? land.mosty.kolo(x, z, y, tx, tz, kr) : null, M = M0 && m && M0.y < m[0] - 2.5 && y > m[0] - 1 ? null : M0; /* auto na teréne neprepadne na most hlboko pod ním */ this.most = M && M.kr; let n = M ? M.y : null; if (n === null) { if (!m) return null; n = m[0]; if (n > y + 0.5 && land.mosty.podjazd(x, z)) n = y - 0.4; }
     for (const g of cars.groups) if (g.m.length && Math.abs(g.x - x) < 26 && Math.abs(g.z - z) < 26 && this.naPriecesti(g, x, z, 14)) { const h = povrch(g.m, land, x, z)[0]; if (h > n && h < y + 1.6) n = h; } return n + 0.02;
   }
   naPriecesti(g, x, z, r) { const dx = x - g.x, dz = z - g.z, s = dx * g.u[0] + dz * g.u[1]; return s > g.a - r && s < g.b + r && Math.abs(dz * g.u[0] - dx * g.u[1]) < g.w / 2 + 2.6; }
