@@ -14,7 +14,7 @@ function mytn_clanky() {
 			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
 			'Letisko si môžeš kúpiť, ale nezarobí ani euro. Majiteľ zaň každý deň platí dotáciu 2 500 €. Odmenou je rogalo a tri misie:',
-			array( 'Obhliadka vlakov nad SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),
+			array( 'Obhliadka vlakov nad Mondi SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),
 		), 'k' => 'V Mojom biznise klikni na mape na Letisko Lisková, kúp ho a zvoľ Ísť na letisko a letieť.' ),
 		array( 's' => 'kupaliska-a-aquaparky', 'v' => '1.0.6', 't' => 'Kúp si aquapark', 'p' => 'Jedenásť skutočných kúpalísk pribudlo na mape a spolu s Bešeňovou ich môžeš vlastniť.', 'i' => array( 'kupaliska', 'AquaCity Poprad v hre.' ), 'o' => array(
 			'Bazény, tobogany, budovy aj parkoviská stoja tam, kde v skutočnosti. AquaCity Poprad a Podhájsku vidno rovno z trate.',

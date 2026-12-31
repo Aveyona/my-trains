@@ -212,7 +212,7 @@ function mytn_hlavna_var( $m, $i ) {
 }
 
 /** Očistí jednu hlavnú misiu, null = neplatná. */
-function mytn_hlavna_clean( $s ) {
+function mytn_hlavna_clean( $s, $id = '' ) {
 	$n = mytn_text( $s['nazov'] ?? '', 70 );
 	$d = (string) ( $s['druh'] ?? '' );
 	if ( '' === $n || ! in_array( $d, MYTN_DRUHY_MISII, true ) ) {
@@ -222,7 +222,7 @@ function mytn_hlavna_clean( $s ) {
 	$ciel = mytn_text( $s['ciel'] ?? '', 80 );
 	$zac  = mytn_stanica_index( $zac ) >= 0 ? $zac : '';
 	$ciel = mytn_stanica_index( $ciel ) >= 0 ? $ciel : '';
-	if ( '' !== $zac && $zac === $ciel ) {
+	if ( '' !== $zac && $zac === $ciel && 'hmon1' !== $id ) { // hmon1 ide zo stanice do areálu papierne a späť; id je tu priamo, sada sa môže načítať skôr než includes/mondi.php
 		return null;
 	}
 	$od = mytn_cislo( $s['kmod'] ?? 10, 3, 700, 10 );
@@ -308,7 +308,7 @@ function mytn_bocna_clean( $k, $s ) {
 function mytn_misie_clean( $in ) {
 	$o = array( 'hlavne' => array(), 'bocne' => array(), 'druhy' => array() );
 	foreach ( is_array( $in['hlavne'] ?? null ) ? array_slice( $in['hlavne'], 0, 400, true ) : array() as $k => $s ) {
-		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s ) : null;
+		$m = is_array( $s ) && preg_match( '/^h[a-z0-9]{4,11}$/', (string) $k ) ? mytn_hlavna_clean( $s, (string) $k ) : null;
 		if ( $m ) {
 			$o['hlavne'][ $k ] = $m;
 		}
