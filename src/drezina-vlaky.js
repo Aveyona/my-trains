@@ -24,11 +24,11 @@ export class Draha {
 }
 
 export class DrezinaVlaky {
-  /** m = misia (src/drezina-misia.js), m.h.suprava(rušeň alebo null, vozne) postaví vlak mimo premávky */
-  constructor(m) {
-    this.m = m; this.t = [0, 0]; this.r = [1, 1]; this.pod = 0; this.ticho = 0; this.tH = -99; this.T = 0; this.bolo = {}; this.v = 0; const h = m.h, O = OSOBNY, P = POSUN;
-    try { const d = new Draha(m, O.od, O.cez); if (d.L) { const s = h.suprava(O.rus, O.voz), o = s.V.loko.len / 2 - s.V.loko.bogie; this.O = { d, s, o, len: s.V.len, plan: new PlanOsobny(d.naX(O.stoji), Math.min(d.naX(O.kon), d.dlzka - 5)), vid: null }; } } catch (e) { console.warn('Osobný vlak misie', e); }
-    try { const d = new Draha(m, P.od, [P.do]); if (d.L) { const s = h.suprava(P.rus, P.voz), k = h.suprava(null, P.stoja); for (const q of [...s.V.voz, ...k.V.voz]) if (q.konc) { q.konc.removeFromParent(); q.konc = null; } this.P = { d, s, k, o: s.V.loko.len / 2 - s.V.loko.bogie, len: s.V.len, kl: k.V.len, plan: new PlanPosun(s.V.len), vid: null }; const c = this.c = new Clen({ scene: h.scene, ces: h.ces }, new THREE.MeshLambertMaterial({ vertexColors: true }), { hore: VEST, dole: 0x2c3a52, ciapka: 0xf4f4ee, uniforma: 0 }, { nastroj: Object.assign(() => 0, { lava: baterka }) }); c.bat = new Baterka(h.scene, h.ces); c.y = m.y0; c.luc = m.novyLuc(); } } catch (e) { console.warn('Posunovanie misie', e); }
+  /** O, P, Plan = iný osobný vlak a posunovanie (null = žiadne) pre inú misiu, napr. src/para-vlaky.js. m = misia (src/drezina-misia.js), m.h.suprava(rušeň alebo null, vozne) postaví vlak mimo premávky */
+  constructor(m, { O = OSOBNY, P = POSUN, Plan = PlanOsobny } = {}) {
+    this.m = m; this.t = [0, 0]; this.r = [1, 1]; this.pod = 0; this.ticho = 0; this.tH = -99; this.T = 0; this.bolo = {}; this.v = 0; const h = m.h; this.os = O;
+    try { const d = new Draha(m, O.od, O.cez); if (d.L) { const s = h.suprava(O.rus, O.voz), o = s.V.loko.len / 2 - s.V.loko.bogie; this.O = { d, s, o, len: s.V.len, plan: O.bod ? new Plan(d.pri(...m.svet(...O.bod))[0], 0, O) : new Plan(d.naX(O.stoji), Math.min(d.naX(O.kon), d.dlzka - 5)), vid: null }; } } catch (e) { console.warn('Osobný vlak misie', e); }
+    if (P) try { const d = new Draha(m, P.od, [P.do]); if (d.L) { const s = h.suprava(P.rus, P.voz), k = h.suprava(null, P.stoja); for (const q of [...s.V.voz, ...k.V.voz]) if (q.konc) { q.konc.removeFromParent(); q.konc = null; } this.P = { d, s, k, o: s.V.loko.len / 2 - s.V.loko.bogie, len: s.V.len, kl: k.V.len, plan: new PlanPosun(s.V.len), vid: null }; const c = this.c = new Clen({ scene: h.scene, ces: h.ces }, new THREE.MeshLambertMaterial({ vertexColors: true }), { hore: VEST, dole: 0x2c3a52, ciapka: 0xf4f4ee, uniforma: 0 }, { nastroj: Object.assign(() => 0, { lava: baterka }) }); c.bat = new Baterka(h.scene, h.ces); c.y = m.y0; c.luc = m.novyLuc(); } } catch (e) { console.warn('Posunovanie misie', e); }
     this.stav();
   }
   stav() { if (this.O) this.O.q = this.O.plan.v(this.t[0]); if (this.P) { this.P.q = this.P.plan.v(this.t[1]); const p = this.P.plan.clovek(this.t[1]), [x, z] = this.m.svet(p.x, p.z); this.p = { ...p, x, z, a: this.m.uhol(p.dir), st: 'hliadka', pod: this.pod }; } }
@@ -47,11 +47,11 @@ export class DrezinaVlaky {
   kusP() { const c = this.m.h.cam.position; return this.P.d.pri(c.x, c.z, ...this.usekP())[1]; }
   /** staničný rozhlas pred príchodom a pred odchodom */
   hlasenie(q) {
-    const O = this.O, zo = 'Kraľovany', kl = q.st + '.' + q.n, je = q.st === 1 ? q.c > O.plan.t1 - 34 : q.st === 2 && q.c > O.plan.t2 - 14; if (!je || this.bolo.hl === kl) return; this.bolo.hl = kl; const k = kolajHrany(O.d.poloha(O.plan.uS).e), c = /^[1-9]\d?$/.test(k) ? ['c' + k] : null;
+    const O = this.O, zo = this.os.zo || 'Kraľovany', kl = q.st + '.' + q.n, je = q.st === 1 ? q.c > O.plan.t1 - 34 : q.st === 2 && q.c > O.plan.t2 - 14; if (!je || this.bolo.hl === kl) return; this.bolo.hl = kl; const k = kolajHrany(O.d.poloha(O.plan.uS).e), c = /^[1-9]\d?$/.test(k) ? ['c' + k] : null;
     this.m.h.rozhlas(q.st === 1 ? ['vaz', 'vlak', 'zost', '@' + zo, ...(c ? ['k_na', ...c, ','] : ['prich']), 'ustup'] : ['vlak', ...(c ? ['k_kol', ...c, ','] : []), 'odch', 'nastup']); this.m.h.toast(q.st === 1 ? `<b>Staničný rozhlas:</b> Vlak zo stanice ${zo} prichádza${c ? ` na koľaj číslo ${k}` : ' do stanice'}. Ustúpte od kraja nástupišťa.` : '<b>Staničný rozhlas:</b> Vlak je pripravený na odchod.');
   }
   /** nakoľko hluk vlakov v bode prekryje kroky: 0 = vôbec, 1 = úplne */
-  hluk(x, z) { let n = 0; if (!this.ide) return 0; const { O, P } = this; if (O && O.q.st && O.q.v * this.r[0] > 1) n = 0.95 * med(1.5 - O.d.pri(x, z, ...this.usekO())[1] / 70, 0, 1); if (P) { const d = P.d.pri(x, z, ...this.usekP())[1]; if (Math.abs(P.q.v) * this.r[1] > 0.4) n = Math.max(n, 0.7 * med(1.6 - d / 28, 0, 1)); if (this.T - this.tH < 2) n = Math.max(n, 0.95 * med(1.5 - d / 60, 0, 1)); } return n; }
+  hluk(x, z) { let n = 0; if (!this.ide) return 0; const { O, P } = this; if (O && O.q.st && Math.abs(O.q.v) * this.r[0] > 1) n = 0.95 * med(1.5 - O.d.pri(x, z, ...this.usekO())[1] / 70, 0, 1); if (P) { const d = P.d.pri(x, z, ...this.usekP())[1]; if (Math.abs(P.q.v) * this.r[1] > 0.4) n = Math.max(n, 0.7 * med(1.6 - d / 28, 0, 1)); if (this.T - this.tH < 2) n = Math.max(n, 0.95 * med(1.5 - d / 60, 0, 1)); } return n; }
   /** posunovač zbadá človeka vo svetle lampáša a zavolá hliadku. Drezinu nenaháňa. Vráti toho, koho zbadal, alebo null */
   vidi(dt, H, S) {
     const p = this.p; if (!p) return null; let w = 0, kto = null; this.ticho = Math.max(0, this.ticho - dt); for (const h of H) { if (h.rec) continue; const dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz); if (d > POSUNOVAC.vidi) continue; let u = Math.atan2(-dx, -dz) - p.a; while (u > Math.PI) u -= 6.283185; while (u < -Math.PI) u += 6.283185; if (Math.abs(u) > (d < 2 ? 1.9 : POSUNOVAC.uhol) || this.m.zakryte(p.x, p.z, h.x, h.z)) continue; const k = Math.max(0.2, 1 - d / POSUNOVAC.vidi); if (k > w) { w = k; kto = h; } }
@@ -60,7 +60,7 @@ export class DrezinaVlaky {
   /** vozidlá pre kolízie a skrývanie; rýchlosť je zámerne malá, vlak hráča len odsunie */
   vozidla() { const o = [], v = (x, r) => (this.ide ? med(Math.abs(x) * r, 0, 1.2) : 0); if (this.O && this.O.q.st) o.push({ id: 'mO', V: this.O.s.V, L: this.O.s.L, v: v(this.O.q.v, this.r[0]) }); if (this.P) o.push({ id: 'mP', V: this.P.s.V, L: this.P.s.L, v: v(this.P.q.v, this.r[1]) }, { id: 'mK', V: this.P.k.V, L: null, v: this.P.q.spoj ? v(this.P.q.v, this.r[1]) : 0 }); return o; }
   /** pre zvuk cudzích vlakov: [id, vlak] */
-  zvuky() { const o = [], z = (id, V, v, rad, el) => o.push([id, { ok: 1, vrak: 0, rad, el, L: V.s.L, V: V.s.V, v: this.ide ? Math.abs(v) : 0 }]); if (this.O && this.O.q.st) z('mO', this.O, this.O.q.v * this.r[0], OSOBNY.rus, true); if (this.P) z('mP', this.P, this.P.q.v * this.r[1], POSUN.rus, false); return o; }
+  zvuky() { const o = [], z = (id, V, v, rad, el) => o.push([id, { ok: 1, vrak: 0, rad, el, L: V.s.L, V: V.s.V, v: this.ide ? Math.abs(v) : 0 }]); if (this.O && this.O.q.st) z('mO', this.O, this.O.q.v * this.r[0], this.os.rus, !this.os.motor); if (this.P) z('mP', this.P, this.P.q.v * this.r[1], POSUN.rus, false); return o; }
   kresli(dt, T) {
     const { O, P } = this, h = this.m.h, C = h.cam.position, D = VID[h.touch ? 1 : 0], blizko = (d, [a, b], m) => d.pri(C.x, C.z, a, b)[1] < m;
     if (O) { const vid = !!O.q.st && blizko(O.d, this.usekO(), D * 3); if (vid !== O.vid) { O.vid = vid; O.s.vidno(vid); } if (vid) O.s.krok(O.d.poloha(O.q.u - O.o), O.q.v * this.r[0], dt * this.ide); }

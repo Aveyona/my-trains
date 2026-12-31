@@ -428,7 +428,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `drezina-dvaja.mjs`: jazda na drezine v prehliadači, sám aj vo dvojici: rytmus a rýchlosti, brzda, chôdza po plošine, vypadnutie a návrat, konár na koľaji, úloha parťáka a noc (`BEZ_SNIMOK=1` bez snímok, asi 2 minúty; `mobil`, so `STOJATO=1` nastojato; `KRATKO=1` len začiatok).
 - `drezina-misia.mjs`: drezina nie je v ponuke, obchode ani v prenájme, v misii však ide a potom sa vráti pôvodný rušeň. `node tools/skusky/drezina-misia.mjs`, asi pol minúty.
 - `para-misie.php`: misia Posledná para na kóde servera: začiatok, dvojica, pokuta, odmena, rušeň 475.1 raz. `php tools/skusky/para-misie.php`, sekunda.
-- `para-hra.mjs`: celá misia v prehliadači od páky po útek, asi 5 minút. `CAST=utek` začne až na točni, `VOLNY=0/1/2` vyberie voľný smer (Pravno, Handlová, Chynorany), `ZLE=smer` alebo `ZLE=vozik` skúša chytenie, `BEZ_SNIMOK=1` bez snímok, `mobil`.
+- `para-hra.mjs`: celá misia v prehliadači od páky po útek, asi 5 minút. `CAST=utek` začne až na točni, `CAST=vlak` skúša len osobný vlak v stanici (asi minúta), `VOLNY=0/1/2` vyberie voľný smer (Pravno, Handlová, Chynorany), `ZLE=smer` alebo `ZLE=vozik` skúša chytenie, `BEZ_SNIMOK=1` bez snímok, `mobil`.
 - `vykres.php`: misia Výkres z roku 1940 na kóde servera: začiatok, dvojica, pokuta, odmena. `php tools/skusky/vykres.php`, sekunda.
 - `vykres-hra.mjs`: tá istá misia v prehliadači od výkresu po odchod z vlečky, asi 2 minúty, skontroluje aj miesta skrýš a strážnikov. `OBM=číslo` vyberie skrýšu, `NAHLAS=1` skúša priveľmi hlasný odchod, `CAST=mapa` vypíše voľné miesta v areáli, `BEZ_SNIMOK=1` bez snímok.
 - `para-dvaja.mjs`: tá istá misia vo dvojici, dve hry prepojené v jednom prehliadači.
