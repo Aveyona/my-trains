@@ -50,6 +50,9 @@ await skus('pstrych1', 'rovnomerná rýchlosť', () => __jazda('pstrych1', 15), 
 await skus('pstrych1', 'prirýchlo', () => __jazda('pstrych1', 24), 'zle');
 await skus('pstrych2', 'teplé ložisko, pomaly', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 10.5); }, 'ok');
 await skus('pstrych2', 'teplé ložisko, prirýchlo', () => { MYTN.radioM.volby = { xpst32: 1 }; return __jazda('pstrych2', 16); }, 'zle');
+// Veľké Kostoľany: minúta prejazdu a záznamy zvuku, podrobne bez prehliadača tools/skusky/vkostolany.mjs
+await skus('vkom1', 'presne v minúte', () => __jazda('vkom1', (s) => { MYTN.S.t += 0.1; const x = /asi (\d+)/.exec((s && s.txt) || ''); return x ? +x[1] / 3.6 : 14; }), 'ok'); await skus('vkom2', 'prirýchlo', () => { MYTN.radioM.vkoSt = -1; return __jazda('vkom2', () => { MYTN.S.t += 0.1; return 30; }); }, 'zle');
+await skus('vkon1', 'zatrúbi na znamenie', () => __jazda('vkon1', 15, (s) => { __huk = s.teraz ? 1 : 0; }), 'ok'); await skus('vkon2', 'bez motora', () => __jazda('vkon2', 15), 'ok'); await skus('vkon3', 'zastaví potichu', () => __jazda('vkon3', (s, u, t) => { if (!s || !s.f) return 15; s.vt = Math.max(0, (s.vt ?? 15) - 0.04); return s.vt; }), 'ok');
 await skus('pstsvetlo', 'tri bliknutia', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (/hotovo \d z/.test(s.txt) && ++n % 12 === 0) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'ok');
 await skus('pstsvetlo', 'priveľa bliknutí', () => { let n = 0; return __jazda('pstsvetlo', 20, (s) => { if (++n % 8 === 0 && s.d < 850) MYTN.S.light = MYTN.S.light ? 0 : 1; }); }, 'zle');
 await skus('dvojca', 'správny kontajner', () => __jazda('dvojca', 20, (s, u, U) => { if (s.otazka) U.volba(s.ok < s.zle ? 1 : 0); }), 'ok');

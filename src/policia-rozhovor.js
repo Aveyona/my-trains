@@ -1,6 +1,6 @@
 // Rozhovory policajta: kontrola človeka (hráč je policajt) a čo na to kontrolovaný hráč. Len texty a voľby, na server nesiaha: o pokutách, sumách aj preukaze rozhoduje server a volá ho src/policia.js.
 // Za človeka, ktorého riadi počítač, sa odpovie samo. Skutočnému hráčovi sa vety do úst nevkladajú, policajt vidí len zistenie a hráč odpovie u seba (kontrolovany).
-const suma = (n) => Math.round(n).toLocaleString('sk') + ' €'; // ako v src/misie.js, ten však ťahá modely a v Node sa nedá skúšať
+export const suma = (n) => Math.round(n).toLocaleString('sk') + ' €'; // ako v src/misie.js, ten však ťahá modely a v Node sa nedá skúšať
 
 /** dôvody pokuty: [voľba, veta policajta] */
 export const DOVODY = {
