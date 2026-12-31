@@ -3,7 +3,7 @@
  * My Trains: výcvik rušňovodiča. Poradie je podľa vyhlášky 245/2010 Z. z.: učivo po okruhoch s testom po každom, prax, písomná, ústna a praktická skúška.
  * Učivo a otázky sú v data/vycvik/*.txt (popis zápisu je v odovzdanie/vycvik.md), stav hráča v user meta mytn_vycvik:
  * c = kapitola => koľko častí prečítal, r = kedy začal čítať poslednú časť, t = kapitola => array( najlepší výsledok v %, pokusy ), q = rozbehnutý test,
- * n = neúspechy na záverečnej skúške, pis a ust = čas úspešnej časti, j = od kedy beží skúšobná jazda, jp = zápis o poslednej jazde, ok = kedy získal preukaz.
+ * n = neúspechy na záverečnej skúške, pis a ust = čas úspešnej časti, j = od kedy beží skúšobná jazda, jm = 1, keď musí začať vo Vrútkach, jp = zápis o poslednej jazde, ok = kedy získal preukaz.
  * Kurz výpravcu (kz = 'v') má učivo v data/vycvik/vypravca/*.txt, stav v mytn_vypravca a namiesto jazdy skúšku na cvičnom pulte (includes/vycvik-pult.php); cv = kedy zvládol cvičenie na pulte.
  * Kurz sprievodcu (kz = 's') má učivo v data/vycvik/sprievodca/*.txt a stav v mytn_sprievodca: krátke lekcie, kolok a jeden test, po ňom hneď preukaz. Oprávnenie zisťuje mytn_sprievodca_ma().
  * Kurz parného rušňa (kz = 'p') má učivo v data/vycvik/para/*.txt a stav v mytn_parny: dobrovoľný, zadarmo, nič neodomyká ani nezamyká. Je krátky ako kurz sprievodcu, navyše má cvičenia v kabíne (MYTN_VY_CVICP).
@@ -26,6 +26,7 @@ const MYTN_VY_PRAX    = array( 3, 60, 60 ); // splnených misií, bodov v každe
 const MYTN_VY_KOLOKV  = 77; // € za skúšku výpravcu (určil majiteľ)
 const MYTN_VY_KOLOK   = 66; // € za záverečnú skúšku (určil majiteľ), mení sa v administrácii; platí na prvý pokus a dva opravné
 const MYTN_VY_SPR     = array( 12, 600000, 20 ); // kurz sprievodcu: otázok a ms v teste, kolok v €; platí na prvý pokus a dva opravné
+const MYTN_VY_MIESTO  = 'Vrútky'; // stanica skúšobnej komisie, odtiaľ začína skúšobná jazda
 const MYTN_VY_JAZDA   = array( 10, 75 ); // skúšobná jazda: najmenej km a bodov
 const MYTN_VY_STARI   = 1798602000; // 30. 12. 2026 4:40 slovenského času (UTC sekundy), spustenie povinného výcviku; kto mal účet skôr, výcvik nepotrebuje
 const MYTN_VY_CVIC    = array( 'o' => 8, 'r' => 25, 'z' => 30, 'b' => 40, 's' => 8 ); // cvičné jazdenie (CVICENIA v src/vycvik.js) => najmenej sekúnd, skôr sa splniť nedá
@@ -204,10 +205,10 @@ function mytn_vycvik_chyba( $uid, $druh ) {
 	return new WP_Error( 'vycvik', 'Na tento vlak potrebuješ preukaz rušňovodiča. Získaš ho v časti Výcvik. Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.', array( 'status' => 403 ) );
 }
 
-/** Do profilu hráča: ok = kedy získal preukaz, zam = misie sú zamknuté, j = beží skúšobná jazda, spr = smie robiť sprievodcu. */
+/** Do profilu hráča: ok = kedy získal preukaz, zam = misie sú zamknuté, j = beží skúšobná jazda, jst = z ktorej stanice musí začať ('' = z hociktorej), spr = smie robiť sprievodcu. */
 function mytn_vycvik_profil( $uid ) {
 	$s = mytn_vycvik( $uid );
-	return array( 'ok' => (int) $s['ok'], 'zam' => mytn_vycvik_zamok( $uid ), 'j' => $s['j'] > 0, 'spr' => mytn_sprievodca_ma( $uid ) );
+	return array( 'ok' => (int) $s['ok'], 'zam' => mytn_vycvik_zamok( $uid ), 'j' => $s['j'] > 0, 'jst' => $s['j'] > 0 && ! empty( $s['jm'] ) ? MYTN_VY_MIESTO : '', 'spr' => mytn_sprievodca_ma( $uid ) );
 }
 
 // ---------------------------------------------------------------- prax a skúšobná jazda
@@ -219,10 +220,18 @@ function mytn_vycvik_prax( $uid ) {
 	return array( $r ? (int) $r->n : 0, $r ? (int) $r->km : 0 );
 }
 
+/** Začala sa misia v stanici komisie? Kto sa prihlásil ešte pred presunom skúšok (bez jm), smie začať kdekoľvek. */
+function mytn_vycvik_miesto( $s, $m ) {
+	return empty( $s['jm'] ) || MYTN_VY_MIESTO === ( mytn_stanice_siet()[ (int) $m->zac ][0] ?? '' );
+}
+
 /** Dá sa misia $m uznať ako skúšobná jazda? Vráti dôvod, prečo nie, alebo ''. */
 function mytn_vycvik_nevhodna( $s, $m, $ob ) {
 	if ( 'osobak' !== $m->druh ) {
 		return 'skúša sa na osobnom vlaku';
+	}
+	if ( ! mytn_vycvik_miesto( $s, $m ) ) {
+		return 'skúšobná jazda začína v stanici ' . MYTN_VY_MIESTO;
 	}
 	if ( (int) $m->km < MYTN_VY_JAZDA[0] ) {
 		return 'jazda musí mať aspoň ' . MYTN_VY_JAZDA[0] . ' km';
@@ -289,8 +298,8 @@ function mytn_vycvik_nehoda( $uid ) {
 	if ( ! $s['j'] ) {
 		return;
 	}
-	$m = $wpdb->get_row( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'havaria' AND druh = 'osobak' AND start >= %d ORDER BY id LIMIT 1", $uid, $s['j'] ) ); // phpcs:ignore WordPress.DB
-	if ( $m ) {
+	$m = $wpdb->get_row( $wpdb->prepare( "SELECT km, zac FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'havaria' AND druh = 'osobak' AND start >= %d ORDER BY id DESC LIMIT 1", $uid, $s['j'] ) ); // phpcs:ignore WordPress.DB
+	if ( $m && mytn_vycvik_miesto( $s, $m ) ) { // nehoda na inom vlaku skúšku neruší
 		mytn_vycvik_zapis( $uid, $s, array( 'ok' => false, 't' => mytn_vycvik_teraz(), 'b' => 0, 'c' => (object) array(), 'mes' => 0, 'km' => (int) $m->km, 'zle' => array( 'zavinená nehoda' ) ) );
 	}
 }
@@ -494,7 +503,7 @@ function mytn_vycvik_prehlad( $uid, $s ) {
 		'n'     => (int) $s['n'],
 		'max'   => MYTN_VY_POKUSY,
 		'prax'  => array( 'n' => $p[0], 'zn' => MYTN_VY_PRAX[0], 'km' => $p[1], 'zkm' => MYTN_VY_PRAX[2], 'b' => MYTN_VY_PRAX[1] ),
-		'jazda' => array( 'od' => (int) $s['j'], 'km' => MYTN_VY_JAZDA[0], 'b' => MYTN_VY_JAZDA[1], 'nar' => (bool) mytn_obtiaznosti(), 'zapis' => $s['jp'] ),
+		'jazda' => array( 'od' => (int) $s['j'], 'st' => $s['j'] && empty( $s['jm'] ) ? '' : MYTN_VY_MIESTO, 'km' => MYTN_VY_JAZDA[0], 'b' => MYTN_VY_JAZDA[1], 'nar' => (bool) mytn_obtiaznosti(), 'zapis' => $s['jp'] ),
 		'chyba' => $c,
 		'ok'    => (int) $s['ok'],
 		'cislo' => $s['ok'] && 'x' !== $s['kz'] ? sprintf( array( 'r' => 'SK', 'v' => 'V', 's' => 'S', 'p' => 'P' )[ $s['kz'] ] . ' %s %05d', wp_date( 'Y', intdiv( (int) $s['ok'], 1000 ) ), $uid ) : '',
@@ -646,7 +655,10 @@ function mytn_vycvik_rest( WP_REST_Request $q ) {
 		if ( $c ) {
 			return $zle( $c );
 		}
-		$s['j'] = $s['j'] ? $s['j'] : $now;
+		if ( ! $s['j'] ) {
+			$s['j']  = $now;
+			$s['jm'] = 1;
+		}
 		mytn_vycvik_uloz( $uid, $s );
 	} elseif ( 'jazdazrus' === $a ) {
 		global $wpdb;

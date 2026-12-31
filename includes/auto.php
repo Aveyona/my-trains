@@ -24,7 +24,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		}
 		return;
 	}
-	$pol = 15 === (int) $n( 'k', 0, 15 ) && ( mytn_urad_ma( $uid ) || 'policajt' === ( mytn_spol_meta( $uid )['rola'] ?? '' ) ); // policajné auto len policajtovi
+	$pol = 15 === (int) $n( 'k', 0, 15 ) && ( mytn_urad_ma( $uid ) || 'policajt' === ( mytn_spol_meta( $uid )['rola'] ?? '' ) ) && '' === mytn_pol_zakaz( $uid, $now ); // policajné auto len policajtovi
 	update_user_meta( $uid, 'mytn_auto', wp_slash( wp_json_encode( array(
 		'x'    => round( (float) $d['x'], 6 ),
 		'y'    => round( (float) $d['y'], 6 ),
