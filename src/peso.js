@@ -32,9 +32,11 @@ const BL = 96, bloky = new WeakMap(), rozsah = (o) => {
 const odUsecky = (s, x, z) => { const dx = s[2] - s[0], dz = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1e-9))); return Math.hypot(s[0] + dx * k - x, s[1] + dz * k - z); };
 const odRezu = (t, x, z, h, m = 0) => { const s = rez(t, h); return s && (!m || Math.hypot(s[2] - s[0], s[3] - s[1]) > m) ? odUsecky(s, x, z) : 9; }; // m = najmenšia dĺžka steny
 const NAJ = 24; // koľko vozidiel aj s rušňom uloží server (MYTN_MAX_VOZNOV)
+/** je tam, kde hráč chodí, miesto na postavu aj kameru? vozeň a priestor pre cestujúcich áno, stanovište a strojovňa rušňa nie */
+const priestor = (w) => !!(w.car || (w.cab && w.cab.salon));
 export class Peso {
   /** h = rozhranie hry z main.js */
-  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), vid: new WeakMap(), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
+  constructor(h) { Object.assign(this, { h, on: false, x: 0, y: 0, z: 0, vy: 0, bob: 0, krm: 0, vo: null, L: [], tL: 0, tN: 0, tri: null, caka: 0, way: null, kabiny: new Map(), dl: 3.6, dk: 3.6, tretia: h.store.get('pesoPohlad', 1), dnuT: h.store.get('vlakPohlad', 1) /* vo vlaku spoza chrbta (1) alebo z vlastných očí (0) */, mw: { dk: 0 }, vid: new WeakMap(), pa: 0, pw: 0, pf: 0, pt: 0, fig: null }); }
 
   /** hrá hráč ako cestujúci (src/cestujuci-online.js)? Vtedy nemá vlastný vlak ani uniformu a vlaky nepreberá */
   cest() { return !!(this.h.cest && this.h.cest()); }
@@ -174,7 +176,7 @@ export class Peso {
   /** miesto vo vozni hneď za dverami, ktorými nastúpil */
   nastupDv(q, p, K) { const s = p.x < 0 ? -1 : 1, k = p.x === undefined ? null : Dvere.kde(q.car ? q.w : q, s, p.z, 99); if (K) { const c = K.salon, x = k && [0.95, 0.8, 0.65, 0.5].find((a) => K.can(s * a, k.z)); if (!x) return { x: c.x, z: c.z, yaw: Math.PI }; this.kde = { s, z: k.z }; this.zaSebou(q); return { x: s * x, z: k.z, yaw: s * Math.PI / 2 }; } if (!k) { const z = q.V.pred(q.car); return { x: 0, z: p.z < 0 ? -z : z, yaw: p.z < 0 ? Math.PI : 0 }; } { const h = k.w.t.dvv[k.i].hw; this.kde = { s, z: h ? Math.max(k.z - h + 0.4, Math.min(k.z + h - 0.4, p.z)) : k.z }; } this.zaSebou(q.w); return { x: s * 0.95, z: this.kde.z, yaw: s * Math.PI / 2 }; }
   vojdi(q, z, p) {
-    const { look, toast, snd } = this.h, o = { typ: q.typ, id: q.id, g: q.g, V: q.V, L: q.Lo, car: 0, cab: null, flip: q.flip || 1, cislo: q.cislo || 'odstavené vozne', x: 0, z: 0, ws: null, rv: q.v }; look.pitch = 0;
+    const { look, toast, snd } = this.h, o = { typ: q.typ, id: q.id, g: q.g, V: q.V, L: q.Lo, car: 0, cab: null, flip: q.flip || 1, cislo: q.cislo || 'odstavené vozne', x: 0, z: 0, ws: null, rv: q.v, oci: this.dnuT ? 0 : 1 }; look.pitch = 0;
     if (q.car) { o.car = q.car; q.V.vstup(q.car); q.V.zvuk = this.h.vlak.zvuk; const n = this.nastupDv(q, p || { z }); o.x = n.x; o.z = n.z; look.yaw = n.yaw; }
     else { const K = o.cab = this.kabina(q.rus); if (!K) return toast('Do tohto rušňa sa nastúpiť nedá.'); if (q.spec.osob) { if (K.dvojity) K.nastavSek(q.sek > 1 ? q.sek : o.flip > 0 ? q.sek : 1 - q.sek); const n = this.nastupDv(q, p || {}, K); o.x = n.x; o.z = n.z; look.yaw = n.yaw; } else { const i = o.flip > 0 ? 0 : 1, s = K.standAt[i]; if (K.dvojity) K.nastavSek(i); o.x = s.x; o.z = s.z; look.yaw = i ? Math.PI : 0; } posadDnu(K, q.typ === 'odst' ? null : q.Lo, o.flip > 0 ? 0 : 1); }
     this.vo = o; this.tP = 0; snd.dvere(1, 1); this.h.zmena(); if (this.osobny(q)) toast('Si vo vlaku <b>' + this.h.esc(o.cislo) + '</b>' + this.h.esc(this.kamIde(q)) + '. ' + (this.cest() ? (this.h.touch ? 'Sadnúť si môžeš na každé voľné miesto.' : `<b>${this.h.klaves()}</b> pri sedadle = sadnúť si, C = pohľad.`) : `Lístok ako rušňovodič nepotrebuješ. <b>${this.h.klaves()}</b> pri sedadle = sadnúť si, pri dverách = vystúpiť, keď vlak stojí.`));
@@ -277,7 +279,7 @@ export class Peso {
     if (w.von) { // vezie sa a pozoruje vlak zvonku
       const g = this.G().position, d = this.dv || (this.dv = 24), cp = Math.cos(look.pitch), land = this.h.land; this.skry(true); cam.position.set(g.x + Math.sin(look.yaw) * cp * d, g.y + 2.4 - Math.sin(look.pitch) * d, g.z + Math.cos(look.yaw) * cp * d); if (land.t) cam.position.y = Math.max(cam.position.y, land.y(cam.position.x, cam.position.z, -99) + 1.5, g.y + 0.6); cam.lookAt(g.x, g.y + 2.2, g.z); return; }
     const G = this.G(), K = w.cab; if (K && K.vodic) K.vodic.visible = (!K.dvojity || (K.sek || 0) === K.vodicSek) && !(w.typ === 'hrac' && this.h.vstal(w.id)); const s = w.ws, y = s ? (w.car ? s.y ?? PODLAHA : s.y ?? K.F ?? PODLAHA) + 1.2 : (w.car ? w.V.podl(w.x, w.z) + OKO : K.eyeStand + (K.vyska ? K.vyska(w.z, w.x) : 0)) + Math.sin(this.bob) * 0.018, l = w.lezi && hlavaLezi(w.lezi); this.skry(false);
-    if (!!s !== w.sed) { w.sed = !!s; w.oci = 0; w.dk = 0.6; } const t = !l && this.tretDnu(w) && this.zaChrbtom(w, s ? s.x : w.x, y, s ? s.z : w.z);
+    if (!!s !== w.sed) { w.sed = !!s; w.oci = s || this.dnuT ? 0 : 1; w.dk = 0.6; } const t = !l && this.tretDnu(w) && this.zaChrbtom(w, s ? s.x : w.x, y, s ? s.z : w.z);
     cabCam.far = 70; cabCam.fov = fov; if (l) cabCam.position.set(...l); else if (t) cabCam.position.set(...t); else cabCam.position.set(s ? s.x : w.x, y, s ? s.z : w.z); cabCam.quaternion.setFromEuler(eu.set(look.pitch - 0.05, look.yaw, 0, 'YXZ')); cabCam.updateProjectionMatrix(); cam.position.copy(cabCam.position).applyQuaternion(G.quaternion).add(G.position); cam.quaternion.copy(G.quaternion).multiply(cabCam.quaternion);
   }
   /** ľahne si tam, kde sedí: na lôžko alebo na tri voľné sedadlá; false = nie je kam */
@@ -287,24 +289,32 @@ export class Peso {
   /** je v bode dom, vozidlo alebo zem? */
   prekaza(x, y, z) { const { land } = this.h; if (land.t && y < land.y(x, z, -1e9) + 0.25) return true; if (!this.h.podStrieskou(x, z) && this.h.land.hit(x, y, z, x, y, z, 0.25, (b) => this.otvorena(b))) return true; for (const q of this.L) { const g = q.G.position.y; if (y < g - 0.3 || y > g + 4.4) continue; const m = this.miestne(q, x, z); if (Math.abs(m.x) < 1.75 && Math.abs(m.z) < q.L + 0.3) return true; } return false; }
   /** kláves C: z tretej osoby alebo z vlastných očí */
-  pohlad() { if (this.auto) return this.auto.pohlad(); const w = this.vo; if (w && this.cest() && !w.lezi) { /* za chrbtom, z vlastných očí, vlak zvonku */ if (w.von) { this.zvonku(0); w.oci = 0; } else if (!w.oci && !w.ws) w.oci = 1; else return this.zvonku(1); w.dk = 0.6; return this.h.toast(w.oci || w.ws ? 'Pohľad z vlastných očí.' : 'Pohľad z tretej osoby.'); } if (this.vo) return this.zvonku(!this.vo.von); this.tretia = this.tretia ? 0 : 1; this.h.store.set('pesoPohlad', this.tretia); this.h.toast(this.tretia ? 'Pohľad z tretej osoby, kolieskom kameru priblížiš alebo oddiališ.' : 'Pohľad z vlastných očí.'); }
+  pohlad() { if (this.auto) return this.auto.pohlad(); const w = this.vo; if (w && !w.lezi && priestor(w)) { /* za chrbtom, z vlastných očí, vlak zvonku */ if (w.von) { this.zvonku(0); w.oci = 0; if (!w.ws) this.dnuPohlad(1); } else if (!w.oci && !w.ws) { w.oci = 1; this.dnuPohlad(0); } else return this.zvonku(1); w.dk = 0.6; return this.h.toast(w.oci || w.ws ? 'Pohľad z vlastných očí.' : 'Pohľad z tretej osoby.'); } if (this.vo) return this.zvonku(!this.vo.von); this.tretia = this.tretia ? 0 : 1; this.h.store.set('pesoPohlad', this.tretia); this.h.toast(this.tretia ? 'Pohľad z tretej osoby, kolieskom kameru priblížiš alebo oddiališ.' : 'Pohľad z vlastných očí.'); }
   /** koliesko myši */
   priblizenie(k) { if (this.auto) return this.auto.priblizenie(k); if (this.vo && this.vo.von) { this.dv = Math.max(8, Math.min(90, (this.dv || 24) * k)); return true; } if (this.vo || !this.tretia) return false; this.dl = Math.max(1.8, Math.min(9, this.dl * k)); return true; }
-  // ---------------------------------------------------------------- cestujúci vidí svoju postavu aj vo vozni
-  tretDnu(w) { return !!w && !w.von && !w.lezi && !w.ws && !w.oci && this.cest(); } // pri sedení by kamera bola v operadle alebo v stene
+  // ---------------------------------------------------------------- vlastná postava vo vozni: cestujúci, sprievodca aj rušňovodič, ktorý chodí po vlaku
+  tretDnu(w) { return !!w && !w.von && !w.lezi && !w.ws && !w.oci && priestor(w); } // pri sedení by kamera bola v operadle alebo v stene, v strojovni rušňa na ňu nie je miesto
+  /** zapamätá si, či sa vo vlaku pozerá spoza chrbta */
+  dnuPohlad(on) { this.dnuT = on ? 1 : 0; this.h.store.set('vlakPohlad', this.dnuT); }
+  /** rušňovodič chodí po vlastnom vlaku: jeho miesto v rovnakom tvare ako this.vo, inak null */
+  vMojom() { const { S, vlak } = this.h; if (!S.run || this.on || S.view !== 0 || S.sit >= 0 || S.ws || S.lezi || S.rv || (this.h.druhy && this.h.druhy())) return null; const w = Object.assign(this.mw, { car: vlak.car, V: vlak, cab: this.h.cab(), x: S.wx, z: S.wz, oci: this.dnuT ? 0 : 1 }); return priestor(w) ? w : null; }
+  /** kamera za chrbtom vo vlastnom vlaku, y = výška očí; null = vlastné oči */
+  vMojomKamera(y) { const w = this.vMojom(); return w && !w.oci ? this.zaChrbtom(w, w.x, y, w.z) : null; }
+  /** C pri chôdzi vlastným vlakom: spoza chrbta, vlastné oči, potom vlak zvonku; false = pohľad prepne hra ako v kabíne. spat = z vlaku zvonku sa vrátil dnu */
+  vMojomPohlad(spat) { const w = this.vMojom(); if (!w || (!spat && w.oci)) return false; this.dnuPohlad(spat); w.dk = 0.6; this.h.toast(spat ? 'Pohľad z tretej osoby.' : 'Pohľad z vlastných očí.'); return true; }
   /** miesto kamery za postavou vo vozni v súradniciach vozňa; stena, dvere a strop ju priblížia, null = niet miesta */
   zaChrbtom(w, x, y, z) {
-    const { look } = this.h, L = w.car ? w.V.pol(w.car) - 0.4 : w.V.loko.len / 2, S = w.car ? w.V.voz[w.car - 1].seats || [] : null, volne = (a, b) => Math.abs(a) < 1.2 && Math.abs(b) < L && (w.car ? w.V.can(a, b) || S.some((q) => Math.abs(q.x - a) < 0.55 && Math.abs(q.z - b) < 0.7) : w.cab.can(a, b) || !!(w.cab.volne && w.cab.volne(a, b))), vys = w.V.vys, cp = Math.cos(look.pitch), sx = Math.sin(look.yaw) * cp, sz = Math.cos(look.yaw) * cp; let m = 0;
+    const { look } = this.h, L = w.car ? w.V.pol(w.car) - 0.4 : (w.V.loko || this.h.spec()).len / 2, S = w.car ? w.V.voz[w.car - 1].seats || [] : null, volne = (a, b) => Math.abs(a) < 1.2 && Math.abs(b) < L && (w.car ? w.V.can(a, b) || S.some((q) => Math.abs(q.x - a) < 0.55 && Math.abs(q.z - b) < 0.7) : w.cab.can(a, b) || !!(w.cab.volne && w.cab.volne(a, b))), vys = w.V.vys, cp = Math.cos(look.pitch), sx = Math.sin(look.yaw) * cp, sz = Math.cos(look.yaw) * cp; let m = 0;
     for (let d = 0.25; d <= 1.9; d += 0.15) { if (!volne(x + sx * d, z + sz * d)) break; m = d; } if (w.car) w.V.vys = vys; w.dk = m < w.dk ? m : (w.dk || 0) + (m - (w.dk || 0)) * 0.1; const d = w.dk; if (d < 0.6) return null; return [x + sx * d, Math.min(y + 0.42, Math.max(y - 0.5, y + 0.1 + 0.13 * d - Math.sin(look.pitch) * d)), z + sz * d];
   }
   dnuPrec() { if (this.figD) this.figD.G.removeFromParent(); }
   postavaDnu(dt) {
-    const w = this.vo; if (!this.tretDnu(w) || !(w.dk > 0.6)) return this.dnuPrec(); if (!this.figD) { const o = civil(this.h.ja()), G = new THREE.Group(), st = sprievodca(HM, { ...o, prazdne: 1 }); G.add(st); this.figD = { G, st, f: 0, w: 0, t: 0, x: 0, z: 0, a: 0 }; }
+    const w = this.vo || this.vMojom(), ci = this.cest(); if (!this.tretDnu(w) || !(w.dk > 0.6)) return this.dnuPrec(); if (this.figD && this.figD.ci !== ci) { this.dnuPrec(); this.figD = null; } if (!this.figD) { const o = (ci ? civil : vUniforme)(this.h.ja()), G = new THREE.Group(), st = sprievodca(HM, { ...o, prazdne: 1 }); G.add(st); this.figD = { G, st, ci, f: 0, w: 0, t: 0, x: 0, z: 0, a: 0 }; }
     const F = this.figD, x = w.x, z = w.z, R = w.car ? w.V.voz[w.car - 1].I : w.cab.scene; if (!R) return this.dnuPrec(); if (F.G.parent !== R) { R.add(F.G); F.x = x; F.z = z; F.a = this.h.look.yaw; } const dx = x - F.x, dz = z - F.z, l = Math.hypot(dx, dz), v = l < 1 ? l / Math.max(dt, 1e-3) : 0; F.x = x; F.z = z;
     const ciel = v > 0.2 ? kam(dx, dz) : F.a, e = Math.atan2(Math.sin(ciel - F.a), Math.cos(ciel - F.a)); F.a += e * Math.min(1, dt * 10); F.f += (l < 1 ? l : 0) * 4.2; F.w += ((v > 0.2 ? 1 : 0) - F.w) * Math.min(1, dt * 8); F.t += dt;
     F.G.position.set(x, w.car ? w.V.podl(x, z) : w.cab.eyeStand - OKO + (w.cab.vyska ? w.cab.vyska(z, x) : 0), z); F.G.rotation.y = F.a; F.st.userData.hyb(F.f, F.w, F.t);
   }
-  /** vlastná postava v uniforme, cestujúci v civilnom oblečení */
+  /** vlastná postava vonku v uniforme, cestujúci v civilnom oblečení */
   postava(dt) {
     this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = HV; this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : vUniforme(this.h.ja())), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
     const G = this.fig, dx = this.x - (this.px ?? this.x), dz = this.z - (this.pz ?? this.z), l = Math.hypot(dx, dz), v = l / Math.max(dt, 1e-3); this.px = this.x; this.pz = this.z; if (l < 3) { if (v > 0.2) { let e = kam(dx, dz) - this.pa; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.pa += e * Math.min(1, dt * 11); } this.pf += l * (v > 3.2 ? 2.7 : 4.2); } else this.pa = this.h.look.yaw;
