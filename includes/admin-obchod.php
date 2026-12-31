@@ -39,7 +39,7 @@ function mytn_admin_obchod() {
 	$tab  = fn( $H ) => '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>' . implode( '</th><th>', array_map( 'esc_html', $H ) ) . '</th></tr></thead><tbody>';
 	echo '<div class="wrap"><h1>Obchody hráčov</h1>';
 	echo isset( $_GET['ok'] ) ? '<div class="notice notice-success"><p>Nastavenia sú uložené.</p></div>' : ''; // phpcs:ignore WordPress.Security.NonceVerification
-	echo '<p>Hráči si v Mojom biznise navzájom predávajú podiely, podniky, silá, bane a vozidlá a posielajú si herné eurá. Každý prevod je aj v Denníku správcu a v pohyboch na účte oboch hráčov.</p><h2>Posledné prevody</h2>';
+	echo '<p>Hráči si v časti Magnát navzájom predávajú podiely, podniky, silá, bane a vozidlá a posielajú si herné eurá. Každý prevod je aj v Denníku správcu a v pohyboch na účte oboch hráčov.</p><h2>Posledné prevody</h2>';
 	echo $tab( array( 'Kedy', 'Zaplatil', 'Dostal', 'Čo', 'Cena', 'Hodnota', 'Poplatok banke' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- hlavička je ošetrená
 	$L = (array) $wpdb->get_results( "SELECT * FROM $t WHERE stav = 'hotova' ORDER BY koniec DESC, id DESC LIMIT 100" ); // phpcs:ignore WordPress.DB
 	foreach ( $L as $r ) {

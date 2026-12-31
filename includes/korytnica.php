@@ -79,7 +79,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 		return 'Korytnička teraz nejazdí.';
 	}
 	if ( ! mytn_korytnica_ma( $uid ) ) {
-		return 'Odomkne sa kúpou kúpeľov Korytnica v Mojom biznise.';
+		return 'Odomkne sa kúpou kúpeľov Korytnica v časti Magnát.';
 	}
 	return $i && ! in_array( MYTN_KORYTNICA[ $i - 1 ], mytn_korytnica_splnene( $uid ), true ) ? 'Najprv splň predchádzajúcu misiu Korytničky.' : '';
 }, 10, 3 );
