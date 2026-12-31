@@ -102,6 +102,7 @@ require_once MYTN_DIR . 'includes/cadca.php'; // misie z Čadce, Svetlá na Kysu
 require_once MYTN_DIR . 'includes/ocel.php'; // misie okolo oceliarní U. S. Steel Košice
 require_once MYTN_DIR . 'includes/menaren.php'; // misie okolo meniarne Kráľova Lehota
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
+require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
 require_once MYTN_DIR . 'includes/silo.php'; // misie okolo obilného sila Spišské Vlachy
