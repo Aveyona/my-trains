@@ -8,6 +8,7 @@ Zdroje: © prispievatelia OpenStreetMap (ODbL), Ortofotomozaika SR © GKÚ Brati
 Výstup: assets/arealy/x_y.json (dlaždice 11): o = začiatok v 1/200000 stupňa, p = [[druh, [dx, dy, …] obrys, diery…], …], posuny idú za sebou cez celú dlaždicu; druh 1 tráva, 2 asfalt, 3 svetlý betón alebo štrk, 4 hlina"""
 import collections, glob, gzip, json, math, os, pickle, sys, numpy as np
 KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); W = '/tmp/arealy/'; n = 2 ** 14; KX, KY = 73000., 111200.; PAS = 150
+DOPLNKY = [(48.4458, 17.7790, 480)] # areály ďalej od trate, ktoré majú povrch tiež mať [šírka, dĺžka, polomer m]: pevnosť Leopoldov
 DR = ('industrial', 'commercial', 'retail', 'railway', 'bus_station')
 def uzemie():
     import urllib3, shapely, mapbox_vector_tile as mvt; from concurrent.futures import ThreadPoolExecutor; from shapely.geometry import LineString, shape; from shapely import STRtree
@@ -32,7 +33,7 @@ def uzemie():
         return [shapely.transform(shape(q['geometry']).buffer(0), M) for q in t.get('building', {}).get('features', []) if q['geometry']['type'].endswith('Polygon')]
     with ThreadPoolExecutor(14) as p: R = [q for r in p.map(g, sorted(Tz)) for q in r]
     P = shapely.union_all([q[1] for q in R if q[0] != '-']); LC = shapely.union_all([q[1] for q in R if q[0] == '-']); print('dlaždíc', len(Tz), 'areálov km2', round(P.area / 1e6))
-    S = shapely.union_all([q.simplify(5).buffer(PAS, quad_segs=3) for q in L]); A = P.intersection(S).difference(LC); print('v páse bez porastu km2', round(A.area / 1e6, 1)); os.makedirs(W, exist_ok=True); TA = STRtree([q for q in A.geoms if q.area > 60]); B = []
+    S = shapely.union_all([q.simplify(5).buffer(PAS, quad_segs=3) for q in L] + [shapely.Point(o * KX, a * KY).buffer(r) for a, o, r in DOPLNKY]); A = P.intersection(S).difference(LC); print('v páse bez porastu km2', round(A.area / 1e6, 1)); os.makedirs(W, exist_ok=True); TA = STRtree([q for q in A.geoms if q.area > 60]); B = []
     with ThreadPoolExecutor(14) as p:
         for r in p.map(bud, sorted(Tz)): B += [r[i] for i in np.unique(TA.query(r, predicate='intersects')[0])] if r else []
     pickle.dump((P, A, B), open(W + 'uzemie.pkl', 'wb')); print('budov', len(B))
