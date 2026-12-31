@@ -485,6 +485,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 `prekazky-navod.mjs [priečinok na obrázky]`: riadok Teraz pri prekážkach s vlastným oknom (auto na priecestí, chodec, zver, vyšetrovanie zrážky, porucha zo zanedbania so servisom, odpratávanie nehody). Nová prekážka s vlastným oknom musí dostať pokyn v `src/navod-prekazky.js`.
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
+`pozvanka-vsade.mjs [tel]`: pozvánku musí byť vidno na stránkach menu, v Depe, na mape, pri výbere jazdy, po jazde aj po výpadku spojenia (asi 4 minúty).
+
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
 - `vrata-hal.mjs [časť stanice]`: vráta všetkých skutočných hál (assets/depa.json) bez prehliadača, asi 20 s. Každá koľaj cez stenu musí mať otvor pre celý vlak, vlak vedľa haly nesmie zavadiť o stenu a každé vráta musia mať koľaj. Po každej zmene `assets/siet` spustiť najprv `python3 -I tools/depa-kontrola.py zapis` (ktoré koľaje vedú do ktorej haly) a `python3 -I tools/depa-vysky.py` (rovnaká výška koľají v hale, s `zapis` ju opraví).
 - `vrata-hra.py [číslo haly alebo časť stanice]`: v skutočnej scéne nájde, čo stojí vo vjazde haly (stĺp, návestidlo, dom), jedna hala asi 30 s. `FOTO=dopredu,vbok,výška` uloží obrázok. Kríky a tráva (MeshLambertMaterial) ďalej od haly sú falošný nález.
