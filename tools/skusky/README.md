@@ -39,6 +39,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `odchod.mjs`: hráč čaká v Šíde na odchod a oproti ide Pn 47650. Odchod sa povolí, až keď je cesta voľná, vlak počká pred vchodovým návestidlom alebo trať uvoľní a za zrážku po povolenom odchode hráč nenesie vinu (asi pol minúty).
 - `stretnutie-hracov.mjs`: dvaja hráči proti sebe na jednokoľajke pri Čiernom Balogu, obe hry počítajú naraz s oneskorením ako z webu: kde sa vyhnú, kto ustúpi, odchod, odchod druhého z hry, opustený vlak, dlhý vlak (bez prehliadača, pár sekúnd).
 - `nakladne-prejazd.mjs [stanica]`: nákladné vlaky prejdú stanicou bez zastavenia a po hlavnej koľaji (poriadok vyrába `tools/nakladne-prejazd.mjs`).
+- `bez-osobnej.mjs`: v staniciach zo zoznamu `assets/bez-osobnej.json` (vyrába ho `tools/bez-osobnej.mjs`) nestojí žiadny vlak s cestujúcimi a nikto tam nečaká.
 - `vlaky-skusok.json`: dva vlaky so stálym poriadkom pre `odchod.mjs` a `stretnutia.mjs`, aby nezáviseli od zmien grafikonu.
 - `poloha-server.php`: poloha vlaku tak, ako ju server prepíše pre druhého hráča; používajú ju obe skúšky stretnutia.
 - `stretnutie-hra.mjs`: to isté z pohľadu jedného hráča v skutočnej hre, s riadkom Teraz a cúvaním do stanice (asi 10 sekúnd).

@@ -2,6 +2,7 @@
 // Cieľ vyberá hráč v zápisníku (src/zapisnik.js). Keď si nevyberie a pohne sa, plán mu pridelí hra.
 import { cestaStanic, poriadok, ponuka } from './cestovny.js';
 import { Online } from './online.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 const RYCHL = 18, OBL = 'cieleObl', NAP = 'cieleNap';
 
@@ -79,7 +80,7 @@ export class PlanJazdy {
   zapamataj(i) { this.h.store.set(NAP, [i, ...this.naposledy().filter((q) => q !== i)].slice(0, 6)); }
   /** blízke ciele (skutočné stanice, nie zastávky) a vzdialenejšie mestá; len tie, kam rušeň dôjde */
   ponuky() {
-    const O = this.okolie(); if (!O) return { O: null, bl: [], dal: [] }; const bl = this.st.map((s, i) => ({ i, s })).filter(({ s }) => !s.halt && !/^(výhybňa|odbočka|odb\.|nákl)/i.test(s.name)).map(({ i }) => ({ i, ...(O.daj(i) || { d: 1e12 }) })).filter((q) => !q.z && q.d > 2500 && q.d < 80000).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => this.dojde(q.i));
+    const O = this.okolie(); if (!O) return { O: null, bl: [], dal: [] }; const bl = this.st.map((s, i) => ({ i, s })).filter(({ s }) => !s.halt && !/^(výhybňa|odbočka|odb\.|nákl)/i.test(s.name) && !(bezOsobnej(s) && ['Os', 'R'].includes(this.h.druh()))).map(({ i }) => ({ i, ...(O.daj(i) || { d: 1e12 }) })).filter((q) => !q.z && q.d > 2500 && q.d < 80000).sort((a, b) => a.d - b.d).slice(0, 5).filter((q) => this.dojde(q.i));
     const dal = O.u ? ponuka(this.m.g, this.st, O.u.st, O.u.k & 1).filter((q) => !bl.some((b) => b.i === q.ciel) && this.h.moze(q.p)).map((q) => ({ i: q.ciel, d: q.d + O.u.d, z: 0 })) : []; return { O, bl, dal };
   }
   /** má rušeň po celej ceste svoj trolej */

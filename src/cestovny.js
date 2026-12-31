@@ -1,5 +1,6 @@
 // Cestovný poriadok a hľadanie cesty: medzi stanicami (graf SR z assets/mapa-sr.json) a po koľajach (výhybky pred vlakom).
 import { jeVozen } from './kategorie.js';
+import { bezOsobnej } from './bez-osobnej.js';
 const UZLY = ['Bratislava hlavná stanica', 'Trnava', 'Leopoldov', 'Trenčín', 'Púchov', 'Žilina osobná stanica', 'Čadca', 'Vrútky', 'Kraľovany', 'Ružomberok', 'Liptovský Mikuláš', 'Poprad-Tatry', 'Spišská Nová Ves', 'Kysak', 'Košice', 'Prešov', 'Banská Bystrica', 'Zvolen osobná stanica', 'Lučenec', 'Fiľakovo', 'Nitra', 'Nové Zámky', 'Štúrovo', 'Prievidza', 'Michalovce', 'Humenné', 'Trebišov', 'Čierna nad Tisou', 'Plešivec', 'Levice', 'Topoľčany', 'Malacky', 'Kúty', 'Galanta', 'Dunajská Streda', 'Komárno'];
 
 /** najkratšia cesta v grafe staníc bez obrátenia vlaku; uzol = stanica*2 + smer; vráti [{k, d}] */
@@ -33,7 +34,7 @@ export function casyTrate(graf) {
   for (const [k, c] of [...USEKY]) { const o = k.split('-').reverse().join('-'); if (!USEKY.has(o)) USEKY.set(o, c); } // smer, v ktorom nič nejazdí
 }
 export function poriadok(stanice, p, druh, od, cislo, vmax = 0) {
-  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), (stanice[p[0].k >> 1] || {}).kor ? KORYT(p) : UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || druh === 'Os' || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; if (USEKY && zast) for (let j = Math.max(0, i - 60); j < i; j++) if (o[j].zast) t = Math.max(t, o[j].od + (USEKY.get((p[j].k >> 1) + '-' + st) || 0)); const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
+  const uz = new Set(uzlove(stanice)), [v0, stoj] = RYCH[druh], v = Math.min(priemer(v0, vmax), (stanice[p[0].k >> 1] || {}).kor ? KORYT(p) : UZKE[(stanice[p[0].k >> 1] || {}).rz] || v0), o = []; let t = od; p.forEach((q, i) => { const st = q.k >> 1, last = i === p.length - 1, zast = !i || last || (druh === 'Os' && !bezOsobnej(stanice[st])) || (druh === 'R' && uz.has(st)); if (i) t += (q.d - p[i - 1].d) / (v / 3.6) * 1000; if (USEKY && zast) for (let j = Math.max(0, i - 60); j < i; j++) if (o[j].zast) t = Math.max(t, o[j].od + (USEKY.get((p[j].k >> 1) + '-' + st) || 0)); const pr = t; if (i && zast && !last) t += Math.max(1, stoj) * 60000 * (druh === 'Os' ? 0.7 : 1); o.push({ st, k: q.k, d: q.d, pr, od: t, zast, stav: i ? '' : 'stoji' }); });
   if (vmax > 0 && vmax <= 60) { const c = o[o.length - 1], z = Math.max(240000, (c.pr - od) * 0.1); c.pr += z; c.od += z; } // rezerva do cieľa: do kopca ide slabý rušeň pomalšie, ako smie
   return { cislo: `${druh} ${cislo || (druh === 'R' ? 600 : druh === 'Os' ? 3000 : druh === 'Pn' ? 48000 : 70000) + Math.floor(Math.random() * 99) * 2 + 1}`, druh, body: o, i: 1, ciel: o[o.length - 1].st };
 }

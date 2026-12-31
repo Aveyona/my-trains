@@ -8,6 +8,7 @@ import { CO } from './bocne.js';
 import { jeChyba, postup, postupHtml, ODPOVED, PRESIEL } from './chyby.js';
 import { PJ, CEZ } from './trat-ulohy.js';
 import { OTAZKA, chory, vyber, krok as krokChory, treba, dobre, veta } from './chory.js';
+import { bezOsobnej } from './bez-osobnej.js';
 
 /** po koľkých metroch trasy príde n-tý krok misie (od 0); K = { d: dĺžka trasy, L: kroky }. To isté ukazuje priebeh misie v Map editore. */
 export const miestoKroku = (K, n) => K.d * (n + 0.35 + (K.L[n].p || 0)) / (K.L.length + 0.2);
@@ -107,7 +108,7 @@ export class Udalosti {
   get pytaCh() { const u = this.u; return !!(u && u.ch && u.faza === 'cesta' && u.ch.f === 'pyta'); }
   reset() { this.zahod(); this.odos = 0; this.jazda = 0; this.dal = 100 + Math.random() * 80; this.el.hidden = true; this.h.zasah.reset(); }
   /** stanice pred vlakom do 9 km: [{ st, d }] */
-  pred() { const { I, net } = this.h, o = []; for (const p of I.path || []) for (const q of net.onEdge.get(p.e) || []) { const d = p.d0 + (q.s - p.from) * p.sign; if (d > 0 && d >= p.d0 && d <= p.d0 + p.len && !/^Výhybňa/.test(net.stations[q.st].name) && !o.some((x) => x.st === q.st)) o.push({ st: q.st, d }); } return o.sort((a, b) => a.d - b.d); }
+  pred() { const { I, net } = this.h, o = [], os = this.h.vlak().vezie; for (const p of I.path || []) for (const q of net.onEdge.get(p.e) || []) { const d = p.d0 + (q.s - p.from) * p.sign; if (d > 0 && d >= p.d0 && d <= p.d0 + p.len && !/^Výhybňa/.test(net.stations[q.st].name) && !(os && bezOsobnej(net.stations[q.st])) && !o.some((x) => x.st === q.st)) o.push({ st: q.st, d }); } return o.sort((a, b) => a.d - b.d); }
   /** priemer v m/s, s ktorým rátajú úlohy na čas; pomalý rušeň dostane času viac */
   ms(naj = 17) { return priemer(Math.max(naj, Math.min(28, this.h.I.lim / 3.6 * 0.75)) * 3.6, this.h.vmax ? this.h.vmax() : 0) / 3.6; }
   /** stanica za vlakom, do ktorej sa má vrátiť: { st, d } alebo null */
