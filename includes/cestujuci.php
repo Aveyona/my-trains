@@ -14,6 +14,9 @@ const MYTN_CIERNY_MS = 21600000; // tak dlho platí doklad o pokute v tom istom 
 
 /** Má hráč lístok na čas, ktorý ešte platí, alebo lístok do stanice, ktorý ešte nepoužil? */
 function mytn_ma_listok( $uid, $now ) {
+	if ( function_exists( 'mytn_urad_ma' ) && mytn_urad_ma( $uid ) ) { // policajt cestuje zadarmo
+		return true;
+	}
 	if ( mytn_listok_cas( $uid, $now ) ) {
 		return true;
 	}
@@ -79,7 +82,7 @@ function mytn_cestujuci_rest( $uid, $in, $now ) {
 		if ( ! preg_match( '/^[gh][0-9]{1,10}$/D', $k ) ) {
 			return $zle( 'Tento vlak sa nenašiel.', 400 );
 		}
-		if ( mytn_listok_cas( $uid, $now ) || ( empty( $in['mimo'] ) && mytn_ma_listok( $uid, $now ) ) ) { // mimo = lístok do stanice má, ale tento vlak na ňom nie je; lístok na čas platí všade
+		if ( mytn_listok_cas( $uid, $now ) || ( function_exists( 'mytn_urad_ma' ) && mytn_urad_ma( $uid ) ) || ( empty( $in['mimo'] ) && mytn_ma_listok( $uid, $now ) ) ) { // mimo = lístok do stanice má, ale tento vlak na ňom nie je; lístok na čas platí všade
 			return array( 'ok' => true, 'listok' => 1 );
 		}
 		$p = mytn_cierny( $uid, $k, $now );
@@ -88,7 +91,7 @@ function mytn_cestujuci_rest( $uid, $in, $now ) {
 	$komu = (int) ( $in['komu'] ?? 0 );
 	$ja   = $V[ $uid ] ?? null;
 	$on   = $V[ $komu ] ?? null;
-	if ( ! $ja || ! $ja['spr'] || ! mytn_sprievodca_ma( $uid ) ) {
+	if ( ! $ja || ( ( ! $ja['spr'] || ! mytn_sprievodca_ma( $uid ) ) && ! ( function_exists( 'mytn_urad_ma' ) && mytn_urad_ma( $uid ) ) ) ) {
 		return $zle( 'Lístky kontroluje len sprievodca.', 403 );
 	}
 	if ( $komu === (int) $uid || ! $on || empty( $on['cest'] ) || ! mytn_vezie_pocuje( mytn_vezie_kde( $uid, $V, $now ), mytn_vezie_kde( $komu, $V, $now ) ) || 'n' === $on['k'] ) {

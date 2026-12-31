@@ -322,6 +322,8 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `letiska-dvaja.mjs`: misia Hmla nad Tatrami od pozvánky po odmenu, dva prehliadače na skutočnom WordPresse, asi 20 minút (`SKUSKA=letiska-dvaja.mjs python3 -I tools/skusky/server-hra.py /priečinok/s/wordpressom [snímky]`). Vlakové misie letísk odjazdí `SADA=letiska-2 STANICA=Vrútky node tools/skusky/karci-jazda.mjs hlev1`, `odlet` vo výpise je čas do odletu každú minútu. Naraz nespúšťať viac ako dve jazdy, dôjde pamäť.
 - `priemysel-tabulka.php`: výmena kľúča tabuliek podnikov na skutočnej MariaDB, doterajší majitelia musia ostať (sekunda, potrebuje prázdnu databázu).
 - `banka.php`: pôžičky od banky na serveri: hranica bez príjmu, výpočet príjmu, splátky, omeškanie, predčasné splatenie (pár sekúnd). Obrazovku skúša `LEN=banka moje-depo.mjs`.
+- `policia.php`: Dopravný úrad a polícia na kóde servera (kúpa, kontroly, pokuty, konflikty, vyšetrovanie nehôd, päť misií), sekunda.
+- `policia.mjs`: policajt v prehliadači, server je napodobený. `LEN=sluzba|hpol1|hpol2|hpol3|hpol4|hpol5` jedna časť (asi minúta), `SNIM=1` uloží snímky.
 - `bohati.php`: rebríček hráčov v Mojom biznise (bohatstvo, denný príjem, poradie, čo ide von). V prehliadači `LEN=hraci node moje-depo.mjs`.
 - `nakupy.php`: história nákupov a kto čo vlastní (doplnenie z pohybov, obchodov a zásahov správcu, staré nákupy bez dátumu, hľadanie, čo ide von). V prehliadači je v `LEN=hraci node moje-depo.mjs`, na skutočnej databáze vo `wordpress.py`.
 - `centrala.php`: centrálna banka na serveri: kúpa, denná výplata, poplatky z obchodov, presun podielu medzi hráčmi, prehľad transakcií a čo v ňom nesmie byť (pár sekúnd). Obrazovku skúša `LEN=centrala moje-depo.mjs`.

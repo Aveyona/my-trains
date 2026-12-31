@@ -59,6 +59,7 @@ function mytn_db_install() {
 	mytn_letiska_install();
 	mytn_kupaliska_install();
 	mytn_rdepa_install();
+	mytn_urad_install();
 	mytn_stadiony_install();
 	mytn_stavky_install();
 	mytn_banka_install();
