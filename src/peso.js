@@ -8,10 +8,9 @@ import { odBudovy } from './world.js';
 import * as THREE from 'three';
 import { PODLAHA, Vlak } from './vlak.js';
 import { HM, HV, U } from './modely/vagony/materialy.js';
-import { sprievodca } from './modely/vagony/ludia.js';
 import { prejdi, stredne } from './dvojica.js';
 import { Dvere } from './dvere.js';
-import { civil, vUniforme } from './spoluhraci.js';
+import { civil, vUniforme, policajt, postava } from './spoluhraci.js';
 import { doska, HORE } from './modely/vagony/plosina.js';
 import { lezi, LEZAT } from './pad.js';
 
@@ -41,6 +40,8 @@ export class Peso {
 
   /** hrá hráč ako cestujúci (src/cestujuci-online.js)? Vtedy nemá vlastný vlak ani uniformu a vlaky nepreberá */
   cest() { return !!(this.h.cest && this.h.cest()); }
+  /** čo má hráč oblečené: 0 uniforma rušňovodiča, 1 vlastné oblečenie, 2 policajt v službe */
+  odev() { return !this.cest() ? 0 : this.h.sluzba && this.h.sluzba() ? 2 : 1; }
 
   // ---------------------------------------------------------------- vozidlá v okolí
   /** všetky vozidlá do r metrov: { G, L = polovica dĺžky, typ, id, V, cislo, v, a pri rušni lok, sek, spec, pri vozni car } */
@@ -312,14 +313,14 @@ export class Peso {
   }
   dnuPrec() { if (this.figD) this.figD.G.removeFromParent(); }
   postavaDnu(dt) {
-    const w = this.vo || this.vMojom(), ci = this.cest(); if (!this.tretDnu(w) || !(w.dk > 0.6)) return this.dnuPrec(); if (this.figD && this.figD.ci !== ci) { this.dnuPrec(); this.figD = null; } if (!this.figD) { const o = (ci ? civil : vUniforme)(this.h.ja()), G = new THREE.Group(), st = sprievodca(HM, { ...o, prazdne: 1 }); G.add(st); this.figD = { G, st, ci, f: 0, w: 0, t: 0, x: 0, z: 0, a: 0 }; }
+    const w = this.vo || this.vMojom(), ci = this.odev(); if (!this.tretDnu(w) || !(w.dk > 0.6)) return this.dnuPrec(); if (this.figD && this.figD.ci !== ci) { this.dnuPrec(); this.figD = null; } if (!this.figD) { const G = new THREE.Group(), st = postava(HM, [vUniforme, civil, policajt][ci](this.h.ja())); G.add(st); this.figD = { G, st, ci, f: 0, w: 0, t: 0, x: 0, z: 0, a: 0 }; }
     const F = this.figD, x = w.x, z = w.z, R = w.car ? w.V.voz[w.car - 1].I : w.cab.scene; if (!R) return this.dnuPrec(); if (F.G.parent !== R) { R.add(F.G); F.x = x; F.z = z; F.a = this.h.look.yaw; } const dx = x - F.x, dz = z - F.z, l = Math.hypot(dx, dz), v = l < 1 ? l / Math.max(dt, 1e-3) : 0; F.x = x; F.z = z;
     const ciel = v > 0.2 ? kam(dx, dz) : F.a, e = Math.atan2(Math.sin(ciel - F.a), Math.cos(ciel - F.a)); F.a += e * Math.min(1, dt * 10); F.f += (l < 1 ? l : 0) * 4.2; F.w += ((v > 0.2 ? 1 : 0) - F.w) * Math.min(1, dt * 8); F.t += dt;
     F.G.position.set(x, w.car ? w.V.podl(x, z) : w.cab.eyeStand - OKO + (w.cab.vyska ? w.cab.vyska(z, x) : 0), z); F.G.rotation.y = F.a; F.st.userData.hyb(F.f, F.w, F.t);
   }
-  /** vlastná postava vonku v uniforme, cestujúci v civilnom oblečení */
+  /** vlastná postava vonku v uniforme, cestujúci v civilnom oblečení, policajt v policajnej uniforme */
   postava(dt) {
-    this.postavaDnu(dt); const ci = this.cest(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = HV; this.fig = sprievodca(this.mat, { ...(ci ? civil(this.h.ja()) : vUniforme(this.h.ja())), prazdne: 1 }); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
+    this.postavaDnu(dt); const ci = this.odev(); if (this.fig && this.figC !== ci) { this.fig.removeFromParent(); this.fig.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); this.fig = null; } this.figC = ci; const vid = this.on && !this.vo && !this.auto && this.tretia && this.dk > 0.75; if (!vid) { if (this.fig) this.fig.visible = false; return; } if (!this.fig) { this.mat = HV; this.fig = postava(this.mat, [vUniforme, civil, policajt][ci](this.h.ja())); this.fig.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.h.scene.add(this.fig); }
     const G = this.fig, dx = this.x - (this.px ?? this.x), dz = this.z - (this.pz ?? this.z), l = Math.hypot(dx, dz), v = l / Math.max(dt, 1e-3); this.px = this.x; this.pz = this.z; if (l < 3) { if (v > 0.2) { let e = kam(dx, dz) - this.pa; while (e > Math.PI) e -= 6.283185; while (e < -Math.PI) e += 6.283185; this.pa += e * Math.min(1, dt * 11); } this.pf += l * (v > 3.2 ? 2.7 : 4.2); } else this.pa = this.h.look.yaw;
     this.pw += ((v > 0.2 ? (v > 3.2 ? 1.6 : 1) : 0) - this.pw) * Math.min(1, dt * 9); this.pt += dt; G.visible = true; G.position.set(this.x, this.oko ?? this.y, this.z); G.rotation.order = 'YXZ'; G.rotation.set(v > 3.2 ? -0.13 : 0, this.pa, 0); G.userData.hyb(this.pf, this.pw, this.pt); if (this.pad > 0) { const k = lezi(LEZAT - this.pad); G.rotation.x = -k * 1.5708; G.position.y += k * 0.14; } /* padne dopredu, ku kamere by ho nebolo vidno */ else if (this.mieri) this.mieri(G);
   }
