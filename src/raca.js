@@ -99,7 +99,7 @@ let KLOB = null, TYC = null, KON = null; const SIVA = 0x8b8f92, KM = [];
 function klobasy() {
   if (KLOB) return KLOB; const b = new Builder(), CO = [0x8e3322, 0x7a2a1c, 0xa04430], kus = (x, y, z, a, sk, c) => { const l = 0.16, dx = Math.cos(a) * l, dz = Math.sin(a) * l; b.rod([x - dx, y - sk, z - dz], [x, y + 0.03, z], 0.045, c, 6).rod([x, y + 0.03, z], [x + dx, y + sk, z + dz], 0.045, c, 6); };
   b.box(0, 2.35, 0, 2.7, 0.5, 12.6, 0x6d2a1e); for (let i = 0; i < 230; i++) { const x = (nahS(i, 1) - 0.5) * 2.5, z = (nahS(i, 2) - 0.5) * 12.2; kus(x, 2.63 + (1 - Math.abs(x) / 1.4) * 0.42 * nahS(i, 3) + 0.04, z, nahS(i, 4) * 6.28, (nahS(i, 5) - 0.5) * 0.12, CO[i % 3]); }
-  for (const z of [6.56, -6.56]) for (let i = 0; i < 24; i++) { const X = (k) => -1.32 + k * 0.11, Y = (k) => 3.3 - 0.5 * Math.abs(Math.sin(k / 24 * Math.PI * 3)); b.rod([X(i) + 0.008, Y(i + 0.08), z], [X(i + 1) - 0.008, Y(i + 0.92), z], 0.048, CO[i % 3], 6); } } return (KLOB = b.build());
+  for (const z of [6.56, -6.56]) for (let i = 0; i < 24; i++) { const X = (k) => -1.32 + k * 0.11, Y = (k) => 3.3 - 0.5 * Math.abs(Math.sin(k / 24 * Math.PI * 3)); b.rod([X(i) + 0.008, Y(i + 0.08), z], [X(i + 1) - 0.008, Y(i + 0.92), z], 0.048, CO[i % 3], 6); } return (KLOB = b.build());
 }
 /** zväzky oceľových tyčí na plošinovom vozni a ich konce, ktoré majú farbu podľa druhu ocele */
 function tyce() {
