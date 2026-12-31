@@ -17,6 +17,7 @@
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
+//      Drevársky závod Pezinok: vlečka stanice Pezinok je v [1] (km 18,490 a 19,235). Že vedie do bývalého drevokombinátu a že po nej ide guľatina dnu a dosky von, je úsudok.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
 //      Vápenka Dolvap vo Varíne: vlečka je v [1], vápno sa do vozňov plní hubicou na koľaji č. 6 (enviroportal.sk, integrované povoľovanie). Odberatelia po koľaji doložení nie sú, preto vápno odchádza bez miesta vykládky. „Vápno a múka“ je vymyslený náklad misie Najtvrdší rožok.
 //      Veľké Kostoľany: banány po koľaji v rokoch 2004 až 2007 opisuje k-report.net, dovoz kameniva a ocele do stavebného areálu na druhej strane stanice je úsudok.
@@ -99,9 +100,11 @@ vápno a múka v: Varín=Dolvap
 banány v: Veľké Kostoľany=dozrievareň
 štrk v: Veľké Kostoľany=stavebný areál
 oceľové profily v: Veľké Kostoľany=stavebný areál
+drevo v: Pezinok=drevársky závod
+dosky n: Pezinok=drevársky závod
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
-const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany']) };
+const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */, 'Pezinok' /* na vlečku sa ide úvraťou, vlak je už naložený */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany', 'Pezinok']) };
 const N = {}, V = {}; for (const r of T.trim().split('\n')) { const [h, m] = r.split(/: (.*)/s), k = h.lastIndexOf(' '), co = h.slice(0, k); for (const q of m.split('; ')) { const [st, kto] = q.split('='); if (h.includes('n', k) && !BEZ.n.has(st)) (N[st] = N[st] || {})[co] = kto; if (h.includes('v', k) && !BEZ.v.has(st)) (V[st] = V[st] || {})[co] = kto; } }
 /** druhy tovaru, ktoré sa v stanici naozaj nakladajú a vykladajú */
 export const nakladaSa = (st) => Object.keys(N[st] || {}), vykladaSa = (st) => Object.keys(V[st] || {});

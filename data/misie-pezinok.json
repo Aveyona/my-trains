@@ -1,0 +1,429 @@
+{
+ "hlavne": {
+  "hpez1": {
+   "nazov": "Ihla v pilinách",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Pezinok",
+   "ciel": "Trnava",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "štiepky",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami, ktorý má ráno odísť zo závodu v Pezinku. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej, formu nájdi a odvez vlak do Trnavy.",
+   "z": "Forma je späť vo vitríne a kustódka k nej položila aj kompas. Zlodeja čakala v Trnave polícia, prišiel si po vozeň, v ktorom už boli len štiepky.",
+   "zz": "Forma je v bezpečí. Po zlodejovi ostal na nástupišti v Trnave len magnet na špagáte.",
+   "eur": 5500,
+   "xp": 500,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "xpez11",
+    "xpez12"
+   ],
+   "var": [
+    {
+     "n": "Prísny kontrolór",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpez13",
+      "xpez12"
+     ]
+    }
+   ]
+  },
+  "hpez2": {
+   "nazov": "Lepí sa to",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Pezinok",
+   "ciel": "Bratislava-Rača",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "drevené panely",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Vezieš drevené panely a v kabíne sudček kosteného gleja pre starého stolára v Rači. Sudček sa prevrátil a páka je celá od lepidla. Každý pohyb pákou sa prejaví až po chvíli, preto ťahaj aj brzdi v predstihu. Rýchlobrzda sa nelepí.",
+   "z": "Panely sú v Rači a stolár dostal aspoň pol sudčeka gleja. Druhú polovicu si doniesol na rukávoch ty.",
+   "zz": "Vlak je v Rači. Stolár hovorí, že takto pevne držať páku ešte nikoho nevidel.",
+   "eur": 4500,
+   "xp": 400,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xpez22",
+    "xpez21"
+   ],
+   "var": [
+    {
+     "n": "Priletelo perie",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpez23",
+      "xpez21"
+     ]
+    }
+   ]
+  },
+  "hpez3": {
+   "nazov": "Vydaj z jedného zlatého",
+   "druh": "osobak",
+   "zap": 1,
+   "zac": "Pezinok",
+   "ciel": "Svätý Jur",
+   "kmod": 3,
+   "kmdo": 400,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Slávi sa výročie konskej železnice a vo vlaku platia lístky v starých peniazoch. Prvá trieda stojí 45 grajciarov, druhá 28 a tretia 22. Jeden zlatý má 60 grajciarov. Ty vedieš vlak a podľa zoznamu hostí hlásiš, do ktorej triedy kto patrí. Druhý hráč predáva lístky a vydáva z mincí. Vlak sa pohne, až keď pokladnica sedí.",
+   "z": "Všetci hostia majú lístok a v pokladnici nechýba ani grajciar. Starosta chcel zaplatiť kartou, nakoniec si jeden zlatý požičal od školníčky.",
+   "zz": "Hostia sú vo Svätom Jure. Pokladnica sedí, len jedna pani si drobné prepočítava ešte aj na nástupišti.",
+   "eur": 5500,
+   "xp": 500,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "xpez31",
+    "xpez32"
+   ],
+   "var": [
+    {
+     "n": "Svadobčania",
+     "druh": "",
+     "zac": "",
+     "ciel": "",
+     "kmod": 0,
+     "kmdo": 0,
+     "kedy": "",
+     "poc": "",
+     "t": "",
+     "z": "",
+     "zz": "",
+     "bocne": [
+      "xpez31",
+      "xpez33"
+     ]
+    }
+   ]
+  }
+ },
+ "bocne": {
+  "xpez11": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Kupec povedal, že nič oceľové. Na oceľ sa ho nikto nepýtal a polícia to počula."
+   ],
+   "volba": [
+    "Kupec sa pýta, či sa v štiepkach nič nenašlo.",
+    [
+     "Spýtať sa ho, čo by sa v nich malo nájsť",
+     15,
+     1
+    ],
+    [
+     "Povedať, že sú to len štiepky"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Kupec štiepok",
+   "kto": "Kustódka múzea",
+   "stoj": 30,
+   "t": "Do stanice volá muž, ktorý chce kúpiť jediný vozeň štiepok. Práve ten, v ktorom bola forma. V najbližšej stanici zastav a skús ho zdržať na príjme.",
+   "u": "Zastav v stanici a vypočuj si kupca.",
+   "stoji": "Kupec sa pýta, či štiepky cestou neštrngajú.",
+   "konce": [
+    "Kupec zložil. Na svoj vozeň si vraj počká v Trnave."
+   ]
+  },
+  "xpez12": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Poďakoval a kľúče už nehľadal. Polícia ho v Trnave spozná podľa magnetu."
+   ],
+   "volba": [
+    "Muž s magnetom sa pýta, kedy bude vlak v Trnave.",
+    [
+     "Povedať mu to a zapamätať si tvár",
+     12,
+     1
+    ],
+    [
+     "Mlčať a ísť ďalej"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Magnet na špagáte",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Po nástupišti chodí muž a na špagáte ťahá veľký magnet. Tvrdí, že hľadá stratené kľúče. V najbližšej stanici zastav a pozri sa naňho.",
+   "u": "Zastav v stanici a všímaj si muža s magnetom.",
+   "stoji": "Muž prikladá magnet k vozňu so štiepkami a krúti hlavou.",
+   "konce": [
+    "Muž si odviazal magnet a odišiel k rýchliku do Trnavy."
+   ]
+  },
+  "xpez13": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [
+    "Preukaz vraj nechal doma pri ihlách. Pritom o ihlách mu nikto nič nepovedal."
+   ],
+   "volba": [
+    "Kontrolór chce prehrabať vozeň so štiepkami.",
+    [
+     "Spýtať sa ho na preukaz",
+     15,
+     1
+    ],
+    [
+     "Povedať, že vlak už odchádza"
+    ]
+   ],
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prísny kontrolór",
+   "kto": "Výpravca",
+   "stoj": 30,
+   "t": "Na stanici je muž s perom za uchom a tvrdí, že musí prehrabať vozeň so štiepkami. V zozname kontrolórov ho nemáme. V najbližšej stanici zastav a over si ho.",
+   "u": "Zastav v stanici a over kontrolóra.",
+   "stoji": "Kontrolór má pero, ale nemá papier.",
+   "konce": [
+    "Kontrolór si zapísal číslo vozňa na dlaň a odišiel."
+   ]
+  },
+  "xpez21": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Svätý Jur",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Teplá voda a handra",
+   "kto": "Výpravca",
+   "stoj": 35,
+   "t": "Počujem, že máš v kabíne lepidlo. Kostený glej povolí teplou vodou. Vo Svätom Jure zastav, prinesiem ti vedro a handru.",
+   "u": "Zastav vo Svätom Jure a umy páku teplou vodou.",
+   "stoji": "Výpravca drží vedro a snaží sa ničoho nedotknúť.",
+   "konce": [
+    "Páka sa lepí už menej. Výpravca teraz drží vedro oveľa pevnejšie, než by chcel."
+   ]
+  },
+  "xpez22": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Pezinok-Grinava",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Raňajky na páke",
+   "kto": "Sprievodca",
+   "stoj": 35,
+   "t": "Išiel som po raňajky a rožok som si odložil do kabíny. Už ho neviem zdvihnúť. V Grinave zastav, bude to chcieť dvoch.",
+   "u": "Zastav v Grinave a odlep raňajky.",
+   "stoji": "Sprievodca ťahá rožok, rožok ťahá sprievodcu.",
+   "konce": [
+    "Raňajky sú dole a páka sa hýbe ľahšie. Rožok už nikto nechcel."
+   ]
+  },
+  "xpez23": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Pezinok-Grinava",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Priletelo perie",
+   "kto": "Výpravca",
+   "stoj": 35,
+   "t": "Pri trati niekto vyprášil perinu a tvoje okienko bolo otvorené. V kabíne vraj máš celú hus. V Grinave zastav a operieme ti páku.",
+   "u": "Zastav v Grinave a obráň páku od peria.",
+   "stoji": "Páka vyzerá, že o chvíľu odletí.",
+   "konce": [
+    "Perie je dole a páka sa lepí menej. Výpravca si jedno pierko nechal na pamiatku."
+   ]
+  },
+  "xpez31": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "hned",
+   "stan": "",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Prví hostia",
+   "kto": "Usporiadateľka",
+   "stoj": 20,
+   "t": "Hostia čakajú na lístky. Hlás predavačovi triedy podľa zoznamu a stoj, kým pokladnica nesedí.",
+   "u": "Stoj a hlás predavačovi, do ktorej triedy hostia patria.",
+   "stoji": "Predavač ráta grajciare.",
+   "konce": [
+    "Prví hostia sedia a pokladnica sedí tiež."
+   ]
+  },
+  "xpez32": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Pezinok-Grinava",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Hostia v Grinave",
+   "kto": "Usporiadateľka",
+   "stoj": 40,
+   "t": "V Grinave pristúpia ďalší hostia a každý má iné peniaze. Zastav pri nástupišti a hlás predavačovi triedy.",
+   "u": "Zastav v Grinave a hlás predavačovi triedy.",
+   "stoji": "Hostia v Grinave hľadajú po vreckách zlatky.",
+   "konce": [
+    "Aj hostia z Grinavy majú lístok."
+   ]
+  },
+  "xpez33": {
+   "zap": 1,
+   "v": "vs",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Pezinok-Grinava",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Svadobčania",
+   "kto": "Usporiadateľka",
+   "stoj": 40,
+   "t": "V Grinave pristúpi svadba. Vraj zaplatí ženích, no ten hľadá peňaženku. Zastav pri nástupišti a hlás predavačovi triedy.",
+   "u": "Zastav v Grinave a hlás predavačovi triedy.",
+   "stoji": "Svadobčania sa skladajú na lístky.",
+   "konce": [
+    "Svadba sedí vo vlaku a ženích už našiel aj peňaženku."
+   ]
+  }
+ }
+}
