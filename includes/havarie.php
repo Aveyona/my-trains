@@ -9,6 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const MYTN_HAV_TRVA = 3600000; // ms, potom trať odprace čata správcu
 const MYTN_HAV_STARE = 7200000; // ms, ako dlho po otvorení trate ešte hra pozná nehodu, aby čakajúce vlaky neskočili dopredu
+const MYTN_HAV_EXTRA = array( 1500, 200 ); // € a XP navyše za otvorenie trate, najviac trikrát za hodinu
 const MYTN_HAV_PRACE = array( 34, 52, 43 ); // najmenej sekúnd na hasenie, odťah a opravu koľaje, dĺžky v hre sú v src/havarie.js
 
 function mytn_havarie_install() {
@@ -410,17 +411,26 @@ function mytn_hav_praca( $uid, $in, $now ) {
 	if ( ! $zapis( $d ) ) {
 		return new WP_Error( 'havaria', 'Skús to znova.', array( 'status' => 409 ) );
 	}
-	$vin = false;
-	foreach ( $d['hraci'] as $u ) {
-		$vin = $vin || ( (int) $u['id'] === $uid && ( ! empty( $u['vinny'] ) || empty( $d['verdikt'] ) ) );
-	}
-	$vin = $vin || in_array( $uid, array_map( 'intval', $d['vinnici'] ?? array() ), true );
+	$vinny = function ( $kto ) use ( $d ) {
+		foreach ( $d['hraci'] as $u ) {
+			if ( (int) $u['id'] === $kto && ( ! empty( $u['vinny'] ) || empty( $d['verdikt'] ) ) ) {
+				return true;
+			}
+		}
+		return in_array( $kto, array_map( 'intval', $d['vinnici'] ?? array() ), true );
+	};
+	$vin = $vinny( $uid );
 	$o = array( 'prace' => $n + 1, 'koniec' => mytn_hav_koniec( $r, $d ), 'vinnik' => $vin );
 	if ( ! $vin && ! mytn_smie_odmenu( $uid ) ) {
 		$o['bez'] = 1; // práca platí, odmena je len v jazde online bez cheatu
 	} elseif ( ! $vin ) { // kto nehodu zavinil, za jej odpratanie odmenu nedostane
-		$o += array( 'peniaze' => $hotovo ? 750 : 250, 'xp' => $hotovo ? 240 : 80 );
+		$ex = $hotovo && ! mytn_hav_casto( 'havx', $uid, 3 ) ? MYTN_HAV_EXTRA : array( 0, 0 );
+		$o += array( 'peniaze' => ( $hotovo ? 750 : 250 ) + $ex[0], 'xp' => ( $hotovo ? 240 : 80 ) + $ex[1], 'extra' => $ex[0] );
 		mytn_pripis( $uid, $o['xp'], $o['peniaze'], 0, false, $hotovo ? 'nehoda' : 'nehodapraca', false, $hotovo ? 40 : 15 );
+		$dv = $hotovo ? mytn_spol( $uid, $now ) : null;
+		if ( $dv && ! $vinny( (int) $dv['s'] ) ) { // vo dvojici má podiel aj pomocník
+			$o['spol'] = mytn_spol_odmena( $uid, $o['peniaze'], $o['xp'], 1, $now );
+		}
 	}
 	if ( $hotovo ) {
 		// ďalšie nehody na tom istom mieste čata odpratala tiež

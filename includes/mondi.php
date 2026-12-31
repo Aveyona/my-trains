@@ -28,6 +28,5 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	return $o;
 } );
 
-/** Nočná zmena sa začína aj končí v tej istej stanici: zo stanice do areálu papierne a späť, dokopy 4 km. */
-const MYTN_MONDI_OKRUH    = 'hmon1';
-const MYTN_MONDI_OKRUH_KM = 4;
+/** Misie, ktoré sa začínajú aj končia v tej istej stanici: zo stanice do areálu závodu a späť, id => celá cesta v km. */
+const MYTN_OKRUHY = array( 'hmon1' => 4, 'hspv3' => 3.2 );

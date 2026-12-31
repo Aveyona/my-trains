@@ -20,7 +20,7 @@ const z = (u, v, s, h = 0) => [...zoStavby([u, v]), h, s];
 /** bod dráhy 06R: s = metre od západného prahu, n = odstup vľavo (sever) */
 const DR = Math.hypot(814.7, 459.6), dr = (s, h, v, n = 0) => [-389.4 + 814.7 / DR * s - 459.6 / DR * n, -250.9 + 459.6 / DR * s + 814.7 / DR * n, h, v];
 
-const ROLOVAT = [z(-14, -29, 0.8), z(4, -29.5, 2), z(20, -40, 4), z(60, -100, 6), z(110, -160, 6), z(150, -206, 5), dr(4, 0, 3), dr(24, 0, 4)], SPAT = [dr(150, 0, 7, 8), dr(60, 0, 6, 12), z(170, -236, 5), z(120, -185, 6), z(60, -112, 6), z(0, -56, 5), z(-30, -36, 3), z(-14, -29, 0.8)];
+const ROLOVAT = [z(-32, -49, 0.8), z(-18, -53, 2), z(6, -62, 4), z(60, -100, 6), z(110, -160, 6), z(150, -206, 5), dr(4, 0, 3), dr(24, 0, 4)], SPAT = [dr(150, 0, 7, 8), dr(60, 0, 6, 12), z(170, -236, 5), z(120, -185, 6), z(60, -112, 6), z(10, -78, 5), z(-25, -68, 4), z(-39, -57, 2.5), z(-32, -49, 0.8)];
 const ODLET = [dr(80, 0, 14), dr(190, 0, 24), dr(300, 0.6, 29), dr(420, 9, 31), dr(620, 27, 33), dr(900, 55, 35)], PRISTAT = [dr(-2300, 150, 36), dr(-1500, 98, 33), dr(-800, 52, 31), dr(-300, 18, 29), dr(-60, 5, 28), dr(60, 1, 26), dr(140, 0, 23), dr(280, 0, 13), dr(400, 0, 5), dr(430, 0, 2.5, 6), dr(400, 0, 4, 11), dr(300, 0, 7, 10)];
 let CH = null, MI = null;
 /** Cessna: rolovanie, vzlet na východ, okruh severom ponad trať a pristátie od Ružomberka */
@@ -28,7 +28,7 @@ export const chmelko = () => (CH ||= trasa([...ROLOVAT, ...ODLET, dr(1500, 130, 
 const STOJI = 210; // s, koľko vírnik stojí pri hangári
 /** vírnik: priletí od Ružomberka, zaroluje k hangáru, postojí a odletí na východ */
 export const milan = () => {
-  if (MI) return MI; const v = 0.8, st = (B) => B.map(([E, N, h, s]) => [E, N, h, s * v]), P = trasa(st([dr(-6500, 330, 34, 500), dr(-5000, 300, 34, 250), dr(-3600, 235, 34), ...PRISTAT.slice(0, 7), dr(200, 0, 8), dr(230, 0, 2.5, 6), dr(200, 0, 5, 11), ...SPAT.slice(1, 6), z(-18, -56, 3), z(-10, -44, 1)])), O = trasa(st([z(-10, -44, 1), z(6, -46, 2), z(24, -58, 4), ...ROLOVAT.slice(3), dr(80, 0, 16), dr(170, 0.5, 26), dr(300, 16, 29), dr(600, 55, 32), dr(1500, 160, 35), dr(3500, 300, 36, -100), dr(6500, 360, 36, -500)]));
+  if (MI) return MI; const v = 0.8, st = (B) => B.map(([E, N, h, s]) => [E, N, h, s * v]), P = trasa(st([dr(-6500, 330, 34, 500), dr(-5000, 300, 34, 250), dr(-3600, 235, 34), ...PRISTAT.slice(0, 7), dr(200, 0, 8), dr(230, 0, 2.5, 6), dr(200, 0, 5, 11), ...SPAT.slice(1, 6), z(-16, -60, 3), z(-10, -46, 1)])), O = trasa(st([z(-10, -46, 1), z(0, -56, 2), z(24, -72, 4), ...ROLOVAT.slice(3), dr(80, 0, 16), dr(170, 0.5, 26), dr(300, 16, 29), dr(600, 55, 32), dr(1500, 160, 35), dr(3500, 300, 36, -100), dr(6500, 360, 36, -500)]));
   return (MI = { cas: P.cas + STOJI + O.cas, bod: (t) => (t < P.cas ? P.bod(t) : O.bod(t - P.cas - STOJI)), stoji: (t) => t > P.cas && t < P.cas + STOJI });
 };
 /** od ktorej sekundy kola letí vírnik a ktoré kolá sú preň */

@@ -54,6 +54,9 @@ function mytn_listok_rest( $uid, $in, $now ) {
 	$zle = function ( $t, $s = 409 ) {
 		return new WP_Error( 'cesta', $t, array( 'status' => $s ) );
 	};
+	if ( 'cescas' === $in['akcia'] && function_exists( 'mytn_urad_ma' ) && mytn_urad_ma( $uid ) ) { // policajt cestuje zadarmo, lístok na čas má stále
+		return array( 'zost' => 86400000, 'eur' => 0, 'pol' => 1, 'ok' => true );
+	}
 	if ( 'cescas' === $in['akcia'] ) {
 		return mytn_listok_cas_rest( $uid, $in, $now );
 	}
