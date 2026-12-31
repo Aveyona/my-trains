@@ -66,7 +66,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `pohlad.py`: krajina zhora z Map editora.
 - `oceliarne.py`: záber areálu U. S. Steel Košice z ľubovoľného miesta (popis v hlavičke). Údaje hál vyrába `tools/oceliarne.py`. Misie s oceľou skúša `SADA=ocel … karci-jazda.mjs hhut1` až `hhut5`. Drevo do papierne Mondi skúša `SADA=mondi … karci-jazda.mjs hmon1` až `hmon3`.
 - Misie s obilím do Okoličného skúša `SADA=krmiva VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=900 node tools/skusky/karci-jazda.mjs hkrm1` až `hkrm3` (`ZAC=Štrba` začne až od danej stanice).
-- Misie s obilím do sila Spišské Vlachy skúša `SADA=silo VOZIDLO=754 STANICA=Kysak OB=lahka node tools/skusky/karci-jazda.mjs hspv1` až `hspv3` (pri `hspv1` pridaj `ZAC=Spišská Nová Ves`, pri `hspv2` `ZAC=Kysak`).
+- Misie s obilím do sila Spišské Vlachy skúša `SADA=silo VOZIDLO=754 STANICA=Vrútky OB=lahka LAD=280 node tools/skusky/karci-jazda.mjs hspv1` až `hspv3` (pri `hspv1` pridaj `ZAC=Spišská Nová Ves`, pri `hspv2` `ZAC=Margecany`).
 - Misie s meniarňou v Kráľovej Lehote: `SADA=menaren OB=lahka node tools/skusky/karci-jazda.mjs hmen2` až `hmen4`, kratšia jazda s `ZAC=Východná`. Slabý prúd (`setrit`) skúša `K=setrit node tools/skusky/radio-misie.mjs`, platby majiteľovi `priemysel.php`.
 - `zboku.py`: stavba z ľubovoľného miesta.
 - `jazda.py`: pohľad z kabíny počas jazdy, zoznam viditeľných kostolov a čas stavania modelov.
