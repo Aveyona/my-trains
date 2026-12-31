@@ -93,6 +93,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `sklony.py von.json lat,lon …`: mosty strmšie ako 12 % a prudké cesty do 60 m od mostov.
 
 - `rusen.mjs`: obrázky rušňa v depe zvonku a z kabíny, krátky rozbeh a brzdenie (`node tools/skusky/rusen.mjs 730 x jazda`), meranie stieračov.
+- `ostrek.mjs`: ostrekovač čelného skla, špina z jazdy, samočinné stierače, tlačidlo na pulte, kláves aj prst, umytie v stanici (`node tools/skusky/ostrek.mjs 363,350 [/tmp/obr]`, `MOBIL=1` = dotykový displej).
 - `zrkadla.mjs`: držiaky spätných zrkadiel, sedia pri každom rade na pevnej stene? `node tools/skusky/zrkadla.mjs [rady]`
 - `vlak-obrazky.mjs`: rušeň s celou súpravou na trati zvonku, pri parnom vypíše aj stav kotla. `node tools/skusky/vlak-obrazky.mjs 3202 hurban /tmp/obr "x,y,z,tx,ty,tz;…" [hodina]`
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
