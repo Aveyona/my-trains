@@ -400,6 +400,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( in_array( $a, array( 'spolpozvi', 'spolpozvanka', 'spolano', 'spolnie', 'spolodchod', 'spolkoniec' ), true ) ) {
 		return mytn_spol_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_pomoc_rest' ) && in_array( $a, array( 'pomstoj', 'pomhot', 'pomkon', 'pomlis' ), true ) ) {
+		return mytn_pomoc_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_sprievodca_rest' ) && in_array( $a, array( 'sprstart', 'sprkoniec', 'sprhlas', 'sprodp' ), true ) ) {
 		return mytn_sprievodca_rest( $uid, $in, $now );
 	}
@@ -424,13 +427,19 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( function_exists( 'mytn_listok_rest' ) && in_array( $a, array( 'cesinfo', 'cesstart', 'ceskoniec', 'cescas' ), true ) ) {
 		return mytn_listok_rest( $uid, $in, $now );
 	}
+	if ( function_exists( 'mytn_autozam_rest' ) && in_array( $a, array( 'autozamkni', 'autoodomkni', 'autookolie' ), true ) ) {
+		return mytn_autozam_rest( $uid, $in, $now );
+	}
 	if ( function_exists( 'mytn_auto_rest' ) && in_array( $a, array( 'autovezmi', 'taxi' ), true ) ) {
 		return mytn_auto_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_vezie_rest' ) && in_array( $a, array( 'vezpozvi', 'vezodp', 'vezrec' ), true ) ) {
 		return mytn_vezie_rest( $uid, $in, $now );
 	}
-	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola' ), true ) ) {
+	if ( 'chodec' === $a && function_exists( 'mytn_chodec_rest' ) ) {
+		return mytn_chodec_rest( $uid, $in, $now );
+	}
+	if ( function_exists( 'mytn_cestujuci_rest' ) && in_array( $a, array( 'cespokuta', 'ceskontrola', 'cesvyhod' ), true ) ) {
 		return mytn_cestujuci_rest( $uid, $in, $now );
 	}
 	if ( function_exists( 'mytn_stali_rest' ) && in_array( $a, array( 'stalinfo', 'stalkrok' ), true ) ) {
@@ -502,6 +511,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		$pkm = $pl ? max( 1, (int) round( $pl['plat'] / 1000 ) ) : $km; // platené km, ten istý úsek len raz
 		$eur = 80 + $pkm * $p[0];
 		$xp  = 40 + $pkm * $p[1];
+		mytn_spol_nastav( $uid, $now, mytn_spol_rola_misie( ! empty( $in['vlastna'] ) ? (string) $in['vlastna'] : '', $druh ) ); // prácu druhého hráča určí misia
 		if ( ! empty( $in['vlastna'] ) ) {
 			$vl = mytn_hlavna_over( $uid, (string) $in['vlastna'], $druh, $z, $c, $km, max( 0, (int) ( $in['va'] ?? 0 ) ) );
 			if ( is_wp_error( $vl ) ) {
@@ -729,7 +739,6 @@ function mytn_misia_akcia( $uid, $in ) {
 	$zmena = mytn_zmena_misia( $uid, $m, $zakl, $xp, max( 1, $hod['b'] ), $mes, $now );
 	$vyzvy = mytn_vyzvy_vyhodnot( $uid, $now );
 	$skus  = mytn_vycvik_po( $uid, $m, $hod, $mes, $dat ); // skúšobná jazda výcviku, inak null
-	$depo  = function_exists( 'mytn_poz_prijem' ) ? mytn_poz_prijem( $uid ) : 0; // denný príjem z vlastného depa
 	$stan  = function_exists( 'mytn_pod_prijem' ) ? mytn_pod_prijem( $uid ) : 0; // denný zisk z podielov v staniciach
 	$syp   = function_exists( 'mytn_syp_odviezol' ) ? mytn_syp_odviezol( $uid, $m, $dat, (int) ( $in['prace'] ?? 0 ) >= 2, $eur ) : null; // obilie zo sila, ktoré patrí hráčovi
 	$farma = $far ? mytn_far_hotova( $uid, $far ) : null;
@@ -746,5 +755,5 @@ function mytn_misia_akcia( $uid, $in ) {
 	foreach ( array_diff_key( (array) $pred['zamky'], (array) $po['zamky'] ) as $o => $x ) {
 		$opr[] = MYTN_OPRAVNENIA[ $o ][0];
 	}
-	return ( $karci || $panc || $vojna || $kory || $fan || $cier || $cadca || $handl || $zachr ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + array( 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'korytnica' => $kory, 'fan' => $fan, 'cierna' => $cier, 'cadca' => $cadca, 'handlova' => $handl, 'zachrana' => $zachr, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ?? 'let' ) : null, 'uz' => $uz[0], 'plan' => $pln ? array( 'ok' => $pln['ok'], 'chyba' => $pln['chyba'], 'nestal' => $pln['ok'] ? $pln['nestal'] : 0 ) : null, 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'kupele' => $kup, 'nosnost' => $nosn, 'depo' => $depo, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
+	return ( $karci || $panc || $vojna || $kory || $fan || $cier || $cadca || $handl || $zachr ? array( 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ) : array() ) + array( 'karci' => $karci, 'pancier' => $panc, 'vojna' => $vojna, 'korytnica' => $kory, 'fan' => $fan, 'cierna' => $cier, 'cadca' => $cadca, 'handlova' => $handl, 'zachrana' => $zachr, 'letmisia' => $letm, 'nezap' => $nz ? array( 'preco' => $nz, 'rola' => mytn_dvaja_povinne()[ $vl ] ?? 'let' ) : null, 'uz' => $uz[0], 'plan' => $pln ? array( 'ok' => $pln['ok'], 'chyba' => $pln['chyba'], 'nestal' => $pln['ok'] ? $pln['nestal'] : 0 ) : null, 'drez' => $drez, 'farma' => $farma, 'farmy' => $farmy, 'zlato' => $zlato, 'bana' => $bana, 'priemysel' => $prm, 'kupele' => $kup, 'nosnost' => $nosn, 'stanice' => $stan, 'sypka' => $syp, 'skuska' => $skus, 'kroky' => $ulohy ? array( $splne, count( $ulohy ), count( $nic ) ) : null, 'zmena' => $zmena, 'spol' => $spol, 'vyzvy' => $vyzvy, 'opravnenia' => $opr, 'priplatok' => $pred['priplatok'], 'noc' => $nocne ? array( 'n' => $nnas, 'eur' => $nocne ) : null, 'peniaze' => $eur, 'xp' => $xp, 'km' => (int) $m->km, 'nacas' => $nacas, 'mes' => $mes, 'vynechane' => $vyn, 'rychlost' => $ryc, 'hod' => $hod, 'bonus' => $bonus, 'prace' => $prace, 'ludia' => $ludia, 'profil' => $po, 'nova' => $po['uroven'] > $pred['uroven'], 'noveOdznaky' => array_values( array_diff( $po['odznaky'], $pred['odznaky'] ) ) );
 }

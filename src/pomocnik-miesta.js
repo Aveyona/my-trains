@@ -1,7 +1,9 @@
 // Kde pri vlaku robí pomocník svoju prácu v misiách pre dvoch (vozmajster, veterinár, strážca zlata, usporiadateľ, pomocník z Handlovej). Miesta používa src/pomocnik-hrac.js, texty sú v súboroch *-ulohy.js.
 // Bez grafiky, aby sa dali skúšať samostatne. Miesto je { car, u, dnu } : car 0 = rušeň, 1.. = vozeň, −1 = posledný; u = −1 predok až 1 koniec vozidla; dnu = vo vozni; typ 'celo' = pred čelom, 'tunel' = pri stene tunela.
+import { CIELE } from './strelec-ulohy.js';
+
 const M = (car, u = 0, dnu = 0) => ({ car, u, dnu }), I = (car, u = 0) => M(car, u, 1);
-const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1, -0.8), SPOJ = M(0, 1), POSL = M(-1, 0.9), CELO = { typ: 'celo' };
+const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1, -0.8), SPOJ = M(0, 1), POSL = M(-1, 0.9), CELO = { typ: 'celo' }, KON = (x) => ({ typ: 'koniec', x }), DV = (car) => ({ typ: 'dvere', car });
 /** jedno miesto pre celú úlohu, zoznam miest podľa krokov, 'vlak' alebo 'vozne' = každý krok pri ďalšom kolese vlaku */
 export const MIESTO = {
   xmik53: [K0, K0, K1, K1], xmik54: SPOJ, xmik55: SPOJ, xmik62: L1, xmik63: L1, xmik65: L1, xzvo53: [K0, K1, K1], xzvo55: K1, xcad41: K0, xcad43: K0, xcad44: K0, xcie51: 'vozne', xcie52: SPOJ, xcie54: POSL,
@@ -9,14 +11,18 @@ export const MIESTO = {
   xzla41: [V1, V1, V2, V3], xzla42: 'vozne', xzla43: [V1, V2, V3, V3], xzla51: 'vozne', xzla52: V1, xzla53: [V1, V2, V3, V3], xzla61: K0, xzla62: K0, xzla63: V1, xzla71: [V1, V2, POSL, POSL], xcba31: V1, xcba32: V1, xcba33: V1,
   nastup: [I(1, -0.6), I(1, 0.1), I(1, 0.8), I(1, 0.8)], xfut51: [I(1, -0.4), I(1, 0.3), I(2, -0.5), I(2, -0.5)], xfut52: [I(1), I(2, -0.5), I(2, 0.1), I(2, 0.1)], xfut53: [I(1, 0.8), I(1), I(-1), I(-1)], xfut54: [I(1), I(2, -0.4), I(2, 0.3), I(2, 0.3)], xfut55: I(1, 0.4),
   xhan51: [I(1, -0.4), I(1, 0.2), I(1, 0.6), I(1, 0.6)], xhan52: CELO, xhan53: [I(1, -0.5), I(1, -0.1), I(1, 0.3), I(1, 0.6)], xhan54: 'dnu',
+  // práca navyše, src/pomoc-ulohy.js
+  pomzar: [K0, K1, K0], pomspr: SPOJ, pombrz: 'brzda', pomnal: 'vozne', pomnak: 'vozne', pomsve: [KON(-0.7), KON(0.7), KON(0)], pomkuf: [DV(1), DV(1), DV(2)], pomisk: M(2, 0.8), pomdym: K0, pomhad: SPOJ, pomzas: [K1, V1, V1], pomvyz: [V1, K1, K1], pomcol: 'vozne', pomvag: 'dnuvlak',
   pramen1: 'tunel', pramen2: { typ: 'tunel', w: 0 }, pramen3: 'tunel', pramen4: { typ: 'tunel', w: 0 }, pramen5: 'tunel',
 };
+for (const k of Object.keys(CIELE)) MIESTO[k] = V1; // strelec bez kanóna: práca pri prvom vozni
 /** rozloží n miest po vlaku: dve na vozidlo, na krátkom vlaku viac; od = prvé vozidlo, voz = počet vozňov */
 export function poVlaku(i, n, voz, od = 0) { if (od > voz) od = 0; const p = Math.min(voz - od + 1, Math.ceil(n / 2)), na = Math.ceil(n / p), c = Math.min(p - 1, Math.floor(i / na)); return M(od + c, na < 2 ? 0 : -0.8 + 1.6 * (i - c * na) / (na - 1)); }
 /** miesto kroku i z n v úlohe key; voz = počet vozňov, osob = vozne, ktorými sa dá prejsť */
 export function miestoKroku(key, i, n, voz, osob) {
   let m = MIESTO[key] || 'vlak'; if (Array.isArray(m)) m = m[Math.min(i, m.length - 1)]; if (m === 'vlak') m = poVlaku(i, n, voz); else if (m === 'vozne') m = poVlaku(i, n, voz, 1); else if (m === 'dnu') m = I(1, -0.75 + 1.5 * i / Math.max(1, n - 1)); else if (m === 'tunel') m = { typ: 'tunel', w: n > 1 ? (i / (n - 1) - 0.5) * 12 : 0 };
-  if (m.typ) return m; const naj = m.dnu ? osob : voz; return { ...m, car: m.car < 0 ? naj : Math.min(m.car, naj) };
+  if (m === 'brzda') m = i < n - 1 ? poVlaku(i, n - 1, voz) : K0; else if (m === 'dnuvlak') { const c = osob ? Math.min(osob, 1 + Math.floor(i * osob / n)) : 0; m = I(c, [-0.8, -0.2, 0.3, 0.8][i % 4]); }
+  if (m.typ) return m.car ? { ...m, car: Math.min(m.car, osob) } : m; const naj = m.dnu ? osob : voz; return { ...m, car: m.car < 0 ? naj : Math.min(m.car, naj) };
 }
 /** pohyb tela podľa toho, čo je na tlačidle */
 export const pozaPrace = (t) => (/zap[íi]s|podp[íi]s|číslo|zoznam|list|papier|povolen|spočít/i.test(t) ? 'zapisuje' : /klop|klep|koles|klátik|zarážk|skrutk|ložisk/i.test(t) ? 'klaci' : /posviet|pozrieť|skontrol|odmer|zmera|prečítať|ísť k/i.test(t) ? 'hlada' : /posun|potlač|pritlač|dvere/i.test(t) ? 'tlaci' : /ohlás|zavolať|poprosiť/i.test(t) ? 'mava' : 'praca');

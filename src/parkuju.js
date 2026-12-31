@@ -5,12 +5,14 @@ import { naPozemku } from './mimo-pozemkov.js';
 import { sirka } from './paint.js';
 
 const STAN = 1200, DOBA = 2700, VIDNO = 460, ZMENA = 130; // s, ako dlho auto stojí pri stanici a pri dome; m, dokiaľ sa kreslí a odkiaľ sa smie vymeniť
+/** podiel obsadených miest z nastavení hráča, 0 až 1 */
+export const PARK = { podiel: 1 };
 /** koľko miest je obsadených: pri stanici cez deň, pri domoch v noci */
 const stanica = (h) => (h < 5 ? 0.22 : h < 7 ? 0.45 : h < 16 ? 0.78 : h < 19 ? 0.55 : h < 22 ? 0.35 : 0.25), dom = (h) => (h < 6 ? 0.95 : h < 8 ? 0.75 : h < 15 ? 0.45 : h < 18 ? 0.65 : h < 21 ? 0.85 : 0.95);
 
 /** ktoré auto na mieste práve stojí; pred očami hráča sa nevymení */
 export function obsad(L, t, hod, cam, doma, pred) {
-  let zm = false; const po = (doma ? dom : stanica)(hod); for (const c of L) {
+  let zm = false; const po = (doma ? dom : stanica)(hod) * PARK.podiel; for (const c of L) {
     if (c.id === undefined || c.rob) continue; const T = t / (doma ? DOBA : STAN) + nah(c.id, 41), e = Math.floor(T), kl = e + (nah(c.id, e, 42) < po ? 0 : 0.5); if (kl === c.kl) continue; const blizko = c.kl !== undefined && Math.hypot(c.x - cam.x, c.z - cam.z) < ZMENA; if (blizko && (!pred || c.skus === kl)) continue;
     const h = cislo(c.id, doma ? 1 : e, 43), u = nah(h, 1), nie = kl % 1 > 0, k = u < 0.26 ? 0 : u < 0.46 ? 1 : u < 0.62 ? 5 : u < 0.78 ? 6 : u < 0.92 ? 7 : u < 0.96 ? 8 : 2, farba = FARBY[nah(h, 2) * FARBY.length | 0]; if (blizko) { c.skus = kl; if (nie !== !!c.nie && (T - e) * STAN < 25 && pred(c, { nie, k, c: farba, h })) c.kl = kl; continue; } c.kl = kl; c.nie = nie; c.k = k; c.c = farba; zm = true;
   } return zm;
