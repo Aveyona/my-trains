@@ -15,6 +15,7 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
 - `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, prevod starších nastavení (Automaticky, Tablet a slabší PC, Vlastná) a či prepnutie stupňa nemení vzdialenosť, stromy ani tiene (asi minúta).
+- `pocty.mjs`: posuvníky počtu ľudí, áut a ostatných objektov pri 100, 30 a 0 % a či ostane auto uviaznuté na priecestí (asi 2 minúty).
 - `mobil.mjs`: koľko kreslení, trojuholníkov a času procesora má telefón v kabíne a vonku, zvlášť jeden obraz spätného zrkadla (asi 2 minúty). Najprv `node tools/zostav.mjs --citatelne /tmp/cit`, potom `node tools/skusky/mobil.mjs /tmp/cit/trains.js Kraľovany 754`.
 - `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
 - `fps.py full,ultra "Kraľovany" 20`: skutočné FPS na počítači s grafickou kartou počas jazdy, podiel procesora a miesta v kóde pri zaseknutiach (asi 1,5 minúty na stupeň).

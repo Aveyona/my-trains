@@ -54,6 +54,8 @@ const S = 200;
 export class Drobne {
   /** zem(x, z) = výška povrchu vrátane nástupíšť alebo null, kým krajina nie je hotová; vrstva = vrstva kamery v editore */
   constructor(scene, net, land, zem, vrstva) { Object.assign(this, { scene, net, land, zem, vrstva }); this.M = new Map(); this.L = []; this.t = 0; this.pas = vrstva ? null : new PriKolaji(scene, net, land, zem); this.zahrady = vrstva ? null : new Zahrady(scene, net, land); /* burina, žľaby a podvaly pri koľajach, len v hre */ }
+  /** burina a záhrady z nastavení hráča, 0 až 1; objekty položené v Map editore sa nemenia */
+  pocet(n) { for (const q of [this.pas, this.zahrady]) if (q && (q.podiel ?? 1) !== n) { q.podiel = n; q.reset(); } }
   reset() { for (const m of this.M.values()) this.zrus(m); this.M.clear(); this.L = []; this.t = 0; }
   zrus(m) { if (!m.G) return; this.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry && !o.userData.spolocne) o.geometry.dispose(); }); m.G = null; }
   /** kreslí sa po štvorcoch do vzdialenosti R; výšky sa kontrolujú raz za sekundu, lebo terén aj nástupištia sa načítavajú postupne */

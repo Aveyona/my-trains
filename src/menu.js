@@ -40,6 +40,9 @@ export function menuHtml(o) {
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
       <label class="po"><b>Vzdialenosť generovania objektov<output data-m="dohladT"></output></b><small>Domy, stromy, stĺpy a stanice okolo vlaku</small><input type="range" min="400" max="4000" step="100" data-m="dohlad"></label>
       <label class="po"><b>Počet stromov<output data-m="stromyT"></output></b><small>Hustota lesov okolo trate</small><input type="range" min="0" max="200" step="5" data-m="stromy"></label>
+      <label class="po"><b>Počet ľudí<output data-m="ludiaT"></output></b><small>Čakajúci v staniciach, chodci a ľudia pri domoch. Ľudia v misiách ostanú vždy.</small><input type="range" min="0" max="100" step="5" data-m="ludia"></label>
+      <label class="po"><b>Počet áut<output data-m="autaT"></output></b><small>Autá na cestách aj zaparkované. Autá v misiách ostanú vždy, v pretekoch ich majú všetci hráči rovnako.</small><input type="range" min="0" max="150" step="5" data-m="auta"></label>
+      <label class="po"><b>Ostatné objekty<output data-m="objektyT"></output></b><small>Zvieratá, burina pri koľajach a záhrady pri domoch. Burina a záhrady sú len na PC a PC Ultra.</small><input type="range" min="0" max="100" step="5" data-m="objekty"></label>
       <label class="po"><b>Dohľadnosť stromov<output data-m="stromyDT"></output></b><small>Kratšia zrýchli hru na slabšom počítači, dlhšia ukáže lesy aj na vzdialených kopcoch</small><input type="range" min="0" max="7000" step="500" data-m="stromyD"></label>
       ${pole('Kývanie kabíny', zap('kyv', 'Kývanie kabíny', 'Zapnuté', 'Vypnuté'), 'Pohľad sa jemne hýbe na výhybkách, stykoch a pri trhnutí.')}
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
