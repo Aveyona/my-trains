@@ -26,7 +26,7 @@ function mytn_drez_stav( $uid ) {
 /** Druhý z dvojice na drezine: array( číslo hráča, vedie $uid ), alebo null. */
 function mytn_drez_partak( $uid, $now ) {
 	$d = $uid ? mytn_spol( $uid, $now ) : null;
-	return $d && 'pumpar' === $d['rola'] ? array( (int) $d['s'], $d['vodic'] === $uid ) : null;
+	return mytn_spol_volna( $d ) ? array( (int) $d['s'], $d['vodic'] === $uid ) : null;
 }
 
 /** Prečo hráč nesmie misiu prijať, prázdne = smie. $zoznam = len či ju má v ponuke, parťáka si môže nájsť až potom. */
@@ -48,7 +48,7 @@ function mytn_drez_preco( $uid, $id, $zoznam = false ) {
 		return '';
 	}
 	if ( ! $par ) {
-		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho tlačidlom Misie s drezinou.';
+		return 'Táto misia je pre dvoch. Na mape hráčov (M) vyber hráča a pozvi ho do misie.';
 	}
 	return $par[1] ? '' : 'Misiu prijíma ten, kto drezinu vedie. Ty nastúp k nemu.';
 }
@@ -72,7 +72,7 @@ function mytn_drez_podiel( $d ) {
 	return min( 1, mytn_drez_uloh( $d ) / 2 );
 }
 
-/** Stav misie dvojice pre obe hry; tp = ako kto pumpuje, najprv vodič, potom parťák (0 nie, 1 áno, 2 v rytme). */
+/** Stav misie dvojice pre obe hry; tp = ako kto pumpuje, najprv vodič, potom parťák (0 nepumpuje, 1 len drží tempo až 4 presne v rytme, 5 vypadol z dreziny). */
 function mytn_drez_uloha( $v, $now ) {
 	$t = (array) ( $v['tp'] ?? array() );
 	return array( 'dr' => (int) ( $v['dr'] ?? 0 ), 'drc' => (int) ( $v['drc'] ?? 0 ), 'drk' => (array) ( $v['drk'] ?? array() ), 'dm' => (string) ( $v['dm'] ?? '' ), 'tp' => array_map( fn( $i ) => isset( $t[ $i ][1] ) && $t[ $i ][1] > $now - 60000 ? (int) $t[ $i ][0] : 0, array( 0, 1 ) ) );
@@ -184,7 +184,7 @@ function mytn_drez_rest( $uid, $in, $now ) {
 	$v      = mytn_spol_meta( $d['vodic'] );
 	if ( 'drezrytmus' === $a ) {
 		$t                        = (array) ( $v['tp'] ?? array() );
-		$t[ $vediem ? 0 : 1 ]     = array( mytn_cele( $in['t'] ?? 0, 0, 2 ), $now );
+		$t[ $vediem ? 0 : 1 ]     = array( mytn_cele( $in['t'] ?? 0, 0, 5 ), $now );
 		$v['tp']                  = array( $t[0] ?? array( 0, 0 ), $t[1] ?? array( 0, 0 ) );
 		mytn_spol_uloz( $d['vodic'], $v );
 		return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );

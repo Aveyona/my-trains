@@ -192,8 +192,6 @@ Dosky sú od seba 75 metrov, na tratiach s rýchlosťou nad 100 km/h je to 100 m
 ## Zastávka a nástupište
 @ zz | Tabuľa pred zastávkou. Biela doska s čiernymi šikmými pruhmi. Blížiš sa k zastávke, priprav sa na brzdenie.
 @ zn | Koniec nástupišťa. Biela doska s čiernym rámom. Vlak má zastaviť tak, aby cestujúci vystúpili na nástupište.
-@ zm | Miesto zastavenia. Číslo je dĺžka vlaku v metroch. S takým dlhým vlakom zastav čelom pri tabuli.
-! Tabuľu Miesto zastavenia sme si navrhli pre hru, v predpise Ž 1 sme ju nenašli.
 Prvé dve značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
 & - | Šikmé pruhy: blíži sa zastávka. Biela doska s rámom: koniec nástupišťa.
 ## Zberač a trakčné vedenie

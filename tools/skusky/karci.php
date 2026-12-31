@@ -30,8 +30,8 @@ foreach ( MYTN_KARCI as $j => $k ) {
 	}
 	if ( ! $j ) {
 		$kur = fn( $u, $t ) => ( function ( $r ) use ( $chyba ) { return is_wp_error( $r ) ? $chyba( $r ) : $r['spol']['kur']; } )( mytn_kuric_rest( $u, $t ) ); $t = $ms();
-		over( 'druhý hráč kúri, častejšie ako raz za 4 s sa neráta, vodič kúriť nemôže', array( 1, 1, 2, 'Do kotla prikladá Domino.', 2 ), array( $kur( 2, $t ), $kur( 2, $t + 1000 ), $kur( 2, $t + 5000 ), $kur( 1, $t + 9000 ), mytn_spol_stav( 1, $t )['kur'] ) );
-		over( 'priloženie nezmení úlohy', 0, mytn_spol_stav( 1, $t )['kar'] ); over( 'cez REST', true, ! is_wp_error( ( function () { $GLOBALS['UID'] = 2; $r = rest( array( 'akcia' => 'kurpriloz' ) ); $GLOBALS['UID'] = 1; return $r; } )() ) );
+		over( 'druhý hráč pumpuje, častejšie ako raz za 4 s sa neráta, vodič pumpovať nemôže', array( 1, 1, 2, 'Naftu pumpuje Domino.', 2 ), array( $kur( 2, $t ), $kur( 2, $t + 1000 ), $kur( 2, $t + 5000 ), $kur( 1, $t + 9000 ), mytn_spol_stav( 1, $t )['kur'] ) );
+		over( 'prečerpanie nezmení úlohy', 0, mytn_spol_stav( 1, $t )['kar'] ); over( 'cez REST', true, ! is_wp_error( ( function () { $GLOBALS['UID'] = 2; $r = rest( array( 'akcia' => 'kurpriloz' ) ); $GLOBALS['UID'] = 1; return $r; } )() ) );
 		over( 'misia je označená ako mimoriadny vlak', 1, mytn_misie_cfg()['hlavne'][0]['mim'] ?? 0 );
 	}
 	if ( ! $j ) { over( 'pred zastavením Domino čaká', 'Počkaj, kým Karči zastaví.', $chyba( mytn_karci_rest( 2, array( 'i' => 0 ), $ms() ) ) ); }
@@ -67,8 +67,14 @@ foreach ( array( true, false ) as $sprava ) {
 	over( 'nestihnutá úloha neostane, zásluha je len za druhú' . ( $sprava ? '' : ' (bez správy o odchode)' ), array( 3, 1, 0.33 ), is_wp_error( $r ) ? $chyba( $r ) : array( $v['kar'], $v['karx'], round( mytn_karci_podiel( $v ), 2 ) ) );
 }
 // nové trasy v uložených misiách, čo zmenil správca, ostane
-$T = json_decode( file_get_contents( __DIR__ . '/../../data/misie-karci.json' ), true )['hlavne']; $S = $T; list( $S['hkarci2']['zac'], $S['hkarci2']['ciel'] ) = MYTN_KARCI_TRASY['hkarci2'][0]; list( $S['hkarci3']['zac'], $S['hkarci3']['ciel'] ) = MYTN_KARCI_TRASY['hkarci3'][0];
+$T = json_decode( file_get_contents( __DIR__ . '/../../data/misie-karci.json' ), true )['hlavne']; $T['hkarci1']['var'][0]['n'] = 'Mokré polená'; /* meno spred nafty, podľa neho sa trasa hľadá */ $S = $T; list( $S['hkarci3']['zac'], $S['hkarci3']['ciel'] ) = MYTN_KARCI_TRASY['hkarci3'][0];
 foreach ( $S as $k => $m ) { foreach ( $m['var'] as $i => $v ) { $S[ $k ]['var'][ $i ]['zac'] = $S[ $k ]['var'][ $i ]['ciel'] = ''; } }
-over( 'staré uložené misie dostanú tie isté trasy ako nové', true, mytn_karci_trasy( $S ) === $T ); $S['hkarci2']['zac'] = 'Svätý Ján'; over( 'upravenú trasu nemení', 'Svätý Ján', mytn_karci_trasy( $S )['hkarci2']['zac'] );
+$S['hkarci2']['zac'] = $T['hkarci2']['zac']; $S['hkarci2']['ciel'] = $T['hkarci2']['ciel']; over( 'staré uložené misie dostanú tie isté trasy ako nové', true, mytn_karci_trasy( $S ) === $T ); $S['hkarci2']['zac'] = 'Svätý Ján'; over( 'upravenú trasu nemení', 'Svätý Ján', mytn_karci_trasy( $S )['hkarci2']['zac'] );
+// elektráreň na naftu: zo starých textov (data/karci-nafta.json naopak) vzniknú tie, ktoré sú v súboroch misií, a úprava správcu ostane
+$N = json_decode( file_get_contents( __DIR__ . '/../../data/karci-nafta.json' ), true ); $T = array( 'hlavne' => array(), 'bocne' => array() );
+foreach ( array( 'karci', 'laznicky', 'zachrana' ) as $f ) { $q = json_decode( file_get_contents( __DIR__ . "/../../data/misie-$f.json" ), true ); $T['hlavne'] += $q['hlavne']; $T['bocne'] += $q['bocne']; }
+$otoc = array( 'texty' => array_map( fn( $L ) => array_map( 'array_reverse', $L ), $N['texty'] ), 'polia' => array_map( fn( $L ) => array_map( 'array_reverse', $L ), $N['polia'] ) ); $S = mytn_karci_nafta( $T, $otoc );
+over( 'pred úpravou bol kotol, po nej nie je', array( true, false ), array( (bool) strpos( json_encode( $S, JSON_UNESCAPED_UNICODE ), 'kotol' ), (bool) preg_match( '/kotol|kotl|polen|prikúr/u', json_encode( $T, JSON_UNESCAPED_UNICODE ) ) ) );
+over( 'misie na naftu sú rovnaké ako nové', true, mytn_karci_nafta( $S, $N ) === $T ); $S['bocne']['xkar11']['t'] = 'Vlastný text'; over( 'vlastný text ostane', 'Vlastný text', mytn_karci_nafta( $S, $N )['bocne']['xkar11']['t'] );
 echo $zle ? "Nesedí: $zle\n" : "Všetko sedí\n";
 exit( $zle ? 1 : 0 );

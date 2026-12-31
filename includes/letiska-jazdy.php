@@ -273,7 +273,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 		return in_array( $l, $ma( $uid ), true ) ? '' : 'Odomkne sa kúpou letiska v Mojom biznise: ' . MYTN_LETISKA[ $l ]['n'] . '.';
 	}
 	$d = $uid ? mytn_spol( $uid, (int) round( microtime( true ) * 1000 ) ) : null;
-	$L = array_merge( $ma( $uid ), $d && 'taxikar' === $d['rola'] ? $ma( $d['s'] ) : array() );
+	$L = array_merge( $ma( $uid ), mytn_spol_volna( $d ) ? $ma( $d['s'] ) : array() );
 	return array_intersect( array( 'kosice', 'poprad' ), $L ) ? '' : 'Odomkne sa kúpou letiska v Košiciach alebo v Poprade. Stačí, že ho má jeden z vás dvoch.';
 }, 10, 3 );
 
@@ -283,7 +283,7 @@ function mytn_lej_prijat( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_spol( $uid, $now );
-	return $d && 'taxikar' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča ako taxikára: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
+	return $d && 'taxikar' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
 /** Misie v spoločnom zozname. */
