@@ -870,3 +870,8 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 @media (pointer:coarse) and (min-width:901px) and (min-height:501px) and (max-height:900px){.mt-hm .hl .mt-prof small,.mt-hm .hl .preh{display:none}}
 @media (pointer:coarse) and (max-width:900px) and (min-height:501px) and (max-height:880px){.mt-hm .novm{display:none}}
 @media (min-width:680px) and (max-height:500px) and (orientation:landscape){.mt-hm nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}#mytn-app .mt-hm nav button{font-size:24px}#mytn-app .mt-hm nav .ins{font-size:18px}}
+/* hlavné menu na počítači v nižšom okne (notebook): karta hráča a pätička sa zmestia, od výšky 941 bodov sa nič nemení */
+@media (pointer:fine) and (min-width:901px) and (min-height:501px) and (max-height:1010px){.mt-hm .hl{overflow-y:auto;scrollbar-width:thin;padding-left:24px;margin-left:-24px}.mt-hm .hl>*{flex-shrink:0}}
+@media (pointer:fine) and (min-width:901px) and (min-height:501px) and (max-height:940px){#mytn-app .mt-hm nav button{min-height:5vh;font-size:clamp(27px,4vh,36px)}#mytn-app .mt-hm nav .ins{min-height:34px;font-size:20px}}
+@media (pointer:fine) and (min-width:901px) and (min-height:501px) and (max-height:780px){#mytn-app .mt-hm nav button{min-height:34px;font-size:26px}}
+@media (pointer:fine) and (min-width:901px) and (min-height:501px) and (max-height:740px){.mt-hm .hl .mt-prof small,.mt-hm .hl .preh{display:none}}
