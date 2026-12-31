@@ -106,6 +106,8 @@ def suprava_nakladna(r, nap, L):
 PEVNE = {
     # automobilka pri Trnave: rampy, koľajisko, zhlavie a cesta do stanice (misie od 3984, 3994 a do 4007)
     3983, 3984, 4007, 4008, 3985, 3986, 3987, 3994, 3995, 3996, 3997, 3999, 3919, 3920, 3922,
+    # Bratislava predmestie: vlečka chemickej továrne, teplárne a vozovne v Trnávke
+    1312, 1313, 1315, 1316, 1349, 1350, 1345, 1346, 1368, 1383, 1377, 1376, 1378, 1379, 1380, 1381, 1173, 1171, 1170, 1559, 1168, 1167, 1293, 1294, 1296, 1309, 1311, 1405, 1407,
     # kontajnerové prekladisko Žilina a koľaj, kde vlak mení smer
     10285, 10286, 10287, 10289, 10290, 10337, 10343, 10394, 10396, 10398, 10391, 10392,
     # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie

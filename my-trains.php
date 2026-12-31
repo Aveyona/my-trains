@@ -160,6 +160,8 @@ require_once MYTN_DIR . 'includes/hnojiva.php'; // misie pre sklad hnojív v Tre
 require_once MYTN_DIR . 'includes/teplaren.php'; // misie Teplárne Košice
 require_once MYTN_DIR . 'includes/kosice-dvaja.php'; // misie, v ktorých obaja hráči vedú vlak
 require_once MYTN_DIR . 'includes/devinska.php'; // misie automobilky v Devínskej Novej Vsi
+require_once MYTN_DIR . 'includes/dynamitka.php'; // misie z chemickej továrne v Bratislave
+require_once MYTN_DIR . 'includes/teplaren-nm.php'; // misie z teplárne pri Novom Meste
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';

@@ -28,6 +28,7 @@
 //      Opravovňa vozňov v Trnave: vlečka je v opise stanice (vlaky.net, objekt 532), opravy opisuje zostt.sk.
 //      Strojárne Trnava (bývalé Coburgove závody a automobilka): vlečka je v [1], oceľ, výkovky a stroje sú odvodené z výroby. Skláreň vlákien Trnava má koľaj z tej istej vlečky, dnes surovinu vozia kamióny (enviroportal.sk/eia/dokument/296701), že piesok, vápenec a vlákno išli po koľaji, je úsudok. Drôt a káble sú len v misiách.
 //      Obilné silo v Novom Meste nad Váhom: vlečka je v [1], silo s koľajou uvádza zoznam intervenčných skladov Európskej únie. Výhybky a koľajnice stoja na vozňoch už naložené, žeriav na ne hra nemá.
+//      Bratislava predmestie: cisterny do bývalej Dynamitky v roku 2014 (railtrains.sk, článok 1375) a prípravky na čistenie potrubia do teplárne (railpage.net, 2021). Že hnojivá a prísady do gumy odchádzali vlakom, je úsudok.
 //  [3] ŽSR, Service Facilities: terminály kombinovanej dopravy Žilina, Košice a Dobrá.
 //      Automobilka pri Trnave: vlečka je v [1], vlaky s autami opisujú vlaky.net (správa 3351) a railpage.net (júl 2006). Prvý vlak a krúpy sú len v misiách (data/misie-automobilka.json), vlaky v nich stoja už naložené.
 // Stanica je tu len vtedy, keď je druh tovaru jasný z majiteľa vlečky. Čo doložené nie je, sa nenakladá: vlak tam stojí už naložený.
@@ -68,6 +69,9 @@ pohonné hmoty n: Podunajské Biskupice=Slovnaft
 pohonné hmoty v: Stožok=Slovnaft; Kapušany pri Prešove=Slovnaft; Rišňovce=Slovnaft
 granulát n: Podunajské Biskupice=Slovnaft
 granulát v: Svit=Chemosvit
+chemikálie v: Bratislava predmestie=chemická továreň a tepláreň
+hnojivá n: Bratislava predmestie=chemická továreň
+prísady do gumy n: Bratislava predmestie=chemická továreň
 fólie n: Svit=Chemosvit
 drevo v: Liptovský Hrádok=píla Rettenmeier
 štiepky n: Liptovský Hrádok=píla Rettenmeier

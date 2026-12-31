@@ -720,6 +720,14 @@
    "n": "Plošinový vozeň s plynovým motorom",
    "c": 3600
   },
+  "NAD": {
+   "n": "Vozeň s kameninovými nádobami",
+   "c": 3600
+  },
+  "ELV": {
+   "n": "Plošinový vozeň s dielom električky",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400
