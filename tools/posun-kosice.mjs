@@ -1,0 +1,50 @@
+// Misie Tri adresy pri Hornáde a Noc na pahorku: vyberie koľaje, prejde ich nanečisto a zapíše do assets/posun-dvaja.json. Spustiť: node tools/posun-kosice.mjs
+// Pevné miesta (z laserového merania a leteckej snímky, src/modely/stavby/kosice-nakladna.js): rampa 19868, sklad 19870, kamenivo 19858, zhlavie pahorka 19834. Po zmene assets/siet overiť čísla koľají a spustiť znova.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { build } from 'esbuild';
+import path from 'node:path';
+const R = path.resolve(import.meta.dirname, '..'), js = (f) => JSON.parse(readFileSync(path.join(R, f), 'utf8')), LEN = 17;
+const o = await build({ stdin: { contents: "import './src/modely/stavby/index.js'; export * from './src/posun.js'; export * from './src/posun-ciele.js'; export { Net } from './src/net.js'; export { PlanStanice } from './src/plan.js'; export { VAGONY } from './src/modely/vagony/index.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.glsl': 'text' } });
+const nic = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? new Uint8ClampedArray(4 * 512 * 512) : nic), apply: () => nic, set: () => true });
+globalThis.document = { createElement: () => ({ style: {}, getContext: () => nic, addEventListener() {}, classList: { toggle() {} } }) }; globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+const F0 = path.join(R, 'node_modules', '.pk.mjs'); writeFileSync(F0, o.outputFiles[0].text); const { Net, najdi, Posun, VAGONY, PlanStanice, naMiesto, kPahorku, dolu } = await import(F0), idx = js('assets/siet/index.json'), net = new Net(idx, '', '');
+net.setOrigin({ lat: 487215000, lon: 212697000 }); net.pridajTocne = () => {}; for (const [n] of idx.c) net.add(js(`assets/siet/${n}.json`)); const E = net.edges, vlaky = new Set(js('assets/trate.json').u.flatMap((u) => (u ? u.slice(2).filter((_, i) => !(i & 1)).map((q) => q >> 1) : [])));
+const dl = (V) => V.reduce((a, v) => { if (!VAGONY[v]) throw new Error('niet vozňa ' + v); return a + ((VAGONY[v].roz || {}).len || 24.5); }, 0), rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(41), st = net.stations.find((s) => s.name === 'Košice');
+const D = Object.assign(Object.create(PlanStanice.prototype), { SG: [], PL: [] }).narovnaj(net, net.stations.indexOf(st)), vid = new Set(D.K.filter((k) => k.P.every((q) => q && Math.abs(q[0]) < 1450)).map((k) => k.e)), VV = new Set(D.V.map((v) => v.key));
+/** nanečisto prejde úlohu; S = Map hrana → vozne, vráti { m: metre, mimo: výhybky, ktoré na pláne stanice nevidno } alebo text, prečo to nejde */
+function prejdi(S, K, P) {
+  const Q = Object.create(Posun.prototype); Q.h = { net }; const s0 = st.on.find((q) => E[q.e]), e0 = s0.e, m0 = Math.min(Math.max(s0.s ?? E[e0].len / 2, LEN), E[e0].len - LEN), n0 = (s) => ({ l: { e: e0, s: m0 + s * LEN / 2, d: 1 }, over: 2 }), G = new Map(S);
+  let vl = { celo: { 1: n0(1), '-1': n0(-1) }, P: [{ e: e0, d: 1 }], flip: 1, L: LEN, stoji: () => false }, voz = [], m = 0, mimo = 0;
+  for (const [i, k] of K.entries()) {
+    const q = k.a === 'vezmi' && G.get(k.e), zak = new Set([...G.keys()].filter((e) => e !== k.e)), L = E[k.e].len; if (k.a === 'vezmi' && !q) return i + ': niet vozňov'; const g = q ? 0 : dl(voz.slice(voz.length - k.n));
+    const c = q ? { hrany: new Set([k.e]), stoji: true, vstup: (nx, sg) => ((voz.length && sg !== -vl.flip) || (k.z !== undefined && (nx & 1) !== k.z) ? -1 : (L - dl(q)) / 2), tu: () => -1 } : k.a === 'pusti' ? kPahorku(net, P, g, vl) : k.hl ? naMiesto(net, k, vl) : Q.naKolaj(k.e, g, vl, zak);
+    const r = najdi(net, vl, c, zak); if (!r) return i + ': niet cesty'; m += r.spolu; k.m = Math.round(r.spolu); mimo += r.sw.filter(([key]) => net.links.get(key).length > 1 && !VV.has(key)).length;
+    if (k.a === 'pusti') { const d = dolu(net, P, k.e); if (!d) return i + ': z pahorka sa tam nedá'; mimo += d.sw.filter(([key]) => net.links.get(key).length > 1 && !VV.has(key)).length; voz = voz.slice(0, voz.length - k.n); G.set(k.e, voz.slice(voz.length - k.n).concat(G.get(k.e) || [])); /* rušeň s ostatnými vozňami stojí čelom na vrchole */ const sm = P.k ? 1 : -1, na = (x) => { let e = P.e, s = P.s - sm * x; while (s < 0 || s > E[e].len) { const nx = (net.links.get(e * 2 + (s < 0 ? 0 : 1)) || [])[0]; if (nx === undefined) return null; const zv = s < 0 ? -s : s - E[e].len; e = nx >> 1; s = nx & 1 ? E[e].len - zv : zv; } return { e, s }; }, z = na(LEN + dl(voz) - 3); if (!z) return i + ': za pahorkom je málo miesta'; const sz = 1; vl = { celo: { '-1': { l: { e: P.e, s: P.s, d: -sm }, over: 0 }, 1: { l: { e: z.e, s: z.s, d: z.e === P.e ? -sm : (uv(z.e)) }, over: 3 } }, P: [{ e: P.e, d: -sm }], flip: 1, L: LEN + dl(voz), stoji: () => false }; continue; }
+    if (r.nx < 0) return i + ': nulová cesta'; if (q) { voz = voz.concat(q); G.delete(k.e); } else { G.set(k.e, voz.slice(voz.length - k.n).reverse()); voz = voz.slice(0, voz.length - k.n); }
+    const vs = r.nx & 1 ? -1 : 1, rus = q || r.kon === -vl.flip ? -vs : vs, str = q || !k.hl ? L / 2 : r.nx & 1 ? L - k.hl / 2 : k.hl / 2, l = Math.min(Math.min(str, L - str) - 1, (LEN + dl(voz)) / 2), n = (s) => ({ l: { e: k.e, s: str + s * rus * l, d: rus }, over: 3 }); vl = { celo: { 1: n(1), '-1': n(-1) }, P: [{ e: k.e, d: rus }], flip: 1, L: LEN + dl(voz), stoji: (sg) => !q && sg === -1 };
+  } return voz.length ? 'vozne ostali' : { m, mimo };
+}
+/** smer osi vlaku na hrane za pahorkom: rušeň je ďalej od vrcholu */
+let P0; function uv(e) { const a = net.at(e, 1, {}), b = net.at(e, E[e].len - 1, {}), v = net.at(P0.e, P0.s, {}); return Math.hypot(b.x - v.x, b.z - v.z) > Math.hypot(a.x - v.x, a.z - v.z) ? 1 : -1; }
+const kand = (min, max = 1500) => { const C = []; E.forEach((x, e) => { if (!x || !vid.has(e) || x.main || x.br.length || x.tu.length || x.depo || vlaky.has(e) || (x.rz && x.rz !== 1435) || x.len < min) return; const p = net.at(e, x.len / 2, {}); if (Math.hypot(p.x - st.x, p.z - st.z) < max) C.push(e); }); return C; };
+const F = 'assets/posun-dvaja.json', V = js(F);
+
+// ── Tri adresy pri Hornáde: do Hornádu sa vozne tlačia, prvá vykládka musí byť vozeň na konci vlaku ──
+{ const hor = net.at(19865, 100, {}), C = kand(70, 1300).filter((e) => { const p = net.at(e, E[e].len / 2, {}); return Math.hypot(p.x - hor.x, p.z - hor.z) > 420 && !(e > 19842 && e < 19882); }), krok = (N) => [
+    { a: 'vezmi', e: N[0], n: 2, t: 'Vezmi vozne s kamenivom a krytý vozeň', po: 'Dispečer: Krytý vozeň je na konci, no pred ním bude ešte drevo. Odlož ho nabok.' },
+    { a: 'odstav', e: N[2], n: 1, t: 'Odlož krytý vozeň nabok' },
+    { a: 'vezmi', e: N[1], n: 1, t: 'Pripoj vozeň s drevom' },
+    { a: 'vezmi', e: N[2], n: 1, t: 'Pripoj späť krytý vozeň, pôjde do skladu prvý', po: 'Dispečer: Poradie sedí. K Hornádu sa ide na juh, tam vlak zmení smer a vozne budeš tlačiť.' },
+    { a: 'odstav', e: 19870, n: 1, hl: 84, t: 'Pritlač krytý vozeň do vrát skladu', po: 'Skladník: Vozeň stojí presne vo vrátach, vykladáme.' },
+    { a: 'odstav', e: 19868, n: 1, hl: Math.round(E[19868].len - 12), t: 'Pritlač vozeň s drevom k rampe pod žeriav', po: 'Žeriavnik: Drevo beriem. Ostáva ti už len kamenivo.' },
+    { a: 'odstav', e: 19858, n: 1, hl: 318, t: 'Pritlač vozeň s kamenivom na skládku' }]; let b = null, dov = {};
+  for (let i = 0; i < 1500; i++) { const N = [0, 1, 2].map(() => C[rnd() * C.length | 0]); if (new Set(N).size < 3) continue; const K = krok(N), r = prejdi([[N[0], ['FAN', 'HBB']], [N[1], ['SNP']]], K); if (typeof r === 'string') { dov[r] = (dov[r] || 0) + 1; continue; } if (!b || r.m < b.m) b = { ...r, N, K }; }
+  console.log('Hornád', C.length, b ? [Math.round(b.m), b.N, b.K.map((k) => k.m)] : dov); if (b) V['Košice: Hornád'] = { st: 'Košice', sam: 1, n: 'Tri adresy pri Hornáde', eur: 3500, xp: 350, t: 'Tri vozne patria na tri miesta pri Hornáde: krytý do skladu, drevo k rampe a kamenivo na skládku. Tlačí sa tam len jedným smerom, preto si ich najprv zoraď.', S: [{ e: b.N[0], voz: ['FAN', 'HBB'] }, { e: b.N[1], voz: ['SNP'] }], K: b.K.map(({ m, ...k }) => k) }; }
+
+// ── Noc na pahorku: vlak z koľaje na severe sa cez zhlavie rozpustí do troch nových vlakov ──
+{ const P = (P0 = { e: 19834, s: 60, k: 1 }), voz = ['ZAC', 'EAS', 'EAS', 'GBQ', 'TDS', 'EAS', 'GBQ', 'TDS', 'TDS'], C = kand(500, 1700).filter((e) => dolu(net, P, e)), Z = [19803, 19810, 19823].filter((e) => E[e] && !vlaky.has(e)); let b = null; const dov = {};
+  const krok = (z, N, h) => [{ a: 'vezmi', e: z, n: 9, z: h, t: 'Choď po nočný vlak, deväť vozňov, na jeho severný koniec', po: 'Výpravca: Cisternu na konci cez pahorok nepúšťať, ostatné vozne sú tvoje.' },
+    ...[['N', 2, 'Dva výsypné vozne pusti cez pahorok'], ['O', 1, 'Krytý vozeň pusti na druhú koľaj'], ['P', 1, 'Vozeň s uhlím pusti na tretiu koľaj'], ['N', 1, 'Tretí výsypný vozeň pusti k prvým dvom'], ['O', 1, 'Druhý krytý vozeň pusti k prvému'], ['P', 2, 'Posledné dva vozne s uhlím pusti na tretiu koľaj']].map(([k, n, t]) => ({ a: 'pusti', e: N['NOP'.indexOf(k)], n, t })), { a: 'odstav', e: N[3], n: 1, t: 'Cisternu cez pahorok nepúšťaj, odvez ju na koľaj krokom' }];
+  for (let i = 0; i < 900; i++) { const N = [0, 1, 2, 3].map(() => C[rnd() * C.length | 0]); if (new Set(N).size < 4) continue; const z = Z[i % Z.length], h = +(process.env.KON || 1), K = krok(z, N, h), r = prejdi([[z, voz]], K, P); if (typeof r === 'string') { dov[r] = (dov[r] || 0) + 1; continue; } const q = r.m + r.mimo * 3000; if (!b || q < b.q) b = { ...r, q, N, z, K }; }
+  console.log('Pahorok', C.length, Z, b ? [Math.round(b.m), b.mimo, b.z, b.N, b.K.map((k) => k.m)] : dov); if (b) V['Košice: pahorok'] = { st: 'Košice', volna: 1, noc: 1, n: 'Noc na pahorku', eur: 5000, xp: 500, t: 'Do rána majú z jedného dlhého vlaku vzniknúť tri nové. Jeden tlačí vozne krokom cez pahorok, druhý ich odvesuje a stavia výhybky.', P, S: [{ e: b.z, voz }], K: b.K.map(({ m, ...k }) => k) }; }
+writeFileSync(path.join(R, F), JSON.stringify(V, null, 1) + '\n');

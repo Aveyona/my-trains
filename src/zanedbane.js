@@ -22,9 +22,10 @@ export class Zanedbane {
   koniecPoruchy() { this.stoj = 0; if (this.d === null) return; this.h.brzda(1); if (this.d === 3) this.h.S.hv = true; this.d = null; this.stav = ''; this.dal = POKOJ; }
   /** najhoršia časť rušňa, pri brzdách a podvozku celého vlaku: [časť, opotrebenie] alebo null */
   najhorsia() { let n = null; this.h.kody().forEach((k, i) => { const o = opotrebenie(k); for (const c of i ? [0, 1] : [0, 1, 2, 3]) if (o[c] >= OD && (!n || o[c] > n[1])) n = [c, o[c], k]; }); return n; }
-  zacni(c, o, kod) {
-    this.d = c; this.o = o; this.kod = kod; this.stav = 'ide'; this.rych = 0; const p = ZANEDBANE[c], { S, snd } = this.h; if (c === 1) this.h.brzda(0.5); if (c === 3) { S.power = 0; S.hv = false; snd.hit(0.4, 80); } snd.beep(720, 0.4, 0.1); setTimeout(() => snd.beep(720, 0.4, 0.1), 600); this.h.toast(`<b>${p.n}.</b> Takto to dopadne, keď sa vlak neopravuje.`, 'bad'); this.kresli();
+  zacni(c, o, kod, vl = null) { /* vl = { n, t }: vlastný názov a opis, keď porucha nevznikla zo zanedbania */
+    this.vl = vl; this.d = c; this.o = o; this.kod = kod; this.stav = 'ide'; this.rych = 0; const p = this.p, { S, snd } = this.h; if (c === 1) this.h.brzda(0.5); if (c === 3) { S.power = 0; S.hv = false; snd.hit(0.4, 80); } snd.beep(720, 0.4, 0.1); setTimeout(() => snd.beep(720, 0.4, 0.1), 600); this.h.toast(`<b>${p.n}.</b> ${vl ? 'Zastav a privolaj servis.' : 'Takto to dopadne, keď sa vlak neopravuje.'}`, 'bad'); this.kresli();
   }
+  get p() { return this.vl || ZANEDBANE[this.d]; }
   /** servisák príde autom k rušňu */
   zavolaj() {
     const { S, h } = { S: this.h.S, h: this.h }; if (this.stav !== 'ide' || Math.abs(S.v) > 0.05) return; this.stav = 'cesta'; this.g = 0; this.odC = this.T; h.radio('Servis', 'Vlak máme na mape, technik vyráža. Zostaňte stáť.'); const G = h.telo(); G.updateWorldMatrix(true, false);
@@ -63,7 +64,7 @@ export class Zanedbane {
     if ((this.tK = (this.tK || 0) - dt) <= 0) { this.tK = 0.3; this.kresli(); }
   }
   kresli() {
-    const p = ZANEDBANE[this.d], E = this.el; if (!p) return; const st = Math.abs(this.h.S.v) < 0.05, B = (servis) => `<div class="tl">${servis ? `<button type="button" class="main" data-z="servis"${st ? '' : ' disabled'}>Privolať servis</button>` : ''}<button type="button" ${servis ? '' : 'class="main" '}data-z="odtah"${st ? '' : ' disabled'}>Dať odtiahnuť do depa</button></div>`;
+    const p = this.p, E = this.el; if (!p) return; const st = Math.abs(this.h.S.v) < 0.05, B = (servis) => `<div class="tl">${servis ? `<button type="button" class="main" data-z="servis"${st ? '' : ' disabled'}>Privolať servis</button>` : ''}<button type="button" ${servis ? '' : 'class="main" '}data-z="odtah"${st ? '' : ' disabled'}>Dať odtiahnuť do depa</button></div>`;
     const H = `<div class="dr">Porucha</div><div class="hl"><b>${p.n}</b></div>` + (this.stav === 'ide' ? `<p>${p.t}${st ? '' : ' Zastav a privolaj servis.'}</p>${B(1)}` : this.stav === 'cesta' ? '<p>Technik je na ceste. Stoj a počkaj.</p>' : this.stav === 'praca' ? `<p>Technik opravuje ${p.r}. Stoj.</p><i><u style="width:${Math.min(100, Math.round(this.g / PRACA * 20) * 5)}%"></u></i>` : this.stav === 'nejde' && this.caka ? `<p>${{ ide: 'Cestujúci vystupujú, po trati ide náhradný vlak.', prestup: 'Cestujúci prestupujú do náhradného vlaku.', zavri: 'Všetci nastúpili, náhradný vlak odchádza.', odchod: 'Všetci nastúpili, náhradný vlak odchádza.' }[this.nah ? this.nah.f : ''] || 'Hasiči idú vyviesť cestujúcich z vlaku.'} Stoj.</p><div class="tl"><button type="button" data-z="prestup">Preskočiť prestup</button></div>` : this.stav === 'nejde' ? `<p>Na trati sa to opraviť nedá. Vlak odtiahne iný rušeň, jazda sa tým skončí.</p>${B(0)}` : this.stav === 'tahaju' ? '<p>Po vlak prišiel iný rušeň, posunovač ho zavesí a odtiahne vás do depa.</p><div class="tl"><button type="button" data-z="preskoc">Preskočiť</button></div>' : '<p>Chvíľu počkaj…</p>');
     E.hidden = false; if (H !== this.H) { if (E.querySelector('[data-iste]') && (this.stav === 'ide' || this.stav === 'nejde') && !this.caka && st) return; this.H = H; E.innerHTML = H; }
   }

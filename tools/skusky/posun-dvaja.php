@@ -16,14 +16,14 @@ const SW = array( array( 11, 7 ), array( 13, 9 ) );
 function zahraj() { global $now; for ( $i = 0; $i < 2; $i++ ) { poloha(); akt( 2, 'pdziadaj', array( 'i' => $i, 'sw' => SW ) ); akt( 1, 'pdcesta', array( 'i' => $i, 'sw' => SW ) ); $now += 20000; poloha(); $r = akt( 2, 'pdkrok', array( 'i' => $i ) ); } return $r; }
 
 $m = mytn_pd_misie();
-over( 'misií v súbore', 6, count( $m ) );
-over( 'každá stanica je v sieti', array(), array_values( array_diff( array_keys( $m ), array_column( mytn_stanice_siet(), 0 ) ) ) );
-over( 'kroky a vozne má každá misia', 6, count( array_filter( $m, fn( $q ) => count( $q['K'] ) >= 4 && count( $q['S'] ) >= 2 ) ) );
-over( 'odmeny schválené majiteľom', array( 6000, 8000, 10000, 13000, 16000, 25000 ), array_values( array_column( $m, 'eur' ) ) );
+over( 'misií v súbore', 8, count( $m ) );
+over( 'každá stanica je v sieti', array(), array_values( array_diff( array_map( 'mytn_pd_st', array_keys( $m ) ), array_column( mytn_stanice_siet(), 0 ) ) ) );
+over( 'kroky a vozne má každá misia', 8, count( array_filter( $m, fn( $q ) => count( $q['K'] ) >= 4 && count( $q['S'] ) >= 1 ) ) );
+over( 'odmeny schválené majiteľom', array( 6000, 8000, 10000, 13000, 16000, 25000, 3500, 5000 ), array_values( array_column( $m, 'eur' ) ) );
 // úloha sa v skúške skráti na dva kroky
 $GLOBALS['mytn_pd_skuska'] = array( 'Ružomberok' => array( 'K' => array( array( 'a' => 'vezmi', 'e' => 1, 'n' => 2, 't' => 'x' ), array( 'a' => 'odstav', 'e' => 2, 'n' => 2, 'do' => 600, 't' => 'y' ) ) ) + $m['Ružomberok'] ) + $m;
 
-over( 'ponuka ukáže vlastnú stanicu', array( 'Ružomberok' ), array_column( array_filter( akt( 1, 'pdzoznam' )['misie'], fn( $q ) => $q['moja'] ), 'st' ) );
+over( 'ponuka ukáže vlastnú stanicu', array( 'Ružomberok' ), array_column( array_filter( akt( 1, 'pdzoznam' )['misie'], fn( $q ) => $q['moja'] && ! $q['sam'] && ! $q['volna'] ), 'st' ) );
 over( 'kto stanicu nevlastní, nepozve', true, str_contains( txt( akt( 2, 'pdpozvi', array( 'komu' => 1, 'st' => 'Ružomberok' ) ) ), 'musí vlastniť podiel' ) );
 over( 'stanica bez misie', 'V tejto stanici spoločný posun nie je.', txt( akt( 1, 'pdpozvi', array( 'komu' => 2, 'st' => 'Žilina' ) ) ) );
 over( 'sám seba nepozve', 'Tohto hráča nemožno pozvať.', txt( akt( 1, 'pdpozvi', array( 'komu' => 1, 'st' => 'Ružomberok' ) ) ) );
@@ -71,6 +71,24 @@ $now += 86400000; $id = pozvi(); podiel( '', 0 ); over( 'po predaji podielu sa n
 podiel( 'Ružomberok', 1 ); $now += 40000; $id = pozvi(); akt( 2, 'pdano', array( 'pozvanka' => $id ) );
 $P = peniaze( 1 ); foreach ( array( 0, 1 ) as $i ) { $now += $i ? 700000 : 20000; poloha(); akt( 2, 'pdziadaj', array( 'i' => $i ) ); akt( 1, 'pdcesta', array( 'i' => $i ) ); $now += 20000; poloha(); $r = akt( 2, 'pdkrok', array( 'i' => $i ) ); }
 over( 'neskoro uvoľnená koľaj ukončí misiu', array( 'Koľaj nebola uvoľnená včas.', 0 ), array( $r['preco'], peniaze( 1 ) - $P ) );
+// misia pre jedného v Košiciach a zvážny pahorok pre dvoch
+$S = 'Košice: Hornád'; $H = 'Košice: pahorok';
+$GLOBALS['mytn_pd_skuska'] = array( $S => array( 'K' => array( array( 'a' => 'vezmi', 'e' => 1, 'n' => 1, 't' => 'x' ), array( 'a' => 'odstav', 'e' => 2, 'n' => 1, 't' => 'y' ) ) ) + $m[ $S ], $H => array( 'K' => array( array( 'a' => 'vezmi', 'e' => 1, 'n' => 1, 't' => 'x' ), array( 'a' => 'pusti', 'e' => 2, 'n' => 1, 't' => 'y' ) ) ) + $m[ $H ] ) + $m;
+function kosice( $u ) { global $wpdb, $now; foreach ( mytn_stanice_siet() as $s ) { if ( 'Košice' === $s[0] ) { $wpdb->replace( 'wp_mytn_hraci', array( 'user_id' => $u, 'data' => wp_json_encode( array( 'x' => $s[1] / 1e7, 'y' => $s[2] / 1e7, 'v' => 0, 'stoji' => -1 ) ), 'cas' => $now, 'rezim' => 'online' ) ); } } }
+podiel( '', 0 ); $now += 86400000;
+over( 'misia pre jedného sa nedá poslať ako pozvánka', 'V tejto stanici spoločný posun nie je.', txt( akt( 1, 'pdpozvi', array( 'komu' => 2, 'st' => $S ) ) ) );
+over( 'misia pre dvoch sa nedá začať sám', 'Takúto misiu server nepozná.', txt( akt( 2, 'pdsam', array( 'st' => $H ) ) ) );
+$r = akt( 2, 'pdsam', array( 'st' => $S ) );
+over( 'sám: rušeň dostane hneď aj s cestou, bez podielu', array( 1, 2, 'Košice', 1 ), array( $r['pd']['posunovac'], $r['pd']['f'], $r['pd']['st'], $r['pd']['sam'] ) );
+over( 'sám: druhá misia naraz nejde', 'Už máš rozohranú inú misiu.', txt( akt( 2, 'pdsam', array( 'st' => $S ) ) ) );
+$P = peniaze( 2 ); foreach ( array( 0, 1 ) as $i ) { $now += 20000; kosice( 2 ); $r = akt( 2, 'pdkrok', array( 'i' => $i ) ); }
+over( 'sám: pevná odmena raz', array( 3500, 3500 ), array( $r['hotovo']['eur'], peniaze( 2 ) - $P ) );
+akt( 2, 'pdsam', array( 'st' => $S ) ); foreach ( array( 0, 1 ) as $i ) { $now += 20000; kosice( 2 ); $r = akt( 2, 'pdkrok', array( 'i' => $i ) ); }
+over( 'sám: v ten istý deň znova bez odmeny', array( 0, 3500 ), array( $r['hotovo']['eur'], peniaze( 2 ) - $P ) );
+$now += 86400000; akt( 1, 'pdpozvi', array( 'komu' => 2, 'st' => $H ) ); $r = akt( 2, 'pdano', array( 'pozvanka' => (int) $wpdb->get_var( "SELECT MAX(id) FROM wp_mytn_spravy WHERE typ = 'pdpozvi'" ) ) );
+over( 'pahorok: pozve aj hráč bez podielu, je noc', array( 'Košice', 1 ), array( $r['pd']['st'] ?? $r, $r['pd']['noc'] ?? 0 ) );
+$p1 = peniaze( 1 ); $p2 = peniaze( 2 ); foreach ( array( 0, 1 ) as $i ) { kosice( 2 ); akt( 2, 'pdziadaj', array( 'i' => $i, 'sw' => SW ) ); if ( $i ) { over( 'pahorok: bez cesty sa neodvesuje', 'Teraz niet čo odvesiť.', txt( akt( 1, 'pdpust', array( 'i' => 1 ) ) ) ); } akt( 1, 'pdcesta', array( 'i' => $i, 'sw' => SW ) ); $now += 20000; kosice( 2 ); if ( $i ) { over( 'pahorok: krok bez odvesenia neplatí', 'Vozne ešte nie sú odvesené.', txt( akt( 2, 'pdkrok', array( 'i' => 1 ) ) ) ); over( 'pahorok: posunovač neodvesí', 'Vozne odvesuje výhybkár.', txt( akt( 2, 'pdpust', array( 'i' => 1 ) ) ) ); akt( 1, 'pdpust', array( 'i' => 1 ) ); } $r = akt( 2, 'pdkrok', array( 'i' => $i ) ); }
+over( 'pahorok: celá odmena obom', array( 5000, 5000 ), array( peniaze( 1 ) - $p1, peniaze( 2 ) - $p2 ) );
 echo "kurzy v skúške: výhybkár " . var_export( $k1, true ) . ', posunovač ' . var_export( $k2, true ) . "\n";
 echo $zle ? "CHYBY: $zle\n" : "bez chýb\n";
 exit( $zle ? 1 : 0 );
