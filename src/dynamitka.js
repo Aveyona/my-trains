@@ -103,6 +103,7 @@ export function pridajDynamitku(P) {
     if (j !== h) { this.h.snd.beep(300, 0.2); if (++s.chyb >= 4) this.hotovo(false, 'Štítky sú pomiešané. Majster ich ráno prelepí a závod bude svietiť až zajtra.'); return false; } s.kolo++; this.h.snd.beep(990, 0.12); if (s.kolo >= 3) this.hotovo(true, 'Všetky tri haly svietia. Robotníci vyšli na dvor a tlieskajú, prvé žiarovky v kraji sú na svete.'); return true;
   };
   P.k_dynkable = function (s, dt, v, d) {
+    const k1 = d - (HALY_S[2] - HALY_S[0]); if (k1 > 110) { s.nav = undefined; s.txt = `Prvá hala je o ${kde(k1)}. Pomedzi haly choď najviac ${LIM_KAB} km/h.`; return; } /* cestou k halám platí bežná rýchlosť */
     if (!KABLE.meno && s.kolo < 3 && (s.sam = (s.sam || 0) + dt) > 8) { s.sam = 0; KABLE.n = zapojenie(s.kolo + 1, s.kolo); if (s.cakSam) { s.cakSam = 0; this.hlasHalu(this.svieti(s)); return; } s.cakSam = 1; } /* druhý hráč odišiel, káble dokončí hra */
     const j = this.svieti(s); if (s.sv) s.sv.forEach((g, i) => { g.visible = i === j; }); if (s.kolo < 3 && this.rychlo(s, dt, LIM_KAB, 'Pomedzi haly si preletel a nevidel si nič. Káble ostali bez štítkov.')) return; s.pod = s.kolo / 3;
     const kon = d < -70; s.nav = kon ? { stoj: j < 0 ? 'Zastav a počkaj, kým druhý hráč pripojí ďalší kábel.' : 'Stoj a pozri sa okolo vlaku, ktorá hala svieti.' } : { lim: LIM_KAB }; s.txt = j < 0 ? `Pripojené a overené: ${s.kolo} z 3. Počkaj, kým druhý hráč pripojí ďalší kábel.` : `Niektorá hala svieti. Pozri sa okolo vlaku, choď najviac ${LIM_KAB} km/h a názov ohlás v paneli.`;
