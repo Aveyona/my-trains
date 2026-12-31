@@ -87,7 +87,7 @@ export function pridajAutomobilku(P) {
     else { if ((huk && q.co === 'huk') || (prep && q.co === 'svetla')) return dalsi(`${ROB[q.co]}, no hovorila to navigácia.`); if (t > q.cas) return dalsi(); }
   };
   // ------------------------------------------------------------ krúpy
-  P.z_takrup = function () { return KRUPY.dl + 900 > this.h.trat.h.koniec() ? null : { d: 0, B: [{ od: null }, { od: null }], porad: miesaj([0, 1]), x: 0, T: this.T, kr: 0, lim: 0, t: `Na radare sú dve búrky s krúpami a obe idú cez trať. Najbližších ${kde(KRUPY.dl)} sa im musíte vyhnúť. Budeme vám hlásiť, kedy pridať, spomaliť alebo počkať.` }; };
+  /* cieľ v areáli sa medzi staniciami vpredu nehľadá, preto sa pozerá aj na Trnavu a na rampu */ P.z_takrup = function () { const m = KRUPY.dl + 900, { net, trat } = this.h; return m > trat.h.koniec() || this.kPrameni('tarampa') || (this.h.I.path || []).some((p) => p.d0 < m && (net.onEdge.get(p.e) || []).some((q) => q.st >= 0 && net.stations[q.st].name === 'Trnava')) ? null : { d: 0, B: [{ od: null }, { od: null }], porad: miesaj([0, 1]), x: 0, T: this.T, kr: 0, lim: 0, t: `Na radare sú dve búrky s krúpami a obe idú cez trať. Najbližších ${kde(KRUPY.dl)} sa im musíte vyhnúť. Budeme vám hlásiť, kedy pridať, spomaliť alebo počkať.` }; };
   P.k_takrup = function (s, dt, v) {
     const { S, trat } = this.h, D = druhy(), L = this.h.dlzka(), { M, pol, vid, trva, znesie, dl } = KRUPY; s.x = S.dist - s.D0; s.T = this.T; s.pod = Math.min(1, s.x / dl); let v1 = 0;
     s.B.forEach((b, i) => {
