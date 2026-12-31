@@ -2,7 +2,7 @@
 """Medzistavy nahrávania: súbory novej verzie pridáva do starej po jednom v poradí zo zoznamu a po každom načíta WordPress a zavolá misie. Hľadá stav, v ktorom by web počas vydania padal.
 
 python3 -I tools/skusky/medzistavy.py /priečinok/wordpressu /stará/verzia /nová/verzia /zoznam/poradia.txt      (databáza musí bežať, asi minúta)
-Priečinok doplnku v tomto WordPresse sa prepíše, preto len skúšobný WordPress. Riadok my-trains.php@X = hlavný súbor starej verzie, assets/ sa preskakujú.
+Priečinok doplnku v tomto WordPresse sa prepíše, preto len skúšobný WordPress. Riadok my-trains.php@X = nový hlavný súbor so starým číslom verzie X (nové require, tak ho nahráva vydanie.sh), assets/ sa preskakujú.
 """
 import re, shutil, subprocess, sys
 from pathlib import Path
@@ -25,7 +25,7 @@ for l in Z.read_text().split():
         continue
     c = l.split('@')[0]
     (P / c).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy((A if '@' in l else B) / c, P / c)
+    shutil.copy(B / c, P / c); _ = '@' in l and (P / c).write_text(re.sub(r"(Version:\s*|MYTN_VERSION = ')[0-9.]+", lambda m: m[1] + l.split('@')[1].strip(), (P / c).read_text()))
     n += 1
     r = subprocess.run(['php', '-d', 'display_errors=1', '-d', 'serialize_precision=100', '-r', PHP, str(W)], capture_output=True, text=True)
     o = r.stdout + r.stderr
