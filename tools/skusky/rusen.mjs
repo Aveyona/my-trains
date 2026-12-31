@@ -10,7 +10,7 @@ import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id, kam, pohlady = '', st] = process.argv.slice(2);
 const CFG = { version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, depoSprava: { url: '/api/model', modely: {} }, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 0, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } };
-const KUP = ['elektraren', '3202', 'u37', 't47'].includes(id); if (KUP) CFG.hrac.garaz = { vozidla: [{ kod: id + 'q1', typ: id, rusen: 1, cena: 99000, op: Array(11).fill(0), casti: [], oprava: 0, d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 }; // v ponuke je len pre toho, kto ju má
+const KUP = ['elektraren', '3202', '4751', 'u37', 't47'].includes(id); if (KUP) CFG.hrac.garaz = { vozidla: [{ kod: id + 'q1', typ: id, rusen: 1, cena: 99000, op: Array(11).fill(0), casti: [], oprava: 0, d: {} }], pozicane: [], supravy: [], ceny: {}, vykup: 0.7 }; // v ponuke je len pre toho, kto ju má
 const srv = http.createServer(async (q, o) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script src=/assets/trains.js></script>`); }

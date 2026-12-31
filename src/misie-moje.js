@@ -34,7 +34,7 @@ export const nastavHlavne = (L) => { if (Array.isArray(L)) nastavMisie({ hlavne:
 /** náklad misií fariem a misií so zlatom, na náhodné nákladné vlaky sa nepoužíva */
 const FARMY = [['železná ruda', Array(7).fill('FAN')], ['vakcíny', Array(3).fill('GBQ')], ['vzorky', Array(2).fill('GBQ')], ['dobytok', Array(8).fill('GBQ')], ['zlato', Array(3).fill('GBQ')], ['zlaté mince', Array(3).fill('GBQ')], ['zlatý koncentrát', Array(9).fill('TAE')], ['minerálna voda', Array(4).fill('KOZ')], ['banská lokomotíva', ['BLO', 'GBQ']], ['odliatok ryby', Array(2).fill('GBQ')], ['čerpadlá a náradie', Array(3).fill('GBQ')], ['trámy', Array(5).fill('SPS')], ['okolkované bankovky', Array(4).fill('GBQ')], ['staré mince', Array(8).fill('GBQ')]];
 /** vozidlá, ktoré misia hráčovi požičia, keď ich ešte nemá */
-export const POZICANE = new Set(['elektraren', 'drezina', '3202', 'u37', 't47']);
+export const POZICANE = new Set(['elektraren', 'drezina', '3202', '4751', 'u37', 't47']);
 /** pancierový vlak ide v misii vždy celý, aj požičaný */
 const HURBAN = ['HTU', 'HGU', 'HTA', 'HTA', 'HDE', 'HTY']; // súprava „hurban“ v src/modely/vagony/index.js
 /** misie Korytničky majú vždy dobový vlak na úzky rozchod: osobný podľa rušňa, s vodou podľa nákladu */
