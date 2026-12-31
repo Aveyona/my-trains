@@ -20,12 +20,14 @@ export class MojeAuta {
   }
   /** najbližšia stanica a vzdialenosť od nej */
   stanica(x, z) { let s = -1, m = 1e9; this.h.net.stations.forEach((q, i) => { const d = q.name ? Math.hypot(q.x - x, q.z - z) : 1e9; if (d < m) { m = d; s = i; } }); return [s, m]; }
+  /** vlastné parkovisko na pozemku pri trati (src/moje-depo.js), kde auto stojí, alebo null */
+  vlastne(x, z) { const d = this.h.depaH(), L = (d && d.parkoviska && d.parkoviska()) || []; return L.find((q) => q.moje && Math.hypot(q.x - x, q.z - z) < 40) || null; }
   /** prekáža auto na tomto mieste vlakom alebo na ceste? */
   prekaza(c) { const { net, cars, sofer } = this.h, w = cars.naCeste(c.x, c.z, 9); return net.near(c.x, c.z, 9) < 5.5 || (w && w.D < sirka(w.l.f) / 2 + 0.8 && w.l.k[0] > 6 /* uličky na parkovisku neprekážajú, rovnako Sofer.poloz */) || cars.groups.some((g) => g.m.length && Math.abs(g.x - c.x) < 40 && Math.abs(g.z - c.z) < 40 && sofer.naPriecesti(g, c.x, c.z, 4)); }
   /** voľné miesto na najbližšom parkovisku stanice alebo null */
   parkovisko(c, s) {
     const { net, sofer } = this.h, q = (sofer.st && sofer.st[net.stations[s].name]) || {}, P = []; for (let j = 0; j < (q.p || []).length; j += 2) P.push([net.X(q.p[j] * 1e7), net.Z(q.p[j + 1] * 1e7)]); P.sort((a, b) => Math.hypot(a[0] - c.x, a[1] - c.z) - Math.hypot(b[0] - c.x, b[1] - c.z));
-    for (const [X, Z] of P) for (const n of [2, 6, -6, 10, -10]) { const t = { k: c.k, c: c.c, X, Z, n }; sofer.poloz(t); if (t.y !== undefined && !this.prekaza(t) && Math.hypot(t.x - net.stations[s].x, t.z - net.stations[s].z) < 580) return t; } return null;
+    const v = this.vlastne(c.x, c.z); if (v) P.unshift([v.x, v.z]); for (const [X, Z] of P) for (const n of [0, 2, 6, -6, 10, -10]) { const t = { k: c.k, c: c.c, X, Z, n }; sofer.poloz(t); if (t.y !== undefined && !this.prekaza(t) && ((v && Math.hypot(t.x - v.x, t.z - v.z) < 40) || Math.hypot(t.x - net.stations[s].x, t.z - net.stations[s].z) < 580)) return t; } return null;
   }
   async zamkni(c) {
     const { toast, esc, online, net, sofer } = this.h; if (this.robi || !online()) return; const [s] = this.stanica(c.x, c.z); let m = c, odl = 0; if (this.prekaza(c)) { m = this.parkovisko(c, s); odl = 1; if (!m) return toast('Auto tu prekáža a pri stanici nie je voľné parkovisko. Prejdi s ním kúsok ďalej od cesty a koľají.', 'bad'); }
@@ -55,8 +57,8 @@ export class MojeAuta {
     if ((this.tS -= 0.4) <= 0 && online() && !this.robi) { this.tS = OBNOV; this.okolie(); }
     const p = this.h.peso(), c = sofer.posledne; if (!p.on || p.vo || p.auto || !online() || this.robi) return volby.ukaz('autozam', null); const D = (q) => Math.hypot(q.x - p.x, q.z - p.z);
     const m = [...this.M.values()].filter((q) => q.moje && q.y !== undefined && D(q) < 6).sort((a, b) => D(a) - D(b))[0];
-    if (m) return volby.ukaz('autozam', { nadpis: 'Tvoje auto', pod: this.h.esc((net.stations[m.zam.st] || {}).name || ''), text: '<b>Teraz:</b> Odomkni auto a nasadni. Pešo môžeš ísť aj na nástupište.', volby: [{ t: 'Odomknúť a nasadnúť', main: 1, f: () => sofer.sadni({ c: m }) }, { t: 'Vrátiť auto na parkovisko', f: () => this.vrat(m.zam.id) }] });
-    if (!c || c === this.preskoc || !sofer.nechane.includes(c) || D(c) > 8) return volby.ukaz('autozam', null); const [s, d] = this.stanica(c.x, c.z); if (d > PRI_STANICI) return volby.ukaz('autozam', null); const plno = this.moje.length >= NAJVIAC;
-    volby.ukaz('autozam', { nadpis: 'Auto', pod: this.h.esc(net.stations[s].name), text: plno ? `Zamknuté môžeš mať najviac ${NAJVIAC} autá. Jedno najprv vráť na parkovisko v ponuke Hrať, Moje vozidlá.` : '<b>Teraz:</b> Zamkni auto a počká tu na teba 7 dní. Nikto iný si doň nesadne a nabudúce môžeš začať hru pri ňom.', volby: [...(plno ? [] : [{ t: 'Zamknúť auto', main: 1, f: () => this.zamkni(c) }]), { t: 'Nechať odomknuté', f: () => { this.preskoc = c; this.t = 0; } }] });
+    if (m) return volby.ukaz('autozam', { nadpis: 'Tvoje auto', pod: this.h.esc(m.zam.poz || (net.stations[m.zam.st] || {}).name || ''), text: '<b>Teraz:</b> Odomkni auto a nasadni. Pešo môžeš ísť aj na nástupište.', volby: [{ t: 'Odomknúť a nasadnúť', main: 1, f: () => sofer.sadni({ c: m }) }, { t: 'Vrátiť auto na parkovisko', f: () => this.vrat(m.zam.id) }] });
+    if (!c || c === this.preskoc || !sofer.nechane.includes(c) || D(c) > 8) return volby.ukaz('autozam', null); const [s, d] = this.stanica(c.x, c.z); const v = this.vlastne(c.x, c.z); if (d > PRI_STANICI && !v) return volby.ukaz('autozam', null); const plno = this.moje.length >= NAJVIAC;
+    volby.ukaz('autozam', { nadpis: 'Auto', pod: this.h.esc(v ? v.nazov : net.stations[s].name), text: plno ? `Zamknuté môžeš mať najviac ${NAJVIAC} autá. Jedno najprv vráť na parkovisko v ponuke Hrať, Moje vozidlá.` : '<b>Teraz:</b> Zamkni auto a počká tu na teba 7 dní. Nikto iný si doň nesadne a nabudúce môžeš začať hru pri ňom.', volby: [...(plno ? [] : [{ t: 'Zamknúť auto', main: 1, f: () => this.zamkni(c) }]), { t: 'Nechať odomknuté', f: () => { this.preskoc = c; this.t = 0; } }] });
   }
 }
