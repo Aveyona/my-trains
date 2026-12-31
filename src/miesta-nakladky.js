@@ -41,7 +41,8 @@ nové autá n: Devínska Nová Ves=Volkswagen Slovakia; Trnava=PCA Slovakia; Var
 nové autá v: Vrútky=Volkswagen Slovakia
 šrot n: Galanta=Šrotservis; Bytča=TSR Slovakia; Dolný Hričov=Zberné suroviny; Krásna nad Hornádom=Raven; Sereď=Kovod; Šalková=Kovod; Spišská Nová Ves=Kovozber; Košice=Kovmetal; Kostoľany nad Hornádom=Kovplus
 šrot v: Podbrezová=Železiarne Podbrezová; Haniska pri Košiciach=U. S. Steel; Krompachy=Kovohuty; Hronec=ZLH Plus
-cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=Považský cukor
+cukrová repa v: Sereď=Slovenské cukrovary; Trenčianska Teplá=cukrovar
+cukor n: Trenčianska Teplá=cukrovar
 obilie n: Galanta=Poľnonákup Galanta; Dolný Štál=Agropodnik Trnava; Lehnice=Agropodnik Trnava; Trenčianske Bohuslavice=Agropodnik; Šenkvice=Poľnonákup Hont; Zemianska Olča=Gamex Trading; Dvory nad Žitavou=Gamex Trading; Gbelce=Gamex Trading; Hontianske Nemce=ADM Slovakia; Levice=ADM Slovakia; Sečovce=ADM Slovakia; Želiezovce=ACHP Levice; Ludanice=ACHP Levice; Lužianky=ACHP Levice; Jesenské=Gemernákup; Rimavská Sobota=Gemernákup; Tornaľa=Gemernákup; Kežmarok=Poľnonákup Tatry; Vranov nad Topľou=Poľnonákup Vranov; Trenčín-Zlatovce=Poľnonákup Trenčín; Leopoldov=obilné silo; Dunajská Streda=obilné silo; Hontianske Tesáre=obilné silo; Lastovce=obilné silo; Bánovce nad Ondavou=obilné silo; Prievidza nákladná stanica=obilné silo; Malacky=obilné silo
 slad n: Trnava=sladovňa
 slad v: Hurbanovo=pivovar

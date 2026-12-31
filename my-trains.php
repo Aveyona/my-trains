@@ -143,6 +143,7 @@ require_once MYTN_DIR . 'includes/kocka-misia.php'; // Prefa Sučany, Kocka čí
 require_once MYTN_DIR . 'includes/varin.php'; // misie okolo vápenky Varín
 require_once MYTN_DIR . 'includes/sladovna.php'; // misie zo sladovne v Trnave
 require_once MYTN_DIR . 'includes/opravovne.php'; // misie Železničných opravovní vo Vrútkach
+require_once MYTN_DIR . 'includes/cukrovar.php'; // misie pre cukrovar v Trenčianskej Teplej
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
