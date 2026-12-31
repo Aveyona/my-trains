@@ -244,4 +244,5 @@ function mytn_admin_urad() {
 			<?php submit_button( 'Uložiť úrad' ); ?>
 		</form>
 	<?php
+	mytn_admin_pol_zbran();
 }
