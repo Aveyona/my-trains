@@ -1,6 +1,6 @@
 #!/bin/bash
 # vydaj1.sh "zlúčenie čoho (commit)" "text roadmapy" "krátka správa"
-D=C:/Users/johns/AppData/Local/Temp/claude/s/734819450913/scratchpad/nastroje; cd /f/_Webs/Hedlajner/my-trains; C="
+D=${NASTROJE:-$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")}; cd /f/_Webs/Hedlajner/my-trains; C="
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git fetch -q origin && test -z "$(git log --oneline HEAD..origin/main)" || { echo POHYB; exit 1; }
