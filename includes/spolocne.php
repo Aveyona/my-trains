@@ -320,7 +320,7 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 		$pol = 1;
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => (int) round( $eur * $p ) ) + $o;
 	}
-	$lis = in_array( $d['rola'], MYTN_LISTKY_ROLE, true ) ? mytn_listky_suma( $d ) : array( 'n' => 0, 'eur' => 0, 'vodic' => 0 );
+	$lis = defined( 'MYTN_LISTKY_ROLE' ) && in_array( $d['rola'], MYTN_LISTKY_ROLE, true ) ? mytn_listky_suma( $d ) : array( 'n' => 0, 'eur' => 0, 'vodic' => 0 );
 	if ( $lis['n'] || $lis['eur'] ) { // odhalené neplatné lístky, neprávom obvinený cestujúci odmenu zníži
 		$lis['eur']   = max( -$o['jeho'], $lis['eur'] );
 		$lis['vodic'] = mytn_cheat( $uid ) ? 0 : $lis['vodic'];
