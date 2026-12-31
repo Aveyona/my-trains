@@ -23,12 +23,12 @@ Majiteľ má monitor 164 Hz, s MONITOR=1 sa hra správa ako pri hraní.
 
 1. Príčina zaseknutí:   $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; $env:STOPA=1; python tools/skusky/fps.py full,ultra "Kraľovany" 40
 2. To isté v Opere:     ako 1 a navyše $env:CHROME="cesta k opera.exe". Ak ju skript neotvorí, vynechať a napísať to.
-3. Najplnšia stanica:   $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; $env:STOPA=1; python tools/skusky/fps.py full,ultra "Žilina" 40
+3. Najplnšia stanica:   $env:POHLAD=0; $env:HODINA=10; $env:MONITOR=1; $env:STOPA=1; python tools/skusky/fps.py full,ultra "Žilina osobná stanica" 40
 4. Bez obmedzenia, noc: $env:POHLAD=0; $env:HODINA=22; python tools/skusky/fps.py full,ultra "Kraľovany" 20
 5. Bez obmedzenia, deň, Ultra: $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py ultra "Kraľovany" 20
 6. Pohľad vonku:        $env:POHLAD=1; $env:HODINA=10; python tools/skusky/fps.py full,ultra "Kraľovany" 20
 7. Pamäť na 8 km:       $env:POHLAD=0; $env:HODINA=10; python tools/skusky/fps.py full "Kraľovany" 120
-8. Sneženie v Ultra:    $env:POHLAD=0; $env:HODINA=10; $env:POCASIE="sneh"; python tools/skusky/fps.py ultra "Žilina" 20
+8. Sneženie v Ultra:    $env:POHLAD=0; $env:HODINA=10; $env:POCASIE="sneh"; python tools/skusky/fps.py ultra "Žilina osobná stanica" 20
 
 Ak čas nestačí, stačia prvé dve (asi 8 minút).
 
@@ -42,3 +42,5 @@ Skript sám vypíše kartu, rozlíšenie, FPS, najdlhšie snímky, podiel proces
 - rast pamäte (skôr asi 365 MB za 8 km, príčina neznáma)
 - zaseknutia pri dostavovaní krajiny (farBuild 14 až 35 ms)
 - prečo hra v Opere ukazovala 60 FPS
+
+Zaseknutia hodnotiť len z behov s `MONITOR=1`. Bez obmedzenia na monitor sa zaplní rad grafickej karty a snímky nad 100 ms sú chybou merania, nie hry.
