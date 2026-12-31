@@ -20,6 +20,10 @@ for (const [id, m] of Object.entries(D.hlavne)) for (let va = 0; va <= m.var.len
   }
   ok(`${id} variácia ${va}`, A.K.L.length === poc && cakal === poc && A.spol.d.kar === (1 << poc) - 1, { kroky, tuk, ch: A.ch || B.ch });
 }
+{ // Kaučuk od mora: druhý hráč hlási metre z prvého vozňa, vodič tlačí
+  const { kroky } = await srv(1, { akcia: 'karci', id: 'hpuc3', va: 0 }); await stav(); A.K = { L: kroky.map((k) => ({ k, s: '' })) }; const q = A.K.L[1]; let m = 500; B.k.h.metre = () => m; B.k.h.S.v = 2.5; A.u = { k: 'puhlas', kr: q, faza: 'cesta' }; A.k.krok(0.5); await pock(); await stav(); const T = []; const klik = async () => { B.k.krok(0.5); const p = B.p.karci; T.push(p.text.replace(/<[^>]+>/g, '')); if (p.volby[0]) p.volby[0].f(); await pock(); await stav(); A.k.krok(0.5); return A.spol.d.karp[1]; };
+  const a = await klik(); m = 400; const b = await klik(); m = 200; const c = await klik(); B.k.h.S.v = 0; const d = await klik(); B.k.h.S.v = 2.5; m = 60; B.k.krok(0.5); await pock(); await stav(); ok('hlásenie z prvého vozňa dôjde vodičovi', a === 1 && b === 2 && c === 15 && d === 16 && !!(A.spol.d.kar & 2), { a, b, c, d, kar: A.spol.d.kar, T }); B.k.h.S.v = undefined;
+}
 await srv(1, { akcia: 'karci', id: 'hkarci1', va: 0 }); await stav(); A.K = { L: [{ k: 'xkar11' }] }; A.u = { k: 'xkar11', kr: A.K.L[0], faza: 'stoji' }; let s = 0; do { A.k.krok(0.5); s += 0.5; } while (A.k.caka() && s < 200); ok('nečinný Domino vlak nezdrží dlho', s > 80 && s < 100, s);
 { const t = readFileSync(path.join(R, 'src/pumpari.js'), 'utf8').match(/export const narade = .*/)[0], { narade } = await import('data:text/javascript,' + encodeURIComponent(t)); ok('parťák na drezine: po zrušenej úlohe príde ďalšia, starú nedostane', narade({ kar: 0, karc: 2, kark: { 1: 'x' } }) === 1 && narade({ kar: 1, karc: 3, kark: { 0: 'x', 2: 'x' } }) === 2 && narade({ kar: 0, karc: 1, kark: { 0: 'x' } }) === 0 && narade({ kar: 0, karc: 0, kark: {} }) === 0); }
 A.spol.d = null; A.k.krok(0.5); ok('sám Karči na nikoho nečaká', !A.k.caka()); php.stdin.end(); console.log(zle ? 'CHYBY: ' + zle : 'bez chýb'); process.exit(zle ? 1 : 0);
