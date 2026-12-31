@@ -140,6 +140,7 @@ require_once MYTN_DIR . 'includes/vykres.php';
 require_once MYTN_DIR . 'includes/turany.php'; // podnik a misie v areáli Drevina Turany
 require_once MYTN_DIR . 'includes/sucany.php'; // misie z betonárskeho závodu Prefa Sučany
 require_once MYTN_DIR . 'includes/kocka-misia.php'; // Prefa Sučany, Kocka číslo sedem
+require_once MYTN_DIR . 'includes/raca.php'; // misie z areálov pri stanici Bratislava-Rača
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
