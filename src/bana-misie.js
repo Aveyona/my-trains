@@ -1,7 +1,7 @@
 // Misie zlatých baní pod zemou. Kremnica: Prvá fára pre jedného, Voda na koľaji a Protivlak pre dvoch; príbeh je v src/bana-vozik.js, Hodruša a Pezinok v src/bana-dalsie.js (prvok X). Odmenu, kroky a spoločný stav dvojice drží server (includes/bana-misie.php).
 // Tu je priebeh, návod, nakladanie pod násypkou, výťah, voda, čerpadlá, telefóny, postavy a vlak druhého hráča. Os trate v metroch je v src/bana-os.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { BanskaOs } from './bana-os.js';
 import { klietka, banskyMat, tma } from './bana.js';
 import { Vozik } from './bana-vozik.js';
@@ -45,7 +45,7 @@ export class BanaMisia {
   /** misia od začiatku: plat = kľúč reštartu, ktorý platí vodič (src/restart.js), inak sa pridáva k tomu, čo začal druhý hráč */
   async odznova(id, plat) { if (this.bezi) return; if (this.on) { this.z = null; /* bez odhlásenia, aby druhému hráčovi misia neskončila */ this.zrus(); } await new Promise((q) => setTimeout(q, 300)); await this.start(id, plat); this.resT = this.on ? 0 : Date.now(); }
   /** druhý hráč dostal výzvu, že misia sa začína */
-  pripoj(id) { if (this.on || this.bezi) return; /* reštart sa pripojí sám */ if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať, Jazda online, stanica ' + this.mesto(id) + ', baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
+  pripoj(id) { if (this.on || this.bezi) return; /* reštart sa pripojí sám */ if (this.h.S.run) return this.h.toast('Najprv opusti svoj vlak. Potom sa pripojíš v menu Hrať online, stanica ' + this.mesto(id) + ', baňa.', 'bad'); if (!this.cfg || !this.cfg.m.some((m) => m.id === id)) return; this.start(id); }
   uvod() {
     if (this.X) return this.X.uvod();
     const o = (t) => this.h.radio('Predák Ondrej', t); if (this.id === 'fara') o('Baňa je vaša, pán majiteľ. Ale kým neodveziete prvých desať vozíkov, ste tu len návšteva.');
@@ -243,6 +243,6 @@ export class BanaMisia {
   // ---------------------------------------------------------------- odmena
   hotovo(r) {
     const m = this.cfg.m.find((x) => x.id === this.id), K = this.h.karta(), konc = { fara: 'Desať dole, desať hore. Odteraz ste baník.', voda: 'Koľaj je mokrá, zlato suché. Naopak by to bolo horšie.', proti: 'Dva vlaky, jedna koľaj a žiadny krik. To sa tu nestalo roky.', vozik: 'Dvanásť. Podpíšte sa tu, tu a ešte tu.' }[this.id] || (this.X && this.X.konc) || '', D = DALSIE[this.id] && this.X, kto = (D && D.kto) || 'Predák Ondrej', pribeh = this.id === 'vozik'; this.z = null; this.uprac(); this.h.snd.beep(990, 0.3); this.h.hotovo(r);
-    K.innerHTML = `<h2>${m.n}</h2>${r.text ? `<p>${this.h.esc(r.text)}</p>` : `<p>„${konc}“ <small>${pribeh ? 'Vážnik' : kto}</small></p>`}${pribeh && r.eur ? '<p>Hore už čaká nákladný vlak do Bratislavy. Pokračuj hneď alebo inokedy: Hrať, Jazda online, stanica Kremnica, misia Trinásty vozík: Nočný vlak.</p>' : ''}<div class="odm"><b>${r.eur ? '+' + suma(r.eur) : 'Dnes už bez odmeny'}</b>${r.xp ? `<b>+${r.xp} XP</b>` : ''}</div>${r.pok ? '<p>Odmena je o štvrtinu nižšia, ' + (D ? 'lebo sa cestou stala chyba' : 'lebo vlak musel stáť') + '.</p>' : ''}<div class="row"><button class="main" data-d="menu">Do menu</button><button data-d="ost">Ešte sa previezť</button></div>`; K.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { K.parentNode.hidden = true; if (b.dataset.d === 'menu') this.h.koniec(); }; });
+    K.innerHTML = `<h2>${m.n}</h2>${r.text ? `<p>${this.h.esc(r.text)}</p>` : `<p>„${konc}“ <small>${pribeh ? 'Vážnik' : kto}</small></p>`}${pribeh && r.eur ? '<p>Hore už čaká nákladný vlak do Bratislavy. Pokračuj hneď alebo inokedy: Hrať online, stanica Kremnica, misia Trinásty vozík: Nočný vlak.</p>' : ''}<div class="odm"><b>${r.eur ? '+' + suma(r.eur) : 'Dnes už bez odmeny'}</b>${r.xp ? `<b>+${r.xp} XP</b>` : ''}</div>${r.pok ? '<p>Odmena je o štvrtinu nižšia, ' + (D ? 'lebo sa cestou stala chyba' : 'lebo vlak musel stáť') + '.</p>' : ''}<div class="row"><button class="main" data-d="menu">Do menu</button><button data-d="ost">Ešte sa previezť</button></div>`; K.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { K.parentNode.hidden = true; if (b.dataset.d === 'menu') this.h.koniec(); }; });
   }
 }

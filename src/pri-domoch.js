@@ -1,7 +1,8 @@
 // Život pri domoch a v okolí staníc: deti na detskom ihrisku, partia s loptou na športovisku, ľudia na lavičkách, práca v záhrade a na poli, susedia pri reči, v zime odhŕňanie snehu.
 // Kto kde je, vychádza z miesta na mape a zo spoločného času (plan-aut.js), takže všetci hráči vidia to isté a server o tom nevie. Ľudí kreslí Cestujuci spolu s chodcami.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { naPozemku } from './mimo-pozemkov.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { zostava } from './ihriska.js';
 import { POC } from './rocne.js';
@@ -21,7 +22,7 @@ export class PriDomoch {
   reset() { this.S.clear(); this.st.clear(); this.v = []; this.h.ces.doma = []; this.h.ces.lavStanica = null; this.lav.count = this.lop.count = 0; this.t = 0; }
   clovek(h, o) { const q = this.h.ces.vzhlad(h); return { ...q, fl: q.fl & 1, h, w: 0, f: nah(h, 3) * 9, dz: false, hra: 1, dieta: false, ...o }; }
   /** voľné miesto na tráve: nie voda, les, cesta, dom ani koľaj; null = krajina tu ešte nie je */
-  volne(x, z, r = 1.2, pole = false) { const { land, net } = this.h, a = land.at(x, z); if (!a) return null; return a[2] < 40 && a[3] < 90 && (pole || a[1] > 100) && !land.vDome(x, z, r) && net.near(x, z, 12) > 11; }
+  volne(x, z, r = 1.2, pole = false) { const { land, net } = this.h, a = land.at(x, z); if (!a) return null; return a[2] < 40 && a[3] < 90 && (pole || a[1] > 100) && !land.vDome(x, z, r) && net.near(x, z, 12) > 11 && !naPozemku(net, x, z, r); }
   sneh(y) { const s = POC.uSn.value; return s.y > 0.25 && y + POC.uAlt.value > s.x + 20; }
 
   // ------------------------------------------------ miesta v jednom štvorci krajiny

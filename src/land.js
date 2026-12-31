@@ -112,10 +112,10 @@ function wallMat() {
         /* aká časť bodu obrazu padne do pásu |x|<h; w = šírka bodu. Ostrá hranica by pri pohybe blikala. Keď je bod väčší než celé okno, ostane priemer */
         float pas(float x,float h,float w){ return mix(clamp((min(x+w*0.5,h)-max(x-w*0.5,-h))/w,0.0,1.0),2.0*h,smoothstep(0.6,1.3,w)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        gLit=0.0; vec2 pw=max(fwidth(vU.xy),1e-4); diffuseColor.rgb*=0.9+0.2*mtN(vU.xy*vec2(1.3,2.1)+vU.z);
-        if(vU.z>0.5){ vec2 c=vec2(vU.x/2.9,(vU.y-0.35)/2.95), f=fract(c)-0.5, id=floor(c), w=pw/vec2(2.9,2.95); float fw=length(vViewPosition), dk=smoothstep(0.5,1.2,max(w.x,w.y));
+        gLit=0.0; float dom=floor(vU.z+0.5); /* číslo domu: karta ho medzi rohmi steny počíta s chybou, bez zaokrúhlenia by mal každý bod okna iné svetlo a okná by blikali */ vec2 pw=max(fwidth(vU.xy),1e-4); diffuseColor.rgb*=0.9+0.2*mtN(vU.xy*vec2(1.3,2.1)+dom);
+        if(dom>0.5){ vec2 c=vec2(vU.x/2.9,(vU.y-0.35)/2.95), f=fract(c)-0.5, id=floor(c), w=pw/vec2(2.9,2.95); float fw=length(vViewPosition), dk=smoothstep(0.5,1.2,max(w.x,w.y));
           if(id.y>=0.0){ float a=pas(f.x,0.21,w.x)*pas(f.y,0.24,w.y), b=pas(f.x,0.17,w.x)*pas(f.y,0.205,w.y); b*=1.0-pas(f.x,0.012,w.x)*smoothstep(70.0,45.0,fw);
-            diffuseColor.rgb=mix(diffuseColor.rgb,fract(floor(vU.z+0.5)*0.37)>0.62?vec3(0.16,0.08,0.045):vec3(0.72),a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.05,0.062),b); float hl=mtH(id+vU.z*7.3); gLit=b*mix(step(1.0-uSvit,hl),uSvit,dk)*step(0.4,uNight); float fr=fract(hl*57.0); gCol=fr<0.62?vec3(1.0,0.66,0.3):fr<0.88?vec3(1.0,0.83,0.58):vec3(0.45,0.62,1.0)*(0.7+0.3*mtH(vec2(floor(uT*3.0),hl))); gCol*=0.6+0.7*fract(hl*131.0); gCol*=1.0+0.5*f.y; gCol=mix(gCol,vec3(0.88,0.67,0.41),dk); }
+            diffuseColor.rgb=mix(diffuseColor.rgb,fract(dom*0.37)>0.62?vec3(0.16,0.08,0.045):vec3(0.72),a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.05,0.062),b); float hl=mtH(id+dom*7.3); gLit=b*mix(step(1.0-uSvit,hl),uSvit,dk)*step(0.4,uNight); float fr=fract(hl*57.0); gCol=fr<0.62?vec3(1.0,0.66,0.3):fr<0.88?vec3(1.0,0.83,0.58):vec3(0.45,0.62,1.0)*(0.8+0.2*mix(mtH(vec2(floor(uT),hl)),mtH(vec2(floor(uT)+1.0,hl)),smoothstep(0.0,1.0,fract(uT)))); gCol*=0.6+0.7*fract(hl*131.0); gCol*=1.0+0.5*f.y; gCol=mix(gCol,vec3(0.88,0.67,0.41),dk); }
           diffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.35,vU.y)); }
         else diffuseColor.rgb*=0.9+0.2*pas(fract(vU.y*2.6-0.25)-0.5,0.25,pw.y*2.6);
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vWs.xyz,vWs.w)*0.95);`)
@@ -219,7 +219,7 @@ export class Land {
     edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
     yield; // povrch
-    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
+    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih)) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;
@@ -498,7 +498,7 @@ export class Land {
   mimo(x, z, d, o) { return this.celky ? this.blok(x, z, o) > this.range - 100 : d > this.range + 100; }
 
   /** koľko ms smie trvať dávka stavania: kým je okolie hotové až po okraj, stačí málo; keď jazda okraj dobieha, pridá sa. 0 = blízko, rozhodne volajúci */
-  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.88 ? 1 : k > 0.75 ? 1.7 : 2.4; }
+  davka() { const k = this.pokial / this.range; return this.pokial <= 1200 ? 0 : k > 0.95 ? 1 : k > 0.88 ? 1.6 : k > 0.75 ? 2.2 : 2.8; }
 
   /** plno = false: medzi snímkami pri vysokom FPS sa len dostavia rozrobené štvorce, okolie sa prechádza až v ďalšej */
   update(cam, center, sky, dt, plno = true) {

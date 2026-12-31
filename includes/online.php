@@ -78,6 +78,7 @@ function mytn_hrac_cfg() {
 		'zamknute' => mytn_zamknute( get_current_user_id() ),
 		'pokuta'   => mytn_rv_nast()['ceur'], // jazda bez lístka, includes/cestujuci.php
 		'zmena'    => mytn_zmena_stav( get_current_user_id() ),
+		'zmenaPr'  => mytn_zmena_pr(),
 		'grafikony' => mytn_grafikony_url(),
 		'mapa'     => wp_make_link_relative( MYTN_URL . 'assets/mapa-sr.json' ) . '?ver=' . ( is_file( $f ) ? filemtime( $f ) : 0 ),
 	);
@@ -165,6 +166,8 @@ function mytn_poloha_clean( $d ) {
 		'e'    => (int) $n( 'e', 0, 1e7, 0 ),
 		's'    => $n( 's', 0, 1e6 ),
 		'd'    => $n( 'd', -1, 1, 0 ) < 0 ? -1 : 1,
+		'te'   => (int) $n( 'te', -1, 1e7, 0 ), // koniec vlaku: hrana a miesto na nej
+		'ts'   => $n( 'ts', 0, 1e6, 1 ),
 		'v'    => $n( 'v', -200, 200 ),
 		'f'    => $n( 'f', -1, 1, 0 ) < 0 ? -1 : 1,
 		'x'    => $n( 'x', 16, 23, 5 ),
@@ -190,6 +193,7 @@ function mytn_poloha_clean( $d ) {
 		'brz'  => (int) $n( 'brz', 0, 1, 0 ), // vlak brzdí
 		'zav'  => (int) $n( 'zav', 0, 1, 0 ), // preteky: vlak má voľnú trať, iní s ním nemôžu naraziť
 		'vs'   => (int) $n( 'vs', 0, 1, 0 ),
+		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // kotol elektrárne pre kuriča: tlak v desatinách baru, oheň a drevo v stotinách, číslo misie
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
@@ -198,6 +202,7 @@ function mytn_poloha_clean( $d ) {
 		'rad'  => is_array( $d['rad'] ?? null ) && is_numeric( $d['rad'][0] ?? null ) && $d['rad'][0] > 0 && $d['rad'][0] < 1e9 ? array( (int) $d['rad'][0], empty( $d['rad'][1] ) ? 0 : 1 ) : 0, // rádio v kabíne: číslo stanice a či hrá aj vo vozňoch
 		'pk'   => (int) $n( 'pk', 0, 1009, 0 ), // stopy na rušni: pokrivený predok v % krát 10 a stupeň prachu
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
+		'vy'   => is_array( $d['vy'] ?? null ) && 6 === count( $d['vy'] ) ? array_map( fn( $x ) => is_numeric( $x ) ? max( 0, min( 9999999999, (int) $x ) ) : 0, array_values( $d['vy'] ) ) : 0, // dohoda s protiidúcim hráčom: s kým, poradie, kto ustúpi, dve koľaje, chce odísť
 	);
 }
 
@@ -472,7 +477,12 @@ function mytn_sync( WP_REST_Request $q ) {
 	if ( $hr ) {
 		update_meta_cache( 'user', array_column( $hr, 'id' ) );
 	}
+	$tes = mytn_testeri();
+	$tes = in_array( $uid, $tes, true ) ? array() : $tes;
 	foreach ( $hr as $k => $h ) {
+		if ( in_array( $h['id'], $tes, true ) ) {
+			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
+		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {
@@ -492,7 +502,7 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
 	mytn_server_ohlas();
-	$r = new WP_REST_Response( array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'auta' => $au ? mytn_auta_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'av' => function_exists( 'mytn_av_teraz' ) ? mytn_av_teraz( $now ) : array(), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
+	$r = new WP_REST_Response( ( function_exists( 'mytn_bez_vlaku' ) ? array( 'bv' => mytn_bez_vlaku( $uid, $now ) ) : array() ) + array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'auta' => $au ? mytn_auta_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'av' => function_exists( 'mytn_av_teraz' ) ? mytn_av_teraz( $now ) : array(), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
 	return $r;
 }

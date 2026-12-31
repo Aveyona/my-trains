@@ -2,7 +2,7 @@
 // Miesto aj to, či sa práve pracuje, vychádza z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté.
 import * as THREE from 'three';
 import { odev } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Clen, POZY } from './clen.js';
 import { efekty } from './efekty.js';
 import { nah, cislo, miesto } from './plan-aut.js';

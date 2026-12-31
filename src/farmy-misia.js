@@ -1,7 +1,7 @@
 // Misie fariem proti nákaze (data/misie-farmy.json): kontrola pečatí pred odchodom, dezinfekčná rampa, žlté tabuľky na vozňoch a ukazovateľ nákazy 0 až 100.
 // Nákaza rastie len chybami. Pod 50 je odmena celá, od 50 polovičná a pri 100 sa misia hneď končí. Odmenu počíta server (includes/farmy.php).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { Clen } from './clen.js';
 import { efekty } from './efekty.js';

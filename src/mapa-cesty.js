@@ -41,7 +41,7 @@ export const CESTY = {
   },
   rychA(q) { return Math.abs(q.v) < 0.3 ? 'stojí' : Math.round(Math.abs(q.v) * 3.6) + ' km/h'; },
   /** koľko ľudí je v hre: s vlakom, vo vlaku aj v aute, každý raz */
-  pocetH() { return new Set([...this.hraci, ...this.vezu, ...this.autaH()].map((x) => x.id)).size; },
+  pocetH() { return new Set([...this.hraci, ...this.vezu, ...this.autaH(), ...(this.bv || [])].map((x) => x.id)).size; },
   autaZoznam(e) { return this.autaH().map((q) => `<button type="button" class="mh-ri${q.id === this.vybA ? ' on' : ''}" data-au="${q.id}"><i></i><span><b>${e(this.menoA(q))}</b> ${e(this.autoPopis(q))}</span><em>${this.rychA(q)}</em></button>`).join(''); },
   autoMapa(g, x, y, q, uz, farba) { g.save(); g.translate(x, y); g.rotate(-(q.a || 0)); const k = uz ? 1.15 : 1.35; g.scale(k, k); g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#fff'; g.stroke(KAR); g.fillStyle = farba; g.fill(KAR); g.fillStyle = '#fff'; g.fill(SKLO); if (q.t === 'taxi') { g.fillStyle = '#ffc82e'; g.fillRect(-3, 0.4, 6, 3); } g.restore(); },
   /** „autom“, „taxíkom do stanice Zvolen“ */

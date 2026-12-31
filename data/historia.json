@@ -73,7 +73,7 @@
   "h": [
    "Lesnú železnicu v doline Čierneho Hrona začali stavať v apríli 1908. Pravidelná prevádzka z Hronca do Čierneho Balogu sa začala 8. januára 1909, prvý úsek mal niečo vyše 10 kilometrov.",
    "Svetlo prišlo do dediny až oveľa neskôr. Čierny Balog elektrifikovali v rokoch 1947 a 1948 a prúd slávnostne zapli 30. októbra 1948.",
-   "Vydrovo, odkiaľ misia vychádza, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Príbeh s elektrárňou je vymyslený podľa filmu, miesto a jeho história sú skutočné."
+   "Vydrovo, cez ktoré misia vedie, vzniklo v roku 1836. Dnes je v doline lesnícky skanzen a končí pri ňom výletný vlak. Príbeh s elektrárňou je vymyslený podľa filmu, miesto a jeho história sú skutočné."
   ],
   "z": [
    [
@@ -584,6 +584,243 @@
    "a": "ZV-podujatia"
   }
  },
+ "hkor1": {
+  "h": [
+   "Úzka trať s rozchodom 760 mm z Ružomberka do Korytnice začala jazdiť 5. júna 1908. Merala takmer 23,5 km, mala skoro 300 umelých stavieb a cesta trvala asi dve hodiny.",
+   "Postavila ju akciová spoločnosť založená v roku 1906 za 1 663 000 korún. Dovtedy chodili hostia do kúpeľov na vozoch.",
+   "Kapela, koberec a lekár vo vlaku sú v hre vymyslené. Prvé rušne boli typu 51 z Budapešti, v hre ich zastupuje U 37, ktorý na trať prišiel neskôr."
+  ],
+  "z": [
+   [
+    "vlaky.net, Úzkorozchodná železnica Korytnička",
+    "https://www.vlaky.net/zeleznice/spravy/003565-Uzkorozchodna-zeleznica-Korytnicka/"
+   ],
+   [
+    "rail.sk, trať Ružomberok – Korytnica",
+    "https://www.rail.sk/arp/slovakia/history/h482.htm"
+   ]
+  ],
+  "v": {
+   "yt": "1SoMlhcGu2Y",
+   "n": "Z Ružomberka do Korytnice, 1. časť",
+   "a": "Po stopách železníc"
+  }
+ },
+ "hkor2": {
+  "h": [
+   "Korytnickú vodu lekársky potvrdili vo Viedni v roku 1853 a od roku 1859 mali kúpele vlastnú plničku fliaš.",
+   "Voda sa predávala v zelených sedemdecových fľašiach po celej monarchii. Na jeseň 1905 prišlo do Spojených štátov prvých 50 000 fliaš.",
+   "Objednávka z Viedne aj táto jazda sú v hre vymyslené. Že vodu vozil práve vlak, je pravdepodobné, priamy doklad sa nám nájsť nepodarilo. Dopĺňanie vody do rušňa v Podsuchej je odhad."
+  ],
+  "z": [
+   [
+    "bystricoviny.sk, 120 rokov od prvého exportu Korytnice do USA",
+    "https://www.bystricoviny.sk/titulka/uplynulo-120-rokov-od-prveho-exportu-korytnice-do-usa-a-zisku-medaily-na-svetovej-vystave-v-st-louis/"
+   ],
+   [
+    "slovander.sk, Kúpele Korytnica",
+    "https://slovander.sk/tajomno/kupele-korytnica-ako-sa-z-vychyrenych-kupelov-stalo-miesto-duchov/"
+   ]
+  ],
+  "v": {
+   "yt": "1SoMlhcGu2Y",
+   "n": "Z Ružomberka do Korytnice, 1. časť",
+   "a": "Po stopách železníc"
+  }
+ },
+ "hkor3": {
+  "h": [
+   "V kúpeľnom dome Hygiea bola od 6. septembra do 28. októbra 1944, počas Slovenského národného povstania, vojenská nemocnica.",
+   "Nad kúpeľmi dnes povstanie pripomína pamätník z roku 1963.",
+   "Táto jazda aj jej postavy sú v hre vymyslené, miesta a dátumy sú skutočné."
+  ],
+  "z": [
+   [
+    "Mesto Ružomberok, pamätník v Korytnici",
+    "https://visit.ruzomberok.sk/poi/pamatnik-padlym-ucastnikom-slovenskeho-narodneho-povstania-v-korytnici/"
+   ],
+   [
+    "vlaky.net, Úzkorozchodná železnica Korytnička",
+    "https://www.vlaky.net/zeleznice/spravy/003565-Uzkorozchodna-zeleznica-Korytnicka/"
+   ]
+  ],
+  "v": {
+   "yt": "1SoMlhcGu2Y",
+   "n": "Z Ružomberka do Korytnice, 1. časť",
+   "a": "Po stopách železníc"
+  }
+ },
+ "hkor4": {
+  "h": [
+   "Posledný vlak išiel po Korytničke 28. septembra 1974, jeden zo zdrojov uvádza 28. august. Nákladná doprava skončila už v roku 1966.",
+   "Od roku 1959 tu jazdili motorové rušne T 47.0 a od roku 1966 osobné vozne Balm/u s koženkovými sedadlami.",
+   "Koľaje rozobrali do roku 1976. Na veľkej časti trate vedie dnes cyklotrasa a pred stanicou Ružomberok stojí ako pamätník rušeň U 37.006.",
+   "Výpravca, dievčatko a ostatní ľudia z tejto jazdy sú vymyslení. Ktorý rušeň viedol posledný vlak, sme nezistili."
+  ],
+  "z": [
+   [
+    "vlaky.net, Úzkorozchodná železnica Korytnička",
+    "https://www.vlaky.net/zeleznice/spravy/003565-Uzkorozchodna-zeleznica-Korytnicka/"
+   ],
+   [
+    "vlaky.net, Po stopách Korytničky",
+    "https://www.vlaky.net/zeleznice/spravy/5881-Po-stopach-Korytnicky/"
+   ],
+   [
+    "rkmagazin.sk, História Korytka",
+    "https://rkmagazin.sk/historiu-korytka-chce-zvecnit-v-dalsej-knihe/"
+   ]
+  ],
+  "v": {
+   "yt": "1SoMlhcGu2Y",
+   "n": "Z Ružomberka do Korytnice, 1. časť",
+   "a": "Po stopách železníc"
+  }
+ },
+ "hcie1": {
+  "h": [
+   "Prekladisko začali stavať v máji 1946. Široká koľaj na našom území sa so sovietskou spojila 15. apríla 1947 a asi o týždeň prišiel prvý široký vlak.",
+   "Široké koľaje majú medzi sebou 1 520 milimetrov, naše 1 435. Vozeň preto nemôže ísť ďalej a náklad sa musí preložiť. Koľajisko v susednej Dobrej dokončili v roku 1969.",
+   "Dnešná jazda s kontajnermi je v hre vymyslená, miesta a ich história sú skutočné."
+  ],
+  "z": [
+   [
+    "Railpage: Prekladisko v Čiernej nad Tisou funguje už 60 rokov",
+    "https://www.railpage.net/prekladisko-v-ciernej-nad-tisou-funguje-uz-60-rokov/"
+   ],
+   [
+    "RetroMánia: Železničné prekladisko Čierna nad Tisou",
+    "https://www.retromania.sk/1950-1959/zeleznicne-prekladisko-cierna-nad-tisou"
+   ],
+   [
+    "TA3 Techpedia: Moderné technológie v prekladisku vagónov",
+    "https://techpedia.ta3.com/technologie-pre-ludi/novinky/doprava-a-preprava/5431/moderne-technologie-sluzia-v-jedinecnom-prekladisku-vagonov-na-slovensku"
+   ]
+  ],
+  "v": {
+   "yt": "S6XdYtnXLkU",
+   "n": "Železničný prístav Čierna nad Tisou",
+   "a": "Výhľady zo Slovenských kopcov a zaujímavých miest"
+  }
+ },
+ "hcie2": {
+  "h": [
+   "V roku 1947 bolo veľké sucho a Československu hrozil hlad. V Čiernej nad Tisou sa vtedy prekladalo obilie zo Sovietskeho zväzu, ktoré ho pomohlo odvrátiť.",
+   "Trať zo Slovenského Nového Mesta do Čiernej nad Tisou je oveľa staršia, otvorili ju 25. augusta 1872.",
+   "Spomienkový vlak, pekár aj rozsypané zrno sú v hre vymyslené, miesta a ich história sú skutočné."
+  ],
+  "z": [
+   [
+    "E-obce: História mesta Čierna nad Tisou",
+    "https://www.e-obce.sk/obec/ciernanadtisou/2-historia.html"
+   ],
+   [
+    "Mesto Čierna nad Tisou: História",
+    "https://www.ciernanadtisou.sk/historia"
+   ],
+   [
+    "TASR: Vlakom z Čiernej nad Tisou do Košíc",
+    "https://www.teraz.sk/magazin/unikatny-vlakovy-videoprojekt-z-cier/329514-clanok.html"
+   ]
+  ],
+  "v": {
+   "yt": "-rDFAX4ifPo",
+   "n": "Prekladisko v Čiernej nad Tisou (1960)",
+   "a": "jaffarski"
+  }
+ },
+ "hcie3": {
+  "h": [
+   "Mokrá ruda v zime vo vozňoch zamrzne a nedá sa vysypať. Prvú rozmrazovňu rudy tu postavili v roku 1952, druhú v roku 1958.",
+   "Dnes sa do rozmrazovacej haly vháňa vzduch horúci 120 stupňov. Výklopník potom otočí celý vozeň a za dve minúty vysype asi 70 ton.",
+   "Dnešná jazda a jej úlohy sú v hre vymyslené, miesta a ich história sú skutočné."
+  ],
+  "z": [
+   [
+    "RetroMánia: Železničné prekladisko Čierna nad Tisou",
+    "https://www.retromania.sk/1950-1959/zeleznicne-prekladisko-cierna-nad-tisou"
+   ],
+   [
+    "TA3 Techpedia: Moderné technológie v prekladisku vagónov",
+    "https://techpedia.ta3.com/technologie-pre-ludi/novinky/doprava-a-preprava/5431/moderne-technologie-sluzia-v-jedinecnom-prekladisku-vagonov-na-slovensku"
+   ]
+  ],
+  "v": {
+   "yt": "-rDFAX4ifPo",
+   "n": "Prekladisko v Čiernej nad Tisou (1960)",
+   "a": "jaffarski"
+  }
+ },
+ "hcie4": {
+  "h": [
+   "Od 29. júla do 1. augusta 1968 rokovali v Čiernej nad Tisou vedenia Československa a Sovietskeho zväzu, na čele s Alexandrom Dubčekom a Leonidom Brežnevom. Stretli sa v kultúrnom dome oproti nástupišťu.",
+   "Tlmočník spomína, že sovietsky vlak na noc odchádzal za hranicu a ráno sa vracal. O tri týždne vojská Varšavskej zmluvy Československo obsadili.",
+   "Výstava a stratená fotografia sú v hre vymyslené, miesto a jeho história sú skutočné."
+  ],
+  "z": [
+   [
+    "ČT24: Čierna nad Tisou, místo, kde měl Dubček podlehnout",
+    "https://ct24.ceskatelevize.cz/clanek/domaci/1968-cierna-nad-tisou-misto-kde-mel-dubcek-podlehnout-311806"
+   ],
+   [
+    "New Eastern Europe: Spomienky tlmočníka (anglicky)",
+    "https://neweasterneurope.eu/2021/09/12/three-weeks-before-the-occupation-an-interpreters-memories/"
+   ]
+  ],
+  "v": {
+   "yt": "Ezi7KrGwNq4",
+   "n": "Čierna nad Tisou v roku 1975",
+   "a": "jaffarski"
+  }
+ },
+ "hcie5": {
+  "h": [
+   "Prekladisko má asi 160 kilometrov koľají na ploche desať štvorcových kilometrov. Na začiatku malo depo päť parných rušňov.",
+   "Druhú koľaj z Čiernej nad Tisou do Michalian dokončili v roku 1951, pod trolejom sa až do Čiernej jazdí od 1. júla 1962.",
+   "Dnešná nočná zmena a poruchy vozňov sú v hre vymyslené, miesta a ich história sú skutočné."
+  ],
+  "z": [
+   [
+    "Railpage: Prekladisko v Čiernej nad Tisou funguje už 60 rokov",
+    "https://www.railpage.net/prekladisko-v-ciernej-nad-tisou-funguje-uz-60-rokov/"
+   ],
+   [
+    "RetroMánia: Železničné prekladisko Čierna nad Tisou",
+    "https://www.retromania.sk/1950-1959/zeleznicne-prekladisko-cierna-nad-tisou"
+   ],
+   [
+    "TASR: Vlakom z Čiernej nad Tisou do Košíc",
+    "https://www.teraz.sk/magazin/unikatny-vlakovy-videoprojekt-z-cier/329514-clanok.html"
+   ]
+  ],
+  "v": {
+   "yt": "S6XdYtnXLkU",
+   "n": "Železničný prístav Čierna nad Tisou",
+   "a": "Výhľady zo Slovenských kopcov a zaujímavých miest"
+  }
+ },
+ "hcie6": {
+  "h": [
+   "V prvých rokoch sa v Čiernej nad Tisou prekladala najmä ropa pre rafinériu Slovnaft, milióny ton ročne.",
+   "V roku 1963 začal fungovať ropovod Družba a cisterny s ropou prestali byť potrebné. Hlavným nákladom sa stala železná ruda, aj pre nové železiarne v Košiciach.",
+   "Rozlúčková jazda, pán Štefan aj kvety na cisterne sú v hre vymyslené, miesta a ich história sú skutočné."
+  ],
+  "z": [
+   [
+    "Railpage: Prekladisko v Čiernej nad Tisou funguje už 60 rokov",
+    "https://www.railpage.net/prekladisko-v-ciernej-nad-tisou-funguje-uz-60-rokov/"
+   ],
+   [
+    "Mesto Čierna nad Tisou: História",
+    "https://www.ciernanadtisou.sk/historia"
+   ]
+  ],
+  "v": {
+   "yt": "Ezi7KrGwNq4",
+   "n": "Čierna nad Tisou v roku 1975",
+   "a": "jaffarski"
+  }
+ },
  "hhan1": {
   "h": [
    "Priemyselne sa v Handlovej ťažilo od roku 1909. Za 112 rokov vyšlo z bane 83 miliónov ton uhlia. Železnica pre uhlie z Prievidze do Handlovej je z roku 1913.",
@@ -839,5 +1076,98 @@
     "https://en.wikipedia.org/wiki/%C4%8Cadca_railway_station"
    ]
   ]
+ },
+ "hzach1": {
+  "h": [
+   "Vlak naozaj môže dodávať prúd. V januári 1998 po ľadovej búrke v kanadskom mestečku Boucherville zložili rušeň žeriavom z koľaje, presunuli ho asi 300 metrov k radnici a rozsvietili ju.",
+   "Do Brezna prišla železnica 15. decembra 1895 a ďalej údolím Hrona, až do Červenej Skaly, 28. novembra 1903.",
+   "Príbeh s búrkou na Horehroní je vymyslený, trať a stanice sú skutočné. Taká malá elektráreň by zvládla svetlá a baterky, nie celé mesto."
+  ],
+  "z": [
+   [
+    "The Drive: Ako Kanaďania napojili radnicu na rušeň",
+    "https://www.thedrive.com/news/39378/how-canadians-derailed-a-train-and-drove-it-to-city-hall-for-power-after-a-brutal-ice-storm"
+   ],
+   [
+    "Teraz.sk: Videoprojekt z trate Banská Bystrica – Červená Skala",
+    "https://www.teraz.sk/magazin/unikatny-vlakovy-videoprojekt-z-bansk/346130-clanok.html"
+   ]
+  ]
+ },
+ "hzach2": {
+  "h": [
+   "19. júla 2026 zostalo na strednom Slovensku za 24 hodín bez prúdu viac ako 20-tisíc domácností. Vedenia zhodili konáre a stromy. Medzi najviac zasiahnutými okresmi bol aj Lučenec.",
+   "Farma pri trati, gazda aj jeho kravy sú vymyslené. Trať z Lučenca do Fiľakova a zastávky na nej sú skutočné."
+  ],
+  "z": [
+   [
+    "TASR: Výpadok prúdu na strednom Slovensku",
+    "https://www.tasr.sk/tasr-clanok/TASR:2026072000000138"
+   ]
+  ]
+ },
+ "hzach3": {
+  "h": [
+   "19. júla 2026 zostalo na strednom Slovensku za 24 hodín bez prúdu viac ako 20-tisíc domácností. Vedenia zhodili konáre a stromy. Medzi najviac zasiahnutými okresmi bol aj Zvolen, odkiaľ táto misia vychádza.",
+   "Závory bez prúdu na tejto trati sú vymyslené. Priecestia, cez ktoré ideš, sú na skutočných miestach."
+  ],
+  "z": [
+   [
+    "TASR: Výpadok prúdu na strednom Slovensku",
+    "https://www.tasr.sk/tasr-clanok/TASR:2026072000000138"
+   ]
+  ]
+ },
+ "hzach4": {
+  "h": [
+   "Trať zo Žiliny do Popradu otvorili 8. decembra 1871. Stanica Štrba je vo výške 895 metrov a je najvyšším bodom Košicko-bohumínskej železnice, preto sem trať z oboch strán stúpa.",
+   "Porucha ohrevu výhybiek a pomoc elektrárne sú vymyslené, stanice na trati sú skutočné."
+  ],
+  "z": [
+   [
+    "Wikipedia: Štrba railway station",
+    "https://en.wikipedia.org/wiki/%C5%A0trba_railway_station"
+   ]
+  ]
+  },
+ "hkarci5": {
+  "h": [
+   "Ženám, ktoré v okolí Čierneho Balogu sadili les, sa hovorilo lazníčky. Keď prišli zalesňovať, prespávali v jednoduchej stavbe priamo v lese.",
+   "Sadenie tu má dlhú tradíciu. Lesník Jozef Dekrét založil v čiernobalockých lesoch v roku 1813 škôlku, v ktorej sa zo semien pestovali sadenice pre holiny.",
+   "Lazníčky pripomenul aj film Nevera po slovensky, nakrúcaný v Čiernom Balogu a vo Vydrovskej doline. Príbeh misie, diviak aj jazda v elektrárni sú vymyslené, miesto a práca lazníčok sú skutočné."
+  ],
+  "z": [
+   [
+    "Lesmedium: Nevera po slovensky spopularizovala prácu v lese",
+    "https://www.lesmedium.sk/o-com-sa-pise/nevera-po-slovensky-spopularizovala-pracu-v-lese-a-prilaka-dalsich-turistov"
+   ],
+   [
+    "Obec Čierny Balog: História obce",
+    "https://www.ciernybalog.sk/download_file_f.php?id=43498"
+   ]
+  ],
+  "v": {
+   "yt": "FRvuxloTgII",
+   "n": "Jazda vlakom Vydrovo – Čierny Balog",
+   "a": "Vlakár Matej"
+  }
+ },
+ "hkarci6": {
+  "h": [
+   "Ženám, ktoré v okolí Čierneho Balogu sadili les, sa hovorilo lazníčky. Keď prišli zalesňovať, prespávali v jednoduchej stavbe priamo v lese.",
+   "Lesný vláčik vozil aj ľudí. Vo filme Nevera po slovensky dva jeho vozne vozia hlavných hrdinov do práce.",
+   "Zatúlaná lazníčka, huby aj zabudnuté motyky sú vymyslené, miesto a práca lazníčok sú skutočné."
+  ],
+  "z": [
+   [
+    "Lesmedium: Nevera po slovensky spopularizovala prácu v lese",
+    "https://www.lesmedium.sk/o-com-sa-pise/nevera-po-slovensky-spopularizovala-pracu-v-lese-a-prilaka-dalsich-turistov"
+   ]
+  ],
+  "v": {
+   "yt": "FRvuxloTgII",
+   "n": "Jazda vlakom Vydrovo – Čierny Balog",
+   "a": "Vlakár Matej"
+  }
  }
 }

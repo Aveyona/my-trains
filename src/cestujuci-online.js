@@ -1,13 +1,18 @@
 // Hra online ako cestujúci v tretej osobe: hráč nemá vlastný vlak, začína pešo na nástupišti zvolenej stanice, pozrie si odchody, kúpi lístok,
 // nastúpi do skutočného vlaku podľa grafikonu alebo k inému hráčovi, vystúpi kde chce a môže prestúpiť. S.cest = 1.
-// Lístky si kupuje v telefóne, bez lístka mu pri kontrole hrozí pokuta (includes/cestujuci.php).
+// Do vlaku sa dostane aj rovno z Mapy (src/nastup-mapa.js), vtedy si pred nástupom kúpi lístok na hodinu jazdy.
+// Lístky si kupuje v telefóne, na smer (do stanice) alebo na čas (hodina v každom vlaku), bez lístka mu pri kontrole hrozí pokuta (includes/cestujuci.php).
 // Chôdzu a cudzie vlaky robí src/peso.js, lístok a miestenku src/listok.js, ostatných hráčov src/spoluhraci.js a src/kamarat.js, výber v menu src/vyber.js.
 import { hm } from './cestovny.js';
+import { Potvrdenie } from './potvrdenie.js';
 
 const HODINY = 3 * 36e5, BLIZKO = 900, PRI = 5; // koľko dopredu sú odchody, ako ďaleko siaha stanica (m), kedy je hráč pri dverách (m)
 const S_LUDMI = (T) => T.typ !== 'Pn' && T.typ !== 'Sl';
 /** odchody vlakov s cestujúcimi zo stanice st: [{ T, i, od, m = meškanie v minútach, ciel = konečná }] */
 export const odchodyZo = (G, st, od, kolko = 14) => (G ? G.odchody(st, od, od + HODINY).filter((q) => S_LUDMI(q.T)).slice(0, kolko).map((q) => ({ ...q, m: G.meska(q.T, q.i), ciel: q.T.Z[q.T.Z.length - 1].st })) : []);
+/** stanice, pri ktorých sa stojí v bode [x, z]: prvá je tá, v ktorej hráč je, za ňou ďalšie, kde sa dá z toho istého miesta nastúpiť (električky v Poprade, ozubnica v Štrbe, Korytnička v Ružomberku).
+ *  Úzkorozchodná je prvá, len keď v okolí nie je stanica s normálnym rozchodom. To isté pravidlo má server (mytn_cestujuci_kde v includes/vezie.php), meniť naraz. */
+export const stanicePri = (S, x, z) => { const N = [], U = []; S.forEach((s, i) => { const d = s.name ? Math.hypot(s.x - x, s.z - z) : 1e9; if (d < BLIZKO) (s.rz === 1435 ? N : U).push([d, i]); }); const p = (L) => L.sort((a, b) => a[0] - b[0]).map((q) => q[1]); return [...p(N).slice(0, 1), ...p(U).slice(0, N.length ? 9 : 1)]; };
 /** kam vlak T ide zo svojej i-tej zastávky: [{ st, pr }] */
 export const zastavkyPo = (G, T, i) => { const C = G.casy(T), V = new Set([C[i].st]); return C.slice(i + 1).filter((q) => q.pr < 8e15 && !V.has(q.st) && V.add(q.st)).map((q) => ({ st: q.st, pr: q.pr })); };
 /** o koľko minút, slovom */
@@ -16,10 +21,10 @@ export const zaKolko = (ms) => { const m = Math.round(ms / 60000); return m < 1 
 export const smerom = (yaw, dx, dz) => { const f = -Math.sin(yaw) * dx - Math.cos(yaw) * dz, r = Math.cos(yaw) * dx - Math.sin(yaw) * dz; return Math.abs(f) >= Math.abs(r) ? (f > 0 ? 'pred tebou' : 'za tebou') : r > 0 ? 'vpravo' : 'vľavo'; };
 
 export class CestujuciOnline {
-  /** h = { S, net, look, app, peso(), online(), graf(), listok(), kamarat(), volby, ciel(vo), ohlas(názov), skut(T) → čas vlaku, api, toast, esc, touch, revizor(), klaves(akcia), odomkni(), mysou() } */
+  /** h = { S, net, look, app, peso(), online(), graf(), listok(), kamarat(), volby, ciel(vo), ohlas(názov), skut(T) → čas vlaku, api, toast, esc, touch, revizor(), klaves(akcia), odomkni(), mysou(), domov() = tlačidlo návratu k vlastnému vlaku alebo null } */
   constructor(h) {
-    this.h = h; this.t = 0; this.T = 0; this.vo = null; this.st = -1; const E = (this.el = document.createElement('div')); E.className = 'mt-odch'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Telefón: odchody a lístky'); h.app.append(E);
-    E.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.blur(); if (b.dataset.z !== undefined) this.zavri(); else if (b.dataset.spat !== undefined) this.ukaz(this.O.co === 'listok' ? 'ciele' : 'odchody'); else if (b.dataset.v) this.vlak(+b.dataset.v); else if (b.dataset.c) this.kam(+b.dataset.c); else if (b.dataset.kup !== undefined) this.kup(); else if (b.dataset.bez !== undefined) this.vyber(this.O.id); });
+    this.h = h; this.t = 0; this.T = 0; this.vo = null; this.st = -1; this.casDo = 0; this.casEur = 6; this.casUp = 0; this.caka = 0; const E = (this.el = document.createElement('div')); E.className = 'mt-odch'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Telefón: odchody a lístky'); h.app.append(E);
+    E.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; b.blur(); if (b.dataset.z !== undefined) this.zavri(); else if (b.dataset.spat !== undefined) this.ukaz(this.O.co === 'listok' ? 'ciele' : 'odchody'); else if (b.dataset.v) this.vlak(+b.dataset.v); else if (b.dataset.c) this.kam(+b.dataset.c); else if (b.dataset.kup !== undefined) this.kup(); else if (b.dataset.cas !== undefined) this.kupCas(); else if (b.dataset.bez !== undefined) this.vyber(this.O.id); });
     addEventListener('keydown', (e) => { if (E.hidden || e.code !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); this.zavri(); }, true);
   }
   get on() { return !!(this.h.S.cest && this.h.S.run); }
@@ -27,18 +32,20 @@ export class CestujuciOnline {
 
   // ---------------------------------------------------------------- začiatok a koniec
   /** hráč už stojí na nástupišti stanice st; id = vlak, ktorý si vybral v menu */
-  zacni(st, id = 0) { this.zrus(); this.h.app.classList.add('mt-cest'); this.st = st; this.T = id; this.t = 1; const { h } = this; h.toast(`<b>${this.meno(st)}</b>. Si cestujúci. ` + (h.touch ? 'Kruhom vľavo dole chodíš, ťahaním po obraze sa rozhliadaš.' : 'W A S D = chôdza, Shift = beh, myšou sa rozhliadaš, C = pohľad.')); if (id) this.vlak(id); }
+  zacni(st, id = 0) { this.zrus(); this.h.app.classList.add('mt-cest'); this.st = st; this.T = id; this.t = 1; this.casInfo(); const { h } = this; h.toast(`<b>${this.meno(st)}</b>. Si cestujúci. ` + (h.touch ? 'Kruhom vľavo dole chodíš, ťahaním po obraze sa rozhliadaš.' : 'W A S D = chôdza, Shift = beh, myšou sa rozhliadaš, C = pohľad.')); if (id) this.vlak(id); }
   zrus() { this.h.app.classList.remove('mt-cest'); this.T = 0; this.vo = null; this.O = null; this.H = ''; this.el.hidden = true; this.p0 = null; this.hl = ''; this.pok = ''; this.kT = 0; this.kD = 1e9; this.h.volby.ukaz('cestaon', null); }
   /** stanica, v ktorej hráč je, alebo −1 */
-  tu() { const p = this.h.peso(); let n = -1, m = BLIZKO; this.h.net.stations.forEach((s, i) => { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < m) { m = d; n = i; } }); return n; }
+  tu() { const L = this.okolo(); return L.length ? L[0] : -1; }
+  /** stanica, v ktorej je, a úzkorozchodné hneď vedľa */
+  okolo() { const p = this.h.peso(); return stanicePri(this.h.net.stations, p.x, p.z); }
 
   // ---------------------------------------------------------------- tabuľa odchodov a pokladňa
   ukaz(co, o = {}) { const { S } = this.h; if (!S.cest) return; if (co === 'odchody') { const st = this.tu(); if (st < 0) return this.h.toast('Odchody uvidíš v stanici.'); this.st = st; } this.O = { ...this.O, co, ...o }; this.el.hidden = false; this.h.odomkni(); this.H = ''; this.kresli(); this.el.scrollTop = 0; this.t = 1; }
   zavri() { this.el.hidden = true; this.O = null; this.t = 1; this.h.mysou(); }
-  /** odchod vlaku id zo stanice, v ktorej hráč je: { T, i, od } alebo null */
-  odchod(id) { const G = this.h.graf(), T = G && G.vlak(id); if (!T) return null; const C = G.casy(T), i = C.findIndex((q, k) => q.st === this.st && k < C.length - 1 && q.od < 8e15); return i < 0 ? null : { T, i, od: C[i].od }; }
+  /** odchod vlaku id zo stanice, v ktorej hráč je, alebo z úzkorozchodnej vedľa: { T, i, od, st } alebo null */
+  odchod(id) { const G = this.h.graf(), T = G && G.vlak(id); if (!T) return null; const C = G.casy(T); for (const st of new Set([this.st, ...this.okolo()])) { const i = C.findIndex((q, k) => q.st === st && k < C.length - 1 && q.od < 8e15); if (i >= 0) return { T, i, od: C[i].od, st }; } return null; }
   /** spoj, na ktorý sa kupuje lístok: { T, od, z = nástup, Z = ďalšie zastávky }; vo vlaku je to ten, v ktorom hráč ide */
-  spoj() { if (this.h.peso().vo) return this.trat(); const q = this.O && this.odchod(this.O.id); return q && { T: q.T, od: q.od, z: this.st, Z: zastavkyPo(this.h.graf(), q.T, q.i) }; }
+  spoj() { if (this.h.peso().vo) return this.trat(); const q = this.O && this.odchod(this.O.id); return q && { T: q.T, od: q.od, z: q.st, Z: zastavkyPo(this.h.graf(), q.T, q.i) }; }
   /** vlak podľa poriadku, v ktorom hráč ide; null = do tohto vlaku lístok netreba */
   trat() { const w = this.h.peso().vo; if (!w || w.typ === 'odst') return null; const t = this.h.listok().h.trat(); return t && t.Z.length ? { T: t.T, od: 0, z: t.z, Z: t.Z } : null; }
   /** lístok, ktorý má hráč v telefóne a ešte ho nepoužil */
@@ -52,18 +59,42 @@ export class CestujuciOnline {
     const O = this.O, q = this.spoj(); if (!q || O.caka) return; const vo = this.h.peso().vo, Z = q.Z, c = Z.find((z) => z.st === O.st); if (!c) return; O.caka = 1; this.kresli();
     try { const r = await this.h.api({ akcia: 'cesstart', z: q.z, dal: Z[0].st, st: O.st }); if (!this.h.S.cest) return; this.h.listok().P = { faza: 'cesta', Z, z: q.z, st: O.st, pr: c.pr, eur: r.eur, m: null }; if (vo) { this.zavri(); if (this.h.peso().vo === vo) this.h.listok().miesto(); } else this.vyber(O.id); this.h.toast(`Máš v telefóne lístok do stanice <b>${this.meno(O.st)}</b> za ${r.eur} €.${vo ? '' : ` Vlak ${this.h.esc(q.T.cislo)} odchádza o ${hm(q.od)}.`}`, 'ok'); } catch (e) { O.caka = 0; this.kresli(); this.h.toast(this.h.esc(e.message || 'Lístok sa nepodarilo kúpiť.'), 'bad'); }
   }
+  // ---------------------------------------------------------------- lístok na čas
+  /** koľko ms ešte platí lístok na čas */
+  cas() { return Math.max(0, this.casDo - Date.now()); }
+  zostava() { const m = Math.ceil(this.cas() / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m + ' min'; }
+  prijmiCas(r) { this.casDo = Date.now() + (r.zost || 0); this.casEur = r.eur ?? this.casEur; const c = this.cas(); this.casUp = !c ? 3 : c < 180000 ? 2 : c < 600000 ? 1 : 0; this.t = 1; }
+  /** cenu a platnosť pozná server */
+  async casInfo() { try { this.prijmiCas(await this.h.api({ akcia: 'cescas' })); return true; } catch { return false; } }
+  /** opýta sa a kúpi hodinu jazdy; platný lístok predĺži. Vráti true, keď je lístok kúpený */
+  async kupCas(t = '') {
+    const { h } = this; if (this.kupuje) return false; this.kupuje = 1;
+    try { if (!this.pt) { const O = document.createElement('div'); O.className = 'mt-md mt-ptl'; h.app.append(O); this.pt = new Potvrdenie(O, h.esc, () => { const c = h.online() && h.online().cfg; return (c && c.profil && c.profil.peniaze) || 0; }); }
+      h.odomkni(); const pred = this.cas() > 0; if (!await this.pt.pytaj({ co: 'kúpiť', n: 'Lístok na 1 hodinu jazdy', eur: -this.casEur, t: `Platí v každom vlaku a na smere nezáleží. ${pred ? `Hodina sa pripočíta k lístku, ktorý máš, ten platí ešte ${this.zostava()}.` : 'Hodina začne plynúť hneď po kúpe.'}${t ? ' ' + t : ''}` })) return false;
+      this.prijmiCas(await h.api({ akcia: 'cescas', kup: 1 })); h.toast(`Máš v telefóne lístok na čas, platí ešte ${this.zostava()}.`, 'ok'); if (this.O && !this.el.hidden) { if (h.peso().vo) this.zavri(); else if (this.O.id && this.O.co !== 'odchody') this.vyber(this.O.id); else this.kresli(); } return true;
+    } catch (e) { h.toast(h.esc(e.message || 'Lístok sa nepodarilo kúpiť.'), 'bad'); return false; } finally { this.kupuje = 0; }
+  }
+  /** pred nástupom z Mapy do vlaku T podľa poriadku: hráč musí mať lístok, bez neho sa nenastupuje */
+  async predNastupom(T) { const P = this.listok(); if (P && this.h.graf().casySkut(T).some((q) => q.st === P.st && q.pr < 8e15 && q.pr > Date.now())) return true; if (!await this.casInfo()) { this.h.toast('Predaj lístkov teraz nefunguje, skús to o chvíľu.', 'bad'); return false; } return this.cas() > 60000 || this.kupCas(`Potom nastúpiš do vlaku ${T.cislo}.`); }
+  /** včas upozorní, že sa lístok na čas končí; kto má lístok do stanice alebo ide vlakom bez lístka, toho sa to netýka */
+  strazCas(w) {
+    const c = this.cas(), n = !c ? 3 : c < 180000 ? 2 : c < 600000 ? 1 : 0; if (n <= this.casUp) return; this.casUp = n; if (!w || !this.trat() || this.naSmer(w)) return;
+    this.h.toast(n === 3 ? `<b>Lístok na čas sa skončil.</b> Kúp si v telefóne nový. ${this.varuj()}` : `Lístok na čas platí už len ${this.zostava()}. Predĺžiš si ho v telefóne.`, 'bad', 7000);
+  }
+  casHtml() { const c = this.cas(); return `<h4>Na čas</h4><button type="button" class="od cas" data-cas><b>1 h</b><span><b>${c ? 'Predĺžiť o hodinu' : 'Hodina jazdy'}</b><small>${c ? `Tvoj lístok platí ešte ${this.zostava()}.` : 'Platí v každom vlaku, na smere nezáleží.'}</small></span><em>${this.casEur} €</em></button>`; }
+
   /** hráči, ktorí vedú vlak v tejto stanici alebo k nej idú */
-  hraci() { const on = this.h.online(); return on ? on.hraci.filter((q) => q.id !== on.cfg.id && on.vek(q) < 25 && (q.d.stoji === this.st || q.d.st === this.st) && !q.d.gvd).slice(0, 4) : []; }
+  hraci() { const on = this.h.online(), L = [this.st, ...this.okolo()]; return on ? on.hraci.filter((q) => q.id !== on.cfg.id && on.vek(q) < 25 && (L.includes(q.d.stoji) || L.includes(q.d.st)) && !q.d.gvd).slice(0, 4) : []; }
   kresli() {
     const O = this.O, { h } = this, G = h.graf(), e = h.esc, now = Date.now(); if (!O || this.el.hidden) return; let H = '', n = '';
     const vo = !!h.peso().vo; if (O.co !== 'odchody' && !this.spoj()) { if (vo) return this.zavri(); O.co = 'odchody'; }
     if (O.co === 'odchody') {
-      const P = this.listok(), Z = h.online() ? h.online().zabrate() : new Set(), L = odchodyZo(G, this.st, now - 20000), R = this.hraci(); n = `Odchody, ${this.meno(this.st)}`; H = `<p><b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} platí. Vyber vlak, ktorý tam ide.` : L.length ? 'Vyber vlak, ktorým pôjdeš.' : 'V najbližších troch hodinách odtiaľto nič nejde. Skončíš v menu a začneš v inej stanici.'}</p>`
-        + L.map((q) => { const ide = P && zastavkyPo(G, q.T, q.i).some((z) => z.st === P.st); return `<button type="button" class="od${ide ? ' ide' : ''}" data-v="${q.T.id}"><b>${hm(q.od)}</b><span><b>${this.meno(q.ciel)}</b><small>${e(q.T.cislo)}${q.T.nazov ? ' ' + e(q.T.nazov) : ''}${Z.has(q.T.id) ? ', vedie hráč' : ''}${ide ? ', ide do stanice ' + this.meno(P.st) : ''}</small></span><em${q.m ? ' class="mes"' : ''}>${q.m ? '+' + q.m + ' min' : zaKolko(q.od - now)}</em></button>`; }).join('')
-        + (R.length ? `<h4>Vlaky hráčov</h4>${R.map((q) => `<div class="hr"><b>${e(q.meno)}</b><small>${e(q.d.vlak || 'vlastný vlak')}, ${q.d.stoji === this.st ? 'stojí tu, môžeš nastúpiť' : 'blíži sa k stanici'}</small></div>`).join('')}` : '');
+      const P = this.listok(), Z = h.online() ? h.online().zabrate() : new Set(), L = [...new Set([this.st, ...this.okolo()])].flatMap((st) => odchodyZo(G, st, now - 20000).map((q) => ({ ...q, z: st }))).sort((a, b) => a.od - b.od).filter((q, i, A) => A.findIndex((x) => x.T.id === q.T.id) === i).slice(0, 18), R = this.hraci(); n = `Odchody, ${this.meno(this.st)}`; H = `<p><b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} platí. Vyber vlak, ktorý tam ide.` : L.length && this.cas() ? 'Lístok na čas máš. Vyber vlak, ktorým pôjdeš.' : L.length ? 'Vyber vlak, ktorým pôjdeš.' : 'V najbližších troch hodinách odtiaľto nič nejde. Skončíš v menu a začneš v inej stanici.'}</p>${this.casHtml()}<h4>Odchody</h4>`
+        + L.map((q) => { const ide = P && zastavkyPo(G, q.T, q.i).some((z) => z.st === P.st); return `<button type="button" class="od${ide ? ' ide' : ''}" data-v="${q.T.id}"><b>${hm(q.od)}</b><span><b>${this.meno(q.ciel)}</b><small>${e(q.T.cislo)}${q.T.nazov ? ' ' + e(q.T.nazov) : ''}${q.z !== this.st ? ', zo stanice ' + this.meno(q.z) : ''}${Z.has(q.T.id) ? ', vedie hráč' : ''}${ide ? ', ide do stanice ' + this.meno(P.st) : ''}</small></span><em${q.m ? ' class="mes"' : ''}>${q.m ? '+' + q.m + ' min' : zaKolko(q.od - now)}</em></button>`; }).join('')
+        + (R.length ? `<h4>Vlaky hráčov</h4>${R.map((q) => `<div class="hr"><b>${e(q.meno)}</b><small>${e(q.d.vlak || 'vlastný vlak')}, ${this.okolo().includes(q.d.stoji) ? 'stojí tu, môžeš nastúpiť' : 'blíži sa k stanici'}</small></div>`).join('')}` : '');
     } else {
       const q = this.spoj(), Z = q.Z, ted = q.od || now, odc = q.od ? `odchod ${hm(q.od)}` : 'si vo vlaku'; n = `${e(q.T.cislo)}, ${odc}`;
-      if (O.co === 'ciele') H = `<p><b>Teraz:</b> Vyber stanicu, v ktorej vystúpiš. ${this.varuj()}</p>${Z.map((z) => `<button type="button" class="od" data-c="${z.st}"><b>${hm(z.pr)}</b><span><b>${this.meno(z.st)}</b></span><em>${zaKolko(z.pr - ted).replace(/^o (chvíľu)?/, (_, c) => (c ? '1 min' : ''))}</em></button>`).join('')}${vo ? '' : '<div class="tl"><button type="button" data-spat>Iný vlak</button><button type="button" data-bez>Bez lístka</button></div>'}`;
+      if (O.co === 'ciele') H = `<p><b>Teraz:</b> ${this.cas() ? 'Lístok na čas máš. Do stanice si ho kúp, keď chceš pečiatku.' : 'Vyber si lístok na čas alebo na smer. ' + this.varuj()}</p>${this.casHtml()}<h4>Na smer, do stanice</h4>${Z.map((z) => `<button type="button" class="od" data-c="${z.st}"><b>${hm(z.pr)}</b><span><b>${this.meno(z.st)}</b></span><em>${zaKolko(z.pr - ted).replace(/^o (chvíľu)?/, (_, c) => (c ? '1 min' : ''))}</em></button>`).join('')}${vo ? '' : `<div class="tl"><button type="button" data-spat>Iný vlak</button><button type="button" data-bez>${this.cas() ? 'Ísť s lístkom na čas' : 'Bez lístka'}</button></div>`}`;
       else H = `<p><b>Teraz:</b> Kúp si lístok.</p><div class="li"><small>${this.meno(q.z)}</small><b>${this.meno(O.st)}</b><span>${e(q.T.cislo)}, ${odc}, príchod ${hm((Z.find((z) => z.st === O.st) || { pr: 0 }).pr)}</span><span>${O.bol ? 'Pečiatku z tejto stanice už máš.' : 'Za prvú návštevu dostaneš pečiatku.'}</span></div><div class="tl"><button type="button" class="main" data-kup${O.caka ? ' disabled' : ''}>${O.caka ? 'Kupujem…' : `Kúpiť lístok za ${O.cena} €`}</button><button type="button" data-spat>Iná stanica</button></div>`;
     }
     H = `<div class="st"><span>${hm(now)}</span><span>Lístky</span></div><div class="hl"><h3>${n}</h3><button type="button" data-z>Zavrieť</button></div><div class="te">${H}</div>`; if (H === this.H) return; this.H = H; const te = this.el.querySelector('.te'), y = te ? te.scrollTop : 0; this.el.innerHTML = H; if (this.co === O.co) this.el.querySelector('.te').scrollTop = y; this.co = O.co;
@@ -73,7 +104,9 @@ export class CestujuciOnline {
   eur() { const n = this.h.online() && this.h.online().cfg.pokuta; return n ?? 60; }
   varuj() { const n = this.eur(); return n ? `Bez lístka ti pri kontrole hrozí pokuta ${n} €.` : 'Bez lístka sa cestovať nesmie.'; }
   /** má hráč lístok, ktorý v tomto vlaku platí? */
-  plati(w) { const P = this.listok(); if (!P || P.zly) return false; const c = this.h.ciel(w); return !(P.pri && c && c.st !== P.st); }
+  plati(w) { return this.cas() > 0 || this.naSmer(w); }
+  /** platí v tomto vlaku jeho lístok do stanice? */
+  naSmer(w) { const P = this.listok(); if (!P || P.zly) return false; const c = this.h.ciel(w); return !(P.pri && c && c.st !== P.st); }
   /** sprievodca hry prišiel k hráčovi (src/revizor.js, v jednotkách len ohlásením) */
   async kontrola() {
     const w = this.h.peso().vo, { toast } = this.h; if (!this.on || !w) return; this.kT = 0; this.kD = 1e9; const dobre = (t) => setTimeout(() => toast('<b>Sprievodca:</b> ' + t), 1600);
@@ -100,30 +133,30 @@ export class CestujuciOnline {
 
   // ---------------------------------------------------------------- priebeh
   krok(dt) {
-    const { S } = this.h, p = this.h.peso(); if (!S.cest) { if (this.st >= 0) { this.zrus(); this.st = -1; this.h.listok().zrus(); } return; } if (!S.run || (this.t += dt) < 0.4) return; this.t = 0; if (p.on && p.vo) this.obchadza(p.vo, p.rych());
+    const { S } = this.h, p = this.h.peso(); if (!S.cest) { if (this.st >= 0) { this.zrus(); this.st = -1; this.h.listok().zrus(); } return; } if (!S.run || this.caka || (this.t += dt) < 0.4) return; this.t = 0; this.strazCas(p.on ? p.vo : null); if (p.on && p.vo) this.obchadza(p.vo, p.rych());
     if (!p.on) { const q = this.p0; if (q) p.obnov(q.x, q.z, q.y, q.a); p.drzY = 0; return; } // bez vlastného vlaku sa nemá kam vrátiť
     if (!p.vo) this.p0 = { x: p.x, y: p.y, z: p.z, a: this.h.look.yaw }; if (p.vo !== this.vo) { const bol = this.vo; this.vo = p.vo; if (bol) this.vystupil(); if (p.vo) this.nastupil(); }
-    if (!this.el.hidden) { this.kresli(); return this.h.volby.ukaz('cestaon', null); } const o = p.auto ? null : p.vo ? this.vnutri(p.vo) : this.vonku(); if (o && !p.vo) { const k = this.h.kamarat() && this.h.kamarat().tlacidlo(); if (k) o.volby.push(k); } this.h.volby.ukaz('cestaon', o);
+    if (!this.el.hidden) { this.kresli(); return this.h.volby.ukaz('cestaon', null); } const o = p.auto ? null : p.vo ? this.vnutri(p.vo) : this.vonku(); if (o && !p.vo) { const k = this.h.kamarat() && this.h.kamarat().tlacidlo(); if (k) o.volby.push(k); const l = this.h.letJ && this.h.letJ().tlacidlo(); if (l) o.volby.push(l); } if (o) { const d = this.h.domov && this.h.domov(); if (d) o.volby.push(d); } this.h.volby.ukaz('cestaon', o);
   }
   nastupil() { this.el.hidden = true; this.O = null; this.hl = ''; const P = this.listok(); this.T = 0; { const w = this.h.peso().vo; if (!w.ws) { const s = w.z > 0 ? 1 : -1, can = (x, z) => (w.car ? w.V.can(x, z) : w.cab.can(x, z)), d = [1.8, 1.4, 1, 0.7].find((k) => can(0, w.z) && can(0, w.z - s * k) && can(0, w.z - s * k / 2)); this.h.look.yaw = s > 0 ? 0 : Math.PI; if (d) { w.x = 0; w.z -= s * d; } } } /* pozerá sa pozdĺž vozňa, za chrbtom je miesto na kameru */ this.bez = 0; this.kT = 0; this.kD = 100 + Math.random() * 150; const t = this.trat(); if (!P || !t) return; const z = t.Z.find((c) => c.st === P.st); if (z) { P.zly = 0; P.pr = z.pr; this.h.listok().miesto(); } else P.zly = 1; }
-  vystupil() { const st = (this.st = this.tu()); this.T = 0; this.h.listok().vystupil(st); }
+  vystupil() { this.st = this.tu(); const P = this.listok(), st = P && this.okolo().includes(P.st) ? P.st : this.st; /* lístok do električiek platí, aj keď je hneď vedľa veľká stanica */ this.T = 0; this.h.listok().vystupil(st); }
   /** panel pre toho, kto stojí na stanici */
   vonku() {
-    const { h } = this, st = this.tu(), e = h.esc, G = h.graf(), P = this.listok(), odch = (main) => ({ t: 'Telefón: odchody a lístky', main, f: () => this.ukaz('odchody') }); if (st < 0) return { nadpis: 'Si mimo stanice', text: '<b>Teraz:</b> Vráť sa na nástupište.', volby: [{ t: 'Späť na nástupište', main: 1, f: () => { h.peso().naPeron(); this.t = 1; } }] }; this.st = st;
-    const N = { nadpis: this.meno(st), pod: P ? 'lístok: ' + this.meno(P.st) : hm(Date.now()) }; if (!G) return { ...N, text: 'Načítavam cestovný poriadok…', volby: [] }; if (!this.T) return { ...N, text: `<b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} ešte platí. Otvor telefón a vyber si ďalší vlak.` : `Otvor telefón, vyber si vlak a kúp si lístok. ${this.varuj()}`}`, volby: [odch(1)] };
+    const { h } = this, st = this.tu(), e = h.esc, G = h.graf(), P = this.listok(), cas = this.cas() > 0, odch = (main) => ({ t: 'Telefón: odchody a lístky', main, f: () => this.ukaz('odchody') }); if (st < 0) return { nadpis: 'Si mimo stanice', text: '<b>Teraz:</b> Vráť sa na nástupište.', volby: [{ t: 'Späť na nástupište', main: 1, f: () => { h.peso().naPeron(); this.t = 1; } }] }; this.st = st;
+    const N = { nadpis: this.meno(st), pod: P ? 'lístok: ' + this.meno(P.st) : cas ? `lístok platí ${this.zostava()}` : hm(Date.now()) }; if (!G) return { ...N, text: 'Načítavam cestovný poriadok…', volby: [] }; if (!this.T) return { ...N, text: `<b>Teraz:</b> ${P ? `Lístok do stanice ${this.meno(P.st)} ešte platí. Otvor telefón a vyber si ďalší vlak.` : cas ? 'Lístok na čas máš. Otvor telefón a vyber si vlak.' : `Otvor telefón, vyber si vlak a kúp si lístok. ${this.varuj()}`}`, volby: [odch(1)] };
     const q = this.odchod(this.T), now = Date.now(); if (!q) { this.T = 0; return this.vonku(); } const T = q.T, V = `Vlak ${e(T.cislo)}`, p = G.poloha(T, h.skut(T)), D = p && p.stoji && p.i === q.i ? this.dvere(T.id) : null, este = q.od - now;
     if (!D && ((p && (p.i > q.i)) || este < -90000 || p === null && este < -20000)) { this.T = 0; h.toast(`${V} už odišiel. Vyber si ďalší.`, 'bad'); return this.vonku(); }
-    if (!D) { const m = G.meska(T, q.i), pr = (q.i ? G.casySkut(T)[q.i].pr : q.od - 240000 /* vo východiskovej stanici stojí štyri minúty vopred */) - now; return { ...N, text: `<b>Teraz:</b> ${pr < 60000 ? `${V} prichádza. Ustúp od kraja nástupišťa.` : `Počkaj na nástupišti. ${V} do stanice ${this.meno(T.Z[T.Z.length - 1].st)} odchádza o ${hm(q.od)}, ${zaKolko(este)}${m ? `, mešká ${m} min` : ''}.`}`, volby: [...(P ? [] : [{ t: 'Kúpiť lístok', main: 1, f: () => this.ukaz('ciele', { id: T.id }) }]), { ...odch(), t: 'Iný vlak' }] }; }
-    const pe = h.peso(), o = pe.priDverach(), tu = o && ((o.p.q.typ === 'ai' && o.p.q.id === T.id) || (o.p.q.typ === 'hrac' && o.p.q.q.d.gvd === T.id)), cas = este > 60000 ? ` Odchádza ${zaKolko(este)}.` : este > 0 ? ' O chvíľu odchádza.' : '';
-    const bez = P ? '' : ` Nemáš lístok${this.eur() ? `, hrozí ti pokuta ${this.eur()} €` : ''}.`, tel = P ? [] : [{ t: 'Kúpiť lístok', f: () => this.ukaz('ciele', { id: T.id }) }]; if (tu && pe.h.dvere.otvorene(o.w, o.i)) return { ...N, text: `<b>Teraz:</b> Dvere sú otvorené, vojdi dnu.${cas}${bez}`, volby: [{ t: 'Nastúpiť', main: 1, f: () => { pe.nastup(); this.t = 1; } }, ...tel] };
-    if (tu) return { ...N, text: `<b>Teraz:</b> Otvor dvere vlaku ${e(T.cislo)}${h.touch ? '' : ` klávesom ${e(h.klaves('ukon'))}`}.${cas}`, volby: [{ t: 'Otvoriť dvere', main: 1, f: () => { pe.sadni(); this.t = 1; } }] };
-    return { ...N, text: `<b>Teraz:</b> ${V} stojí. ${D.d > PRI ? `Najbližšie dvere sú ${Math.round(D.d)} m ${smerom(h.look.yaw, D.x - pe.x, D.y - pe.z)}.` : 'Príď k jeho dverám.'}${cas}`, volby: [{ t: 'Ísť k dverám', main: 1, f: () => this.kVlaku() }, ...tel, { ...odch(), t: 'Iný vlak' }] };
+    if (!D) { const m = G.meska(T, q.i), pr = (q.i ? G.casySkut(T)[q.i].pr : q.od - 240000 /* vo východiskovej stanici stojí štyri minúty vopred */) - now; return { ...N, text: `<b>Teraz:</b> ${pr < 60000 ? `${V} prichádza. Ustúp od kraja nástupišťa.` : `Počkaj na nástupišti. ${V} do stanice ${this.meno(T.Z[T.Z.length - 1].st)} odchádza o ${hm(q.od)}, ${zaKolko(este)}${m ? `, mešká ${m} min` : ''}.`}`, volby: [...(P || cas ? [] : [{ t: 'Kúpiť lístok', main: 1, f: () => this.ukaz('ciele', { id: T.id }) }]), { ...odch(), t: 'Iný vlak' }] }; }
+    const pe = h.peso(), o = pe.priDverach(), tu = o && ((o.p.q.typ === 'ai' && o.p.q.id === T.id) || (o.p.q.typ === 'hrac' && o.p.q.q.d.gvd === T.id)), kedy = este > 60000 ? ` Odchádza ${zaKolko(este)}.` : este > 0 ? ' O chvíľu odchádza.' : '';
+    const bez = P || cas ? '' : ` Nemáš lístok${this.eur() ? `, hrozí ti pokuta ${this.eur()} €` : ''}.`, tel = P || cas ? [] : [{ t: 'Kúpiť lístok', f: () => this.ukaz('ciele', { id: T.id }) }]; if (tu && pe.h.dvere.otvorene(o.w, o.i)) return { ...N, text: `<b>Teraz:</b> Dvere sú otvorené, vojdi dnu.${kedy}${bez}`, volby: [{ t: 'Nastúpiť', main: 1, f: () => { pe.nastup(); this.t = 1; } }, ...tel] };
+    if (tu) return { ...N, text: `<b>Teraz:</b> Otvor dvere vlaku ${e(T.cislo)}${h.touch ? '' : ` klávesom ${e(h.klaves('ukon'))}`}.${kedy}`, volby: [{ t: 'Otvoriť dvere', main: 1, f: () => { pe.sadni(); this.t = 1; } }] };
+    return { ...N, text: `<b>Teraz:</b> ${V} stojí. ${D.d > PRI ? `Najbližšie dvere sú ${Math.round(D.d)} m ${smerom(h.look.yaw, D.x - pe.x, D.y - pe.z)}.` : 'Príď k jeho dverám.'}${kedy}`, volby: [{ t: 'Ísť k dverám', main: 1, f: () => this.kVlaku() }, ...tel, { ...odch(), t: 'Iný vlak' }] };
   }
   /** panel vo vlaku; kým má hráč lístok alebo si vyberá cieľ, vedie ho src/listok.js */
   vnutri(w) {
     const { h } = this, e = h.esc, p = h.peso(), stoji = Math.abs(p.rych()) < 0.05, von = { t: 'Vystúpiť', main: 1, f: () => this.vystup() }; if (w.typ === 'odst') return { nadpis: 'Odstavený vozeň', text: '<b>Teraz:</b> Tento vozeň nikam nejde. Vystúp a vyber si vlak z odchodov.', volby: [von] };
-    const c = h.ciel(w), tu = c && c.vStanici && stoji; if (c && !c.vStanici && c.s < 100 && this.hl !== c.id) { this.hl = c.id; h.ohlas(c.nazov); } if (h.listok().P) return null; const treba = !!this.trat(), dal = this.pok === w.typ + w.id, N = { nadpis: `Vlak ${e(w.cislo)}`, pod: !treba ? 'lístok netreba' : dal ? 'pokuta zaplatená' : 'bez lístka' }, kup = treba ? [{ t: 'Telefón: kúpiť lístok', f: () => this.ukaz('ciele') }] : [];
-    if (treba && !dal && !tu && !(this.bez > Date.now())) return { ...N, text: `<b>Teraz:</b> Kúp si lístok v telefóne, kým príde sprievodca. ${this.varuj()}`, volby: [{ ...kup[0], main: 1 }, { t: 'Teraz nie', f: () => { this.bez = Date.now() + 90000; this.t = 1; } }] }; if (w.ws && !tu) return null;
+    const c = h.ciel(w), tu = c && c.vStanici && stoji; if (c && !c.vStanici && c.s < 100 && this.hl !== c.id) { this.hl = c.id; h.ohlas(c.nazov); } const cas = this.cas() > 0; if (h.listok().P && (!cas || this.naSmer(w))) return null; const treba = !!this.trat(), dal = this.pok === w.typ + w.id, N = { nadpis: `Vlak ${e(w.cislo)}`, pod: !treba ? 'lístok netreba' : cas ? `lístok platí ${this.zostava()}` : dal ? 'pokuta zaplatená' : 'bez lístka' }, kup = treba ? [{ t: cas ? 'Telefón: lístky' : 'Telefón: kúpiť lístok', f: () => this.ukaz('ciele') }] : [];
+    if (treba && !cas && !dal && !tu && !(this.bez > Date.now())) return { ...N, text: `<b>Teraz:</b> Kúp si lístok v telefóne, kým príde sprievodca. ${this.varuj()}`, volby: [{ ...kup[0], main: 1 }, { t: 'Teraz nie', f: () => { this.bez = Date.now() + 90000; this.t = 1; } }] }; if (w.ws && !tu) return null;
     if (tu) return { ...N, text: `Stanica <b>${e(c.nazov)}</b>.`, volby: [{ ...von, main: 0 }, ...kup] }; return { ...N, text: `<b>Teraz:</b> Sadni si na voľné miesto${h.touch ? ' tlačidlom Sadnúť' : ` klávesom ${e(h.klaves('ukon'))}`}.${c ? ` Nasleduje ${e(c.nazov)}.` : ''}`, volby: kup };
   }
 }

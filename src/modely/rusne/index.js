@@ -35,6 +35,8 @@ import { muv69, muv69r } from './muv69.js';
 import { elektraren } from './elektraren.js';
 import { banik } from './banik.js';
 import { rad3202 } from './rad3202.js';
+import { u37 } from './u37.js';
+import { t47 } from './t47.js';
 import { drezina } from './drezina.js';
 import { rad735 } from './rad735.js';
 import { rad736 } from './rad736.js';
@@ -46,9 +48,9 @@ import { rad750, rad753, rad754, rad756, rad757 } from './rad75x.js';
 //  3. Dvere: spec.osob.dvere, pri dieloch s inými dverami body.userData.par (dv, stred). Od nich sa počítajú cesty, ktorými ľudia chodia (src/vovlaku.js).
 //  4. Rušňovodič: poloha očí v POZ v src/vodic.js, aby sedel aj v automatických vlakoch.
 //  5. Overiť: pred stanicou idú ľudia k dverám v každom diele, po zastavení si sadnú noví, klávesom L sa dá hovoriť.
-export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad753, rad757, rad756, rad749, rad751, rad752, rad742, rad7426, rad735, rad736, rad730, rad731, rad710, rad720, rad721, rad770, rad771, rad781, rad381, rad383, ...rady193, rad240, rad230, rad181, rad183, rad130, rad140, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad8131, rad840, rad850, rad861, rad8611, rad425, rad495, rad460, rad671, rad660, rad661, rad561, muv69, muv69r, drezina, elektraren, rad3202, banik];
+export const RUSNE = [rad350, rad363, rad362, rad163, rad162, rad263, rad361, rad754, rad750, rad753, rad757, rad756, rad749, rad751, rad752, rad742, rad7426, rad735, rad736, rad730, rad731, rad710, rad720, rad721, rad770, rad771, rad781, rad381, rad383, ...rady193, rad240, rad230, rad181, rad183, rad130, rad140, rad131, rad110, rad210, rad810, rad811, rad812, rad813, rad8131, rad840, rad850, rad861, rad8611, rad425, rad495, rad460, rad671, rad660, rad661, rad561, muv69, muv69r, drezina, elektraren, rad3202, banik, u37, t47];
 
-for (const r of RUSNE) { const e = r.exterier, i = r.interier; r.exterier = function (...a) { const L = vonkuStierace(r.id, e.apply(r, a)); L.body.userData.typ = r.id; L.body.userData.kod = (this && this.id) || r.id; /* vlastný kus, napr. 350q1a */ return L; }; r.interier = (...a) => Object.assign(i.apply(r, a), { typStier: r.id }); }
+for (const r of RUSNE) { const e = r.exterier, i = r.interier; r.exterier = function (...a) { const L = vonkuStierace(r.id, e.apply(r, a)); L.body.userData.typ = r.id; if (L.rozchod) L.rozchod((this && this.spec ? this : r).spec.rozchod); L.body.userData.kod = (this && this.id) || r.id; /* vlastný kus, napr. 350q1a */ return L; }; r.interier = (...a) => Object.assign(i.apply(r, a), { typStier: r.id }); }
 
 import { rozloz, odvodRusen } from '../../moje.js';
 /** rušeň podľa čísla radu alebo podľa kódu vlastného vozidla (350q1a) */

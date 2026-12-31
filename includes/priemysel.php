@@ -286,7 +286,7 @@ function mytn_prm_rest( WP_REST_Request $q ) {
 }
 
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'my-trains/v1', '/priemysel', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => 'mytn_prm_rest' ) );
+	register_rest_route( 'my-trains/v1', '/priemysel', array( 'methods' => 'POST', 'permission_callback' => 'is_user_logged_in', 'callback' => fn( $q ) => mytn_rest_po_jednom( $q, 'mytn_prm_rest' ) ) );
 } );
 
 add_action( 'deleted_user', function ( $uid ) { // ostatným majiteľom podnik ostáva

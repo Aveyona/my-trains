@@ -1,7 +1,7 @@
 // Cvičenie hasičov pri dedine: auto, dve hadice, terč v tvare priečelia domu a mladí hasiči, ktorí sa pozerajú. V sobotu doobeda a v stredu a piatok popoludní.
 // Miesto sa hľadá ako pri stavbe (stavba.js): voľná rovná tráva neďaleko trate, na mape inak vyznačené nie je.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Stavba } from './stavba.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { vozidlo } from './zasah.js';

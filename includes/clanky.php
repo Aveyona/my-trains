@@ -10,19 +10,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'prva-plna-verzia', 'v' => '1.0.0', 't' => 'Prvá plná verzia hry', 'p' => 'Od jednej stanice a holej lúky po trate celého Slovenska: My Trains má prvú plnú verziu.', 'i' => array( 'most-snp', 'Bratislava s Mostom SNP v hre.' ), 'o' => array(
+			'Jazdíš po skutočných tratiach celého Slovenska, sám alebo online s ostatnými hráčmi a vlakmi podľa grafikonu. Začať sa dá pokojnou voľnou jazdou, výcvikom alebo misiou.',
+			'V tejto verzii pribudlo:',
+			array( 'Autá a taxíky pri staniciach s navigáciou po skutočných cestách.', 'Letiská, futbalové štadióny, centrálna banka a kúpele Korytnica v Mojom biznise a obchod medzi hráčmi.', 'Vlastné depo, ku ktorému vedie koľaj priamo z trate.', 'Misie v Handlovej, Čiernej nad Tisou a Čadci, misie letísk, futbalových fanúšikov a historickej Korytničky.', 'Popis a postup krok za krokom pri každej misii.' ),
+			'Plná verzia neznamená koniec. Ďalšie zmeny budú pribúdať a každú nájdeš v denníku zmien.',
+		), 'k' => 'V hlavnom menu ťukni na Hrať. Ak začínaš, choď najprv na Výcvik.', 'vv' => array( '0.619.0', '0.618.0' ) ),
+		array( 's' => 'futbalove-stadiony', 'v' => '0.619.0', 't' => 'Kúp si futbalový štadión', 'p' => 'Dvanásť štadiónov najvyššej ligy zarába za domáce zápasy a ich majitelia môžu na zápasy stavať.', 'i' => array( 'stadiony', 'Štadión pod Dubňom na mape v Mojom biznise.' ), 'o' => array(
+			'Na mape v Mojom biznise nájdeš štadióny od Skalice po Michalovce. Za každý domáci ligový zápas dostaneš osminu ceny štadióna, pri výhre domácich ešte o štvrtinu viac. Peniaze prídu samy, aj keď práve nejazdíš.',
+			'Liga sa hrá podľa skutočného rozpisu a po zimnej prestávke pokračuje 6. februára. Dovtedy sa každý tretí deň hrajú prípravné zápasy a štadióny zarábajú aj z nich, len menej.',
+			array( 'Pri každom výsledku je napísané, či je skutočný alebo ho vyžrebovala hra.', 'Kto má aspoň jeden štadión, môže stavať na výhru domácich, remízu alebo výhru hostí. Stavia sa len za herné eurá, najviac 500 € na zápas a 2 000 € za deň.', 'Stávky sa zatvoria v deň zápasu o 10:00.' ),
+			'Ten istý štadión môže mať viac hráčov, každý zaplatí plnú cenu a dostáva celý zisk. Pri predaji sa vráti 80 % ceny.',
+		), 'k' => 'Otvor Môj biznis, klikni na mape na štadión a pozri si najbližšie zápasy.' ),
 		array( 's' => 'autom-a-taxikom-po-slovensku', 'v' => '0.618.0', 't' => 'Autom a taxíkom po Slovensku', 'p' => 'Pri stanici si môžeš sadnúť do auta alebo sa nechať odviezť taxíkom.', 'i' => array( 'auto', 'Taxík v uliciach Liptovského Mikuláša.' ), 'o' => array(
 			'Keď si pešo, príď na parkovisko pri stanici k niektorému autu a sadni si za volant. Šoféruješ po skutočných cestách podľa mapy OpenStreetMap, od diaľnice až po ulice v obci.',
 			'Navigácia ťa dovedie k stanici, ktorú si vyberieš. Diaľnice a cesty prvej až tretej triedy z celého Slovenska má hra uložené, menšie cesty a krajina sa pripravujú počas jazdy.',
 			array( 'Cez koľaje sa dá prejsť len na priecestí, spustené závory auto nepustia.', 'Pri väčších staniciach stojí taxík. Vyberieš stanicu, zaplatíš hernými eurami a taxikár ťa odvezie. Cestu môžeš aj preskočiť.', 'Auto, z ktorého vystúpiš, ostane stáť tam, kde si ho nechal.' ),
 			'Ďaleko od tratí je krajina zatiaľ jednoduchšia, presné budovy a objekty sú len popri železnici.',
-		), 'k' => 'Zvoľ v Jazde online Cestujúci, začni v stanici Liptovský Mikuláš a choď na parkovisko.' ),
+		), 'k' => 'Zvoľ v ponuke Hrať online Cestujúci, začni v stanici Liptovský Mikuláš a choď na parkovisko.' ),
 		array( 's' => 'krajsi-ludia-na-trati', 'v' => '0.611.0', 't' => 'Krajší ľudia na staniciach aj vo vlaku', 'p' => 'Postavy v hre majú nové tváre, vlasy aj oblečenie.', 'i' => array( 'ludia', 'Nové postavy v zime a v lete, kvalita PC Ultra.' ), 'o' => array(
 			'Ľudia na nástupištiach a uliciach dostali nové tváre, účesy, brady a okuliare. Oblečenie má vzory a farby, takže dav na stanici už nevyzerá ako niekoľko opakujúcich sa figúrok.',
 			'Najjemnejšie postavy uvidíš v kvalite PC Ultra. Na telefóne a slabšom počítači sú jednoduchšie, aby hra bežala plynulo.',
 			'Všetci hráči vidia na tých istých miestach tých istých ľudí. Kto čaká na vlak a ako vyzerá, vychádza zo stanice a z čísla vlaku.',
 		), 'k' => 'Zastav s osobným vlakom v ktorejkoľvek stanici a pozri sa na nástupište.', 'vv' => array( '0.262.0', '0.255.0', '0.238.0' ) ),
-		array( 's' => 'hermes-a-misie-dna', 'v' => '0.610.0', 't' => 'Misie dňa a výpravca Hermes v chate', 'p' => 'Každý deň nové misie podľa skutočných udalostí a výpravca, ktorého sa môžeš opýtať, čo sa deje na trati.', 'i' => array( 'misie-dna', 'Misie dňa sú navrchu ponuky v Jazde online.' ), 'o' => array(
-			'Navrchu ponuky v Jazde online sú misie dňa. Vychádzajú zo skutočných podujatí a správ, menia sa každý deň a pre všetkých hráčov sú rovnaké.',
+		array( 's' => 'hermes-a-misie-dna', 'v' => '0.610.0', 't' => 'Misie dňa a výpravca Hermes v chate', 'p' => 'Každý deň nové misie podľa skutočných udalostí a výpravca, ktorého sa môžeš opýtať, čo sa deje na trati.', 'i' => array( 'misie-dna', 'Misie dňa sú navrchu ponuky v ponuke Hrať online.' ), 'o' => array(
+			'Navrchu ponuky v ponuke Hrať online sú misie dňa. Vychádzajú zo skutočných podujatí a správ, menia sa každý deň a pre všetkých hráčov sú rovnaké.',
 			'V chate pribudli dve miestnosti, ktoré máš aj vo vlaku:',
 			array( 'Stanica: výpravca Hermes ti na oslovenie povie, kto hrá, čo mešká, aké je počasie a prečo stojíš. Štyrikrát denne zhrnie, čo sa na trati deje, a píše aj o nehodách.', 'Misie: prehľad misií dňa.' ),
 			'Hermes je umelá inteligencia, nie človek.',
@@ -52,7 +64,7 @@ function mytn_clanky() {
 			'Prvú misiu hráš sám a pešo. Na stanici vo Vrútkach stojí drezina a ty sa k nej musíš dostať tak, aby ťa nechytila hliadka.',
 			'Potom sa otvoria tri jazdy na Orave pre dvoch. Drezina nemá motor, páku zaberáte spolu a záleží na tom, či držíte rytmus.',
 			'Keď misie splníte, drezina ostane obom.',
-		), 'k' => 'Vyber si vo Vrútkach misiu s drezinou v Jazde online.' ),
+		), 'k' => 'Vyber si vo Vrútkach misiu s drezinou v ponuke Hrať online.' ),
 		array( 's' => 'vlaky-v-tatrach', 'v' => '0.604.0', 't' => 'Električky a zubačka v Tatrách', 'p' => 'Úzkorozchodné trate pod Tatrami s vlastnými vlakmi a skutočným poriadkom.', 'i' => array( 'tatry', 'Štrbské Pleso v hre.' ), 'o' => array(
 			'Z Popradu cez Starý Smokovec na Štrbské Pleso jazdí električka 425.95 a zo Štrby na Štrbské Pleso stúpa po ozubnici jednotka 495. Obe majú vlastnú kabínu aj salón.',
 			'Automatické vlaky tu idú podľa cestovného poriadku ŽSR, je ich okolo 150 denne. Môžeš ich stretnúť, sledovať na mape alebo si pozrieť ich trasu na stránke Grafikony.',
@@ -82,10 +94,10 @@ function mytn_clanky() {
 			'Krajinu opravujeme ďalej. Ak pri trati zbadáš niečo, čo v skutočnosti vyzerá inak, daj nám vedieť v chate.',
 		), 'k' => 'Vyraz zo Žiliny na Strečno alebo cez Trenčín a pozeraj sa z okna.', 'vv' => array( '0.598.0', '0.479.0', '0.398.0', '0.386.0', '0.244.0' ) ),
 		array( 's' => 'hra-online', 'v' => '0.84.0', 't' => 'Jedna trať pre všetkých hráčov', 'p' => 'Vlaky jazdia, aj keď nikto nehrá, a s ostatnými hráčmi sa stretneš na tej istej koľaji.', 'i' => array( 'mapa-vlakov', 'Mapa ukazuje hráčov aj vlaky podľa poriadku.' ), 'o' => array(
-			'V Jazde online jazdia vlaky podľa skutočného grafikonu ŽSR, vyše tisíc denne. Môžeš jeden z nich prevziať a doviesť ho do cieľa. Meškania sú pre všetkých rovnaké.',
+			'V ponuke Hrať online jazdia vlaky podľa skutočného grafikonu ŽSR, vyše tisíc denne. Môžeš jeden z nich prevziať a doviesť ho do cieľa. Meškania sú pre všetkých rovnaké.',
 			'Hráči zdieľajú jedno koľajisko. Kým má cestu pridelenú iný vlak, tvoje návestidlo ukazuje Stoj a jeho výhybku neprehodíš. Dva vlaky tak nedostanú tú istú koľaj proti sebe.',
 			'S ostatnými sa dohodneš cez vysielačku, písmom aj hlasom, do vzdialenosti 15 km. Skúsenejší hráči môžu sami riadiť premávku.',
-		), 'k' => 'V menu Hrať zvoľ Jazda online. Treba mať účet, je zadarmo.', 'vv' => array( '0.563.0', '0.562.0', '0.89.0', '0.86.0', '0.9.0', '0.7.0' ) ),
+		), 'k' => 'V menu Hrať zvoľ Hrať online. Treba mať účet, je zadarmo.', 'vv' => array( '0.563.0', '0.562.0', '0.89.0', '0.86.0', '0.9.0', '0.7.0' ) ),
 		array( 's' => 'prva-verzia', 'v' => '0.1.0', 't' => 'Ako sa hra začala', 'p' => 'Na Štedrý deň 2026 vznikla prvá verzia: jedna stanica, jeden testovací rušeň a holá lúka.', 'o' => array(
 			'Prvá verzia mala trať z OpenStreetMap, stanicu Liptovská Teplá, testovací rušeň s kabínou, výhybky a mapu. Ovládala sa na počítači aj na telefóne.',
 			'Ešte v ten istý deň pribudli skutočný terén, celá železničná sieť Slovenska, osobné vozne s cestujúcimi, misie a skutočný grafikon.',
@@ -96,6 +108,7 @@ function mytn_clanky() {
 
 /** Míľniky vývoja: verzia => čo sa ňou začalo. */
 const MYTN_MILNIKY = array(
+	'1.0.0'   => 'Prvá plná verzia hry',
 	'0.610.0' => 'Misie dňa podľa skutočných udalostí',
 	'0.604.0' => 'Vlaky v Tatrách a Čiernohronská železnica',
 	'0.594.0' => 'Hráči si stavajú vlastné depá',

@@ -126,7 +126,7 @@ function mytn_push_pozvi( $uid, $komu ) {
 }
 
 function mytn_push_pozvanka( $uid, $komu, $id, $rola, $pomaham ) {
-	$r = array( 'posunovac' => 'posunovač', 'sprievodca' => 'sprievodca', 'domino' => 'Domino', 'vozmajster' => 'vozmajster', 'veterinar' => 'veterinár', 'strazca' => 'strážca zlata', 'strelec' => 'strelec', 'tunelar' => 'pomocník z Handlovej', 'banik' => 'baník' )[ $rola ] ?? 'výpravca';
+	$r = array( 'posunovac' => 'posunovač', 'sprievodca' => 'sprievodca', 'domino' => 'Domino', 'vozmajster' => 'vozmajster', 'veterinar' => 'veterinár', 'strazca' => 'strážca zlata', 'strelec' => 'strelec', 'usporiadatel' => 'usporiadateľ', 'tunelar' => 'pomocník z Handlovej', 'banik' => 'baník', 'taxikar' => 'taxikár' )[ $rola ] ?? 'výpravca';
 	mytn_push_posli( $komu, array( 'title' => mytn_meno( $uid ) . ' ťa volá na spoločnú jazdu', 'body' => $pomaham ? "Chce ti pomáhať ako $r. Pozvánka platí 15 minút." : "Potrebuje pomocníka: $r. Pozvánka platí 15 minút.", 'tag' => 'mytn-pozvanka', 'pozvanka' => $id, 'ttl' => 840 ) );
 }
 
@@ -185,12 +185,13 @@ add_action( 'rest_api_init', function () {
 
 /** Stav pre hru: voľby, počet zariadení, spolujazdci a návrhy. */
 function mytn_push_stav( $uid ) {
-	global $wpdb;
-	$hra = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d", (int) round( microtime( true ) * 1000 ) - 40000 ) ) ); // phpcs:ignore WordPress.DB
+	$now = (int) round( microtime( true ) * 1000 );
+	$je  = mytn_v_hre( $now );
+	$hra = array_keys( $je );
 	$M   = mytn_spolujazdci( $uid );
 	$S   = array();
 	foreach ( $M as $id ) {
-		$S[] = array( 'id' => $id, 'meno' => mytn_meno( $id ), 'hra' => in_array( $id, $hra, true ) ? 1 : 0, 'push' => mytn_push_moze( $id, 'pozvanka' ) ? 1 : 0 );
+		$S[] = array( 'id' => $id, 'meno' => mytn_meno( $id ), 'hra' => isset( $je[ $id ] ) ? 1 : 0, 'menu' => 2 === ( $je[ $id ] ?? 0 ) ? 1 : 0, 'push' => mytn_push_moze( $id, 'pozvanka' ) ? 1 : 0, 'preco' => mytn_pozvat_preco( $uid, $id, isset( $je[ $id ] ), $now ) );
 	}
 	mytn_rebricek( $uid );
 	$N = array();

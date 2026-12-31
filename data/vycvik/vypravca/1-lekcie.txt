@@ -7,20 +7,25 @@ Výpravca riadi vlaky vo svojej stanici a v pridelenom úseku. Rozhoduje, po kto
 - Riadi aj posun a prácu ľudí v doprave.
 - Sleduje vlaky a rieši meškania a poruchy.
 Rušňovodič vidí len svoj vlak a najbližšie návestidlo. Výpravca vidí všetky vlaky naraz, preto platí jeho rozhodnutie.
+& praca1 | Rušňovodič vidí svoj vlak, výpravca všetky. Preto platí jeho rozhodnutie.
 ## Kto je kto
 - Výpravca riadi jednu stanicu alebo niekoľko staníc na diaľku.
 - Dispečer sleduje dlhší úsek trate a rozhoduje pri väčších meškaniach.
 - Posunovač riadi posun na mieste a dáva rušňovodičovi návesti alebo pokyny vysielačkou.
 - Dozorca výhybiek prestavuje výhybky tam, kde sa neprestavujú z dopravnej kancelárie.
 Každý posun riadi vždy len jeden človek.
+& praca2 | Každý posun riadi vždy len jeden človek.
 ## Bezpečnosť, potom čas
 Poradie je vždy rovnaké: najprv bezpečnosť, potom plynulosť a až potom presnosť. Meškanie sa dá vysvetliť, zrážka nie. Keď si nie si istý, či je koľaj voľná, cestu nestavaj a najprv to zisti.
+& praca3 | Najprv bezpečnosť, potom plynulosť, až potom presnosť.
 ## Záznamy
 Výpravca zapisuje, kedy vlak prišiel, odišiel a čo sa s kým dohodlo. Písomný záznam sa v stanici uchováva najmenej jeden rok. Moderný pult zapisuje sám, aj hovory vo vysielačke. Po nehode sa podľa záznamov zisťuje, čo sa stalo.
+& praca4 | Čo sa dohodlo, to sa zapíše. Záznam sa uchováva najmenej rok.
 ## Ako sa ním človek stane
 Železnice prijímajú na výpravcu ľudí s maturitou a dobrým zdravím. Zaškolenie trvá niekoľko mesiacov a končí sa skúškou. Pracuje sa na zmeny, aj v noci.
 ~ Koľko hodín má skutočný kurz výpravcu, sme v zákonoch nenašli, preto to tu neuvádzame. Skúšku sme spravili podobnú ako u rušňovodiča.
 ! V hre si výpravcom, keď v hlavnom menu otvoríš Riadenie premávky. Naraz môže riadiť viac hráčov, každý svoju stanicu. Keď neriadi nikto, vlaky vedie automatika.
+& praca5 | Maturita, dobré zdravie, niekoľko mesiacov zaškolenia a skúška.
 ? Čo má pri rozhodovaní výpravcu prednosť?
 + Bezpečnosť
 - Presnosť vlakov
@@ -64,20 +69,24 @@ zdroj: Predpis Ž 1 (návestidlá), vyhláška 351/2010 Z. z.; farby pultu podľ
 - Koľaje majú čísla. Prvá a druhá býva hlavná.
 - Každá koľaj má užitočnú dĺžku. Dlhší vlak sa na ňu nezmestí a jeho koniec by ostal vo výhybkách.
 - Nie pri každej koľaji je nástupište.
+& stanica1 | Po hlavnej koľaji priamo, na vedľajšiu cez výhybky 40 alebo 50 km/h.
 ## Zhlavia
 Miesto, kde sa koľaje zbiehajú do výhybiek, sa volá zhlavie. Stanica má spravidla dve, na každom konci jedno. Cez jedno zhlavie môžu ísť naraz dva vlaky len vtedy, keď sa ich cesty nikde nedotknú.
+& stanica2 | Cez jedno zhlavie idú naraz dva vlaky, len ak sa ich cesty nedotknú.
 ## Návestidlá a ich mená
 - Vchodové návestidlo stojí pred stanicou a púšťa vlak dnu. Má písmeno S alebo L podľa smeru jazdy.
 - Odchodové návestidlo stojí na konci koľaje a púšťa vlak na trať. Má písmeno a číslo koľaje, napríklad L3 pri tretej koľaji.
 - Zriaďovacie návestidlo platí pre posun.
 Písmeno povie smer, číslo povie koľaj. Vlak, ktorý ide v smere L, odchádza z tretej koľaje na návestidlo L3.
 % stanica | Vymyslená stanica s tromi koľajami.
+& - | Písmeno povie smer, číslo povie koľaj.
 ## Farby na pulte
 - Sivá: voľná koľaj.
 - Zelená: postavená cesta.
 - Červená: koľaj je obsadená.
 - Žltá: to, čo máš práve vybrané.
 Pult vie o vlaku podľa zariadení v koľaji. Tie zistia, že na úseku stojí náprava. Nevidia však, či sa z vlaku neodpojil vozeň, preto sa sleduje aj koniec vlaku.
+& stanica4 | Sivá voľná, zelená postavená, červená obsadená, žltá vybraná.
 ## Kam s vlakom
 Pred stavaním cesty si odpovedz na štyri otázky:
 - Je koľaj voľná a neprebieha na nej práca?
@@ -85,6 +94,7 @@ Pred stavaním cesty si odpovedz na štyri otázky:
 - Ak vlak berie cestujúcich, je pri nej nástupište?
 - Ak vlak len prechádza, je to hlavná koľaj, aby nemusel spomaliť?
 ! V hre ťukni na schéme na stanicu a otvorí sa jej koľajisko. Koliesko alebo dva prsty ho priblížia.
+& stanica5 | Voľná, dosť dlhá, s nástupišťom, hlavná. Štyri otázky pred každou cestou.
 ? Prečo prechádzajúci rýchlik púšťame po hlavnej koľaji?
 + Nemusí spomaliť do odbočky
 - Má tam lepší výhľad
@@ -129,25 +139,31 @@ Pred stavaním cesty si odpovedz na štyri otázky:
 zdroj: Vyhláška 351/2010 Z. z., § 16.
 ## Čo je vlaková cesta
 Vlaková cesta je úsek koľaje, po ktorom vlak vojde do stanice, prejde ňou alebo z nej odíde. Kým ju výpravca nepripraví, na návestidle svieti Stoj.
+& cesta1 | Kým cesta nie je pripravená, na návestidle svieti Stoj.
 ## Kedy smie vlak ísť
 Vlak smie vojsť, prejsť alebo odísť len vtedy, keď platí všetko naraz:
 - cesta je voľná,
 - výhybky sú v správnej polohe,
 - nie je dovolená iná jazda, ktorá by cestu križovala alebo ohrozila.
 Ak čo len jedna podmienka neplatí, na návestidle ostane Stoj.
+& cesta2 | Stačí jedna nesplnená podmienka a ostane Stoj.
 ## Ako sa stavia
 Na modernom pulte sa cesta stavia dvomi krokmi. Najprv ukážeš, odkiaľ vlak ide, potom kam má dôjsť. Zariadenie samo prestaví výhybky, uzamkne ich a až nakoniec rozsvieti na návestidle povoľujúcu návesť.
 - Vchod: od vchodového návestidla na koľaj v stanici.
 - Odchod: od odchodového návestidla na trať.
 - Prechod: vchodová aj odchodová cesta naraz. Vlak nemusí zastaviť.
 % cesta | Postavená vchodová cesta do odbočky.
+& - | Najprv odkiaľ, potom kam. Výhybky prestaví zariadenie samo.
 ## Uzamknutá výhybka
 Výhybka v postavenej ceste sa prestaviť nedá. Nedá sa prestaviť ani vtedy, keď na nej stojí vlak. Pohyb jazykov pod vlakom by ho vykoľajil. Preto sa cesta najprv zruší a až potom sa stavia iná.
+& cesta4 | Najprv cestu zruš, až potom stavaj inú.
 ## Zrušenie cesty
 Cestu nerušíš, keď sa k návestidlu už blíži vlak. Rušňovodič videl voľno a nemusí stihnúť zastaviť. Skutočné zariadenie v takom prípade cestu uvoľní až po určenom čase. Po prejdení vlaku sa cesta zruší sama.
+& cesta5 | Cestu neruš, keď sa k návestidlu už blíži vlak.
 ## Obsadená koľaj
 Na obsadenú koľaj sa vlak bežne nepúšťa. Ak musí vojsť, napríklad aby sa spojil s iným, rušňovodič o tom musí vedieť vopred a ide tak, aby zastavil pred prvým vozidlom.
 ! V hre v koľajisku stanice ťukni na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má prísť. Ťuknutie na výhybku prestaví len ju. Cesta bez vlaku sa po 3 minútach zruší sama.
+& cesta6 | Na obsadenú koľaj len s vedomím rušňovodiča a tak, aby zastavil včas.
 ? Kedy smie vlak vojsť do stanice?
 + Keď je cesta voľná, výhybky sú správne a nič ju nekrižuje
 - Keď je načas
@@ -200,14 +216,19 @@ zdroj: Vyhláška 351/2010 Z. z., § 15, § 16 a § 20.
 ## Úseky a oddiely
 Trať medzi stanicami sa delí na priestorové oddiely. V jednom oddiele smie byť len jeden vlak. Druhý vlak smie ísť za ním, až keď je oddiel voľný. Preto vlaky do seba zozadu nenarazia, aj keď rušňovodič vlak pred sebou nevidí.
 % oddiely | Druhý vlak smie len do voľného oddielu.
+& - | V jednom oddiele smie byť len jeden vlak.
 ## Jednokoľajná trať
 Na jednej koľaji jazdia vlaky oboma smermi. Nikdy na ňu nesmú vojsť dva vlaky proti sebe. Výpravcovia susedných staníc sa preto dohodnú, kto smie vlak poslať. Tomu sa hovorí traťový súhlas. Kto súhlas nemá, nemôže postaviť odchod na trať.
+& usek2 | Bez traťového súhlasu na jednokoľajnú trať vlak nepustíš.
 ## Dvojkoľajná trať
 Každý smer má spravidla svoju koľaj. Protiidúce vlaky sa minú na trati. Keď je jedna koľaj vylúčená, jazdí sa po druhej oboma smermi a platia pravidlá ako na jednokoľajnej trati.
+& usek3 | Keď je jedna koľaj vylúčená, platia pravidlá jednokoľajnej trate.
 ## Koniec vlaku
 Trať je voľná, až keď po nej prešiel celý vlak. Poznáš to podľa koncových svetiel alebo ti to potvrdí zariadenie, ktoré počíta nápravy. Ak na konci vlaku svetlá chýbajú, mohol na trati ostať vozeň. Ďalší vlak vtedy nepustíš.
+& usek4 | Trať je voľná, až keď po nej prešiel aj koniec vlaku.
 ## Kedy pustiť ďalší vlak
 Rýchly vlak dobehne pomalý. Pred odchodom si porovnaj, kedy príde pomalý do ďalšej stanice a kedy tam bude rýchly. Ak by ho dobehol, pustíš rýchly prvý alebo pomalý necháš v ďalšej stanici bokom.
+& usek5 | Pred odchodom si porovnaj, či rýchly vlak nedobehne pomalý.
 ? Koľko vlakov smie byť v jednom priestorovom oddiele?
 + Jeden
 - Dva
@@ -254,22 +275,28 @@ zdroj: Vyhláška 351/2010 Z. z., § 20, § 22 a § 23.
 ## Križovanie
 Na jednokoľajnej trati sa protiidúce vlaky minú len v stanici. Hovorí sa tomu križovanie. Prvý vlak príde na jednu koľaj a čaká. Druhý príde na inú. Keď sú oba celé v stanici a trať je voľná, môžu ísť ďalej.
 % krizovanie | Križovanie dvoch vlakov na jednokoľajnej trati.
+& - | Protiidúce vlaky sa na jednej koľaji minú len v stanici.
 ## Predchádzanie
 Pri predchádzaní rýchlejší vlak obíde pomalší. Pomalší ide do stanice na vedľajšiu koľaj a počká. Rýchlejší prejde po hlavnej koľaji.
 % predbeh | Predchádzanie v stanici.
+& - | Pomalší ide na vedľajšiu koľaj a počká, rýchlejší prejde po hlavnej.
 ## Kto má prednosť
 - Najprv súrne pomocné vlaky a mimoriadne vlaky vo všeobecnom záujme.
 - Potom spravidla vlaky s cestujúcimi pred nákladnými.
 - Medzi osobnými vlakmi býva rýchlik pred osobným vlakom.
 ~ Posledný bod je bežná prax, presné poradie určujú vnútorné predpisy železníc.
 Prednosť nie je všetko. Niekedy je lepšie pustiť osobný vlak o dve minúty skôr, než nechať čakať dva ďalšie.
+& poradie3 | Najprv pomocné vlaky, potom osobné, nakoniec nákladné.
 ## Zmena koľaje
 Keď je plánovaná koľaj obsadená, vlak ide na inú. Pred zmenou over dĺžku koľaje, nástupište a či sa z nej dá odísť potrebným smerom. Cestujúcim treba povedať nové nástupište včas.
+& poradie4 | Pred zmenou koľaje over dĺžku, nástupište a smer odchodu.
 ## Zdržanie vlaku
 Vlak zdržíš, keď by ďalej len stál na trati, keď čaká na križovanie alebo keď má prestup meškajúci spoj. Zdrž ho radšej v stanici než na trati. V stanici môžu ľudia vystúpiť a pomôcť mu môže viac vecí.
+& poradie5 | Vlak radšej zdrž v stanici než na trati.
 ## Meškanie sa prenáša
 Jeden meškajúci vlak na jednokoľajnej trati zdrží aj vlaky oproti. Premýšľaj o stanicu dopredu: kde sa vlaky stretnú, keď mešká desať minút? Niekedy stačí presunúť križovanie do inej stanice.
 ! V hre takto riadiš vlaky mimo grafikonu, teda tie, ktoré vypravili výpravcovia. Ťukni na vlak a na pravej strane vyber, na koľko ho zadržíš. Koľaj mu zmeníš v koľajisku stanice: ťukni na vlak a potom na inú voľnú koľaj. Zmena koľaje funguje, keď ju už vie aj server premávky. Skutočné vlaky z cestovného poriadku zdrží a pošle po inej koľaji len správca. Hráčom dávaš príkazy vysielačkou.
+& poradie6 | Mysli o stanicu dopredu. Jeden meškajúci vlak zdrží aj ostatné.
 ? Čo je križovanie?
 + Protiidúce vlaky sa minú v stanici
 - Rýchlejší vlak obíde pomalší
@@ -331,18 +358,23 @@ Rozkaz musí byť krátky a zrozumiteľný. Vždy z neho musí byť jasné, kto 
 - Povedz jednu vec: čo má urobiť a kde.
 - Ak treba, povedz odkedy a pokiaľ.
 Dobrý príklad: „Vlak 3407, tu Kysak. Vchod na tretiu koľaj, na druhej koľaji sa pracuje.“ Zlý príklad: „No poď, ale pozor tam na tých.“
+& rozkazy1 | Komu, kto volá, čo a kde. Jeden rozkaz, jedna vec.
 ## Opakovanie
 Rušňovodič rozkaz zopakuje. Keď ho zopakuje zle, opravíš ho a necháš ho zopakovať znova. Rozkaz platí, až keď mu obaja rozumiete rovnako. Slovo „áno“ ako odpoveď nestačí.
+& rozkazy2 | Rozkaz platí, až keď ho rušňovodič správne zopakuje.
 ## Písomný rozkaz
 Mimoriadnosti, ktoré menia podmienky jazdy, sa oznamujú písomne alebo zariadením, ktoré urobí záznam. Patrí sem napríklad pomalá jazda, porucha návestidla alebo jazda po nesprávnej koľaji. V rozkaze je číslo vlaku, dátum, miesto, čo platí, a podpis alebo záznam o prijatí.
+& rozkazy3 | Mimoriadnosti sa oznamujú písomne alebo so záznamom.
 ## Pokazené návestidlo
 Keď sa na návestidle nedá rozsvietiť povoľujúca návesť, vlak nepustíš len slovami „choď“. Najprv sám overíš cestu: či je voľná a výhybky stoja správne. Potom použiješ privolávaciu návesť alebo rozkaz podľa predpisu. Vlak vtedy ide opatrne, najviac 40 km/h.
+& rozkazy4 | Sám over cestu, potom privolávacia návesť a najviac 40 km/h.
 ## Čo sa do vysielačky nehovorí
 - Žiadne vtipy ani dlhé rozhovory. Na kanáli môže niekto volať o pomoc.
 - Žiadne neurčité slová ako „tam“, „ten druhý“ alebo „možno“.
 - Neprerušuj iného, ak nejde o nebezpečenstvo.
 Pri nebezpečenstve povedz najprv, že vlaky majú zastaviť, a až potom prečo.
 ! V hre výpravca posiela vlakom hráčov trasy a hlásenia z pravého panela. Píše alebo hovorí sa vysielačkou, kláves T.
+& rozkazy5 | Pri nebezpečenstve najprv povedz, že vlaky majú zastaviť, až potom prečo.
 ? Čo musí byť z rozkazu vždy jasné?
 + Kto ho dáva a komu patrí
 - Koľko má vlak vozňov
@@ -394,23 +426,28 @@ Pri nebezpečenstve povedz najprv, že vlaky majú zastaviť, a až potom prečo
 zdroj: ŽSR, Podmienky používania železničnej siete (zoznam vlečiek); pravidlá hry.
 ## Odkiaľ sa berie nákladný vlak
 Dopravca si u železníc objedná trasu: odkiaľ, kam a kedy vlak pôjde, aký je dlhý a ťažký. Železnice mu nájdu miesto medzi ostatnými vlakmi. Popri pravidelných vlakoch idú aj také, ktoré sa objednajú len na jeden deň.
+& vlastny1 | Trasa sa objednáva: odkiaľ, kam, kedy, aký dlhý a ťažký vlak.
 ## Kde sa nakladá
 Tovar sa nenakladá hocikde. Treba koľaj, kde vlak nikomu neprekáža, miesto pre stroj a prístup pre autá alebo závod s vlečkou.
 - Drevo sa nakladá v staniciach pri lesoch, napríklad v Brezne.
 - Cement ide z cementární, napríklad z Ladiec.
 - Kontajnery sa prekladajú v termináloch, napríklad v Žiline a Dunajskej Strede.
 - Zvitky plechu idú z oceliarní pri Košiciach.
+& vlastny2 | Nakladá sa len tam, kde je voľná koľaj, miesto pre stroj a prístup.
 ## Trasa
 Trasu vyberaj tak, aby vlak čo najmenej zavadzal.
 - Musí viesť po tratiach, ktoré unesú jeho hmotnosť.
 - Zmena smeru v stanici trvá, lebo rušeň musí obehnúť vlak.
 - Čím viac križovaní, tým neistejší príchod.
 - Dlhému vlaku nájdi stanice, kde má dosť dlhú koľaj na čakanie.
+& vlastny3 | Menej križovaní a obratov znamená istejší príchod.
 ## Pred odchodom
 Vlak po naložení potrebuje posunovačov, kontrolu uloženia nákladu a skúšku brzdy. Až potom rušňovodič ohlási, že je pripravený. Odchod mu postavíš, keď je voľná trať a nezdrží osobné vlaky.
+& vlastny4 | Naložiť, skontrolovať náklad, vyskúšať brzdu, až potom odchod.
 ## Na ceste
 Nákladný vlak sa rozbieha a brzdí pomaly. Keď ho zastavíš na stúpaní, možno sa už nerozbehne. Preto mu radšej postav cestu tak, aby mohol prejsť, alebo ho zdrž v stanici na rovine.
 ! V hre otvor v riadení premávky Vlastný nákladný vlak. Vyberieš tovar, stanicu nakládky a vykládky a stanice po ceste. Ponúknu sa len miesta, kde sa tovar nakladá alebo vykladá aj v skutočnosti. Naraz môžeš mať jeden taký vlak. Kým server premávky nie je obnovený, hra ti napíše, že treba počkať.
+& vlastny5 | Ťažký vlak zdrž na rovine, nie na stúpaní.
 ? Prečo sa tovar nedá naložiť v každej stanici?
 + Treba vhodnú koľaj, miesto pre stroj alebo vlečku
 - Lebo to zakazujú cestujúci
@@ -460,11 +497,14 @@ Posun je každý pohyb vozidiel, ktorý nie je jazdou vlaku. Aj posun potrebuje 
 - K stojacim vozňom sa prichádza najviac 5 km/h.
 - Odstavené vozne musia byť zaistené proti pohybu.
 Pred príchodom vlaku musí posun uvoľniť jeho cestu.
+& mimoriad1 | Aj posun potrebuje tvoje povolenie a pred vlakom musí uvoľniť cestu.
 ## Vylúčená koľaj
 Vylúčená koľaj je zatvorená pre bežnú dopravu, napríklad pre opravu. Smú na ňu len vozidlá pre údržbu, vozidlá, ktoré zisťujú, či sa dá po koľaji jazdiť, a vozidlá na odstránenie prekážky. Na pulte si ju označ, aby si na ňu omylom nepostavil cestu.
 Koniec výluky ti ohlási zodpovedný pracovník. Až potom smieš na koľaj pustiť vlak.
+& mimoriad2 | Na vylúčenú koľaj vlak nepustíš, kým ti neohlásia koniec výluky.
 ## Sledovanie vlaku
 Pri prechode vlaku si všímaj, či nie je uvoľnený náklad, horúca náprava, iskry alebo otvorené dvere. Pri nebezpečnej chybe vlak hneď zastav a povedz to dopravcovi.
+& mimoriad3 | Pozeraj na každý vlak, ktorý prechádza. Pri nebezpečnej chybe ho zastav.
 ## Nehoda alebo prekážka
 - Najprv zastav všetky vlaky, ktorým hrozí nebezpečenstvo.
 - Zisti presné miesto: trať, koľaj a kilometer.
@@ -472,9 +512,11 @@ Pri prechode vlaku si všímaj, či nie je uvoľnený náklad, horúca náprava,
 - Povedz to dispečerovi a susedným staniciam.
 - Všetko zapíš s časom.
 Trať otvoríš, až keď to dovolí ten, kto zásah vedie.
+& mimoriad4 | Najprv zastav vlaky, potom zisti miesto a volaj 112.
 ## Pomocný vlak
 Pomocný vlak ide odstrániť prekážku a má prednosť. Priprav mu cestu čo najbližšie k miestu a nenechaj pred ním stáť iné vlaky.
 ! V hre sa havária ukáže na pulte s miestom a stavom prác. Trať je zatvorená, kým ju neodprace servisný vlak.
+& mimoriad5 | Pomocný vlak má prednosť pred všetkými.
 ? Kto smie na vylúčenú koľaj?
 + Vozidlá údržby a vozidlá na odstránenie prekážky
 - Rýchliky, ak meškajú

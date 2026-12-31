@@ -13,3 +13,18 @@ export const HANDLOVA = {
 };
 /** nadpis panela podľa úlohy */
 export const handlovaMeno = (k) => (/^pramen/.test(k) ? 'Tunelár' : /^xhan5/.test(k) ? 'Sprievodca' : 'Pomocník');
+/** hlásenia tunelára pri piatich miestach v tuneli (@ = vzdialenosť) a skupiny ľudí s lampami: [hlásenie, po zatrúbení] */
+export const PRIDE = ['O @ sa v tuneli leskne stena. Choď najviac 30 km/h, poviem ti, kedy zastaviť.', 'Ďalšia voda je o @. Choď pomaly, ozvem sa.', 'O @ počuť hlavný prameň. Pomaly, prosím.', 'O @ kvapká na koľajnice. Choď pomaly.', 'Posledný prameň je o @. Pomaly, nech ho neprejdeme.'];
+export const SKUPINY = [['Prví baníci stoja pri trati.', 'Prvá skupina ti máva lampami.'], ['Druhá skupina čaká, sú tu aj deti.', 'Deti kričali hlasnejšie než trúba.'], ['Posledná skupina stojí pred cieľom.', 'Lampy ostali hore, kým nezmizol posledný vozeň.']];
+/** zabudované kroky misií slovami pre priebeh v Map editore; hra má miesta a hlásenia v src/handlova.js */
+export const KROKY = {
+  pramen1: { n: 'Prvá voda v tuneli', t: PRIDE[0], u: 'Zastav čelom pri lampe, tunelár vyčistí odtok.' },
+  pramen2: { n: 'Upchatý odtok', t: PRIDE[1], u: 'Zastav čelom pri lampe, tunelár vyberie lístie a štrk.' },
+  pramen3: { n: 'Hlavný prameň', t: PRIDE[2], u: 'Zastav čelom pri lampe, tunelár nájde hlavný prameň.' },
+  pramen4: { n: 'Zanesená rúrka', t: PRIDE[3], u: 'Zastav čelom pri lampe, tunelár uvoľní rúrku.' },
+  pramen5: { n: 'Posledný prameň', t: PRIDE[4], u: 'Zastav čelom pri lampe, tunelár hľadá vodu podľa zvuku.' },
+  kahan1: { n: 'Prvé lampy pri trati', t: SKUPINY[0][0], u: 'Zatrúb, keď pôjdeš okolo.', konce: [SKUPINY[0][1]] },
+  kahan2: { n: 'Deti s lampami', t: SKUPINY[1][0], u: 'Zatrúb, keď pôjdeš okolo.', konce: [SKUPINY[1][1]] },
+  kahan3: { n: 'Posledné lampy pred cieľom', t: SKUPINY[2][0], u: 'Zatrúb, keď pôjdeš okolo.', konce: [SKUPINY[2][1]] },
+};
+for (const k of Object.keys(KROKY)) if (HANDLOVA[k]) KROKY[k].konce = [HANDLOVA[k][3]];

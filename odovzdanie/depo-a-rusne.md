@@ -221,5 +221,27 @@ Rad 861.1 má vnútorné označenie `8611`, lebo označenie s bodkou sa neskúš
 - Server ráta rovnako (`mytn_priemer` v includes/misie.php), zoznam pomalých rušňov je `MYTN_POMALE`. Nový pomalý rušeň treba pridať aj tam, kontroluje to `tools/skusky/casy.mjs`. Kto dlhší čas dostane na pomalý rušeň a príde rýchlejším, tomu platí bežný termín.
 - Rovnako úlohy na čas v src/udalosti.js. Misie fariem s limitom majú pre rušeň pomalší ako 80 km/h limit pomerne dlhší (`limitMisie`, `mytn_far_plan`). Skutočné vlaky z grafikonu, preteky a odmeny sa nemenili.
 
+## Vlak na Korytničku (rozchod 760 mm)
+- `u37` (src/modely/rusne/u37.js): parný rušeň U 37.006. Doložené (loco-info.com, id 10068): 7,18 m, rázvor 4,0 m, kolesá 800 mm, 24,3 t, 160 kW, 35 km/h, 12 bar, 3,2 m3 vody, 1,4 t uhlia. Tvar je podľa fotografií U 37.002 na Commons. Odhad: rozmery z fotografie, vnútro búdky, vzduchová brzda, druhé stanovisko.
+- `KOB` a `KOZ` (src/modely/vagony/korytnicka.js): drevený osobný vozeň 1908 (23 miest, otvorené plošiny, kachle) a krytý vozeň s debnami minerálnej vody (tara 4,8 t, náklad 6,7 t). Rozmery, farby, hmotnosti a vnútro sú odhad.
+- `t47` (src/modely/rusne/t47.js): motorový rušeň T 47.020, druhá séria z roku 1958 (neskôr rad 705.9). Doložené (atlaslokomotiv.net loko-705, kutiluv-zapisnik.cz, výkres na prototypy.cz): 12,69 m, otočné čapy 7,0 m, rázvor podvozku 1,8 m, kolesá 760 mm, 32 t, 258 kW, 50 km/h, 38 kN, motor 12 V 170 DR 650 až 1250 otáčok. Tvar je z výkresu, pult z fotografií 705 907. Odhad: strojovňa, sedadlo, rádiostanica s opakovačom, rozsahy prístrojov, výkon na kolesách 205 kW, ventily pieskovania. Hviezda ani značka výrobcu na čele zámerne nie sú.
+- `KBA` (korytnicka.js): osobný vozeň Balm/u, ČKD Tatra 1965 až 1966. Doložené (osoblazsko.com, parostroj.net): 14,80 m, čapy 8,50 m, rázvor 1,35 m, 13,2 t, 50 km/h, 46 miest, dva oddiely, predsiene, zelená koženka, krémová s tmavočervenou, vozne jazdili na tejto trati. Odhad: šírka a výška skrine, poloha záchodu a kúrenia, kolesá 700 mm.
+- Podvozok `podvozok()` z t47.js má spoločný rušeň aj vozeň.
+- Prístrojovú dosku parných rušňov kreslí spoločný src/modely/rusne/pult-para.js, hnacie kolesá s tyčami `pohon()` a zadnú stenu kotla `celoKotla()` z rad3202.js.
+- Vozne ťahá len `u37` a `t47` (UZKE v src/kategorie.js). V ponuke ani v obchode nie sú, rušeň vidí len ten, komu ho hra darovala.
+- Obrázky aj s vozňami: `VOZ=KOZ,KOB node tools/skusky/rusen.mjs u37 /tmp/w "e:…"`.
+
 ## Bočné zrkadlá (30. 12. 2026)
 Tvar je v `src/zrkadlo-tvar.js` (oblý kryt, rám, dve ramená, držiak), polohu a obraz robí `src/zrkadla.js`. Miesto držiaka hľadá `kotva()` lúčom na skrini rušňa raz pre každú kabínu. Tvar je všeobecný odhad, nie podľa konkrétneho radu. Skúška `tools/skusky/zrkadla.mjs`.
+
+## Blikajúce plochy (30. 12. 2026)
+Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skusky/plochy.mjs` našla pred opravou 5 032 miest (267 m²) na 216 z 294 dielov, po oprave 147 miest (1,1 m²) na 63 dieloch. Zvyšok sú úzke hrany do 3 cm. Pri novom vozidle dávať nápisy, pruhy, lemy a dvere aspoň 2 až 3 mm pred podklad. Najčastejšie príčiny: portál prechodu v rovine čela vozňa, rám dverí v rovine boku (`vagony/dvere-jed.js`), podlaha MUV 69 v rovine rámu.
+
+## Vykoľajenie elektrárne a prestavba na bežné koľaje (30. 12. 2026, želanie majiteľa)
+- Vykoľajenie je v `src/vykolajenie.js`, platí len pre `elektraren` s rozchodom pod 1435 mm. Polomer sa ráta zo smeru koľaje 12 m pred a za vlakom. Od bočného zrýchlenia 0,66 m/s² sa vlak nakláňa, škrípe a príde varovanie (aj v riadku „Teraz“), nad 1,21 m/s² dlhšie ako 0,6 s sa prevráti von zo zákruty. Pri polomere 28 m je to 15 a 21 km/h, 50 m 21 a 28 km/h, 100 m 29 a 40 km/h.
+- **Odhad:** výška ťažiska 1,15 m a rezerva (19 a 35 % z hodnoty, pri ktorej by sa vozidlo prevrátilo samo). Povolená rýchlosť trate je bezpečná na všetkých miestach Čiernohronskej železnice (7 994 meraných miest).
+- Nehoda ide tou istou cestou ako náraz do zarážadla: karta s vinníkom, koniec jazdy, online trest `vykol` 4 000 €, 300 XP a 3 body (includes/tresty.php). Vyšetruje ju len komisia, nie AI.
+- Prestavba je vylepšenie `sir` za 45 000 € (cena je návrh, majiteľ chcel aspoň 25 000 €), len pre typ `elektraren` (`MYTN_VYL_TYP`). Kúpená elektráreň má `spec.rozchod` 0, teda bežné koľaje. Údaj `uz: 1` ju prepne späť na 760 mm, prepínanie je zadarmo.
+- Či má hráč prestavbu kúpenú: `mytn_ma_prestavbu( $uid )` na serveri, `maPrestavbu( garáž )` v src/moje.js. Misia na bežných koľajach si vypýta požičanú elektráreň cez `zamenRusen('elektraren', { ...skiny, sir: 1 })`, Karčiho misie bez toho ostávajú na 760 mm.
+- Kolesá pre oba rozchody sú v modeli, pri cudzích vlakoch sa vyberú podľa koľaje pod nimi. Podoba širokého podvozku je odhad.
+- V jazde online na bežných koľajach vezme elektráreň len servisný vlak alebo misiu, vozne neťahá (`lenSama` v src/kategorie.js, platí aj pre drezinu).

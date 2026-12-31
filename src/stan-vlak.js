@@ -1,20 +1,36 @@
 // Obsadená stanica vo výbere online jazdy: vlaky hráčov, ktoré v nej stoja. Prázdny sa dá prevziať, do obsadeného sa dá požiadať o prisadnutie.
 // O oboch rozhoduje server (mytn_stanvlak_rest v includes/vozne.php), presun k vlaku robí main.js (vezmiVlak, kVlaku).
+import { podVlakom } from './zaciatok.js';
 const NECINNY = 180, CAKA = 34000; // s bez pohybu ako v peso.js; ms, po ktorých otázka vodičovi zmizne (server čaká 40 s)
 const kupene = (d) => [d.rus, ...(d.voz || [])].some((k) => /^[a-z0-9]+?q[0-9a-z]{1,8}$/i.test(k || ''));
 
 export const STANV = {
   /** hráči pri stanici i */
-  vStanici(i) { const s = this.st[i]; return this.hraci.filter((q) => q.id !== this.cfg.id && Math.hypot((q.d.x - s.lon / 1e7) * 73200, (q.d.y - s.lat / 1e7) * 111200) < 1500).sort((a, b) => a.id - b.id); },
+  vStanici(i) { return this.hraci.filter((q) => q.id !== this.cfg.id && this.vek(q) < 25 && this.kdeStoji(q).includes(i)).sort((a, b) => a.id - b.id); },
+  /** stanice, v ktorých vlak hráča je: najbližšia do 1,5 km a každá do 300 m; na úzkych koľajach sú zastávky blízko seba */
+  kdeStoji(q) {
+    const k = q.d.x + ',' + q.d.y; if (q.kdeK === k) return q.kde; let m = 1500, n = -1; const o = []; this.st.forEach((s, i) => { const d = Math.hypot((q.d.x - s.lon / 1e7) * 73200, (q.d.y - s.lat / 1e7) * 111200); if (d < 300) o.push(i); if (d < m) { m = d; n = i; } }); if (n >= 0 && !o.includes(n)) o.push(n); q.kdeK = k; return (q.kde = o);
+  },
+  /** vlaky hráčov, ktoré naozaj zaberajú koľaj: len online jazda, kto sa hlási; voľná jazda ani preteky inému neprekážajú */
+  drziace() { return this.hraci.filter((q) => q.id !== this.cfg.id && q.rezim === 'online' && !q.d.zav && this.vek(q) < 25).map((q) => ({ id: q.id, M: podVlakom(this.h.net, q.d) })); },
+  /** pred začiatkom jazdy q: vlak vznikne na voľnej koľaji. Keď žiadna nie je, opustený vlak a vlak skúšobného účtu ju uvoľnia (stanuvolni), len živý hráč ju udrží */
+  async uvolniZaciatok(q) {
+    for (let i = 0; i < 40 && this.bezi; i++) await new Promise((k) => setTimeout(k, 150)); await this.sync(); const s = this.st[q.zac], blizko = this.hraci.some((x) => x.id !== this.cfg.id && x.rezim === 'online' && this.vek(x) < 25 && Math.hypot((x.d.x - s.lon / 1e7) * 73200, (x.d.y - s.lat / 1e7) * 111200) < 2500); if (!blizko) return;
+    const D = await this.h.drziaZaciatok(q.zac, !!(q.s ?? q.smer), q.p ? q.p.slice(1, 4).map((x) => x.k >> 1) : null, (q.voz || []).length);
+    for (const id of D) {
+      const x = this.hraci.find((y) => y.id === id); if (!x) continue; if (x.tes || ['prazdny', 'kupeny'].includes(this.stavVlaku(x))) try { await this.api({ akcia: 'stanuvolni', hrac: id }); this.hraci = this.hraci.filter((y) => y.id !== id); this.odtH = { id, t: performance.now() }; continue; } catch (e) { /* medzitým sa pohol */ }
+      if (!x.tes) throw new Error(`V stanici ${this.meno(q.zac)} ${Math.abs(x.d.v) > 0.1 ? 'práve ide' : 'stojí'} vlak hráča ${x.meno} a iná voľná koľaj tu nie je. Počkaj, kým odíde, alebo si vyber inú misiu. Keď so svojím vlakom 3 minúty nič neurobí, koľaj sa ti uvoľní.`);
+    }
+  },
   stavVlaku(q) { const d = q.d; return Math.abs(d.v) > 0.1 ? 'ide' : d.zav ? 'preteky' : q.rezim === 'online' && !d.rob && (d.nec || 0) >= NECINNY ? (kupene(d) ? 'kupeny' : 'prazdny') : 'vodic'; },
   /** v stanici stojí iný hráč */
   vyObsadena(T, g) {
     const e = this.h.esc, y = this.vy, st = y.st, s0 = this.st[st], H = this.vStanici(st), znak = () => JSON.stringify(this.vStanici(st).map((q) => [q.id, this.stavVlaku(q), q.d.rus, q.d.voz.length])), z0 = znak(), POP = { ide: 'práve ide', preteky: 'ide preteky na čas', kupeny: 'nikto v ňom nie je, vlak je súkromný', prazdny: 'nikto v ňom nie je', vodic: 'vodič je v rušni' };
     const N = this.vyStanice(this.st.map((s, i) => ({ i, d: Math.hypot((s.lon - s0.lon) * 0.66, s.lat - s0.lat) })).filter((q) => !this.st[q.i].halt && this.volna(q.i)).sort((a, b) => a.d - b.d).slice(0, 4).map((q) => q.i), 'voľná');
     const V = H.map((q, v) => { const k = this.stavVlaku(q), n = q.d.voz.length, vl = (this.menoRusna(q.d.rus) || 'vlak') + (n ? ' + ' + (n === 1 ? '1 vozeň' : n + (n < 5 ? ' vozne' : ' vozňov')) : ''); return { v, id: 'h' + q.id, k, q, hl: 'Obsadená stanica', nazov: 'Vlak hráča ' + q.meno, pod: vl, zn: POP[k], ciel: -1, trasa: '', nie: k !== 'prazdny' && k !== 'vodic', tl: k === 'prazdny' ? 'Prevziať vlak' : 'Požiadať o prisadnutie',
-      t: { ide: 'Vlak je v pohybe. Počkaj, kým odíde, alebo si vyber voľnú stanicu.', preteky: 'Počas pretekov sa prisadnúť nedá. Vyber si voľnú stanicu.', kupeny: 'Vlak má vozidlá, ktoré si hráč kúpil, preto sa prevziať nedá. Vyber si voľnú stanicu.', prazdny: 'Vodič od vlaku odišiel a už aspoň 3 minúty s ním nič nerobí. Prevezmeš ho tam, kde stojí. Misiu si potom vyberieš v Jazde online tlačidlom Misia pre môj vlak.', vodic: 'Vodičovi príde otázka s tvojím menom. Keď súhlasí, nastúpiš k nemu do rušňa a povezieš sa s ním.' }[k],
+      t: { ide: 'Vlak je v pohybe. Počkaj, kým odíde, alebo si vyber voľnú stanicu.', preteky: 'Počas pretekov sa prisadnúť nedá. Vyber si voľnú stanicu.', kupeny: 'Vlak má vozidlá, ktoré si hráč kúpil, preto sa prevziať nedá. Vyber si voľnú stanicu.', prazdny: 'Vodič od vlaku odišiel a už aspoň 3 minúty s ním nič nerobí. Prevezmeš ho tam, kde stojí. Misiu si potom vyberieš v ponuke Hrať online tlačidlom Misia pre môj vlak.', vodic: 'Vodičovi príde otázka s tvojím menom. Keď súhlasí, nastúpiš k nemu do rušňa a povezieš sa s ním.' }[k],
       riadky: [['Stanica', e(this.meno(st))], ['Vlak', e(vl)], ['Vodič', e(q.meno) + (k === 'vodic' ? ', je v rušni' : '')], ['Misia', k === 'prazdny' && q.d.misia ? 'rozrobená misia sa zruší bez odmeny' : ''], ['Odpoveď', k === 'vodic' ? 'bez nej žiadosť po 40 sekundách vyprší' : '']] }; });
-    T.innerHTML = `<div class="cps">${V.length ? '<div class="lab">V stanici stojí</div>' + V.map((q) => this.joRiadok(q)).join('') : ''}<div class="lab">Voľné stanice v okolí</div>${N.map((q) => this.joRiadok(q)).join('')}</div>`; let v = 0; const d0 = Math.max(0, V.findIndex((q) => !q.nie)); this.joJazdy(T, g, [...V, ...N], d0, (i) => { v = i; });
+    T.innerHTML = `<div class="cps"><button type="button" class="dvoj" data-inak>Začať tu na voľnej koľaji</button>${V.length ? '<div class="lab">V stanici stojí</div>' + V.map((q) => this.joRiadok(q)).join('') : ''}<div class="lab">Voľné stanice v okolí</div>${N.map((q) => this.joRiadok(q)).join('')}</div>`; T.querySelector('[data-inak]').onclick = () => { y.inak = st; this.vyKresli(this.vyKarta); }; let v = 0; const d0 = Math.max(0, V.findIndex((q) => !q.nie)); this.joJazdy(T, g, [...V, ...N], d0, (i) => { v = i; });
     g.onclick = () => { const q = V[v]; if (!q) return; if (q.k === 'prazdny') this.prevezmiHraca(g, q.q); else this.poziadaj(g, q.q); };
     clearInterval(this.tObs); const J = T.closest('.jo'), karta = this.vyKarta; this.tObs = setInterval(async () => { if (!J.isConnected || this.vyKarta !== karta || karta.parentNode.hidden) return clearInterval(this.tObs); if (this.ziadam) return; await this.sync(); if (J.isConnected && !this.ziadam && (this.volna(st) || znak() !== z0)) { clearInterval(this.tObs); const kr = J.dataset.krok; this.vyKresli(karta); this.joKrok(kr); } }, 4000); // stanica sa môže uvoľniť
   },

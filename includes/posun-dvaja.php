@@ -148,7 +148,7 @@ function mytn_pd_zoznam( $uid, $now ) {
 add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$uid = get_current_user_id();
 	foreach ( mytn_pd_zoznam( $uid, (int) round( microtime( true ) * 1000 ) ) as $q ) {
-		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať, Jazda online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
+		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Odmenu z tejto stanice si dnes už dostal.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
 	}
 	return $o;
 } );
@@ -245,7 +245,7 @@ function mytn_pd_rest( $uid, $in, $now ) {
 			mytn_spol_sprava( $uid, $v, 'pdnie', '', -1, $now );
 			return array( 'ok' => true );
 		}
-		if ( mytn_tresty( $uid, 0, $now )['s'] > $now ) { // kurz netreba, ale pozastavený preukaz platí aj tu
+		if ( array_filter( array( mytn_tresty( $uid, 0, $now )['s'] > $now, mytn_tresty( $uid, 0, $now )['pr'] ?? 0 ) ) ) { // kurz netreba, ale pozastavený preukaz platí aj tu
 			return $zle( 'Preukaz máš pozastavený, posunovať teraz nemôžeš.', 403 );
 		}
 		if ( empty( $M[ $p->text ]['K'] ) || ! mytn_pd_vlastni( $v, $p->text ) ) { // podiel mohol medzitým predať

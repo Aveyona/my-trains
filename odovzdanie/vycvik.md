@@ -6,7 +6,7 @@
 - Skúšky: `php tools/skusky/vycvik.php`, `node tools/skusky/vycvik.mjs /tmp/obr` (HRA=1 aj v zostavenej hre), `node tools/skusky/popisy.mjs`.
 
 ## Zápis učiva
-`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `% schéma | popis` obrázok zo `src/vycvik-schemy.js` (ide na pravú stranu knihy), `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku).
+`# id|názov|hodiny|blok`, `zdroj: …`, `## nadpis časti`, potom riadky: obyčajný text, `- ` odrážka, `@ návesť | popis` obrázok návestidla (názvy sú v `NAV` v `src/vycvik.js`), `! ` ako je to v hre, `~ ` odhad, `% schéma | popis` obrázok zo `src/vycvik-schemy.js` (ide na pravú stranu knihy), `= situácia | pole: hodnota; *pole: hodnota | vysvetlenie` cvičný lístok (hviezdička je chyba, bez nej je lístok v poriadku), `& kresba | veta` posledný riadok každej časti: kresba zo `src/vycvik-kresby.js` a veta „Zapamätaj si“ na pravej strane (namiesto kresby `-`, keď má časť schému, návesti alebo lístky). Tento riadok sa neráta do času čítania. Obrázok musí ukazovať to, o čom je strana (majiteľ 30. 12.). Text je celý vľavo, veľkosť písma si vyberie `pismo()`. Nová časť potrebuje kresbu aj vetu, overí to `tools/skusky/vycvik-kniha.mjs`.
 Za časťami sú otázky: `? otázka` alebo `? [návesť] otázka`, `+ správna`, tri razy `- nesprávna`. `> zadanie` a riadky `1. krok` je situácia na ústnu skúšku.
 Id kapitoly nesmie byť `pis`, `ust`, `jazda`, `cvic` ani `pult`. Po pridaní časti do prečítanej kapitoly ju hráč musí dočítať.
 

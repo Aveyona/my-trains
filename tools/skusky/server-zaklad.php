@@ -1,6 +1,7 @@
 <?php
 /** Spoločný základ skúšok servera: napodobnený WordPress, databáza v pamäti a funkcie over() a rest(). Samostatne sa nespúšťa. */
 error_reporting( E_ALL & ~E_DEPRECATED );
+ini_set( 'serialize_precision', getenv( 'PRESNOST' ) ?: '100' ); // tak to má hosting: 0.051 zapíše na 55 znakov, čo sa nemusí zmestiť do stĺpca
 define( 'ABSPATH', sys_get_temp_dir() . '/mytn-skuska/' );
 defined( 'MYTN_DIR' ) || define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
 define( 'MYTN_URL', 'https://example.com/' );
@@ -18,6 +19,9 @@ $TR = array();
 class WP_Error { public $c, $m; function __construct( $c = '', $m = '', $d = null ) { $this->c = $c; $this->m = $m; } function get_error_message() { return $this->m; } }
 class WP_REST_Request { public $b; function __construct( $b ) { $this->b = json_encode( $b ); } function get_body() { return $this->b; } }
 class DB {
+	public $dlz = array(), $dlhe = array(); // dĺžky stĺpcov varchar a zápisy, ktoré sa nezmestili
+	/** WordPress zápis, ktorý sa do stĺpca nezmestí, celý odmietne a vráti false. */
+	function zmesti( $t, $d ) { foreach ( $d as $k => $v ) { if ( is_string( $v ) && isset( $this->dlz[ $t ][ $k ] ) && mb_strlen( $v ) > $this->dlz[ $t ][ $k ] ) { $this->dlhe[] = "$t.$k: " . mb_strlen( $v ) . ' z ' . $this->dlz[ $t ][ $k ] . ' znakov ' . $v; return false; } } return true; }
 	public $prefix = 'wp_', $users = 'wp_users', $options = 'wp_options', $usermeta = 'wp_usermeta', $insert_id = 0, $last_error = '', $p;
 	function __construct() { $this->p = new PDO( 'sqlite::memory:' ); $this->p->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION ); $this->p->sqliteCreateFunction( 'GREATEST', 'max' ); $this->p->sqliteCreateFunction( 'GET_LOCK', fn() => 1 ); $this->p->sqliteCreateFunction( 'RELEASE_LOCK', fn() => 1 ); $this->p->sqliteCreateFunction( 'IF', fn( $a, $b, $c ) => $a ? $b : $c ); }
 	function get_charset_collate() { return ''; }
@@ -30,15 +34,16 @@ class DB {
 	function get_var( $q ) { $r = $this->get_row( $q ); return $r ? array_values( (array) $r )[0] : null; }
 	function get_col( $q ) { return array_map( fn( $r ) => array_values( (array) $r )[0], $this->get_results( $q ) ); }
 	function h( $v ) { return null === $v ? 'NULL' : ( is_int( $v ) || is_float( $v ) ? $v : $this->p->quote( (string) $v ) ); }
-	function insert( $t, $d ) { $r = $this->query( "INSERT INTO $t (" . implode( ',', array_keys( $d ) ) . ') VALUES (' . implode( ',', array_map( array( $this, 'h' ), $d ) ) . ')' ); $this->insert_id = (int) $this->p->lastInsertId(); return $r; }
-	function replace( $t, $d ) { return $this->query( "REPLACE INTO $t (" . implode( ',', array_keys( $d ) ) . ') VALUES (' . implode( ',', array_map( array( $this, 'h' ), $d ) ) . ')' ); }
+	function insert( $t, $d ) { if ( ! $this->zmesti( $t, $d ) ) { return false; } $r = $this->query( "INSERT INTO $t (" . implode( ',', array_keys( $d ) ) . ') VALUES (' . implode( ',', array_map( array( $this, 'h' ), $d ) ) . ')' ); $this->insert_id = (int) $this->p->lastInsertId(); return $r; }
+	function replace( $t, $d ) { return ! $this->zmesti( $t, $d ) ? false : $this->query( "REPLACE INTO $t (" . implode( ',', array_keys( $d ) ) . ') VALUES (' . implode( ',', array_map( array( $this, 'h' ), $d ) ) . ')' ); }
 	function kde( $w, $s ) { return implode( $s, array_map( fn( $k, $v ) => "$k = " . $this->h( $v ), array_keys( $w ), $w ) ); }
-	function update( $t, $d, $w ) { return $this->query( "UPDATE $t SET " . $this->kde( $d, ', ' ) . ' WHERE ' . $this->kde( $w, ' AND ' ) ); }
+	function update( $t, $d, $w ) { return ! $this->zmesti( $t, $d ) ? false : $this->query( "UPDATE $t SET " . $this->kde( $d, ', ' ) . ' WHERE ' . $this->kde( $w, ' AND ' ) ); }
 	function delete( $t, $w ) { return $this->query( "DELETE FROM $t WHERE " . $this->kde( $w, ' AND ' ) ); }
 }
 $wpdb = new DB();
+register_shutdown_function( function () { global $wpdb; foreach ( array_unique( array_map( fn( $q ) => substr( $q, 0, 260 ), $wpdb->dlhe ) ) as $q ) { fwrite( STDERR, 'NEZMESTÍ SA ' . $q . "\n" ); } } ); // zápis, ktorý by databáza odmietla
 $wpdb->query( 'CREATE TABLE wp_options (option_name TEXT PRIMARY KEY, option_value TEXT, autoload TEXT)' );
-function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); if ( isset( $wpdb->mysql ) ) { foreach ( $q as $s ) { $wpdb->query( $s ); } return; } foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
+function dbDelta( $q ) { global $wpdb; $q = is_array( $q ) ? $q : array( $q ); foreach ( $q as $s ) { if ( preg_match( '/TABLE (?:IF NOT EXISTS )?(\w+)/', $s, $x ) && preg_match_all( '/^\s*(\w+) (?:var)?char\((\d+)\)/m', $s, $y ) ) { $wpdb->dlz[ $x[1] ] = array_combine( $y[1], array_map( 'intval', $y[2] ) ); } } if ( isset( $wpdb->mysql ) ) { foreach ( $q as $s ) { $wpdb->query( $s ); } return; } foreach ( $q as $s ) { $s = preg_replace( array( '/\bbigint\(\d+\) unsigned NOT NULL AUTO_INCREMENT/', '/,\s*PRIMARY KEY\s+\(id\)/', '/,\s*(UNIQUE )?KEY [^\n]*?\)(?=,|\s*\n)/', '/unsigned/' ), array( 'integer PRIMARY KEY AUTOINCREMENT', '', '', '' ), $s ); $wpdb->query( $s ); } }
 function get_option( $k, $d = false ) { global $OPT, $wpdb; return $OPT[ $k ] ?? ( str_starts_with( $k, 'mytn_sutaz_v_' ) ? $wpdb->get_var( "SELECT option_value FROM wp_options WHERE option_name = '$k'" ) : null ) ?? $d; }
 function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; return true; }
 function get_user_meta( $u, $k = '', $s = false ) { global $META; if ( '' === $k ) { return array_map( fn( $v ) => array( $v ), $META[ $u ] ?? array() ); } return $META[ $u ][ $k ] ?? ( $s ? '' : array() ); }
@@ -69,7 +74,10 @@ function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function current_time( $t ) { return 'timestamp' === $t ? time() : gmdate( 'Y-m-d H:i:s' ); }
 function wp_timezone() { return new DateTimeZone( 'Europe/Bratislava' ); }
-foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier cadca handlova vojna karci drezina-misie sypky farmy zlato bane priemysel letiska bana-misie restart banka centrala centrala-misie obchod biznis bohati' ) as $f ) {
+foreach ( explode( ' ', 'stanice posun supravy depo peniaze garaz znacky online misie grafikon preteky sutaz statistika karta udalosti misie-editor havarie nehody vozne mimoriadnosti kariera tresty dychova-skuska rusnovodici vycvik opotrebenie spolocne misie-stanic navrat zamknute zmena zaznam rozhodca trasa rebricek upozornenia tester pozemky podiely sprievodca dvaja opravar pancier korytnica cadca cierna handlova vojna fanusikovia karci zachrana drezina-misie sypky farmy zlato bane priemysel korytnica-kupele letiska stadiony stavky letiska-jazdy letiska-vlak auto bana-misie restart banka centrala centrala-misie obchod biznis bohati nakupy' ) as $f ) {
+	if ( 'auto' === $f && defined( 'BEZ_AUTA' ) ) { // skúška si polohu auta dáva sama
+		continue;
+	}
 	require_once MYTN_DIR . "includes/$f.php";
 }
 foreach ( get_defined_functions()['user'] as $f ) {

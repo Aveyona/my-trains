@@ -1,8 +1,9 @@
 // Stavba domu pri trati: rozostavané múry, lešenie, plot s tabuľou, bager nakladá hlinu na nákladné auto a robotníci v prilbách murujú.
 // Kde stojí, vychádza z mapy a z mesiaca, čo práve robí bager zo spoločného času. Naraz sa kreslí len najbližšia stavba. Pracuje sa cez deň okrem nedele a dažďa.
+import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
 import { odev, papier } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { shell, wheels } from './auta.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { dorobPostavy } from './clen.js';
@@ -48,7 +49,7 @@ export class Stavba extends Stvorce {
   zrus() { const m = this.m; this.St = null; if (!m) return; m.lud && m.lud.reset(); this.h.scene.remove(m.G); m.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== mat) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); this.m = null; }
   miesta(ch) {
     const { net } = this.h, [sol, san, n0, n1, u0, u1, sir, dY, domov] = this.P, hs = ch.hs || [], id = cislo(miesto(net, (ch.cx + 0.5) * 200, (ch.cz + 0.5) * 200), sol, skDatum(this.h.plan.cas()).getMonth()); if (!hs.length || hs.length > domov || nah(id, 1) > (this.cast ?? san)) return [];
-    let nic = false; for (let i = 0; i < 26; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, n1 + 5); if (n < n0 || n > n1) continue; let na = 0, md = 1e9; for (let k = 0; k < 16; k++) { const a = k * 0.3927, e = net.near(x + Math.cos(a) * 9, z + Math.sin(a) * 9, 99); if (e < md) { md = e; na = a; } } const a = Math.atan2(Math.cos(na), Math.sin(na)), v = plocha(this.h, x, z, a, u0, u1, sir, dY); /* dlhšou stranou k trati */ if (v === null) nic = true; else if (v) return [{ typ: 'stavba', id: cislo(id, 4), x, z, a }]; } return nic ? null : [];
+    let nic = false; for (let i = 0; i < 26; i++) { const x = (ch.cx + nah(id, 2, i)) * 200, z = (ch.cz + nah(id, 3, i)) * 200, n = net.near(x, z, n1 + 5); if (n < n0 || n > n1 || naPozemku(net, x, z, 14)) continue; let na = 0, md = 1e9; for (let k = 0; k < 16; k++) { const a = k * 0.3927, e = net.near(x + Math.cos(a) * 9, z + Math.sin(a) * 9, 99); if (e < md) { md = e; na = a; } } const a = Math.atan2(Math.cos(na), Math.sin(na)), v = plocha(this.h, x, z, a, u0, u1, sir, dY); /* dlhšou stranou k trati */ if (v === null) nic = true; else if (v) return [{ typ: 'stavba', id: cislo(id, 4), x, z, a }]; } return nic ? null : [];
   }
   sanca() { return 1; }
   obsad() { return []; }

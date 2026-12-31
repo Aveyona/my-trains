@@ -10,3 +10,12 @@ Skripty na zlúčenie vetiev, kontrolu a nahratie na web. Cesty sú pevné: prem
 Keď zmenený PHP súbor volá funkcie z nového súboru, stránka padá (500), kým sa nenahrá aj my-trains.php. Pri 0.605.0 to trvalo asi 20 sekúnd. Nabudúce nahrať najprv nové súbory a my-trains.php s novými require, ale so starým číslom verzie, potom ostatné a nakoniec my-trains.php s novou verziou.
 
 `poradie.py <čo je na webe> <nové>` vypíše poradie súborov na nahratie (nové súbory, my-trains.php so starým číslom, zmeny, my-trains.php s novým číslom). Vyskúša ho `PORADIE=súbor python3 tools/skusky/wordpress.py …`.
+
+`cislo.py 1.0.0` zmení číslo ešte nevydanej verzie všade naraz (hlavička, konštanta, história, článok, míľnik, denník).
+
+## Vydanie podľa zoznamu poradia
+
+- `vydanie.sh`: vydá pripravenú vetvu `vydanie-<N>` podľa `poradie<N>.txt`. Premenné sú opísané v hlavičke, `NASUCHO=1` len overí vstupy.
+- `medzistav.py STARY NOVY PORADIE`: v každom kroku nahrávania hľadá PHP funkcie a konštanty, ktoré na webe ešte nie sú. Spusti ho pred každým vydaním.
+- `odtlacok.py COMMIT`: odtlačok údajov, ktorý má mať po vydaní server premávky.
+- `casy.py COMMIT`: do denníka zmien prenesie časy už vydaných verzií.

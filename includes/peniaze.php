@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_UVITANIE   = 100000; // € pre nového hráča, mení sa v My Trains, Prehľad
 const MYTN_EUR_MAX    = 10000000; // najviac naraz od správcu
 const MYTN_FIN_MALO   = 5000; // € na účte, pod ktorými je hráč v problémoch
-const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'bana' => 'Zlaté bane', 'priemysel' => 'Priemyselné podniky', 'cbanka' => 'Centrálna banka', 'obchod' => 'Obchody s hráčmi', 'poslane' => 'Eurá medzi hráčmi', 'letisko' => 'Letiská', 'pozicka' => 'Pôžička od banky', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'byt' => 'Ružomberský byt', 'misia' => 'Reštart misie', 'kolok' => 'Kolky', 'ine' => 'Ostatné' );
+const MYTN_POHYB_DRUH = array( 'jazda' => 'Jazdy', 'uloha' => 'Úlohy a výzvy', 'sutaz' => 'Súťaže', 'predaj' => 'Predaj vozidiel', 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'sypka' => 'Sýpky', 'farma' => 'Farmy', 'bana' => 'Zlaté bane', 'priemysel' => 'Priemyselné podniky', 'kupele' => 'Kúpele Korytnica', 'cbanka' => 'Centrálna banka', 'obchod' => 'Obchody s hráčmi', 'poslane' => 'Eurá medzi hráčmi', 'letisko' => 'Letiská', 'stadion' => 'Futbalové štadióny', 'stavka' => 'Stávky na futbal', 'pozicka' => 'Pôžička od banky', 'spravca' => 'Od správcu', 'akcia' => 'Akcie', 'kod' => 'Darčekové kódy', 'uvitanie' => 'Na uvítanie', 'vozidlo' => 'Nákup vozidiel', 'uprava' => 'Úpravy vozidiel', 'oprava' => 'Opravy a odťah', 'pokuta' => 'Pokuty', 'herna' => 'Herňa', 'byt' => 'Ružomberský byt', 'misia' => 'Reštart misie', 'kolok' => 'Kolky', 'uplatok' => 'Úplatky', 'ine' => 'Ostatné' );
 const MYTN_POHYB_CO   = array( 'osobak' => 'Osobný vlak', 'rychlik' => 'Rýchlik', 'ic' => 'InterCity', 'nocny' => 'Nočný rýchlik', 'naklad' => 'Nákladný vlak', 'servis' => 'Servis trate', 'rusen' => 'Presun rušňa', 'posun' => 'Posun v stanici', 'preteky' => 'Preteky', 'pretekyex' => 'Preteky', 'sutaz' => 'Výhra v súťaži', 'vyzva' => 'Splnená výzva', 'spolu' => 'Spoločná jazda', 'sprievodca' => 'Práca sprievodcu', 'zmena' => 'Odpracovaná zmena', 'vypravca' => 'Odmena výpravcu', 'bocna' => 'Vedľajšia úloha', 'udalost' => 'Mimoriadna udalosť', 'drezina' => 'Misia s drezinou', 'nehoda' => 'Odpratanie nehody', 'nehodapraca' => 'Pomoc pri nehode' );
 
 function mytn_peniaze_install() {
@@ -88,6 +88,29 @@ function mytn_zaplat( $uid, $eur, $druh = 'ine', $popis = '', $raz = null ) {
 		$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB
 	}
 	return $ok;
+}
+
+/**
+ * Požiadavky jedného hráča na kúpu a predaj idú po jednej: $co() sa spustí, až keď skončí predošlá.
+ * Kúpa zapíše vec skôr, ako ju zaplatí; bez tohto by sa dala v druhom okne predať ešte nezaplatená. Zámok drží databáza a pri páde požiadavky ho sama uvoľní.
+ */
+function mytn_po_jednom( $uid, $co ) {
+	global $wpdb;
+	$zam = 'mytn_hrac_' . substr( md5( DB_NAME . $wpdb->prefix ), 0, 12 ) . '_' . (int) $uid; // databázový server môže mať viac webov
+	if ( '0' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $zam ) ) ) { // phpcs:ignore WordPress.DB
+		return new WP_Error( 'mytn_caka', 'Tvoja predošlá požiadavka sa ešte spracúva. Skús to o chvíľu znova.', array( 'status' => 409 ) );
+	}
+	try {
+		return $co();
+	} finally {
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $zam ) ); // phpcs:ignore WordPress.DB
+	}
+}
+
+/** To isté pre adresu s kúpou a predajom. Samotné čítanie stavu nečaká. */
+function mytn_rest_po_jednom( $q, $f ) {
+	$in = json_decode( $q->get_body(), true );
+	return 'stav' === ( is_array( $in ) ? $in['akcia'] ?? '' : '' ) ? $f( $q ) : mytn_po_jednom( get_current_user_id(), fn() => $f( $q ) );
 }
 
 /** Strhne najviac toľko, koľko hráč má. Vráti, koľko sa naozaj strhlo. */

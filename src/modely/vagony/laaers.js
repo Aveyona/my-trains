@@ -44,8 +44,8 @@ function clanok(b, e, F) {
     b.box(s * 1.485, 0.76, e * 10.35, 0.012, 0.14, 0.4, DK).box(s * 1.485, 0.72, e * 2.2, 0.012, 0.14, 0.4, DK); // schránky a oká na uchytenie
   }
   // podlahy a priečniky
-  for (let i = 1; i < TH.length; i++) { const [a, p] = TH[i - 1], [c, q] = TH[i]; hranol(b, -1.41, 1.41, Z([[a, p], [c, q], [c, q - 0.03], [a, p - 0.03]]), pod); }
-  b.box(0, HORE - 0.015, e * (15.44 + 0.17) / 2, 2.78, 0.03, 15.44 - 0.17, pod).box(0, HORE - 0.05, e * 15.42, 2.86, 0.13, 0.06, ram); for (let z = 0.9; z < 15.2; z += 1.02) b.box(0, HORE - 0.07, e * z, 2.76, 0.09, 0.07, ram);
+  for (let i = 1; i < TH.length; i++) { const [a, p] = TH[i - 1], [c, q] = TH[i]; hranol(b, -1.397, 1.397, Z([[a, p], [c, q], [c, q - 0.03], [a, p - 0.03]]), pod); }
+  b.box(0, HORE - 0.015, e * (15.44 + 0.17) / 2, 2.754, 0.03, 15.44 - 0.17, pod).box(0, HORE - 0.05, e * 15.42, 2.86, 0.13, 0.06, ram); for (let z = 0.9; z < 15.2; z += 1.02) b.box(0, HORE - 0.07, e * z, 2.76, 0.09, 0.07, ram);
   for (const z of [0.4, 1.52, 4.4, 5.8, 7.2, 8.6, 10.2, 11.4, 13.9]) { const y = plosina(z, 1); b.box(0, y - 0.11, e * z, 2.8, 0.16, 0.12, ram); } for (const s of [-1, 1]) b.box(s * 0.42, 0.78, e * 6.4, 0.1, 0.22, 7.0, tma);
   b.box(0, 1.07, e * (KON - 0.03), 2.98, 0.4, 0.08, ram).box(0, 1.03, e * (KON + 0.02), 0.34, 0.3, 0.06, PO); rod([0, 1.02, KON], [0, 0.97, 15.56], 0.045, DK, 8); rod([0, 1.0, 15.5], [0, 0.6, 15.47], 0.033, DK, 8); rod([0.4 * e, 0.98, KON], [0.38 * e, 0.6, 15.3], 0.026, DK);
   rod([-0.75 * e, 0.6, 5.2], [-0.75 * e, 0.6, 6.6], 0.17, PO, 16); rod([0.75 * e, 0.62, 7.0], [0.75 * e, 0.62, 7.6], 0.12, OC, 14); b.box(e * 0.72, 0.62, e * 6.2, 0.4, 0.3, 0.44, PO); // vzduchojem, brzdový valec, rozvádzač

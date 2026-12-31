@@ -21,7 +21,7 @@ function snps() {
   const obe = (A, c, ci = c) => { b.quad(...A, c); b.quad(...A.slice().reverse(), ci); };
   for (const s of [-1, 1]) {
     for (let i = 1; i < Z.length; i++) { const [z0, y0] = Z[i - 1], [z1, y1] = Z[i], x = s * 1.35, l = Math.hypot(z0 - z1, y0 - y1) + 0.02; obe([[x, H, z0], [x, y0, z0], [x, y1, z1], [x, H, z1]], SV, S2); b.box(s * 1.27, (y0 + y1) / 2, (z0 + z1) / 2, 0.2, 0.02, l, S2, 0, -Math.atan2(y0 - y1, z0 - z1)); }
-    b.box(s * 1.27, H, 0, 0.22, 0.03, 2 * CEL, SV); for (let i = 0; i < 9; i++) { const z = 7.35 - i * 2.1 + 1.05; if (Math.abs(z) < 9.5) b.box(s * 1.356, (H + (Math.abs(z) > 5 ? 0.96 : 0.55)) / 2, z - 1.05, 0.012, H - (Math.abs(z - 1.05) > 5 ? 0.96 : 0.55), 0.03, S2); }
+    b.box(s * 1.27, H, 0, 0.22, 0.03, 2 * CEL, SV); for (let i = 0; i < 9; i++) { const z = 7.35 - i * 2.1 + 1.05; if (Math.abs(z) < 9.5) b.box(s * 1.3575, (H + (Math.abs(z) > 5 ? 0.96 : 0.55)) / 2, z - 1.05, 0.012, H - (Math.abs(z - 1.05) > 5 ? 0.96 : 0.55), 0.03, S2); }
     b.box(s * 1.362, 0.98, -s * 5.35, 0.012, 0.28, 0.24, 0x1c1f20); // tabuľka na sprievodný list
     { const x = s * 1.4, z = 3.15, T = (i) => [x, 0.86 + Math.sin(i / 16 * 6.2832) * 0.24, z + Math.cos(i / 16 * 6.2832) * 0.24]; for (let i = 0; i < 16; i++) b.rod(T(i), T(i + 1), 0.016, 0xb8241c, 6); for (const i of [2, 7, 13]) b.rod([x, 0.86, z], T(i), 0.013, 0xb8241c, 5); b.rod([s * 1.35, 0.86, z], [s * 1.42, 0.86, z], 0.03, DK, 8); } // ručná brzda
   }
@@ -33,8 +33,8 @@ function snps() {
   for (let i = -4; i <= 4; i++) for (const s of [-1, 1]) { const z = i * 2.1, x = s * 1.4; for (const k of [-0.17, 0.17]) { b.box(x, H + 1.0, z + k, 0.13, 2.1, 0.12, SV).box(s * 1.42, 1.08, z + k, 0.13, 0.26, 0.17, S2); b.rod([s * 1.48, 1.08, z + k], [s * 1.5, 1.08, z + k], 0.04, DK, 8); } for (let j = 0; j < 6; j++) b.box(x, 1.5 + j * 0.33, z, 0.07, 0.06, 0.24, S2); b.box(s * 1.335, H + 1.0, z, 0.02, 2.0, 0.1, S2); b.rod([s * 1.4, 1.34, z], [s * 1.4, 3.18, z], 0.014, DK, 5); b.box(s * 1.38, 0.9, z, 0.08, 0.1, 0.18, PO); }
   // brzda a čelá
   b.rod([-0.6, 0.76, 1.2], [-0.6, 0.76, 2.2], 0.18, PO, 18).box(0.5, 0.74, 0.6, 0.34, 0.3, 0.42, PO).rod([0.5, 0.74, -0.6], [0.5, 0.74, -0.1], 0.12, OC, 14).rod([0.2, 0.7, -6.4], [0.2, 0.7, 6.4], 0.022, DK, 6);
-  for (const e of [-1, 1]) { const z = e * CEL; b.box(0, 1.05, z, 2.7, 0.3, 0.1, SV); for (const s of [-1, 1]) { b.rod([s * 0.875, 1.06, z], [s * 0.875, 1.06, e * 10.34], 0.1, DK, 14).box(s * 0.875, 1.06, e * 10.39, 0.46, 0.34, 0.06, 0x3b4043).box(s * 0.875, 1.06, z + e * 0.05, 0.32, 0.3, 0.06, DK); }
-    b.box(0, 1.04, z + e * 0.04, 0.34, 0.28, 0.06, PO).rod([0, 1.02, z], [0, 0.98, e * 10.46], 0.045, DK, 8).rod([0, 1.02, e * 10.41], [0, 0.6, e * 10.38], 0.033, DK, 8); for (const x of [-0.4, 0.4]) b.rod([x, 1.0, z], [x * 0.95, 0.6, e * 10.24], 0.026, DK, 6);
+  for (const e of [-1, 1]) { const z = e * CEL; b.box(0, 1.05, z, 2.708, 0.3, 0.1, SV); for (const s of [-1, 1]) { b.rod([s * 0.875, 1.06, z], [s * 0.875, 1.06, e * 10.34], 0.1, DK, 14).box(s * 0.875, 1.06, e * 10.39, 0.46, 0.34, 0.06, 0x3b4043).box(s * 0.875, 1.06, z + e * 0.05, 0.32, 0.3, 0.06, DK); }
+    b.box(0, 1.04, z + e * 0.04, 0.34, 0.27, 0.06, PO).rod([0, 1.02, z], [0, 0.98, e * 10.46], 0.045, DK, 8).rod([0, 1.02, e * 10.41], [0, 0.6, e * 10.38], 0.033, DK, 8); for (const x of [-0.4, 0.4]) b.rod([x, 1.0, z], [x * 0.95, 0.6, e * 10.24], 0.026, DK, 6);
     { const x = -e * 1.22, q = z - e * 0.2; b.box(x, 0.5, q, 0.36, 0.03, 0.34, DK); for (const k of [-0.15, 0.15]) b.rod([x, 0.5, q + k], [x, 0.95, q + k], 0.018, DK, 5); const T = [[x - e * 0.18, 1.25, z + e * 0.06], [x - e * 0.18, 2.05, z + e * 0.06], [x + e * 0.12, 2.05, z + e * 0.06], [x + e * 0.12, 1.2, z + e * 0.06]]; for (let i = 1; i < 4; i++) b.rod(T[i - 1], T[i], 0.018, 0xe2b51c, 6); } }
   // čelné steny sú posledné, prekladací vozeň pri bagri stojí bez nich
   b.cela = b.p.length / 3;

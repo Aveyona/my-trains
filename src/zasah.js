@@ -2,7 +2,7 @@
 // hasiči natiahnu hadicu a hasia, záchranári vynesú pacienta na nosidlách, colníci prezrú vozne. Každá udalosť má vlastný scenár v SCENAR.
 import * as THREE from 'three';
 import { spolu } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { shell, wheels } from './auta.js';
 import { model } from './vozidla.js';
 import { Clen } from './clen.js';

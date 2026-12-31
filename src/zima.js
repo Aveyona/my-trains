@@ -1,7 +1,7 @@
 // Zima pri trati: deti sa sánkujú na svahoch pri domoch, vo dvoroch stoja snehuliaci, na ihriskách je klzisko, lyžiari nesú lyže a pred stanicami svieti vianočný stromček.
 // Miesta aj pohyb vychádzajú z miesta na mape a zo spoločného času (plan-aut.js), všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js), tu sú len veci.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { POC } from './rocne.js';
 

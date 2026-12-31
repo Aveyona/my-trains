@@ -29,8 +29,20 @@ function mytn_res_odomknutie() {
 	if ( defined( 'MYTN_PANCIER' ) ) {
 		$daj( MYTN_PANCIER, $pct( MYTN_PANCIER_ST, 1 ) );
 	}
+	if ( defined( 'MYTN_CIERNA' ) ) {
+		$daj( MYTN_CIERNA, $pct( MYTN_CIERNA_ST, 1 ) );
+	}
+	if ( defined( 'MYTN_ZACHRANA' ) ) {
+		$daj( MYTN_ZACHRANA, MYTN_VYLEPSENIA['sir'][0] ?? 45000 ); // cena prestavby na bežné koľaje
+	}
 	if ( defined( 'MYTN_VOJNA' ) ) {
 		$daj( MYTN_VOJNA, mytn_poz_nast()['c']['bunker'] ?? 0 );
+	}
+	if ( defined( 'MYTN_KORYTNICA' ) && function_exists( 'mytn_kup_nast' ) ) {
+		$daj( MYTN_KORYTNICA, mytn_kup_nast()['cena'] ?? 0 );
+	}
+	if ( defined( 'MYTN_FAN' ) ) { // otvorí ich aj najlacnejší štadión
+		$daj( MYTN_FAN, min( array_intersect_key( mytn_sta_nast(), array_flip( array_map( fn( $k ) => 'cena_' . $k, array_keys( MYTN_STADIONY ) ) ) ) ) );
 	}
 	if ( defined( 'MYTN_ZLATO_DVAJA' ) ) {
 		$daj( MYTN_ZLATO_DVAJA, $n['zlcena'] * $n['zlmisie'] );
@@ -168,7 +180,7 @@ function mytn_res_rest( $uid, $in, $now ) {
 	}
 	$p = mytn_res_posledna( $vod, $vod === $uid && is_string( $in['vl'] ?? null ) ? $in['vl'] : '', $now );
 	if ( ! $p ) {
-		return $zle( $vod === $uid ? 'Táto misia sa už reštartovať nedá, vyber si ju znova v Jazde online.' : 'Vodič teraz nemá misiu, ktorá sa dá reštartovať.' );
+		return $zle( $vod === $uid ? 'Táto misia sa už reštartovať nedá, vyber si ju znova v ponuke Hrať online.' : 'Vodič teraz nemá misiu, ktorá sa dá reštartovať.' );
 	}
 	$druhy = mytn_res_druhy( $uid, $now );
 	$cena  = mytn_res_cena( $p['id'] );

@@ -11,6 +11,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_VEZIE_MS = 25000;
 const MYTN_VEZIE_BLIZKO = 60; // na koľko metrov sa vonku počujú
 
+/** Kde chodí pomocník v spoločnej misii (src/domino-poloha.js): array( 0 sedí | 1 vo vlaku | 2 vonku, x, z v súradniciach vlaku, natočenie, práca, náklad alebo číslo vozňa ), alebo null. */
+function mytn_vezie_hr( $a ) {
+	if ( ! is_array( $a ) || 6 !== count( $a ) || array_keys( $a ) !== range( 0, 5 ) ) {
+		return null;
+	}
+	foreach ( $a as $x ) {
+		if ( ! is_int( $x ) && ! is_float( $x ) ) {
+			return null;
+		}
+	}
+	return array( max( 0, min( 2, (int) $a[0] ) ), round( max( -500, min( 500, $a[1] ) ), 2 ), round( max( -500, min( 500, $a[2] ) ), 2 ), round( max( -7, min( 7, $a[3] ) ), 2 ), max( 0, min( 20, (int) $a[4] ) ), max( 0, min( 60, (int) $a[5] ) ) );
+}
+
 /** Zapíše miesto hráča zo spojenia, alebo ho zmaže, keď sa už nevezie. */
 function mytn_vezie_zapis( $uid, $v, $now ) {
 	$k = is_array( $v ) && is_string( $v['k'] ?? null ) && preg_match( '/^[gh][0-9]{1,10}$/D', $v['k'] ) ? $v['k'] : '';
@@ -29,8 +42,9 @@ function mytn_vezie_zapis( $uid, $v, $now ) {
 		}
 		return;
 	}
+	$h = mytn_vezie_hr( $v['hr'] ?? null );
 	$p = 6 === count( $m ) ? mytn_pesi_clean( array( 20, 48, $m[5], 1, $k, $m[0], $m[1], $m[2], $m[3], $m[4] ) ) : null;
-	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) ) );
+	update_user_meta( $uid, 'mytn_vezie', wp_json_encode( array( 'k' => $k, 'spr' => 'sprievodca' === ( $v['rola'] ?? '' ) ? 1 : 0, 'cest' => empty( $v['cest'] ) ? 0 : 1, 'taj' => empty( $v['taj'] ) ? 0 : 1, 'pes' => $p && isset( $p[4] ) ? $p : null, 'cas' => $now ) + ( null === $h ? array() : array( 'hr' => $h ) ) ) );
 }
 
 /** Všetci, čo sa práve vezú: uid => array( k, spr, pes, cas ). */
@@ -81,7 +95,8 @@ function mytn_vezie_kde( $uid, $V, $now ) {
 
 /**
  * Pre herňu a iné miesta v staniciach: presný názov stanice (ako v assets/siet/index.json), pri ktorej je hráč práve pešo.
- * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v Jazde online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
+ * Úzkorozchodná stanica pri veľkej (Ružomberok a Korytnička sú 180 m od seba) sa vráti, len keď v okolí nie je stanica s normálnym rozchodom, inak by z nástupišťa Ružomberka nepustilo do herne.
+ * '' = je inde alebo vo vlaku, null = server to nevie (hra nie je v ponuke Hrať online, alebo sa ešte neozvala). Poloha je z posledného spojenia, najviac 40 s stará.
  */
 function mytn_cestujuci_kde( $uid ) {
 	$now = (int) round( microtime( true ) * 1000 );
@@ -90,11 +105,14 @@ function mytn_cestujuci_kde( $uid ) {
 		return null;
 	}
 	$n = '';
+	$u = true; // zatiaľ len úzkorozchodná
 	$m = 0.9; // km, rovnako ako BLIZKO v src/cestujuci-online.js
 	foreach ( 'n' === $k[0] ? mytn_stanice_siet() : array() as $s ) {
 		$d = mytn_vzd( $k[2], $k[3], $s[1] / 1e7, $s[2] / 1e7 );
-		if ( $d < $m ) {
+		$z = ! empty( $s[4] ); // rozchod v mm má len úzkorozchodná
+		if ( $d < 0.9 && ( $u && ! $z || $u === $z && $d < $m ) ) {
 			$m = $d;
+			$u = $z;
 			$n = (string) $s[0];
 		}
 	}
@@ -153,7 +171,7 @@ function mytn_vezie_rest( $uid, $in, $now ) {
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $ts WHERE od = %d AND komu = %d AND typ = 'vezpozvi' AND cas > %d", $uid, $komu, $now - 30000 ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už odišla, počkaj na odpoveď.' );
 		}
-		$mimo = ! $on && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+		$mimo = ! $on && ! isset( mytn_v_hre( $now )[ $komu ] );
 		$ch   = $mimo ? mytn_push_pozvi( $uid, $komu ) : '';
 		if ( $ch ) {
 			return $zle( $ch );

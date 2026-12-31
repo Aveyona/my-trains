@@ -66,6 +66,8 @@ export class KolajiskoHry {
   nastavVyh() { if (!this.cakaju.size && this.gen === this.h.net.gen) return; const { net, I } = this.h; if (this.gen !== net.gen) { this.gen = net.gen; this.cakaju = new Map(this.vyh); } const moje = new Set((I.path || []).map((p) => p.key)); for (const p of this.h.vlak.P) { moje.add(p.e * 2); moje.add(p.e * 2 + 1); } for (const [k, c] of this.cakaju) { const l = net.links.get(k); if (!l) continue; this.cakaju.delete(k); if (moje.has(k)) continue; const j = l.findIndex((q) => q >> 1 === c); if (j >= 0) net.state.set(k, j); } }
   /** prekážka pre návestidlá: prvá hrana, ktorú drží iný vlak */
   telesa(O) { const b = this.blok, E = b && b.e && this.h.net.edges[b.e[0]]; return E ? O.concat({ id: 'cesta', v: 0, sm: 1, M: new Map([[b.e[0], [0, E.len, b.e[1]]]]) }) : O; }
+  /** pred odchodom: na ceste za najbližšie návestidlo je iný vlak. Odchod sa nepovolí a vlak z poriadku, ktorý by čakal na hráča, mu uvoľní trať (src/stretnutie.js) */
+  obsadene(p) { const { ai, stret } = this.h, n = ai && ai.h.navest, b = n && this.o.rezim === 'online' && !ai.volno ? n.brani : null, s = stret ? stret.odchod() : null; if (s) { p.cak = s; return true; } /* oproti je hráč a za touto stanicou sa nemajú kde vyhnúť */ if (!b || (b.hrac && s === '' && !n.najblizsie)) return false; /* na trati bez návestidiel je miesto na vyhnutie pred ním */ ai.str.cakaOdchod(b.id); p.cak = b.cislo || p.cak; return true; }
   /** pred odchodom: server ešte nepridelil ani prvý úsek cesty */
   stoji() { return !!(this.blok && !this.ide); }
 }
