@@ -358,11 +358,14 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
 		delete_user_meta( $uid, 'mytn_cheat' );
 	}
-	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo', 'odtzac' ), true ) ) {
 		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
 	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
 		return mytn_gvd_prijat( $uid, (int) $in['gvd'], (int) ( $in['od'] ?? 0 ), $now, max( 0, min( 3600, (int) ( $in['cak'] ?? 0 ) ) ) * 1000, (string) ( $in['obt'] ?? '' ), ! empty( $in['noc'] ) );
+	}
+	if ( 'odtzac' === $a ) {
+		return mytn_odt_zac( $uid, $in, $now );
 	}
 	if ( 'posunzac' === $a ) {
 		return mytn_posun_zac( $uid, $in, $now );
@@ -411,6 +414,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( 0 === strpos( $a, 'bm' ) ) {
 		return mytn_bm_rest( $uid, $in, $now );
+	}
+	if ( in_array( $a, array( 'parazac', 'paraprid', 'paranoc', 'paraprec', 'parachyt', 'parautek' ), true ) ) {
+		return mytn_para_rest( $uid, $in, $now );
 	}
 	if ( 0 === strpos( $a, 'drez' ) ) {
 		return mytn_drez_rest( $uid, $in, $now );
@@ -492,10 +498,11 @@ function mytn_misia_akcia( $uid, $in ) {
 		$druh = (string) ( $in['druh'] ?? '' );
 		$z    = (int) ( $in['zac'] ?? -1 );
 		$c    = (int) ( $in['ciel'] ?? -1 );
-		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || $z === $c ) {
+		$okr  = defined( 'MYTN_OKRUHY' ) && $z === $c ? ( MYTN_OKRUHY[ (string) ( $in['vlastna'] ?? '' ) ] ?? 0 ) : 0; // km zo stanice do areálu závodu a späť
+		if ( ! isset( MYTN_MISIE[ $druh ], $st[ $z ], $st[ $c ] ) || ( $z === $c && ! $okr ) ) {
 			return new WP_Error( 'misia', 'Takúto misiu server nepozná.', array( 'status' => 400 ) );
 		}
-		$km = mytn_trasa_km( $z, $c );
+		$km = $okr ? $okr : mytn_trasa_km( $z, $c );
 		$p  = mytn_misia_druh( $druh );
 		$vl = null; // misia z editora
 		$pl = null; // plán trasy vlastného vlaku: cesta cez zastávky a zvoleným smerom, includes/trasa.php
@@ -585,6 +592,7 @@ function mytn_misia_akcia( $uid, $in ) {
 		return mytn_navrat_rest( $uid, $m, $in, $now );
 	}
 	if ( 'zrusit' === $a ) {
+		mytn_odt_zrus( $m );
 		$wpdb->update( $t, array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $m->id ), array( '%s', '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		return array( 'ok' => true, 'profil' => mytn_profil( $uid ) );
 	}

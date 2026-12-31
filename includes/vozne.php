@@ -120,14 +120,21 @@ function mytn_bocne() {
 	return $b;
 }
 
-/** Najbližšia voľná bočná koľaj, na ktorú sa súprava zmestí; $plne = hrany, na ktorých už niečo stojí. */
-function mytn_bocna_pre( $d, $plne ) {
+/** Dĺžka vozňov v metroch podľa assets/bocne.json. */
+function mytn_vozne_dlzka( $voz ) {
 	$b = mytn_bocne();
 	$l = 0;
-	foreach ( $d['voz'] as $v ) {
+	foreach ( $voz as $v ) {
 		$z  = preg_replace( '/^R|Q[0-9A-Z]+$/', '', $v );
 		$l += $b['dl'][ $z ] ?? ( 'R' === $v[0] && isset( $v[1] ) && ctype_digit( $v[1] ) ? 18 : 26.4 );
 	}
+	return $l;
+}
+
+/** Najbližšia voľná bočná koľaj, na ktorú sa súprava zmestí; $plne = hrany, na ktorých už niečo stojí. */
+function mytn_bocna_pre( $d, $plne ) {
+	$b = mytn_bocne();
+	$l = mytn_vozne_dlzka( $d['voz'] );
 	$naj = null;
 	foreach ( $b['k'] as $k ) {
 		if ( $k[3] < $l + 8 || isset( $plne[ $k[0] ] ) ) {
@@ -152,23 +159,27 @@ function mytn_posunovac( $now ) {
 	}
 	set_transient( 'mytn_posunovac', $now, HOUR_IN_SECONDS );
 	$t = $wpdb->prefix . 'mytn_vozne';
-	$R = (array) $wpdb->get_results( "SELECT id, cas, data FROM $t ORDER BY id LIMIT 200" ); // phpcs:ignore WordPress.DB
+	$R = (array) $wpdb->get_results( "SELECT id, user_id, cas, data FROM $t ORDER BY id LIMIT 200" ); // phpcs:ignore WordPress.DB
 	if ( ! $R ) {
+		set_transient( 'mytn_odt_ponuky', array(), HOUR_IN_SECONDS );
 		return;
 	}
 	$hraci = array();
-	foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d", $now - 60000 ) ) as $j ) { // phpcs:ignore WordPress.DB
-		$h = json_decode( $j, true );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, data FROM {$wpdb->prefix}mytn_hraci WHERE cas > %d", $now - 60000 ) ) as $j ) { // phpcs:ignore WordPress.DB
+		$h = json_decode( $j->data, true );
 		if ( isset( $h['x'], $h['y'] ) ) {
-			$hraci[] = array( $h['x'], $h['y'] );
+			$hraci[] = array( $h['x'], $h['y'], (int) $j->user_id );
 			if ( ! empty( $h['pes'] ) ) {
-				$hraci[] = array( $h['pes'][0], $h['pes'][1] );
+				$hraci[] = array( $h['pes'][0], $h['pes'][1], (int) $j->user_id );
 			}
 		}
 	}
-	$pri  = function ( $d, $km ) use ( $hraci ) {
+	$tes  = array_flip( mytn_testeri() );
+	$vhre = function_exists( 'mytn_vezie_vsetci' ) ? mytn_v_hre( $now ) : array(); // kto by mohol prijať misiu na odtiahnutie
+	$pon  = array();
+	$pri  = function ( $d, $km, $kto = 0 ) use ( $hraci ) {
 		foreach ( $hraci as $h ) {
-			if ( mytn_vzd( $h[0], $h[1], $d['x'], $d['y'] ) < $km ) {
+			if ( ( ! $kto || $h[2] === $kto ) && mytn_vzd( $h[0], $h[1], $d['x'], $d['y'] ) < $km ) {
 				return true;
 			}
 		}
@@ -177,7 +188,7 @@ function mytn_posunovac( $now ) {
 	$plne = array();
 	foreach ( $R as $r ) {
 		$r->d = json_decode( $r->data, true );
-		foreach ( $r->d['P'] ?? array() as $p ) {
+		foreach ( empty( $r->d['veza'] ) ? $r->d['P'] ?? array() : array() as $p ) {
 			$plne[ $p[0] ] = 1;
 		}
 	}
@@ -192,24 +203,47 @@ function mytn_posunovac( $now ) {
 			mytn_zam_stary( $r, $now );
 			continue;
 		}
+		$vrat = false;
+		if ( ! empty( $d['odt'] ) ) { // niekto ich odťahuje ako misiu, includes/odtiahni.php
+			if ( empty( $d['veza'] ) ? mytn_odt_ide( $d, $now ) : mytn_odt_veza( $d, $now ) ) {
+				continue;
+			}
+			$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'stav' => 'zrusena', 'koniec' => $now ), array( 'id' => $d['odt'][2], 'stav' => 'ide' ), array( '%s', '%d' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+			$vrat = ! empty( $d['veza'] ); // odťahujúci odišiel, vozne dostane majiteľ späť na bočnej koľaji
+			unset( $d['odt'], $d['veza'] );
+			$j = wp_json_encode( $d );
+			if ( ! $vrat && 1 !== (int) $wpdb->update( $t, array( 'data' => $j ), $kde, array( '%s' ), array( '%d', '%s' ) ) ) { // phpcs:ignore WordPress.DB
+				continue;
+			}
+			$kde['data'] = $vrat ? $r->data : $j;
+		}
 		if ( ! $d || empty( $d['P'] ) || empty( $d['voz'] ) || ( ! empty( $d['ver'] ) && $d['ver'] !== $ver ) || ( $vek > MYTN_VOZNE_HODIN * 3600 && ! $pri( $d, 1.5 ) ) ) {
 			$wpdb->delete( $t, $kde, array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 			continue;
 		}
 		$pos = $d['pos'] ?? null;
-		if ( ! $pos ) {
-			$blok = false;
-			foreach ( $d['P'] as $p ) {
-				$blok = $blok || isset( $trat[ $p[0] ] );
-			}
-			if ( ! $blok || ! $trat || $vek < 180 || ( $vek < MYTN_POSUN_CAKA && $pri( $d, 1.5 ) ) ) {
+		if ( ! $pos && ! $vrat ) {
+			$maj = (int) $r->user_id;
+			if ( ! $trat || ! mytn_odt_blokuje( $d['P'] ) || $vek < 180 ) {
 				continue;
 			}
-		} elseif ( $now < $pos[1] ) {
+			if ( $vek < MYTN_POSUN_CAKA ) {
+				$iny = (bool) array_diff_key( $vhre, array( $maj => 1 ), isset( $tes[ $maj ] ) ? array() : $tes );
+				$kol = $iny && $vek >= MYTN_ODT_OD && count( $d['voz'] ) <= MYTN_ODT_MAXV && ! $pri( $d, 1.5, $maj ) ? mytn_odt_kolaje( $d, $plne ) : array();
+				if ( $kol ) { // majiteľ pri nich nie je a niekto iný hrá: posunovač ešte počká, vozne sa ponúknu ako misia
+					$o = mytn_odt_odmena( count( $d['voz'] ) );
+					$pon[ (int) $r->id ] = array( $o[0], $o[1], $kol[0][1] );
+					continue;
+				}
+				if ( $pri( $d, 1.5 ) ) {
+					continue;
+				}
+			}
+		} elseif ( $pos && $now < $pos[1] ) {
 			continue;
 		}
 		$k = mytn_bocna_pre( $d, $plne );
-		if ( ! $pos && $k && $pri( $d, 4 ) ) { // niekto to uvidí: posunovač príde a vozne odtiahne
+		if ( ! $pos && ! $vrat && $k && $pri( $d, 4 ) ) { // niekto to uvidí: posunovač príde a vozne odtiahne
 			$d['pos'] = array( $now + MYTN_POSUN_PRIDE * 1000, $now + ( MYTN_POSUN_PRIDE + MYTN_POSUN_VEZIE ) * 1000, $k[0][1] );
 			$wpdb->update( $t, array( 'data' => wp_json_encode( $d ) ), $kde, array( '%s' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 			continue;
@@ -219,11 +253,12 @@ function mytn_posunovac( $now ) {
 			continue;
 		}
 		list( $q, $l ) = $k;
-		unset( $d['pos'], $d['hav'] );
+		unset( $d['pos'], $d['hav'], $d['odt'], $d['veza'] );
 		$d = array( 'e' => $q[0], 's' => round( $q[3] / 2 + $q[2] * $l / 2, 2 ), 'd' => $q[2], 'x' => $q[4], 'y' => $q[5], 'P' => array( array( $q[0], $q[2] ) ), 'st' => $q[1] ) + $d;
 		$plne[ $q[0] ] = 1;
 		$wpdb->update( $t, array( 'data' => wp_json_encode( $d ) ), $kde, array( '%s' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	}
+	set_transient( 'mytn_odt_ponuky', $pon, HOUR_IN_SECONDS );
 }
 
 /**
@@ -255,11 +290,17 @@ function mytn_vozne_po_nehode( $uid, $in, $now ) {
 function mytn_vozne_teraz( $now ) {
 	global $wpdb;
 	mytn_posunovac( $now );
-	$o = array();
+	$pon = mytn_odt_ponuky();
+	$o   = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, user_id, data FROM {$wpdb->prefix}mytn_vozne WHERE cas > %d ORDER BY ( data LIKE '%%\"zam\":1%%' ) DESC, id DESC LIMIT %d", $now - MYTN_VOZNE_DNI * DAY_IN_SECONDS * 1000, MYTN_VOZNE_SPOLU ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( $r->data, true );
-		if ( $d ) {
+		if ( $d && empty( $d['veza'] ) ) { // čo práve vezie hráč s misiou, je v jeho vlaku
 			unset( $d['jz'], $d['mis'] );
+			if ( ! empty( $d['odt'] ) ) {
+				$d['odt'] = array( 'uid' => (int) $d['odt'][0], 'meno' => mytn_meno( (int) $d['odt'][0] ), 'do' => $d['odt'][1] );
+			} elseif ( isset( $pon[ (int) $r->id ] ) && empty( $d['pos'] ) ) {
+				$d['odm'] = $pon[ (int) $r->id ]; // ponuka misie: €, XP, stanica
+			}
 			$o[] = array( 'id' => (int) $r->id, 'uid' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ) ) + $d;
 		}
 	}
@@ -335,6 +376,10 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 		if ( $d && ! empty( $d['pos'] ) && ( $now > $d['pos'][0] || ! empty( $d['hav'] ) ) ) {
 			return new WP_Error( 'vozne', 'Tieto vozne už odváža posunovač, blokovali trať.', array( 'status' => 400 ) );
 		}
+		$odt = $d && ! empty( $d['odt'] ) ? mytn_odt_vezmi( $uid, $id, $r, $d, $now ) : null;
+		if ( $odt ) {
+			return $odt;
+		}
 		if ( ! $d || 1 !== $wpdb->delete( $t, array( 'id' => $id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return new WP_Error( 'vozne', 'Tieto vozne už vzal iný rušeň.', array( 'status' => 409 ) );
 		}
@@ -348,13 +393,17 @@ function mytn_vozne_rest( $uid, $in, $now ) {
 	if ( ! mytn_vozne_pri( $uid, $p['x'], $p['y'], $now ) ) {
 		return new WP_Error( 'vozne', 'Vlak pri vozňoch nestojí.', array( 'status' => 409 ) );
 	}
+	$odt = mytn_odt_nechaj( $uid, $p, $in, $now );
+	if ( $odt ) {
+		return $odt;
+	}
 	$d = array_intersect_key( $p, array_flip( array( 'e', 's', 'd', 'x', 'y', 'P', 'voz' ) ) ) + array( 'ver' => mb_substr( preg_replace( '/[^0-9a-z?=.]/', '', (string) ( $in['ver'] ?? '' ) ), 0, 40 ) );
 	$wpdb->insert( $t, array( 'user_id' => $uid, 'cas' => $now, 'data' => wp_json_encode( $d ) ), array( '%d', '%d', '%s' ) ); // phpcs:ignore WordPress.DB
 	$id = (int) $wpdb->insert_id;
 	if ( ! $id ) {
 		return new WP_Error( 'vozne', 'Vozne sa nepodarilo uložiť.', array( 'status' => 500 ) );
 	}
-	$moje = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $t WHERE user_id = %d AND data NOT LIKE %s ORDER BY id DESC", $uid, '%"zam":1%' ) ) ); // phpcs:ignore WordPress.DB
+	$moje = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM $t WHERE user_id = %d AND data NOT LIKE %s AND data NOT LIKE %s ORDER BY id DESC", $uid, '%"zam":1%', '%"veza":%' ) ) ); // phpcs:ignore WordPress.DB
 	foreach ( array_slice( $moje, MYTN_VOZNE_HRAC ) as $stare ) {
 		$wpdb->delete( $t, array( 'id' => $stare ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 	}

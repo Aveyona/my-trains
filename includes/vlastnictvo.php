@@ -92,9 +92,6 @@ function mytn_vlast_plan( $r, $in ) {
 			if ( ! get_userdata( $in['komu'] ) || (int) $r->user_id === $in['komu'] ) {
 				return $zle( 'Vyber hráča, ktorý depo dostane.' );
 			}
-			if ( $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . mytn_poz_tab() . ' WHERE user_id = %d AND druh = %s', $in['komu'], $r->druh ) ) ) { // phpcs:ignore WordPress.DB
-				return $zle( mytn_meno( $in['komu'] ) . ' už depo má. Každý hráč môže mať jedno.' );
-			}
 			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojom biznise.' ) + $o;
 		case 'odober':
 			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
@@ -177,14 +174,15 @@ function mytn_vlast_urob( $id, $rev, $eur, $in, $kto ) {
 	return MYTN_VLAST_CO[ $p['co'] ] . '. ' . ( $eur ? 'Na účet sa vrátilo ' . mytn_rv_eur( $eur ) . '. ' : '' ) . ( get_userdata( $uid ) || $komu ? 'Hráč dostal v hre správu.' : '' );
 }
 
-/** Koľko depá zarobili svojmu terajšiemu majiteľovi: číslo depa => { spolu, d30 }. Rátajú sa len denné príjmy od kúpy alebo posledného prevodu. */
-function mytn_vlast_zarobky() {
+/** Koľko depá zarobili svojmu terajšiemu majiteľovi (len hráčovi $uid, 0 = všetkým): číslo depa => { spolu, d30 }. Rátajú sa len denné príjmy od kúpy alebo posledného prevodu.
+ * Kľúč pohybu sa končí kódom pozemku, staršie sa končia dňom a sú z čias, keď mal hráč len jeden pozemok. */
+function mytn_vlast_zarobky( $uid = 0 ) {
 	global $wpdb;
 	$o = array();
 	$l = mytn_vlast_tab();
-	$q = "SELECT p.id, SUM(q.suma) spolu, SUM(CASE WHEN q.cas >= %d THEN q.suma ELSE 0 END) d30 FROM " . mytn_poz_tab() . " p JOIN {$wpdb->prefix}mytn_pohyby q ON q.user_id = p.user_id AND q.druh = 'depo' AND q.raz LIKE %s
-		WHERE q.cas >= p.cas * 1000 AND q.cas >= COALESCE((SELECT MAX(z.cas) FROM $l z WHERE z.typ = 'depo' AND z.vec = p.id AND z.co = 'prevod'), 0) GROUP BY p.id";
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q, mytn_rv_teraz() - 30 * 86400000, 'depo-%' ) ) as $r ) { // phpcs:ignore WordPress.DB
+	$q = "SELECT p.id, SUM(q.suma) spolu, SUM(CASE WHEN q.cas >= %d THEN q.suma ELSE 0 END) d30 FROM " . mytn_poz_tab() . " p JOIN {$wpdb->prefix}mytn_pohyby q ON q.user_id = p.user_id AND q.druh = 'depo' AND q.raz LIKE %s AND ( q.raz LIKE CONCAT(%s, p.poz) OR q.raz LIKE %s )
+		WHERE " . ( $uid ? 'p.user_id = ' . (int) $uid . ' AND ' : '' ) . "q.cas >= p.cas * 1000 AND q.cas >= COALESCE((SELECT MAX(z.cas) FROM $l z WHERE z.typ = 'depo' AND z.vec = p.id AND z.co = 'prevod'), 0) GROUP BY p.id";
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q, mytn_rv_teraz() - 30 * 86400000, 'depo-%', '%-', 'depo-%-20__-__-__' ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$o[ (int) $r->id ] = array( 'spolu' => (int) $r->spolu, 'd30' => (int) $r->d30 );
 	}
 	return $o;
@@ -201,6 +199,7 @@ function mytn_vlast_kusy() {
 		'kupele' => array( 'karta' => 'kupele', 'zal' => 'Kúpele', 'n' => 'Kúpele', 'naj' => 'kúpele', 'to' => array( 'Tieto', 'tvoje', 'ich' ), 'pr' => 'mytn_kup_prehlad', 'k' => 'kupele', 'co' => defined( 'MYTN_KUP_MIEST' ) ? MYTN_KUP_MIEST : array() ),
 		'letisko' => array( 'karta' => 'letiska', 'zal' => 'Letiská', 'n' => 'Letisko', 'naj' => 'letisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_let_prehlad', 'k' => 'letisko', 'co' => defined( 'MYTN_LETISKA' ) ? MYTN_LETISKA : array() ),
 		'kupalisko' => array( 'karta' => 'kupaliska', 'zal' => 'Kúpaliská', 'n' => 'Kúpalisko', 'naj' => 'kúpalisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_kpa_prehlad', 'k' => 'kupalisko', 'co' => defined( 'MYTN_KUPALISKA' ) ? MYTN_KUPALISKA : array() ),
+		'rdepo' => array( 'karta' => 'rdepa', 'zal' => 'Rušňové depá', 'n' => 'Depo', 'naj' => 'rušňové depo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_rdp_prehlad', 'k' => 'rdepo', 'co' => function_exists( 'mytn_rdepa' ) ? mytn_rdepa() : array() ),
 		'urad'      => array( 'karta' => 'urad', 'zal' => 'Dopravný úrad', 'n' => 'Areál', 'naj' => 'areál', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_ur_prehlad', 'k' => 'urad', 'co' => defined( 'MYTN_URAD' ) ? MYTN_URAD : array() ),
 		'stadion' => array( 'karta' => 'stadiony', 'zal' => 'Štadióny', 'n' => 'Štadión', 'naj' => 'štadión', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_sta_prehlad', 'k' => 'stadion', 'co' => defined( 'MYTN_STADIONY' ) ? array_map( fn( $q ) => array( 'n' => $q['n'] . ', ' . $q['m'] ) + $q, MYTN_STADIONY ) : array() ),
 		'farma' => array( 'karta' => 'farmy', 'zal' => 'Farmy', 'n' => 'Farma', 'naj' => 'farmu', 'to' => array( 'Túto', 'tvoju', 'ju' ), 'pr' => 'mytn_far_prehlad', 'k' => 'farma', 'co' => defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() ),
@@ -247,6 +246,9 @@ function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	}
 	if ( 'kupalisko' === $typ ) {
 		return 'prevod' === $co ? array( mytn_kpa_admin_prevod( $st, $od, $komu ), 0 ) : mytn_kpa_admin_odober( $st, $od, $nahrada );
+	}
+	if ( 'rdepo' === $typ ) {
+		return 'prevod' === $co ? array( mytn_rdp_admin_prevod( $st, $od, $komu ), 0 ) : mytn_rdp_admin_odober( $st, $od, $nahrada );
 	}
 	if ( 'letisko' === $typ ) {
 		return 'prevod' === $co ? array( mytn_let_admin_prevod( $st, $od, $komu ), 0 ) : mytn_let_admin_odober( $st, $od, $nahrada );
@@ -299,7 +301,7 @@ function mytn_vlast_pod_plan( $in ) {
 	}
 	$p = $kus ? $kus['naj'] . ( $s->n === $s->kde ? ' v stanici ' : ' ' ) . $s->m : 'podiel ' . $in['ks'] . ( 'cbanka' === $in['typ'] ? ' % centrálnej banky' : ' % stanice ' . $in['st'] );
 	if ( 'prevod' === $in['co'] && $kus && mytn_vlast_kus( $in['typ'], $in['st'], $in['komu'] ) ) {
-		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'kupalisko' => 'toto kúpalisko', 'urad' => 'tento areál', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu', 'kupele' => 'kúpele' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
+		return $zle( 'Tento hráč už ' . ( array( 'letisko' => 'toto letisko', 'kupalisko' => 'toto kúpalisko', 'rdepo' => 'toto depo', 'urad' => 'tento areál', 'stadion' => 'tento štadión', 'priemysel' => 'taký podnik', 'farma' => 'takú farmu', 'kupele' => 'kúpele' )[ $in['typ'] ] ?? 'túto ' . $kus['naj'] ) . ' má.' ); // to isté môže mať viac hráčov, ale každý len raz
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )

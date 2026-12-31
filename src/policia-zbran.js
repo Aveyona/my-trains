@@ -105,7 +105,7 @@ export class PoliciaZbran {
 
   // ---------------------------------------------------------------- zasiahnutý hráč
   /** správa: zasiahol ma policajt */
-  zasiahnuty(meno) { const { h } = this, p = h.peso(); this.schovaj(); if (p.on && !p.vo && !p.auto) p.pad = LEZI; h.snd.hit(0.8, 90); h.toast(`Policajt <b>${h.esc(meno)}</b> ťa zasiahol. O ${LEZI} sekúnd vstaneš, o nič neprídeš a 10 minút ťa žiadny výstrel netrafí. Prípad sa vyšetruje.`, 'bad', 10000); }
+  zasiahnuty(meno) { const { h } = this, p = h.peso(); this.schovaj(); if (p.on && !p.vo && !p.auto) { p.pad = LEZI; if (p.tretia) h.look.pitch = Math.min(h.look.pitch, -0.45); /* inak by ležiaca postava bola pod okrajom obrazu */ } h.snd.hit(0.8, 90); h.toast(`Policajt <b>${h.esc(meno)}</b> ťa zasiahol. O ${LEZI} sekúnd vstaneš, o nič neprídeš a 10 minút ťa žiadny výstrel netrafí. Prípad sa vyšetruje.`, 'bad', 10000); }
 
   krok(dt) {
     const { h } = this, p = h.peso(), sm = this.smie(); this.T += dt; if (this.tB > 0 && (this.tB -= dt) <= 0) this.bl.visible = false; if (this.tS > 0) this.tS -= dt; if ((this.von || this.z) && !sm && !this.ide) { this.zrusZasah(); this.schovaj(); }

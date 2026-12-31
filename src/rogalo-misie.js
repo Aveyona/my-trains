@@ -1,4 +1,4 @@
-// Tri misie s motorovým rogalom z letiska Lisková: Obhliadka vlakov nad SCP, Strom na trati a Súčiastka pre rýchlik. Odomkne ich kúpa letiska.
+// Tri misie s motorovým rogalom z letiska Lisková: Obhliadka vlakov nad Mondi SCP, Strom na trati a Súčiastka pre rýchlik. Odomkne ich kúpa letiska.
 // Kroky, texty, odpovede aj odmeny posiela server (includes/letisko-liskova.php), ten overuje polohu, čas a odpoveď. Tu je len priebeh a veci na zemi: vagóny s drevom, spadnutý strom a kríž na lúke.
 import * as THREE from 'three';
 import { Builder } from './build.js';

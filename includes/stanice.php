@@ -14,6 +14,17 @@ function mytn_table() {
 	return $wpdb->prefix . 'mytn_stanice';
 }
 
+/** Stojí v stanici podľa cestovného poriadku aspoň jeden vlak s cestujúcimi? true = nestojí. Zoznam vyrába tools/bez-osobnej.mjs, hra ho číta v src/bez-osobnej.js. */
+function mytn_bez_osobnej( $st ) {
+	static $z = null;
+	if ( null === $z ) {
+		$f = MYTN_DIR . 'assets/bez-osobnej.json';
+		$j = is_readable( $f ) ? json_decode( (string) file_get_contents( $f ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$z = is_array( $j ) ? array_flip( array_filter( $j, 'is_string' ) ) : array();
+	}
+	return isset( $z[ (string) $st ] );
+}
+
 /** Vytvorí a doplní všetky tabuľky hry. */
 function mytn_db_install() {
 	global $wpdb;
@@ -47,6 +58,7 @@ function mytn_db_install() {
 	mytn_kupele_install();
 	mytn_letiska_install();
 	mytn_kupaliska_install();
+	mytn_rdepa_install();
 	mytn_urad_install();
 	mytn_stadiony_install();
 	mytn_stavky_install();
@@ -66,6 +78,7 @@ function mytn_db_install() {
 	mytn_herna_install();
 	mytn_chyby_install();
 	mytn_oznamy_install();
+	mytn_navst_install();
 	mytn_akcie_install();
 	mytn_hc_install();
 	mytn_push_naplanuj();

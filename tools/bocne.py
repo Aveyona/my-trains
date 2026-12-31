@@ -9,11 +9,12 @@ import json
 import odstavene as o
 
 
+
 def main():
     S, E, X = o.nacitaj(); tr = json.load(open('assets/trate.json')); ide = {tr['u'][j][k] >> 1 for R in tr['t'] for j in R or [] if tr['u'][j] for k in range(2, len(tr['u'][j]), 2)}
     zab = {q[0] for q in json.load(open('assets/odstavene.json'))['s']}; T = sorted(ide | {i for i, e in E.items() if e['m']}); st = [(s[1] / 1e7, s[2] / 1e7) for s in S]; K = {}
     for i, e in E.items():
-        if e['m'] or e['zle'] or e['L'] < 45 or i in zab or i in X: continue
+        if e['m'] or e['zle'] or e['L'] < 45 or i in zab or i in X or i in o.VLECKY: continue
         b = o.bod(e, .5); d, n = min((o.vzd(b, p), j) for j, p in enumerate(st) if abs(p[0] - b[0]) < .02 and abs(p[1] - b[1]) < .015) if any(abs(p[0] - b[0]) < .02 and abs(p[1] - b[1]) < .015 for p in st) else (1e9, 0)
         if d > 1200: continue
         sm = next((d for d in (1, -1) if o.von(E, i, 1 if d > 0 else 0, zab | {i})), 0)
