@@ -60,6 +60,7 @@ const MYTN_CENY_KRESIEB = array(
 	'lava'       => array( 3200, 1300 ),
 	'leopard'    => array( 3000, 1200 ),
 	'karbon'     => array( 2800, 1100 ),
+	'listy'      => array( 3500, 1400 ),
 );
 
 /**

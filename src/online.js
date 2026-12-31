@@ -252,7 +252,7 @@ export class Online {
     // výhybky k ďalším staniciam sa prestavia vopred
     this.vyhybky(c, now);
   }
-  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; const cesta = (o = c.i) => postavCestu(this.h.net, this.h.celo(1).l, c.body.slice(o, o + 5).map((q) => q.st)); this.cestaOk = cesta() || !!this.h.I.path.open;
+  vyhybky(c, now) { if (this.h.rucnaVpredu()) return; if (now - (this.od2 || 0) < 2500) return; this.od2 = now; const cesta = (o = c.i) => { const B = c.body.slice(o, o + 5); return postavCestu(this.h.net, this.h.celo(1).l, B.map((q) => q.st), new Set(B.filter((q) => q.zast === false).map((q) => q.st))); }; this.cestaOk = cesta() || !!this.h.I.path.open;
     // Stanica tesne za vlakom: poradie ju prejde až po 420 m, hláška o ceste a návod by dovtedy radili otočiť vlak. Rozhoduje preto cesta k staniciam za ňou, tým sa im postavia aj výhybky.
     const b = c.body[c.i], posl = c.i === c.body.length - 1, d = b ? Math.hypot(this.st[b.st].x - this.h.center.x, this.st[b.st].z - this.h.center.z) : 0;
     if (!this.cestaOk && b && this.minS === b.st && this.minD < 400 && d > this.minD + 20) {

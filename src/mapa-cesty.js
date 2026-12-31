@@ -36,16 +36,16 @@ export const CESTY = {
   menoA(q) { return q.ja ? 'Ty' : q.meno || 'Hráč'; },
   /** autá na mape: najprv miesto pre popisy, vráti kreslenie nad vlaky */
   autaMapa(g, xy, vid, uz, z, B, stitok, C) {
-    this.VA = this.autaH().map((q) => { const [x, y] = xy(q.x, q.y); return { q, x, y }; }).filter((v) => vid(v.x, v.y)); for (const { q, x, y } of this.VA) B.push([x - 13, y - 13, x + 13, y + 13]); for (const { q, x, y } of this.VA) stitok(this.menoA(q) + (q.t === 'taxi' ? ', taxík' : ', auto') + (z > 3 ? ', ' + this.rychA(q) : ''), x, y, C.hrac);
+    this.VA = this.autaH().map((q) => { const [x, y] = xy(q.x, q.y); return { q, x, y }; }).filter((v) => vid(v.x, v.y)); for (const { q, x, y } of this.VA) B.push([x - 13, y - 13, x + 13, y + 13]); for (const { q, x, y } of this.VA) stitok(this.menoA(q) + (q.t === 'taxi' ? ', taxík' : q.t === 'rogalo' ? ', rogalo' : ', auto') + (z > 3 ? ', ' + this.rychA(q) : ''), x, y, C.hrac);
     return () => { for (const { q, x, y } of this.VA) { if (q.id === this.vybA) { g.beginPath(); g.arc(x, y, 19, 0, 7); g.strokeStyle = C.hrac; g.lineWidth = 3; g.stroke(); } this.autoMapa(g, x, y, q, uz, C.hrac); } };
   },
   rychA(q) { return Math.abs(q.v) < 0.3 ? 'stojí' : Math.round(Math.abs(q.v) * 3.6) + ' km/h'; },
   /** koľko ľudí je v hre: s vlakom, vo vlaku aj v aute, každý raz */
   pocetH() { return new Set([...this.hraci, ...this.vezu, ...this.autaH(), ...(this.bv || [])].map((x) => x.id)).size; },
   autaZoznam(e) { return this.autaH().map((q) => `<button type="button" class="mh-ri${q.id === this.vybA ? ' on' : ''}" data-au="${q.id}"><i></i><span><b>${e(this.menoA(q))}</b> ${e(this.autoPopis(q))}</span><em>${this.rychA(q)}</em></button>`).join(''); },
-  autoMapa(g, x, y, q, uz, farba) { g.save(); g.translate(x, y); g.rotate(-(q.a || 0)); const k = uz ? 1.15 : 1.35; g.scale(k, k); g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#fff'; g.stroke(KAR); g.fillStyle = farba; g.fill(KAR); g.fillStyle = '#fff'; g.fill(SKLO); if (q.t === 'taxi') { g.fillStyle = '#ffc82e'; g.fillRect(-3, 0.4, 6, 3); } g.restore(); },
+  autoMapa(g, x, y, q, uz, farba) { g.save(); g.translate(x, y); g.rotate(-(q.a || 0)); const k = uz ? 1.15 : 1.35; g.scale(k, k); if (q.t === 'rogalo') { g.beginPath(); g.moveTo(0, -9); g.lineTo(12, 6); g.lineTo(0, 2.5); g.lineTo(-12, 6); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = farba; g.fill(); return void g.restore(); } g.lineJoin = 'round'; g.lineWidth = 3.2; g.strokeStyle = '#fff'; g.stroke(KAR); g.fillStyle = farba; g.fill(KAR); g.fillStyle = '#fff'; g.fill(SKLO); if (q.t === 'taxi') { g.fillStyle = '#ffc82e'; g.fillRect(-3, 0.4, 6, 3); } g.restore(); },
   /** „autom“, „taxíkom do stanice Zvolen“ */
-  autoPopis(q) { return (q.t === 'taxi' ? 'taxíkom' : 'autom') + (q.ciel >= 0 && this.st[q.ciel] ? ', cieľ ' + this.meno(q.ciel) : ''); },
+  autoPopis(q) { if (q.t === 'rogalo') return 'letí rogalom'; return (q.t === 'taxi' ? 'taxíkom' : 'autom') + (q.ciel >= 0 && this.st[q.ciel] ? ', cieľ ' + this.meno(q.ciel) : ''); },
   autoFoto(q) { return BOK.replace('FARBA', q.t === 'taxi' ? '#ffc82e' : '#d6006f').replace('TAXI', q.t === 'taxi' ? '<rect x="53" y="0" width="16" height="6" rx="1.5" fill="#22261f"/>' : ''); },
   /** karta auta: bez trasy, nastupovania a pohľadu v 3D */
   autoH(d, e, t) {
