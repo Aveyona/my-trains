@@ -1,8 +1,9 @@
 // Návod radí nižšiu z rýchlosti trate a rušňa. node tools/skusky/navod-rychlost.mjs   (bez prehliadača, pár sekúnd; treba esbuild z npm install)
 import { build } from 'esbuild';
 import path from 'node:path';
-const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "export { pokyn, hranica, nutne } from './src/navod.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error',
+const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "import './src/priebeh-misie.js'; export { pokyn, hranica, nutne } from './src/navod.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error',
   plugins: [{ name: 'bez-3d', setup(b) { b.onResolve({ filter: /trat-ulohy/ }, () => ({ path: 'x', namespace: 'n' })); b.onLoad({ filter: /.*/, namespace: 'n' }, () => ({ contents: 'export const CEZ = 10, PJ = [], STOJKY = [];' })); } }] });
+const nic = new Proxy(() => nic, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nic), set: () => true }); Object.assign(globalThis, { document: { createElement: () => ({ getContext: () => nic }) }, matchMedia: () => ({ matches: false }), window: globalThis, addEventListener: () => 0 }); // niektoré moduly si pri načítaní kreslia textúru
 const { pokyn, hranica, nutne } = await import('data:text/javascript;base64,' + Buffer.from(o.outputFiles[0].text).toString('base64'));
 let zle = 0; const ok = (n, t, vzor) => { const d = vzor.test(t); if (!d) zle++; console.log(d ? 'OK ' : 'ZLE', n, '|', t); };
 const q = (kmh, trat, vmax, x = {}) => { const v = pokyn({ S: { v: kmh / 3.6, power: 3, brake: 0, rev: 1, cyl: 0 }, ...hranica(trat, vmax), nl: null, nakl: 0, dotyk: 0, kde: 'trat', ciel: { typ: 'st', n: 'Uľanka', d: 5000, presne: 0 }, nav: null, ...x }); return `${v.t} ${v.p || ''}${v.zle ? ' [zle]' : ''}`; };
