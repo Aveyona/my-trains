@@ -1,7 +1,7 @@
 {
 "hala":{"n":"Hala pre rušeň","l":26,"w":10,"h":8.4,"c":25000,"max":1,"p":"Opravy tvojich vlastných vozidiel sú lacnejšie o {hala} %. Na pozemku s prípojkou k nej zadarmo povedie koľaj z trate."},
 "sklad":{"n":"Sklad dielov","l":14,"w":9,"h":6,"c":12000,"max":1,"p":"Opravy sú lacnejšie ešte o {sklad} %."},
-"kanc":{"n":"Kancelária","l":12,"w":8,"h":7,"c":8000,"max":1,"p":"{prijem} každý deň, keď dokončíš aspoň jednu jazdu online."},
+"kanc":{"n":"Kancelária","l":12,"w":8,"h":7,"c":8000,"max":1,"p":"Dvojpodlažná budova na správu depa."},
 "kolaj":{"n":"Koľaj na vystavenie","l":50,"w":3.4,"h":0.8,"c":6000,"max":2,"p":"50 metrov koľaje, na ktorú vystavíš vlastné rušne a vozne. Uvidia ich všetci hráči."},
 "plocha":{"n":"Spevnená plocha","l":20,"w":12,"h":0.15,"c":3000,"max":4,"p":"Betónová plocha pod budovy, koľaj alebo dvor."},
 "plot":{"n":"Plot s bránou","l":89,"w":39,"h":2,"c":2000,"max":1,"p":"Oplotí celý pozemok. Otočením vyberieš stranu, na ktorej je brána."},

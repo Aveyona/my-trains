@@ -13,8 +13,8 @@ export function navodAkceleracia(ua = navigator.userAgent) {
 }
 // Zabudované karty Intel bez Iris a Arc: plné detaily na ne nestačia.
 const SLABA = /intel(?!.*\b(iris|arc)\b).*\bu?hd graphics/i;
-/** stupeň grafiky pre voľbu Automaticky. touch = ovláda sa prstom, meno = karta, pamat = GB podľa prehliadača (nie každý ju hlási), strana = kratšia strana obrazovky */
-export function stupenZariadenia({ touch, meno = '', pamat, strana = 0 }) {
-  if (touch) return strana >= 700 && !(pamat <= 4) ? 'mid' : 'low';
+/** druh zariadenia pre prvé nastavenie grafiky: low = telefón a tablet, mid = slabší počítač, full = počítač (src/stupne.js, ZAKLAD). touch = ovláda sa prstom, meno = karta, pamat = GB podľa prehliadača (nie každý ju hlási) */
+export function stupenZariadenia({ touch, meno = '', pamat }) {
+  if (touch) return 'low';
   return pamat <= 4 || SLABA.test(meno) ? 'mid' : 'full';
 }
