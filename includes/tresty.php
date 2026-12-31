@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_TRESTY = array(
 	'auto'     => array( 4000, 300, 3 ),
 	'zarazadlo' => array( 4000, 300, 3 ), // prerazené zarážadlo na konci koľaje
+	'vykol'    => array( 4000, 300, 3 ), // vykoľajenie elektrárne v zákrute na úzkych koľajach
 	'traktor'  => array( 4000, 300, 3 ),
 	'motorka'  => array( 5000, 400, 4 ),
 	'nakladne' => array( 5000, 400, 4 ),

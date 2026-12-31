@@ -23,7 +23,7 @@ add_filter( 'query', function ( $q ) { // spomalenie zápisov pri skúške súbe
 add_action( 'init', function () { // výplaty, ktoré na webe spúšťa časovač alebo dokončená jazda
 	if ( empty( $_GET['skuska'] ) ) { return; }
 	$u = (int) ( $_GET['u'] ?? 0 ); $t = (int) ( $_GET['t'] ?? time() );
-	$a = array( 'podiely' => fn() => mytn_pod_prijem( $u ), 'depo' => fn() => mytn_poz_prijem( $u ), 'farmy' => fn() => mytn_far_prijem( $u ), 'banka' => fn() => mytn_cb_vyplat( $u ), 'splatky' => fn() => (bool) mytn_banka_vyrovnaj( $u ),
+	$a = array( 'podiely' => fn() => mytn_pod_prijem( $u ), 'farmy' => fn() => mytn_far_prijem( $u ), 'banka' => fn() => mytn_cb_vyplat( $u ), 'splatky' => fn() => (bool) mytn_banka_vyrovnaj( $u ),
 		'letiska' => function () use ( $t ) { mytn_let_dopln( $t ); mytn_let_vyplat( $t ); return 1; }, 'zapasy' => function () use ( $t ) { mytn_sta_tik( $t ); return 1; }, 'zlato' => function () use ( $u ) { $b = array_key_first( MYTN_BANE ); return mytn_ban_odviezol( $u, (object) array( 'id' => random_int( 1000, 999999 ) ), array( 'vl' => MYTN_BANE[ $b ]['misie'][0] ), 1000 ); }, 'ruleta' => function () { mytn_herna_vyrovnaj(); return 1; } );
 	echo wp_json_encode( $a[ $_GET['skuska'] ]() ); exit;
 }, 99 );"""
@@ -137,7 +137,6 @@ if(!defined('ABSPATH'))define('ABSPATH',__DIR__.'/');require_once ABSPATH.'wp-se
         if co == 'banka': ok('banka: výplata za každý deň 10 000 €, aj po opakovaní rovnako', [druhy[0] % 10000, druhy[0] == druhy[1], 20000 <= druhy[0] <= 40000], [0, True, True])
         else: ok(f'{co}: výplata prišla raz', [all(x > 0 for x in prvy), druhy], [True, prvy])
         print('     ', co, druhy); sedi(f'výplata {co}', *H)
-    sql("DELETE FROM wp_mytn_pozemky; INSERT INTO wp_mytn_pozemky (poz, user_id, nazov, data, plat, cas) VALUES ('%s', %d, 'Depo', JSON_ARRAY(JSON_OBJECT('i', 1, 't', 'kanc', 'x', 0, 'z', 0, 'r', 0, 'c', 100)), 40000, 1000)" % (pz[0], A.u)); a = ma(A); tik('depo', 10, u=A.u); pd = int(php("echo mytn_poz_denne('%s', 40000);" % pz[0])); ok('depo: denný príjem prišiel raz', [ma(A) - a, pd > 0], [pd, True])
     b1 = N[0]['id']; sql(f"DELETE FROM wp_mytn_bane; INSERT INTO wp_mytn_bane (bana, user_id, plat, cas, od) VALUES ('{b1}', {A.u}, 1000000, 1000, UNIX_TIMESTAMP() - {st(A, 'bane')['dopln'] * 3600 + 60}), ('{b1}', 9999, 1000000, 1000, UNIX_TIMESTAMP() - {st(A, 'bane')['dopln'] * 3600 + 60})"); a = ma(A); tik('zlato', 10, u=B.u); ok('baňa s jedným nákladom: z 10 vlakov naraz zaplatí majiteľovi jeden', [cis(f"SELECT COUNT(*) FROM wp_mytn_pohyby WHERE user_id = {A.u} AND raz LIKE 'bana-%'"), ma(A) > a], [1, True]); ok('spolumajiteľovi bane zaplatil tiež jeden vlak', cis("SELECT vlaky FROM wp_mytn_bane WHERE user_id = 9999"), 1); sedi('depo a baňa', A, B)
     # ---- stávky na zápas a zisk zo štadióna
     urllib.request.urlopen(U + 'index.php?skuska=zapasy').read(); Zs = [q for q in st(A, 'stadiony')['z'] if q.get('k')]; ok('sú zápasy, na ktoré sa dá staviť', len(Zs) > 1); z = Zs[0]; [ucet(h, 100000) for h in (A, B)]

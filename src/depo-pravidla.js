@@ -7,8 +7,8 @@ export { DRUHY };
 export const POZEMKY = POZ.p, KROK = 0.5, KOLAJ = 49, OS = 14; // OS = os prípojky z trate, metre od stredu pozemku (rovnako MYTN_POZ_OS)
 /** je pozemok v ponuke? staré pozemky bez prípojky sa už nepredávajú */
 export const vPonuke = (p, N) => !p.star && !(N.bez || []).includes(p.m);
-/** cena pozemku a denný príjem z kancelárie na ňom: počíta sa zo zaplatenej ceny, aj po bezplatnom presune, najmenej 500 € (rovnako mytn_poz_denne()) */
-export const cenaPoz = (p, N) => N.ceny[p.m] || 0, denne = (p, N, plat = cenaPoz(p, N)) => (N.promile > 0 ? Math.max(500, Math.round(plat * N.promile / 1000)) : 0);
+/** cena pozemku, z pozemkov sa nezarába */
+export const cenaPoz = (p, N) => N.ceny[p.m] || 0;
 export const pozemok = (id) => POZEMKY.find((p) => p.id === id) || null;
 export const rohy = (o, okraj = 0) => { const d = DRUHY[o.t], a = o.r * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), l = d.l / 2 + okraj, w = d.w / 2 + okraj; return [[-l, -w], [l, -w], [l, w], [-l, w]].map(([x, z]) => [o.x + x * c - z * s, o.z + x * s + z * c]); };
 export function kryje(A, B) {

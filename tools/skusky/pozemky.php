@@ -38,13 +38,13 @@ over( 'staré okno', true, is_string( $P( array( 'akcia' => 'uloz', 'rev' => 1, 
 $N = $r['ja']['o']; $N[0]['x'] = -31; array_splice( $N, 3, 1 );
 $r = $P( array( 'akcia' => 'uloz', 'rev' => 2, 'cena' => -2100, 'o' => $N ) );
 over( 'presun zadarmo, plocha zbúraná', 18100, is_string( $r ) ? $r : $ma() );
-over( 'denný príjem', array( 500, 0, 0, 18600 ), array( mytn_poz_prijem( 1 ), mytn_poz_prijem( 1 ), mytn_poz_prijem( 2 ), $ma() ) );
+over( 'z pozemku sa nezarába', array( false, 18100 ), array( function_exists( 'mytn_poz_prijem' ), $ma() ) );
 over( 'verejný zoznam', array( 2, 'Moje depo', array( $kod ) ), array( count( mytn_poz_vsetky() ), mytn_poz_vsetky()[1]['n'], mytn_poz_vsetky()[1]['o'][2][4] ) );
 $wpdb->query( "DELETE FROM wp_mytn_garaz" );
 over( 'predané vozidlo zmizne', array(), mytn_poz_vsetky()[1]['o'][2][4] );
 $v = (int) round( ( 40000 + 25000 + 8000 + 6000 + 2000 ) * 0.7 );
 $r = $P( array( 'akcia' => 'predaj', 'cena' => $v ) );
-over( 'predaj', array( null, 18600 + $v ), is_string( $r ) ? $r : array( $r['ja'], $ma() ) );
+over( 'predaj', array( null, 18100 + $v ), is_string( $r ) ? $r : array( $r['ja'], $ma() ) );
 $bu = array( mytn_bunker_ma( 1 ), mytn_bunker_ma( 0 ) ); $wpdb->query( 'UPDATE wp_mytn_profil SET peniaze = 300000 WHERE user_id = 1' );
 $P( array( 'akcia' => 'kup', 'poz' => 'TT5', 'nazov' => 'Depo', 'cena' => 40000 ) ); $BU = array( 't' => 'bunker', 'x' => 0, 'z' => 0, 'r' => 0 );
 over( 'dva bunkre nejdú', true, is_string( $P( array( 'akcia' => 'uloz', 'rev' => 1, 'cena' => 300000, 'o' => array( $BU, array( 'x' => 25 ) + $BU ) ) ) ) );
@@ -54,8 +54,7 @@ $r = $P( array( 'akcia' => 'uloz', 'rev' => 1, 'cena' => 150000, 'o' => array( $
 $r = $P( array( 'akcia' => 'uloz', 'rev' => 2, 'cena' => -105000, 'o' => array() ) ); over( 'po zbúraní sa zamkne a vráti 70 %', array( 215000, false ), is_string( $r ) ? $r : array( $ma(), mytn_bunker_ma( 1 ) ) );
 // pozemky s prípojkou, ceny a bezplatný presun zo starého pozemku
 update_option( 'mytn_pozemky_nast', array( 'pozemok' => 40000, 'prijem' => 500 ) ); $cen = array_map( 'mytn_poz_cena', array_keys( array_filter( mytn_poz_miesta(), fn( $m ) => empty( $m['star'] ) ) ) );
-over( 'každý pozemok v ponuke stojí viac ako milión, staré nastavenie nevadí', array( true, 1200000, 9600 ), array( min( $cen ) > 1000000, mytn_poz_cena( 'LM5' ), mytn_poz_denne( 'LM5' ) ) );
-over( 'depo sa vráti za 125 dní', array( 125 ), array_values( array_unique( array_map( fn( $k ) => (int) round( mytn_poz_cena( $k ) / mytn_poz_denne( $k ) ), array( 'LM5', 'TT5', 'KE1', 'NZ1' ) ) ) ) );
+over( 'každý pozemok v ponuke stojí viac ako milión, staré nastavenie nevadí', array( true, 1200000 ), array( min( $cen ) > 1000000, mytn_poz_cena( 'LM5' ) ) );
 over( 'starý pozemok sa nepredáva', false, mytn_poz_vponuke( 'LM3' ) );
 $M = mytn_poz_miesta(); $H = array( 'i' => 1, 't' => 'hala', 'x' => 0, 'z' => 14, 'r' => 0, 'c' => 25000 );
 over( 'prípojka: prázdny pozemok, bez haly, starý, hala na osi z oboch strán', array( 0, 0, 0, 55.5, 55.5 ), array_map( 'floatval', array( mytn_poz_kolaj( array(), $M['LM5'] ), mytn_poz_kolaj( array( array( 't' => 'kanc' ) + $H ), $M['LM5'] ), mytn_poz_kolaj( array( $H ), $M['LM3'] ), mytn_poz_kolaj( array( $H ), $M['LM5'] ), mytn_poz_kolaj( array( $H ), $M['VR3'] ) ) ) === array( 0.0, 0.0, 0.0, 55.5, 55.5 ) ? array( 0, 0, 0, 55.5, 55.5 ) : 'inak' );
@@ -66,7 +65,6 @@ $s = $P( array( 'akcia' => 'stav' ) ); over( 'pred presunom ostáva všetko, ako
 over( 'na obsadený ani na starý pozemok sa presunúť nedá', array( true, true, 'LM3' ), array( is_string( $P( array( 'akcia' => 'presun', 'poz' => 'RK1' ) ) ), is_string( $P( array( 'akcia' => 'presun', 'poz' => 'LM1' ) ) ), mytn_poz_moje( 1 )->poz ) );
 $r = $P( array( 'akcia' => 'presun', 'poz' => 'LM5' ) ); over( 'presun je zadarmo, hala stojí na prípojke, zaplatená cena sa nemení', array( 'LM5', 3, 14, 40000, 0, true ), is_string( $r ) ? $r : array( $r['ja']['poz'], count( $r['ja']['o'] ), (int) $r['ja']['o'][0]['z'], $r['ja']['plat'], $ma() - $e, mytn_poz_kolaj( $r['ja']['o'], $M['LM5'] ) > 30 ) );
 over( 'výkup sa nezvýšil', (int) round( 76000 * 0.7 ), mytn_poz_vykup( mytn_poz_moje( 1 ) ) ); over( 'druhý presun nejde', true, is_string( $P( array( 'akcia' => 'presun', 'poz' => 'VR1' ) ) ) ); over( 'hra dostane prípojku', array( 'LM5' ), array_keys( (array) mytn_poz_pripojky() ) ); over( 'verejný zoznam má dĺžku koľaje', true, array_column( mytn_poz_vsetky(), 'k', 'p' )['LM5'] > 30 );
-$wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz LIKE 'depo-%'" ); $wpdb->query( "UPDATE wp_mytn_pozemky SET prijem = ''" ); $e = $ma(); over( 'starý majiteľ má po presune 500 € zo zaplatenej ceny, nový kupujúci 9 600 €', array( 500, 500, 9600, 0 ), array( mytn_poz_prijem( 1 ), $ma() - $e, mytn_poz_denne( 'LM5', 1200000 ), mytn_poz_prijem( 1 ) ) );
 update_option( 'mytn_pozemky_nast', array( 'stavat' => 0 ) );
 over( 'vypnuté', true, str_contains( $P( array( 'akcia' => 'kup' ) ), 'vypnuté' ) );
 exit( $zle ? 1 : 0 );

@@ -12,7 +12,7 @@ $wpdb->insert( 'wp_mytn_sypky', array( 'st' => 'Leopoldov', 'user_id' => 1, 'pla
 $wpdb->insert( 'wp_mytn_sypky', array( 'st' => 'Galanta', 'user_id' => 2, 'plat' => 50000, 'cas' => $t, 'od' => 0, 'zar' => 0, 'vlaky' => 0 ) );
 mytn_pohyb( 1, 800, 'sypka', 'Odvezené obilie', 'sypka-5' );
 $b = mytn_biznis( 1 ); $M = array_column( $b['maj'], null, 'k' );
-over( 'depo: cena so stavbou, príjem len od kúpy, 70 % pri predaji', array( 48000, 1000, 33600, 470 ), array( $M['depo']['plat'], $M['depo']['zar'], $M['depo']['predaj'], $M['depo']['vrati'] ) );
+over( 'depo: cena so stavbou, príjem len od kúpy, 70 % pri predaji', array( 48000, 1000, 33600, 0, null ), array( $M['depo']['plat'], $M['depo']['zar'], $M['depo']['predaj'], $M['depo']['den'], $M['depo']['vrati'] ) );
 over( 'podiel 2 %', array( 2, 2 * $c, 200, 2 * (int) floor( $c * 0.8 ), 40 ), array( $M['stanica']['ks'], $M['stanica']['plat'], $M['stanica']['zar'], $M['stanica']['predaj'], $M['stanica']['den'] ) );
 over( 'silo: len moje', array( 10, 8000, 25000, 800, 53 ), array( $M['sypka']['ks'], $M['sypka']['zar'], $M['sypka']['predaj'], $M['sypka']['den'], $M['sypka']['vrati'] ) );
 over( 'dni: príjem áno, predaj nie, starší deň nie', array( 1000, 0, 800 ), array( array_sum( array_column( $b['dni'], 1 ) ), array_sum( array_column( $b['dni'], 2 ) ), array_sum( array_column( $b['dni'], 3 ) ) ) );

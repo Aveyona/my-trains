@@ -133,7 +133,7 @@ function mytn_admin_statistika() {
 	}
 	$s    = $data['s'];
 	$pr   = $data['p'];
-	$dnes = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$p}mytn_hraci WHERE cas > %d" . mytn_bez_testerov(), $now - 40000 ) ); // phpcs:ignore WordPress.DB
+	$dnes = count( array_diff( array_keys( mytn_v_hre( $now ) ), mytn_testeri() ) );
 	$dod  = (string) $wpdb->get_var( "SELECT MIN(den) FROM {$p}mytn_dni" ); // phpcs:ignore WordPress.DB
 	$cel  = $wpdb->get_row( "SELECT COUNT(*) n, SUM(peniaze) eur FROM {$p}mytn_profil WHERE 1 = 1" . mytn_bez_testerov() ); // phpcs:ignore WordPress.DB
 	$pct  = function ( $a, $b ) {

@@ -6,7 +6,8 @@ Tu sa počíta celá sieť spolu: hľadá sa poloha čo najbližšie k pôvodnej
 Na výhybke hlavný smer pokračuje bez zmeny krivosti, odbočka vychádza z dotyčnice. Kde by vyšiel priveľmi tesný oblúk, dostane trať o kúsok viac voľnosti.
 Nemenia sa čísla hrán, spoje, výšky, rýchlosti ani podiely (návestidlá, stanice, mosty), len súradnice „p“. Konce pri točni a hroty úvratí stoja na mieste.
 Len zvyšné ostré miesta: … assets/siet assets/siet zlomy.json (výstup zlomy.py -n 400 -j zlomy.json); hýbe sa len trať do 70 m od nich, body sú po 2 m a koľaj smie uhnúť viac.
-Spúšťa sa po trat.py, perony.py a opravy.py, potom krizenia.py --kontrola a zlomy.py. Dá sa pustiť opakovane, druhý raz už takmer nič neposunie."""
+Spúšťa sa po trat.py, perony.py a opravy.py, potom krizenia.py --kontrola a zlomy.py. Dá sa pustiť opakovane, druhý raz už takmer nič neposunie.
+Úzke trate: UZKE=chz python3 -I … vyhladí len štvorce chz_* (Čierny Hron) hustejšími bodmi a s tesnejšími oblúkmi, meria tools/zlomy-uzke.py."""
 import sys, json, os, math, collections
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 from scipy.spatial import cKDTree
@@ -14,8 +15,11 @@ D = sys.argv[1] if len(sys.argv) > 1 else 'assets/siet'; OUT = sys.argv[2] if le
 MIESTA = json.load(open(sys.argv[3]))['naj'] if len(sys.argv) > 3 else None
 KOR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STEP, ELL, MAXPOS, KMAX, DKMAX, EPS = 4.0, 14.0, 1.0, 1 / 190, 1.6e-4, 0.004
+UZKE = os.environ.get('UZKE')
+if UZKE: STEP, ELL, MAXPOS, KMAX, DKMAX = [float(v) for v in os.environ.get('PAR', '1.5,6,1,.0222,.002').split(',')]; HLV = float(os.environ.get('HLV', 3))
+OK_ = 20  # okno, z ktorého sa berie skutočná krivosť
 ks = lambda la: (111412.88 * np.cos(np.radians(la)) - 93.5 * np.cos(3 * np.radians(la)), 111132.95 - 559.85 * np.cos(2 * np.radians(la)))
-ix = json.load(open(D + '/index.json')); C = {c[0]: json.load(open(f'{D}/{c[0]}.json')) for c in ix['c']}
+ix = json.load(open(D + '/index.json')); C = {c[0]: json.load(open(f'{D}/{c[0]}.json')) for c in ix['c'] if not UZKE or c[0].startswith(UZKE + '_')}
 E = {c['g'] + q: e for c in C.values() for q, e in enumerate(c['e'])}
 toc = {k for t in json.load(open(KOR + '/assets/tocne.json')) for k in t['k']}
 
@@ -46,7 +50,7 @@ for i, e in E.items():
     if MIESTA:
         g = np.arange(0, L + 5, 5); z = np.stack([np.interp(g, s, p[:, 0]), np.interp(g, s, p[:, 1])], 1)
         if np.abs((z[[0, len(z) // 2, -1]] - MP[np.abs(MP - z[0]).sum(1).argmin()]) * K).max(1).min() < L + 200 and blizko(z, K).any(): uprav.add(i); st = 2.0
-    ot = np.unwrap(u); sm = lambda x: ot[np.clip(np.searchsorted(s, x, 'right') - 1, 0, len(ot) - 1)]; krv = lambda x: abs(sm(min(L, x + 20)) - sm(max(0, x - 20))) / max(20, min(L, x + 20) - max(0, x - 20))  # skutočná krivosť trate v okolí
+    ot = np.unwrap(u); sm = lambda x: ot[np.clip(np.searchsorted(s, x, 'right') - 1, 0, len(ot) - 1)]; krv = lambda x: abs(sm(min(L, x + OK_)) - sm(max(0, x - OK_))) / max(OK_, min(L, x + OK_) - max(0, x - OK_))  # skutočná krivosť trate v okolí
     vrcholov += len(cut); G = [0, *cut, L]; idx = [uzol(p[0])]; parts = []
     for g, (a, b) in enumerate(zip(G, G[1:])):
         n = max(2, round((b - a) / st)); t = np.linspace(a, b, n + 1); q = np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1); part = [idx[-1]]
@@ -64,6 +68,9 @@ for c in C.values():
     for q in c.get('pl') or []:
         a = np.array(q['p'], float).reshape(-1, 2).cumsum(0); a = (np.r_[a, a[:1]] - o) * KP; z = np.r_[0, np.cumsum(np.hypot(*np.diff(a, axis=0).T))]; g = np.arange(0, z[-1], 1.5); per.append(np.stack([np.interp(g, z, a[:, 0]), np.interp(g, z, a[:, 1])], 1))
 per = cKDTree(np.concatenate(per)).query((X - o) * KP, distance_upper_bound=3.2)[0] < 3.2; W0[per] *= 25
+if UZKE:  # hlavná trať drží miesto, prispôsobí sa odbočka
+    for i, e in E.items():
+        if e.get('m'): hl = np.concatenate(CH[i]); W0[hl] = np.maximum(W0[hl], STEP * HLV)
 print('hrán', len(E), 'bodov', N, 'hrotov úvratí', vrcholov, flush=True)
 
 # 2. rovnice: zmena krivosti (R3), zlom dotyčnice v odbočke (RT)

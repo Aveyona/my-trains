@@ -381,7 +381,7 @@ function mytn_herna_pozvi( $uid, $komu ) {
 		return 'Poslal si priveľa pozvánok, skús to o hodinu.';
 	}
 	$now  = (int) round( microtime( true ) * 1000 );
-	$mimo = ! mytn_vezie_kde( $komu, mytn_vezie_vsetci( $now ), $now ) && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $komu, $now - 40000 ) ); // phpcs:ignore WordPress.DB
+	$mimo = ! isset( mytn_v_hre( $now )[ $komu ] );
 	if ( $mimo && ! mytn_push_moze( $komu, 'pozvanka' ) ) {
 		return 'Tento hráč teraz nie je v hre a upozornenie sa mu poslať nedá.';
 	}

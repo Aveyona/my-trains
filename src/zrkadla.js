@@ -55,11 +55,11 @@ export class Zrkadla {
   /** rosa 0–1, mokro 0–1, svetlo 0–1; ukaz(true) ukáže vlastný vlak, ukaz(false) vráti pôvodný stav */
   kresli(cam, rosa, mokro, svetlo, ukaz) {
     if (!this.G.visible || this.h.S.view !== 0) return; this.n = this.h.renderer.snimka || 0; this.G.updateMatrixWorld(true); FR.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const { S } = this.h, vid = this.Z.filter((z) => { if (!z.ok) return false; z.u.uR.value = this.ka ? 0 : rosa; z.u.uM.value = this.ka ? 0 : mokro; if (this.ka) return true; z.u.uS.value = svetlo; z.g.getWorldPosition(SF.center); SF.radius = 0.25; return FR.intersectsSphere(SF); });
-    const t = performance.now(); if (!vid.length || t - (this.tz || 0) < (this.h.nizka() ? 80 : 33)) return; this.tz = t; this.h.renderer.vedlajsi = this.h.renderer.snimka; this.obraz(vid[(this.kt = (this.kt || 0) + 1) % vid.length], ukaz); // striedajú sa, spolu najviac 30-krát za sekundu
+    const t = performance.now(); if (!vid.length || t - (this.tz || 0) < (this.h.nizka() ? 200 : 33)) return; this.tz = t; this.h.renderer.vedlajsi = this.h.renderer.snimka; this.obraz(vid[(this.kt = (this.kt || 0) + 1) % vid.length], ukaz); // striedajú sa, spolu najviac 30-krát za sekundu, na Mobile 5-krát
   }
   /** nakreslí obraz jedného zrkadla */
   obraz(z, ukaz) {
     const { renderer, scene, S } = this.h, f = S.flip > 0 ? 1 : -1, k = this.kam; k.position.copy(z.g.position); if (SVOJE.test(this.h.id())) k.position.z += f * 0.75; /* až za krytom, ktorý je v modeli */ this.G.localToWorld(k.position); k.quaternion.copy(this.G.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.045, (f > 0 ? Math.PI : 0) + z.s * 0.05, 0, 'YXZ'))); k.updateMatrixWorld(true);
-    this.G.visible = false; ukaz(true); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(z.rt); renderer.clear(); renderer.render(scene, k); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; ukaz(false); this.G.visible = true;
+    const lah = this.h.nizka(), D = lah && this.h.daleke ? this.h.daleke().filter((o) => o && o.visible) : []; /* Mobil: v malom zrkadle stačí krajina do 450 m, hory a vzdialené lesy nie */ for (const o of D) o.visible = false; if (lah) renderer.dosah = 450; this.G.visible = false; ukaz(true); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(z.rt); renderer.clear(); renderer.render(scene, k); renderer.setRenderTarget(null); renderer.shadowMap.autoUpdate = sh; if (lah) renderer.dosah = 0; for (const o of D) o.visible = true; ukaz(false); this.G.visible = true;
   }
 }
