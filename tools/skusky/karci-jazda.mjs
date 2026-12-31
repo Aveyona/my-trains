@@ -4,6 +4,7 @@
 // CIACHA=1 pri misii hpbs1 skončí pri prvej ciache, obrázok je v zadanom priečinku
 // KURIC=dobry|lenivy druhý hráč je vo vlaku a pumpuje naftu (dobrý pumpuje pod 60 %, lenivý vôbec, vtedy po chvíli prečerpá naftu Fero); v.agregat = najmenej nafty v nádržke, koľkokrát pumpoval hráč a Fero
 // PLAZI=1 vlak v staniciach stojí len takmer (0,004 m/s), zastavenia sa napriek tomu musia započítať; v.rozpis = stav zastávok na konci
+// DATUM=2027-06-10T10:00:00Z jazda v iný deň a hodinu (obrázky vo dne)
 // OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, FOTO="sekunda:x,y,z,cieľ x,y,z[,1 = od 1. vozňa, 3 = od posledného, 2 = od výkoľajky];…" obrázky starej stanice Kostoľany v tej chvíli (jazda potom skončí), ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie), CIEL=stanica (kratšia jazda, overí začiatok dlhej misie)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -23,6 +24,7 @@ const srv = http.createServer(async (q, o) => {
   try { let b = await readFile(f); if (id === 'hkos9' && f.endsWith('.js')) b = String(b).replace('hkos2:4', 'hkos2:4,hkos9:4'); /* rovnako dlhý vlak ako hkos2 */ o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
 }).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch(), g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = []; process.env.LAD && g.on('console', (m) => m.text().startsWith('LAD ') && console.error(m.text())); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
+if (process.env.DATUM) await g.addInitScript((p) => { const D = Date, n = D.now.bind(D); window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [n() + p])); } static now() { return n() + p; } }; }, Date.parse(process.env.DATUM) - Date.now()); // DATUM=2027-06-10T10:00:00Z iný deň a hodina, obrázky vo dne
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 90000 });
 await g.evaluate((f) => { window.CIACHA = f; }, process.env.CIACHA || '');
 const v = await g.evaluate(async ([id, va, voz, st0, LAD, OB, TYP, KURIC, PLAZI, FOTO]) => {

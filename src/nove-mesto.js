@@ -13,7 +13,7 @@ export const VODA = { E: { 4950: 200, 4946: 121 }, po: 160, od: 70, dl: 480, lim
 /** návnada: koľko sekúnd treba udržať pozornosť, o koľko klesá za sekundu a o koľko ju zdvihne zapískanie */
 export const NAVNADA = { s: 75, pokles: 2.2, pisk: 24, malo: 15, vela: 92 };
 /** výhybka cez okraj vozňa: o koľko metrov je prvé úzke miesto, druhé a miesto na zastavenie, dĺžka úzkeho miesta, rýchlosť v ňom, čakanie na protiidúci vlak */
-export const PREVYS = { M: [1000, 2500, 4000], dl: 160, lim: 30, caka: 22, ticho: 25 };
+export const PREVYS = { M: [1600, 3600, 5400], dl: 160, lim: 30, caka: 22, ticho: 25 };
 export const KLICI = { kol: 5, medzi: 1100, zle: 3 }, PENA = { od: 1000, dl: 4000, min: 30, max: 55 };
 export const TROJA = ['skladník Hruška', 'kreslič Vrabec', 'šofér Kohút'], STANICE3 = ['Trenčianske Bohuslavice', 'Melčice', 'Kostolná-Záriečie'];
 
@@ -96,14 +96,14 @@ export function pridajNoveMesto(P) {
   P.k_nprevys = function (s, dt, v) {
     const D = druhy(), x = this.h.S.dist - s.D0, L = this.h.dlzka(), kmh = v * 3.6; s.f = s.f || 0; s.tajne = D ? 1 : 0; const m = PREVYS.M[s.f], d = m - x; s.pod = Math.min(1, x / PREVYS.M[2]); NAV.t = performance.now(); NAV.n = (s.f < 2 ? 901 : 951) + Math.round(obm(0, d, 1200) / 25);
     if (D && s.zn === undefined) s.zn = D.znav || 0; if (D && D.znav && D.znav !== s.zn) { s.zn = D.znav; s.po = D.znav % 10; s.tH = this.T; this.h.radio(D.meno, HLAS[s.po]); }
-    if (!s.auto && d < (s.f < 2 ? 500 : 900) && (!D || this.T - (s.tH ?? -99) > PREVYS.ticho)) { s.auto = 1; s.po = s.f < 2 ? 2 : 4; this.h.radio(D ? 'Dispečer' : 'Stráž nákladu', s.f < 2 ? `O ${kde(d)} je úzke miesto. Spomaľte na ${PREVYS.lim} km/h.` : `Oproti ide vlak. Zastavte do ${kde(d)}.`); }
+    if (!s.auto && d < 1100 && (!D || this.T - (s.tH ?? -99) > PREVYS.ticho)) { s.auto = 1; s.po = s.f < 2 ? 2 : 4; this.h.radio(D ? 'Dispečer' : 'Stráž nákladu', s.f < 2 ? `O ${kde(d)} je úzke miesto. Spomaľte na ${PREVYS.lim} km/h.` : `Oproti ide vlak. Zastavte do ${kde(d)}.`); }
     if (s.f < 2) {
       if (d < 0 && this.rychlo(s, dt, PREVYS.lim, 'V úzkom mieste výhybka škrtla o stĺp. V Trnave ju musia znova premerať.')) return; if (d < -PREVYS.dl - L) { s.f++; s.auto = 0; s.po = 1; s.zle = 0; this.h.radio('Stráž nákladu', s.f < 2 ? 'Prešli sme, z okraja chýba len kus farby na stĺpe. Teda na tom stĺpe.' : 'Aj druhé úzke miesto je za nami.'); return; }
-      s.nav = { lim: d < 450 && (!D || s.po > 1) ? PREVYS.lim : 0 }; s.txt = d < 0 ? `Vlak ide úzkym miestom. Drž najviac ${PREVYS.lim} km/h.` : D ? `Úzke miesto nevidíš. ${D.meno} hlási: ${HLAS[s.po || 1]}` : `Úzke miesto je o ${kde(d)}. Spomaľ na ${PREVYS.lim} km/h.`; return;
+      s.nav = { lim: d < 1000 && (!D || s.po > 1) ? PREVYS.lim : 0 }; s.txt = d < 0 ? `Vlak ide úzkym miestom. Drž najviac ${PREVYS.lim} km/h.` : D ? `Úzke miesto nevidíš. ${D.meno} hlási: ${HLAS[s.po || 1]}` : `Úzke miesto je o ${kde(d)}. Spomaľ na ${PREVYS.lim} km/h.`; return;
     }
     if (s.caka !== undefined) { s.caka += dt; s.txt = 'Stoj, dispečer púšťa vlak oproti na bezpečnú koľaj.'; s.nav = { stoj: s.txt }; if (s.caka > PREVYS.caka) this.hotovo(true, 'Cesta je voľná a výhybky sú celé. Do Trnavy už nič úzke nie je.'); return; }
-    if (d < 0) return this.hotovo(false, 'Nezastavil si včas. Vlak oproti musel prudko zabrzdiť a výhybky ho minuli o dlaň.'); if (kmh < 0.2 && d < 1000) { s.caka = 0; this.h.radio('Dispečer', 'Vidím, že stojíte. Dvadsať sekúnd a môžete ísť.'); return; }
-    s.nav = D && s.po !== 4 ? {} : { n: 'pred vlakom oproti', d, lim: d < 700 ? 60 : 0 }; s.txt = D ? `${D.meno} hlási: ${HLAS[s.po || 1]}` : d < 1000 ? `Zastav, oproti ide vlak. Máš na to ${kde(d)}.` : 'Pokračuj a počúvaj vysielačku.';
+    if (d < 0) return this.hotovo(false, 'Nezastavil si včas. Vlak oproti musel prudko zabrzdiť a výhybky ho minuli o dlaň.'); if (kmh < 0.2 && d < 1200) { s.caka = 0; this.h.radio('Dispečer', 'Vidím, že stojíte. Dvadsať sekúnd a môžete ísť.'); return; }
+    s.nav = D && s.po !== 4 ? {} : { n: 'pred vlakom oproti', d, lim: d < 900 ? 60 : 0 }; s.txt = D ? `${D.meno} hlási: ${HLAS[s.po || 1]}` : d < 1100 ? `Zastav, oproti ide vlak. Máš na to ${kde(d)}.` : 'Pokračuj a počúvaj vysielačku.';
   };
   // ------------------------------------------------------------ tri rôzne pravdy (misia Tri rôzne pravdy)
   P.z_npravdy = function () { novaTaj(); return { i: 0, t: 'Výkresy výhybiek niekto fotí. Podozriví sú traja a všetci chcú vedieť, kde zastavíte. Každému povedzte inú stanicu a dobre si zapamätajte, komu ktorú.' }; };
@@ -115,11 +115,11 @@ export function pridajNoveMesto(P) {
     });
   };
   for (const i of [0, 1, 2]) {
-    P['z_nfot' + (i + 1)] = function () { const x = this.h.pred().find((q) => this.h.net.stations[q.st].name === STANICE3[i]), b = x && x.d > 300 && this.h.trat.bod(x.d); return b ? { ...b, d: x.d, je: fotStanica() === STANICE3[i], t: `Blíži sa stanica ${STANICE3[i]}. Spomaľte a pozrite sa, či na nástupišti nestojí niekto s fotoaparátom.` } : null; };
-    P['s_nfot' + (i + 1)] = function (s) { const k = this.bok(s, 5) || 1, [x, z] = this.bod(s, 0, k * 4.6), [cx, cz] = this.bod(s, -30, 0); if (s.je) this.clovek(s, x, z, s.y, { hore: 0x8a2f2a, dole: 0x24282c, ciapka: 0x1c1c1e }, { nastroj: (b) => b.box(0, -0.6, -0.04, 0.16, 0.12, 0.1, 0x17181a).rod([0, -0.62, -0.05], [0, -0.7, -0.05], 0.04, 0x3a3d40, 12) }).cakaj(9999, 'foti', Math.atan2(x - cx, z - cz)); else this.clovek(s, x, z, s.y, { hore: 0x3f5f7a, dole: 0x2a2f36 }).cakaj(9999, 'volny', Math.atan2(x - cx, z - cz)); };
+    P['z_nfot' + (i + 1)] = function () { const x = this.h.pred().find((q) => this.h.net.stations[q.st].name === STANICE3[i]), b = x && x.d > 300 && this.h.trat.bod(x.d); return b ? { ...b, d: x.d, fotak: fotStanica() === STANICE3[i], t: `Blíži sa stanica ${STANICE3[i]}. Spomaľte a pozrite sa, či na nástupišti nestojí niekto s fotoaparátom.` } : null; };
+    P['s_nfot' + (i + 1)] = function (s) { const k = this.bok(s, 5) || 1, [x, z] = this.bod(s, 0, k * 4.6), [cx, cz] = this.bod(s, -30, 0); if (s.fotak) this.clovek(s, x, z, s.y, { hore: 0x8a2f2a, dole: 0x24282c, ciapka: 0x1c1c1e }, { nastroj: (b) => b.box(0, -0.6, -0.04, 0.16, 0.12, 0.1, 0x17181a).rod([0, -0.62, -0.05], [0, -0.7, -0.05], 0.04, 0x3a3d40, 12) }).cakaj(9999, 'foti', Math.atan2(x - cx, z - cz)); else this.clovek(s, x, z, s.y, { hore: 0x3f5f7a, dole: 0x2a2f36 }).cakaj(9999, 'volny', Math.atan2(x - cx, z - cz)); };
     P['k_nfot' + (i + 1)] = function (s, dt, v, d) {
       s.nav = { lim: d < 700 && d > -20 ? 60 : 0 }; s.txt = d > 0 ? `Stanica ${STANICE3[i]} je o ${kde(d)}. ${v * 3.6 > 65 && d < 900 ? 'Spomaľ na 60 km/h a s' : 'S'}leduj nástupište.` : 'Nástupište máš za sebou.'; if (d > -15) return;
-      s.q = ['', s.je ? 'Fotografoval vlak' : 'Len čakal']; this.pytaj('Vyšetrovateľ', `Čo robil človek na nástupišti v stanici ${STANICE3[i]}?`, 'Fotografoval vlak', 'Len čakal', 40, (o) => (o < 0 ? this.hotovo(false, 'Nič si nenahlásil, stanicu prezrieme podľa kamier.') : (o === 0) === s.je ? i === 2 ? this.vinnik(s) : this.hotovo(true, s.je ? 'Máme ho! Teraz už len spomenúť si, kto o tejto stanici vedel.' : 'Dobre, táto stanica je čistá.') : this.hotovo(false, s.je ? 'Bol to fotograf. Kamera ho zachytila, ako nakrúca výhybky.' : 'Bol to len cestujúci, meškal mu vlak.')));
+      s.q = ['', s.fotak ? 'Fotografoval vlak' : 'Len čakal']; this.pytaj('Vyšetrovateľ', `Čo robil človek na nástupišti v stanici ${STANICE3[i]}?`, 'Fotografoval vlak', 'Len čakal', 40, (o) => (o < 0 ? this.hotovo(false, 'Nič si nenahlásil, stanicu prezrieme podľa kamier.') : (o === 0) === s.fotak ? i === 2 ? this.vinnik(s) : this.hotovo(true, s.fotak ? 'Máme ho! Teraz už len spomenúť si, kto o tejto stanici vedel.' : 'Dobre, táto stanica je čistá.') : this.hotovo(false, s.fotak ? 'Bol to fotograf. Kamera ho zachytila, ako nakrúca výhybky.' : 'Bol to len cestujúci, meškal mu vlak.')));
     };
   }
   /** posledná stanica je za vlakom: kto z trojice prezradil tú, v ktorej čakal fotograf */
