@@ -4,8 +4,11 @@
 /** e = koľaj v areáli (vedľa nej má byť ďalšia, na nej stojí nakladací stroj), s = metre na nej, kde zastane rušeň, vozne sú za ním; lon, lat = to isté miesto × 1e7; m = koľko metrov je zo stanice; kam, z, pri = do vety; trolej = 1, keď je nad koľajou */
 export const AREALY = {
   [-7]: { name: 'Mondi SCP Ružomberok', e: 14645, s: 420, lon: 193338650, lat: 490820111, m: 1800, kam: 'do papierne v Ružomberku', vNazve: /papiern/, z: 'z areálu papierne', pri: 'pri vykládke v papierni', co: 'Areál papierne', v: 'v areáli papierne', trolej: 0 },
+  // most na trati do Spišského Podhradia (src/rampova.js): vlak zo stanice odíde opačným smerom, vozne aj so žeriavom ide pred rušňom
+  [-57]: { name: 'Most pri Spišských Vlachoch', e: 18067, s: 640, lon: 208009000, lat: 489404700, m: 720, r: 16, kam: 'k mostu pri Spišských Vlachoch', vNazve: /most/, z: 'od mosta', pri: 'na druhom konci mosta', co: 'Most', v: 'na druhom konci nového mosta', trolej: 0 },
+  [-58]: { name: 'Spišské Vlachy, koľaj na zmenu smeru', k: -57, e: 18107, s: 140, lon: 208015000, lat: 489343000, m: 220, r: 45, kam: 'na koľaj, kde sa mení smer', vNazve: /$^/, z: 'zo stanice', pri: 'na koľaji, kde sa mení smer', co: 'Zmena smeru', v: 'na koľaji, kde sa mení smer', trolej: 1 },
 };
-const DO_AREALU = { hmon1: -7, hmon2: -7, hmon3: -7 };
+const DO_AREALU = { hram1: -57,  hmon1: -7, hmon2: -7, hmon3: -7 };
 /** číslo areálu, do ktorého misia vedie, 0 = končí v stanici */
 export const arealMisie = (id) => DO_AREALU[id] || 0;
 export const bezTroleja = (id) => !!arealMisie(id) && !AREALY[arealMisie(id)].trolej;
@@ -17,7 +20,10 @@ const MIN = 60000;
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu */
 export function doArealu(cp, id) {
   const st = arealMisie(id); if (!st) return cp; cp.vlecka = st; const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
+  if (st === -57) { const o = AREALY[-58].m, C = (a) => a / 3 * 1000 + MIN, p = (q, d, t, x) => ({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...x }); z.zast = false; z.od = z.pr; B.push(p(-58, z.d + o, z.pr + C(o), { uvrat: true }), p(-57, z.d + o + m, z.pr + C(o) + C(m) + 6 * MIN)); if (v) v.i = B.length - 1; return cp; }
   if (jeNocnaZmena(id)) { const t = B[0].od + T + MIN, od = t + 5 * MIN; B.splice(1, 0, { st, k: z.k, d: m, pr: t, od, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }); z.pr = z.od = od + T + 3 * MIN; if (v) v.i = 1; }
   else { z.zast = false; z.od = z.pr; B.push({ st, k: z.k, d: z.d + m, pr: z.pr + T, od: z.pr + T, zast: true, stav: '', okr: 250 }); if (v) v.i = B.length - 1; }
   return cp;
 }
+/** čo výpravca povie po zastavení v areáli, z ktorého sa ide ďalej; b = práve dosiahnutá zastávka, dalej = nasledujúca */
+export const spravaArealu = (A, dalej) => (!A.k ? ' Po vyložení pôjdete s prázdnymi vozňami späť do stanice. Vlak tu mení smer, prejdite potom na druhé stanovište.' : ` Vlak tu mení smer. Prejdite na druhé stanovište a ${dalej && dalej.areal ? 'krokom zatlačte vozne na vlečku k silu.' : 'vráťte prázdne vozne do stanice.'}`);

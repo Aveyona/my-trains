@@ -1421,5 +1421,44 @@
     "https://zilina.dnes24.sk/okres/liptovsky-mikulas/zmizne-zeleznicna-vlecka-z-cesty-88094"
    ]
   ]
+ },
+ "hram1": {
+  "h": [
+   "Zo Spišských Vlachov vedie miestna trať do Spišského Podhradia a hneď za stanicou prechádza po moste ponad vodu.",
+   "Mostný obvod mal pri Rampovej ulici v Košiciach vlastnú vlečku.",
+   "Dnešná jazda, povodeň aj most na tri diely sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram2": {
+  "h": [
+   "Podbíjačka zdvihne koľaj, vyrovná ju a kladivami natlačí štrk pod podvaly. Pracuje sa často v noci, keď jazdí menej vlakov.",
+   "Pri Rampovej ulici v Košiciach sú koľaje, na ktorých stáli stroje na opravu trate.",
+   "Dnešná jazda, rozbitý úsek a prvý ranný vlak sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "Detská železnica: vlečky Mostného obvodu a MDS pri Rampovej ulici",
+    "https://www.detskazeleznica.sk/"
+   ]
+  ]
+ },
+ "hram3": {
+  "h": [
+   "Trolej držia stožiare pri trati. V Košiciach na Rampovej ulici sídli firma, ktorá trakčné vedenie stavia.",
+   "Pred prácou pri troleji sa prúd vždy vypne a zapnúť sa smie, až keď sú všetci ľudia dolu.",
+   "Dnešná víchrica a jej tri stožiare sú v hre vymyslené."
+  ],
+  "z": [
+   [
+    "ELTRA, s.r.o.: stavba trakčného vedenia",
+    "https://www.eltra.biz/"
+   ]
+  ]
  }
 }

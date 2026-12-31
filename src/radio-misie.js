@@ -9,6 +9,7 @@ import { Zver } from './zver-model.js';
 import { hladaj } from './obchadzka.js';
 import { druhMisie } from './grafikon.js';
 import { pridajHandlovu } from './handlova.js';
+import { pridajRampova } from './rampova.js';
 
 export const LIM = { meranie: 10, burka: 40, pes: 40, foto: 40, klud: 60 }, BURKA_M = 1500, ODPOVED_S = 15, OTAZKA_S = 30, KLUD_M = 800, STRETNE_S = 900, CAKA_S = 600;
 /** misia Šetri prúdom: najvyšší stupeň ťahu, o koľko metrov sa začne rátať, dĺžka úseku a koľko sekúnd meniareň znesie viac */
@@ -187,3 +188,4 @@ export class RadioMisie {
   }
 }
 pridajHandlovu(RadioMisie.prototype);
+pridajRampova(RadioMisie.prototype);

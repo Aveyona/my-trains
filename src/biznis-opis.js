@@ -31,7 +31,7 @@ export const navrat = (z) => ['Cena sa vráti', !z || z.vrati === null ? 'ukáž
 
 const zopar = (L, st) => { const S = L.filter((q) => q !== st); return S.length > 4 ? `${S.slice(0, 4).join(', ')} a ďalšie stanice` : S.join(', '); };
 /** odkiaľ a kam sa vozí tovar podniku; miesta sú zo src/miesta-nakladky.js, kde nie sú doložené, platí ktorákoľvek stanica */
-export const vozbaPodniku = (p) => (p.el ? [] : [...p.dnu.map((t) => [t, zopar(odkial(t), p.st) || 'ktorákoľvek stanica', p.st]), ...p.von.map((t) => [t, p.st, zopar(kam(t), p.st) || 'ktorákoľvek stanica'])]);
+export const vozbaPodniku = (p) => (p.el || p.servis ? [] : [...p.dnu.map((t) => [t, zopar(odkial(t), p.st) || 'ktorákoľvek stanica', p.st]), ...p.von.map((t) => [t, p.st, zopar(kam(t), p.st) || 'ktorákoľvek stanica'])]);
 export const vozbaSila = (st, ciele) => [['obilie', st, zopar(ciele, st)]];
 /** jeden riadok do zoznamu */
 export const kratko = (N, vlak, nas) => `Za vlak iného hráča ${suma(vlak * nas)}, najviac ${suma(najDen(N, vlak, nas))} za deň`;
