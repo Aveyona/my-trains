@@ -3,14 +3,14 @@
 // node tools/skusky/karci-jazda.mjs hkarci1 [variácia 0–2] [priečinok na obrázok]   (treba zostavenú hru a playwright, asi 2 až 4 minúty)
 // KURIC=dobry|lenivy druhý hráč je vo vlaku a pumpuje naftu (dobrý pumpuje pod 60 %, lenivý vôbec, vtedy po chvíli prečerpá naftu Fero); v.agregat = najmenej nafty v nádržke, koľkokrát pumpoval hráč a Fero
 // PLAZI=1 vlak v staniciach stojí len takmer (0,004 m/s), zastavenia sa napriek tomu musia započítať; v.rozpis = stav zastávok na konci
-// OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, FOTO="sekunda:x,y,z,cieľ x,y,z[,1 = od 1. vozňa, 2 = od výkoľajky];…" obrázky starej stanice Kostoľany v tej chvíli (jazda potom skončí), ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie), CIEL=stanica (kratšia jazda, overí začiatok dlhej misie)
+// OB=lahka jazda bez náhodných prekážok, SADA, VOZIDLO, STANICA, VSETKO=1 celý návod, LAD=sekundy priebežný výpis, FOTO="sekunda:x,y,z,cieľ x,y,z[,1 = od 1. vozňa, 3 = od posledného, 2 = od výkoľajky];…" obrázky starej stanice Kostoľany v tej chvíli (jazda potom skončí), ZAC=stanica bližšie k cieľu (kratšia jazda, overí koniec dlhej misie), CIEL=stanica (kratšia jazda, overí začiatok dlhej misie)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const R = path.resolve(import.meta.dirname, '../..'), [id = 'hkarci1', va = '0', kam = ''] = process.argv.slice(2), D = JSON.parse(await readFile(`${R}/data/misie-${process.env.SADA || 'karci'}.json`, 'utf8'));
-if (id === "hkos9") D.hlavne.hkos9 = D.hlavne.hkos2; // hkos2 bez nakládky v areáli, na skúšku konca cesty: ZAC=Vernár … hkos9
+if (id === "hkos9") { D.hlavne.hkos9 = D.hlavne.hkos2; for (const L of [D.hlavne.hkos9.bocne, ...D.hlavne.hkos9.var.map((q) => q.bocne)]) L.splice(0, L.length, "xkos22"); } // hkos2 bez nakládky v areáli, na skúšku konca cesty: ZAC=Vernár … hkos9
 if (process.env.ZAC) { D.hlavne[id].zac = process.env.ZAC; for (const q of D.hlavne[id].var || []) q.zac = ''; }
 if (process.env.CIEL) D.hlavne[id].ciel = process.env.CIEL; // kratšia jazda, overí začiatok dlhej misie
 const misie = { hlavne: [{ id, ...(/^h(karci|zach)/.test(id) ? { mim: 1 } : {}), ...D.hlavne[id] }], bocne: D.bocne, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 }, posl: {} };
@@ -33,7 +33,7 @@ const v = await g.evaluate(async ([id, va, voz, st0, LAD, OB, TYP, KURIC, PLAZI,
   M.skBrzdy.h.zap = () => false; let t = performance.now(), d = Date.now(), y0 = '', zas = 0, u0 = null, huk = 0; const d0 = d; performance.now = () => t; Date.now = () => d; const sek = () => Math.round((d - d0) / 1000);
   for (let i = 0; i < 200000 && O.cp && !(O.cp.misia && O.cp.misia.koniec); i++) {
     if (FOTO[0] && sek() >= FOTO[0][0]) { // obrázok starej stanice zvonku, miestne osi scény src/kostolany.js
-      const [, ...c] = FOTO.shift(), r = M.renderer, C = M.cam, o = c[6] === 1 ? M.vlak.voz[0].G : c[6] === 2 ? M.kosM.Gv : M.kosM.G; if (!o) { v.foto = [...(v.foto || []), '']; continue; } S.view = 1; for (let j = 0; j < 6; j++) { M.draw(); await cak(150); } const rr = r.render;
+      const [, ...c] = FOTO.shift(), r = M.renderer, C = M.cam, o = c[6] === 1 ? M.vlak.voz[0].G : c[6] === 3 ? M.vlak.voz.at(-1).G : c[6] === 2 ? M.kosM.Gv : M.kosM.G; if (!o) { v.foto = [...(v.foto || []), '']; continue; } S.view = 1; for (let j = 0; j < 6; j++) { M.draw(); await cak(150); } const rr = r.render;
       r.render = function (x, K) { if (K === C) { o.updateMatrixWorld(true); const P = K.position.clone().set(c[0], c[1], c[2]).applyMatrix4(o.matrixWorld), Q = P.clone().set(c[3], c[4], c[5]).applyMatrix4(o.matrixWorld); K.position.copy(P); K.lookAt(Q); K.updateMatrixWorld(true); } return rr.call(r, x, K); }; for (let j = 0; j < 4; j++) { M.draw(); await cak(150); } M.draw(); (v.foto ||= []).push(r.domElement.toDataURL('image/jpeg', 0.9).split(',')[1]); r.render = rr; S.view = 0; if (!FOTO.length) break;
     }
     if (KURIC && !M.spol.d) { M.spol.volaj = async (b) => { const e = M.spol.d; if (b.akcia === 'karstoj') { e.karc = Math.max(e.karc, b.i + 1); setTimeout(() => { e.kar |= 1 << b.i; }, 5); } return {}; }; M.spol.d = { s: 8, meno: 'Peter', vediem: 1, rola: 'domino', vovlaku: 1, kar: 0, karc: 0, kark: [], karn: 3, kur: 0, odchody: 0, posl: -1, voz: 0 }; v.agregat = { nadrz: 1, hrac: 0, fero: 0 }; }
