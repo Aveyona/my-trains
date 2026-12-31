@@ -21,11 +21,11 @@ const OKO = 0.3; // polomer hráča
 
 /** dvere budovy v osiach modelu: u, v a smer von */
 const DVERE = [{ id: 'S', u: U0, v: 14.5, s: 1, r: 1.9 }, { id: 'N1', u: U0 - 4.55, v: 0, s: -1, r: 1.7 }, { id: 'N2', u: U0 + 4, v: 0, s: -1, r: 1.7 }];
-/** Vrútky: dvere skúšobnej komisie v priečnom trakte od mesta, v modeli KOMISIA */
+/** Vrútky: dvere skúšobnej komisie v priečnom trakte od mesta, v modeli KOMISIA; miestnosť za nimi je src/komisia-izba.js */
 const DVERE_V = [{ id: 'VS', u: 37.3, v: 15.3, s: 1, r: 1.7 }];
 /** budovy, do ktorých sa dá vojsť: model stanice, dvere a miesta pod strieškou nástupišťa, kde sa dá chodiť, hoci k pôdorysu patria */
 const BUDOVY = [{ m: ruzomberok, meno: 'Stanica Ružomberok', D: DVERE, strieska: (u, v) => u > 30 && u < 82.4 && v > -4.4 && v < -0.36 }, { m: tepla, meno: 'Stanica Liptovská Teplá', D: DVERE_T, strieska: strieskaT },
-  { m: vrutky, meno: 'Skúšobná komisia rušňovodičov, Vrútky', skuska: 1, D: DVERE_V, strieska: (u, v) => u > 1 && u < 128 && v > -5.4 && v < -0.36 }]; // bez vnútra, dvere otvoria Výcvik (src/vycvik.js)
+  { m: vrutky, meno: 'Skúšobná komisia rušňovodičov, Vrútky', skuska: 1, D: DVERE_V, strieska: (u, v) => u > 1 && u < 128 && v > -5.4 && v < -0.36 }]; // skuska: počas nočnej misie s drezinou sú dvere zamknuté (src/main.js)
 for (const b of BUDOVY) { const L = Math.hypot(...b.m.os); b.ux = b.m.os[0] / L; b.uz = b.m.os[1] / L; for (const d of b.D) d.b = b; }
 /** vchody budov vo svete; net = koľajová sieť (počiatok sveta sa v nej môže meniť) */
 export class Vchody {

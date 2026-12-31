@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.8';
+const MYTN_VERSION = '1.0.9';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -106,6 +106,7 @@ require_once MYTN_DIR . 'includes/krompachy.php'; // misie do huty v Krompachoch
 require_once MYTN_DIR . 'includes/ladce.php'; // misie z cementárne v Ladciach
 require_once MYTN_DIR . 'includes/svit.php'; // misie do továrne Chemosvit vo Svite
 require_once MYTN_DIR . 'includes/kostolany.php'; // misie zo starej stanice Kostoľany nad Hornádom
+require_once MYTN_DIR . 'includes/kosice-dvaja.php'; // misie, v ktorých obaja hráči vedú vlak
 require_once MYTN_DIR . 'includes/kosice-nakladna.php'; // misie košickej nákladnej stanice
 require_once MYTN_DIR . 'includes/mondi.php'; // misie s drevom do papierne Mondi SCP v Ružomberku
 require_once MYTN_DIR . 'includes/krmiva.php'; // misie okolo výrobne krmív Okoličné
@@ -147,8 +148,24 @@ require_once MYTN_DIR . 'includes/cukrovar.php'; // misie pre cukrovar v Trenči
 require_once MYTN_DIR . 'includes/misie-majetok.php'; // misie areálov: len pre vlastníka, raz za deň
 require_once MYTN_DIR . 'includes/psychotesty.php';
 require_once MYTN_DIR . 'includes/vkostolany.php'; // misie do dvoch areálov pri stanici Veľké Kostoľany
+require_once MYTN_DIR . 'includes/pezinok.php'; // misie z drevárskeho závodu Pezinok
+require_once MYTN_DIR . 'includes/trnava.php'; // misie opravovne vozňov v Trnave
+require_once MYTN_DIR . 'includes/tsk.php'; // misie z dielne vozňov a nákladných skladov v Trnave
+require_once MYTN_DIR . 'includes/trnava-zapad.php'; // misie zo strojární a zo sklárne vlákien na západe Trnavy
+require_once MYTN_DIR . 'includes/automobilka.php'; // misie z automobilky pri Trnave
+require_once MYTN_DIR . 'includes/piestany.php'; // misie zo skladu dreva v Piešťanoch
+require_once MYTN_DIR . 'includes/nove-mesto.php'; // misie výhybkárne a obilného sila v Novom Meste nad Váhom
+require_once MYTN_DIR . 'includes/raca.php'; // misie z areálov pri stanici Bratislava-Rača
+require_once MYTN_DIR . 'includes/trafo.php'; // misie zo závodu na transformátory v Bratislave-Rači
+require_once MYTN_DIR . 'includes/hnojiva.php'; // misie pre sklad hnojív v Trenčianskych Bohuslaviciach
+require_once MYTN_DIR . 'includes/teplaren.php'; // misie Teplárne Košice
+require_once MYTN_DIR . 'includes/devinska.php'; // misie automobilky v Devínskej Novej Vsi
 require_once MYTN_DIR . 'includes/dynamitka.php'; // misie z chemickej továrne v Bratislave
 require_once MYTN_DIR . 'includes/teplaren-nm.php'; // misie z teplárne pri Novom Meste
+require_once MYTN_DIR . 'includes/leopoldov.php'; // misie z areálov v Leopoldove a misie s väzňami pre dvoch
+require_once MYTN_DIR . 'includes/policia-pokuty.php'; // pokuty, odobratie preukazu, oddelenie a námietky
+require_once MYTN_DIR . 'includes/kufor.php'; // misia Kufor, ktorý nie je môj (Čierna nad Tisou)
+require_once MYTN_DIR . 'includes/psychiatria.php'; // vyšetrovňa rušňovodičov v Pezinku, má len jedného majiteľa
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';

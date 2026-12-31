@@ -15,23 +15,24 @@ $daj    = function ( $u, $n ) use ( $wpdb ) { mytn_pripis( $u, 0, 0, 0, false, '
 $ziak   = fn( $u, $in ) => mytn_res_rest( $u, $in, $ms() );
 $daj( 1, 4000 ); $daj( 2, 9000 );
 
-over( 'cena: polovica podielu na misiu, najviac polovica odmeny', array( 1500, 0 ), array( mytn_res_cena( 'hkarci1' ), mytn_res_cena( 'hskuska' ) ) );
+$C = mytn_res_cena( 'hkarci1' ); // mení sa s počtom misií, ktoré podiel odomkne
+over( 'cena: polovica podielu na misiu, najviac polovica odmeny', array( true, 0 ), array( $C > 1000 && $C <= 1500, mytn_res_cena( 'hskuska' ) ) );
 over( 'bez misie nie je čo reštartovať', 'Táto misia sa už reštartovať nedá, vyber si ju znova v ponuke Hrať online.', $chyba( $ziak( 1, array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) ) ) );
 $a = $prijmi( 'hkarci1' );
 over( 'obyčajný začiatok je zadarmo', 4000, $ucet( 1 ) );
 $q = rest( array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) );
-over( 'cena a zostatok pred potvrdením', array( 'm' . $a['id'], 1500, 4000, '', 1 ), array( $q['kluc'], $q['cena'], $q['peniaze'], $q['druhy'], $q['vediem'] ) );
+over( 'cena a zostatok pred potvrdením', array( 'm' . $a['id'], $C, 4000, '', 1 ), array( $q['kluc'], $q['cena'], $q['peniaze'], $q['druhy'], $q['vediem'] ) );
 $b = $prijmi( 'hkarci1', array( 'restart' => $q['kluc'] ) );
-over( 'reštart strhne cenu', 2500, $ucet( 1 ) );
+over( 'reštart strhne cenu', 4000 - $C, $ucet( 1 ) );
 over( 'stará misia je zrušená, ide nová', array( 'zrusena', 'ide' ), $wpdb->get_col( 'SELECT stav FROM wp_mytn_misie ORDER BY id' ) );
 $c = $prijmi( 'hkarci1', array( 'restart' => $q['kluc'] ) );
-over( 'zopakovaná požiadavka sa neplatí druhýkrát', 2500, $ucet( 1 ) );
+over( 'zopakovaná požiadavka sa neplatí druhýkrát', 4000 - $C, $ucet( 1 ) );
 $wpdb->query( "UPDATE wp_mytn_misie SET stav = 'havaria' WHERE id = " . $c['id'] );
 $d = $prijmi( 'hkarci1', array( 'restart' => 'm' . $c['id'] ) );
-over( 'reštart po nehode', 1000, $ucet( 1 ) );
-over( 'bez peňazí sa nedá', array( 'Na reštart nemáš dosť peňazí, stojí 1 500 €.', 1000, 'ide' ), array( $chyba( $prijmi( 'hkarci1', array( 'restart' => 'm' . $d['id'] ) ) ), $ucet( 1 ), $wpdb->get_var( 'SELECT stav FROM wp_mytn_misie WHERE id = ' . $d['id'] ) ) );
+over( 'reštart po nehode', 4000 - 2 * $C, $ucet( 1 ) );
+over( 'bez peňazí sa nedá', array( 'Na reštart nemáš dosť peňazí, stojí ' . number_format( $C, 0, ',', ' ' ) . ' €.', 4000 - 2 * $C, 'ide' ), array( $chyba( $prijmi( 'hkarci1', array( 'restart' => 'm' . $d['id'] ) ) ), $ucet( 1 ), $wpdb->get_var( 'SELECT stav FROM wp_mytn_misie WHERE id = ' . $d['id'] ) ) );
 $e = $prijmi( 'hskuska' ); $prijmi( 'hskuska', array( 'restart' => 'm' . $e['id'] ) );
-over( 'misia bez ceny odomknutia je zadarmo', 1000, $ucet( 1 ) );
+over( 'misia bez ceny odomknutia je zadarmo', 4000 - 2 * $C, $ucet( 1 ) );
 $wpdb->query( "UPDATE wp_mytn_misie SET stav = 'hotova'" );
 over( 'splnená misia sa nereštartuje', true, is_wp_error( $ziak( 1, array( 'akcia' => 'resinfo', 'vl' => 'hkarci1' ) ) ) );
 
@@ -48,13 +49,13 @@ over( 'navrhovateľ si sám nesúhlasí', 'Tento návrh už neplatí.', $chyba( 
 over( 'samotný návrh nestačí', true, is_wp_error( $prijmi( 'hkarci1', array( 'restart' => 'm' . $f['id'] ) ) ) );
 $ziak( 1, array( 'akcia' => 'resodp', 'ano' => 1 ) );
 $g = $prijmi( 'hkarci1', array( 'restart' => 'm' . $f['id'] ) );
-over( 'platí ten, kto reštart navrhol', array( 4000, 7500 ), array( $ucet( 1 ), $ucet( 2 ) ) );
+over( 'platí ten, kto reštart navrhol', array( 4000, 9000 - $C ), array( $ucet( 1 ), $ucet( 2 ) ) );
 over( 'súhlas platí len raz', true, is_wp_error( $prijmi( 'hkarci1', array( 'restart' => 'm' . $g['id'] ) ) ) );
 $ziak( 1, array( 'akcia' => 'resziadaj', 'vl' => 'hkarci1' ) ); $ziak( 2, array( 'akcia' => 'resodp', 'ano' => 0 ) );
 over( 'odmietnutie', array( 'spolresnie', true ), array( $wpdb->get_var( 'SELECT typ FROM wp_mytn_spravy ORDER BY id DESC LIMIT 1' ), is_wp_error( $prijmi( 'hkarci1', array( 'restart' => 'm' . $g['id'] ) ) ) ) );
 $wpdb->query( 'UPDATE wp_mytn_hraci SET cas = 1 WHERE user_id = 2' );
 $prijmi( 'hkarci1', array( 'restart' => 'm' . $g['id'] ) );
-over( 'keď druhý odišiel z hry, stačí vodič', 2500, $ucet( 1 ) );
+over( 'keď druhý odišiel z hry, stačí vodič', 4000 - $C, $ucet( 1 ) );
 
 // misia bane
 mytn_spol_koniec( 1, $ms() );

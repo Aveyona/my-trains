@@ -1,0 +1,13 @@
+{
+  "historia": [
+    ["1896", "Trnava dostala novú staničnú budovu. Stála pri koľajach, ktoré dnes patria nákladnej časti stanice."],
+    ["1989", "Osobné vlaky sa presťahovali k novej budove a pôvodné koľajisko ostalo nákladným vlakom."],
+    ["1992", "Na jar stará stanica skončila."]
+  ],
+  "vlak": "Kedy sklady postavili a čo sa v nich skladuje dnes, sa nám nepodarilo zistiť.",
+  "zdroje": [
+    ["vlaky.net: Ako sa staničná budova v Trnave za 30 rokov zmenila", "https://www.vlaky.net/zeleznice/spravy/7599-Ako-sa-stanicna-budova-v-Trnave-za-30-rokov-zmenila/"],
+    ["Železničná stanica Trnava, dejiny a fotografie", "https://nazirkfoto.sk/trnava/zeleznicna-stanica-trnava/"],
+    ["Letecká snímka a laserové meranie terénu"]
+  ]
+}

@@ -201,6 +201,7 @@ function mytn_vlast_kusy() {
 		'kupalisko' => array( 'karta' => 'kupaliska', 'zal' => 'Kúpaliská', 'n' => 'Kúpalisko', 'naj' => 'kúpalisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_kpa_prehlad', 'k' => 'kupalisko', 'co' => defined( 'MYTN_KUPALISKA' ) ? MYTN_KUPALISKA : array() ),
 		'rdepo' => array( 'karta' => 'rdepa', 'zal' => 'Rušňové depá', 'n' => 'Depo', 'naj' => 'rušňové depo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_rdp_prehlad', 'k' => 'rdepo', 'co' => function_exists( 'mytn_rdepa' ) ? mytn_rdepa() : array() ),
 		'urad'      => array( 'karta' => 'urad', 'zal' => 'Dopravný úrad', 'n' => 'Areál', 'naj' => 'areál', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_ur_prehlad', 'k' => 'urad', 'co' => defined( 'MYTN_URAD' ) ? MYTN_URAD : array() ),
+		'psych'     => array( 'karta' => 'psychiatria', 'zal' => 'Vyšetrovňa', 'n' => 'Budova', 'naj' => 'budovu', 'to' => array( 'Túto', 'tvoju', 'ju' ), 'pr' => 'mytn_psych_prehlad', 'k' => 'budova', 'co' => defined( 'MYTN_PSYCH' ) ? MYTN_PSYCH : array() ),
 		'stadion' => array( 'karta' => 'stadiony', 'zal' => 'Štadióny', 'n' => 'Štadión', 'naj' => 'štadión', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_sta_prehlad', 'k' => 'stadion', 'co' => defined( 'MYTN_STADIONY' ) ? array_map( fn( $q ) => array( 'n' => $q['n'] . ', ' . $q['m'] ) + $q, MYTN_STADIONY ) : array() ),
 		'farma' => array( 'karta' => 'farmy', 'zal' => 'Farmy', 'n' => 'Farma', 'naj' => 'farmu', 'to' => array( 'Túto', 'tvoju', 'ju' ), 'pr' => 'mytn_far_prehlad', 'k' => 'farma', 'co' => defined( 'MYTN_FARMY' ) ? MYTN_FARMY : array() ),
 		'vozidlo' => array( 'karta' => 'vozidla', 'zal' => 'Vozidlá', 'n' => 'Vozidlo', 'naj' => 'vozidlo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_vlast_voz_prehlad', 'k' => 'id', 'co' => array() ),
@@ -240,6 +241,9 @@ function mytn_vlast_kus_urob( $in, $co, $nahrada ) {
 	}
 	if ( 'kupele' === $typ ) {
 		return 'prevod' === $co ? array( mytn_kup_admin_prevod( $od, $komu ), 0 ) : mytn_kup_admin_odober( $od, $nahrada );
+	}
+	if ( 'psych' === $typ ) {
+		return 'prevod' === $co ? array( mytn_psych_admin_prevod( $st, $od, $komu ), 0 ) : mytn_psych_admin_odober( $st, $od, $nahrada );
 	}
 	if ( 'urad' === $typ ) {
 		return 'prevod' === $co ? array( mytn_ur_admin_prevod( $st, $od, $komu ), 0 ) : mytn_ur_admin_odober( $st, $od, $nahrada );

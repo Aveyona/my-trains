@@ -8,7 +8,7 @@ const P = (u, v) => [Math.round((18.0123259 + (u * CA - v * SA) / KX) * 1e7), Ma
 const OK = 0x2b363d, SI = 0xb9bfc0, SI2 = 0x858d90, TM = 0x474d50, BET = 0xc9c3b4, BET2 = 0xb0aa9c, PL = 0xc3cbcd, HR = 0x9a6b4c, CER = 0xb0503f, OMI = 0xd6cbb4, PLE = 0x8fa3ab;
 
 /** hala s n sedlovými loďami; z = hrebene idú pozdĺž osi v (inak pozdĺž u), y0 = odkvap, y1 = hrebeň, otv = steny, ktoré sú otvorené pre koľaj (0 západ, 1 východ) */
-function lode(q, [x0, x1, z0, z1], n, z, y0, y1, st, fs, otv) {
+export function lode(q, [x0, x1, z0, z1], n, z, y0, y1, st, fs, otv) {
   const { b } = q, L = z ? x1 - x0 : z1 - z0, k = L / n, V = z ? (t, s, y) => [x0 + t, y, s] : (t, s, y) => [s, y, z0 + t], [a, c] = z ? [z0, z1] : [x0, x1], Q = (p, r, s, t, f) => z ? b.quad(p, r, s, t, f) : b.quad(t, s, r, p, f), T = (p, r, s, f) => z ? b.tri(p, r, s, f) : b.tri(s, r, p, f);
   if (!otv) kv(b, x0, x1, -3, y0, z0, z1, st);
   for (let i = 0; i < n; i++) { const f = Array.isArray(fs) ? fs[i % fs.length] : fs, l = i * k, r = l + k, m = l + k / 2, e = 0.25;
@@ -16,18 +16,18 @@ function lode(q, [x0, x1, z0, z1], n, z, y0, y1, st, fs, otv) {
   if (otv) for (const [t, u] of otv) kv(b, x0, x1, -3, y0, t, u, st);
 }
 /** brány a pás okien na stene */
-function stena(q, k, i, h, brany) { const { b, svetla } = q, [a, e] = i < 2 ? [k[2], k[3]] : [k[0], k[1]], L = e - a; if (h > 5) naStene(b, k, i, a + 1, e - 1, h - 1.7, h - 0.7, OK); for (let j = 0; j < brany; j++) { const m = a + L * (j + 0.5) / brany; naStene(b, k, i, m - 2, m + 2, -0.2, 4, SI2, 0.12); if (j % 2 === 0) svetla.push(i < 2 ? [i ? k[1] + 0.4 : k[0] - 0.4, 4.6, m, 0.4, 0.8] : [m, 4.6, i === 2 ? k[2] - 0.4 : k[3] + 0.4, 0.8, 0.4]); } }
+export function stena(q, k, i, h, brany) { const { b, svetla } = q, [a, e] = i < 2 ? [k[2], k[3]] : [k[0], k[1]], L = e - a; if (h > 5) naStene(b, k, i, a + 1, e - 1, h - 1.7, h - 0.7, OK); for (let j = 0; j < brany; j++) { const m = a + L * (j + 0.5) / brany; naStene(b, k, i, m - 2, m + 2, -0.2, 4, SI2, 0.12); if (j % 2 === 0) svetla.push(i < 2 ? [i ? k[1] + 0.4 : k[0] - 0.4, 4.6, m, 0.4, 0.8] : [m, 4.6, i === 2 ? k[2] - 0.4 : k[3] + 0.4, 0.8, 0.4]); } }
 /** rad okien po poschodiach */
-const okna = (b, k, i, y0, p, vp, m) => { const [a, e] = i < 2 ? [k[2], k[3]] : [k[0], k[1]], s = (e - a) / m; for (let j = 0; j < p; j++) for (let t = 0; t < m; t++) naStene(b, k, i, a + (t + 0.22) * s, a + (t + 0.78) * s, y0 + j * vp + 1.1, y0 + j * vp + vp - 0.9, OK); };
+export const okna = (b, k, i, y0, p, vp, m) => { const [a, e] = i < 2 ? [k[2], k[3]] : [k[0], k[1]], s = (e - a) / m; for (let j = 0; j < p; j++) for (let t = 0; t < m; t++) naStene(b, k, i, a + (t + 0.22) * s, a + (t + 0.78) * s, y0 + j * vp + 1.1, y0 + j * vp + vp - 0.9, OK); };
 /** krytý dopravník z A do C so spodkom o 2,4 m nižšie; stojky len tam, kde nie sú koľaje */
-function most(b, a, c, w, f, st = []) {
+export function most(b, a, c, w, f, st = []) {
   const dx = c[0] - a[0], dz = c[2] - a[2], L = Math.hypot(dx, dz), nx = -dz / L * w, nz = dx / L * w, V = (p, s, h) => [p[0] + nx * s, p[1] + h, p[2] + nz * s];
   b.quad(V(a, -1, 0), V(a, 1, 0), V(c, 1, 0), V(c, -1, 0), SI); b.quad(V(a, 1, -2.4), V(a, -1, -2.4), V(c, -1, -2.4), V(c, 1, -2.4), TM); b.quad(V(a, 1, -2.4), V(c, 1, -2.4), V(c, 1, 0), V(a, 1, 0), f); b.quad(V(c, -1, -2.4), V(a, -1, -2.4), V(a, -1, 0), V(c, -1, 0), f);
   b.quad(V(a, -1, -2.4), V(a, 1, -2.4), V(a, 1, 0), V(a, -1, 0), f); b.quad(V(c, 1, -2.4), V(c, -1, -2.4), V(c, -1, 0), V(c, 1, 0), f);
   for (const t of st) for (const s of [-0.85, 0.85]) b.rod([a[0] + dx * t + nx * s, -1, a[2] + dz * t + nz * s], [a[0] + dx * t + nx * s, a[1] + (c[1] - a[1]) * t - 2.3, a[2] + dz * t + nz * s], 0.2, SI2, 5);
 }
 /** plechové silo s kužeľom */
-const plech = (b, x, z, r, h, f) => { valec(b, x, z, -2, h - 1.8, r, r, f, 20); valec(b, x, z, h - 1.8, h, r + 0.1, 0.5, SI, 20, true); for (let i = 1; i < 5; i++) valec(b, x, z, h * 0.18 * i, h * 0.18 * i + 0.15, r + 0.06, r + 0.06, SI2, 20); };
+export const plech = (b, x, z, r, h, f) => { valec(b, x, z, -2, h - 1.8, r, r, f, 20); valec(b, x, z, h - 1.8, h, r + 0.1, 0.5, SI, 20, true); for (let i = 1; i < 5; i++) valec(b, x, z, h * 0.18 * i, h * 0.18 * i + 0.15, r + 0.06, r + 0.06, SI2, 20); };
 
 function silo(q) { // 9 buniek v rade, medzi nimi rovná stena; v strede je tretí rad schovaný
   const { b, svetla, lampy } = q, r = 3.35, k = 6.0, H = 48; kv(b, -29, 28, -3, H - 0.4, -7.2, 6.7, BET);
