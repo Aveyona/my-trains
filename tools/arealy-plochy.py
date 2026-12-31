@@ -8,7 +8,8 @@ Zdroje: © prispievatelia OpenStreetMap (ODbL), Ortofotomozaika SR © GKÚ Brati
 Výstup: assets/arealy/x_y.json (dlaždice 11): o = začiatok v 1/200000 stupňa, p = [[druh, [dx, dy, …] obrys, diery…], …], posuny idú za sebou cez celú dlaždicu; druh 1 tráva, 2 asfalt, 3 svetlý betón alebo štrk, 4 hlina"""
 import collections, glob, gzip, json, math, os, pickle, sys, numpy as np
 KOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); W = '/tmp/arealy/'; n = 2 ** 14; KX, KY = 73000., 111200.; PAS = 150
-DOPLNKY = [(48.4458, 17.7790, 480)] # areály ďalej od trate, ktoré majú povrch tiež mať [šírka, dĺžka, polomer m]: pevnosť Leopoldov
+DOPLNKY = [(48.4458, 17.7790, 480), (48.3555, 17.6430, 1000)] # areály ďalej od trate, ktoré majú povrch tiež mať [šírka, dĺžka, polomer m]: pevnosť Leopoldov, dodávatelia automobilky v Trnave; k nim areály na kúpu
+DOPLNKY += [(q['la'], q['lo'], 3000 if q['id'] == 'haniska' else 1600 if 'Automobilka' in q['n'] else 900) for q in json.load(open(KOR + '/data/priemysel.json'))['p']]
 DR = ('industrial', 'commercial', 'retail', 'railway', 'bus_station')
 def uzemie():
     import urllib3, shapely, mapbox_vector_tile as mvt; from concurrent.futures import ThreadPoolExecutor; from shapely.geometry import LineString, shape; from shapely import STRtree
