@@ -390,3 +390,5 @@ Jazda s tými istými vlakmi z poriadku ako na webe: `POSUN=sekundy DIAG=1 dvaja
 - `pozemky-naraz.py <WordPress> <stará verzia>` (HRA=nová): pozemok zo starej verzie, výmena súborov, druhý pozemok 8-krát naraz, dvaja hráči o jeden pozemok, stavba a predaj. Vlastná databáza, asi minúta.
 - `odstavene-poriadok.mjs "Haniska pri Košiciach" …` (HRA=, MIN=60, HOD=07): zrýchlená premávka pri stanici, hlási vlak z poriadku, ktorý vošiel do odstavenej súpravy.
 - `tunel-peso.mjs [stanica] [bok]` (HRA=): postava prejde pešo najbližším tunelom, hlási prepadnutie, výskok a zaseknutie.
+- `zmena-stanice.mjs [Senec]`: hráč počas jazdy vyberie v menu inú stanicu a začne tam ako cestujúci, stanica sa musí najprv načítať.
+- `trasa-vlaky.mjs`: ako často stojí vlak z poriadku na koľajach, ktorými vedie misia (HODS, STAN, KOL).
