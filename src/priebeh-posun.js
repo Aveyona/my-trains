@@ -2,6 +2,7 @@
 import { Vlak } from './vlak.js';
 import { Posun, najdi } from './posun.js';
 import { rozlozenie } from './posun-dvaja.js';
+import { naMiesto, kPahorku, dolu, kdeZastane } from './posun-ciele.js';
 import { VAGONY } from './modely/vagony/index.js';
 
 const NIC = { len: 0, bogie: 0, mass: 0, brake: 0, wheel: 0.5 }, RYCH = 4.2, PRIBLIZ = 1.2, dl = (V) => V.reduce((a, v) => a + ((VAGONY[v].roz || {}).len || 24.5), 0), RUS = '742';
@@ -25,7 +26,7 @@ export class PosunSim {
   hladaj() {
     const { V, N, G } = this, k = this.D.K[this.i]; if (!k) return null; const vsetky = G.map((g) => ({ g, P: g.V.P })), spr = { vsetky, konce: (o) => [o.g.V.celo(1), o.g.V.celo(-1)] }, celo = (s) => { const c = V.celo(s); return { ...c, over: c.over + 0.6 }; }, P = { h: { net: N, spr } };
     const vl = { celo: { 1: celo(1), '-1': celo(-1) }, P: V.P, flip: 1, L: V.len, stoji: (sg) => { const c = V.celo(sg); return vsetky.some((o) => spr.konce(o).some((q) => q.l.e === c.l.e && (q.l.s - c.l.s) * c.l.d * sg > 0)); } }, o = k.a === 'vezmi' ? vsetky.find((q) => q.P.some((p) => p.e === k.e)) : null; if (k.a === 'vezmi' && !o) return null;
-    const zak = new Set(); for (const q of vsetky) if (q !== o) for (const p of q.P) zak.add(p.e); const c = o ? Posun.prototype.kVoznom.call(P, o, vl, this.voz.length) : Posun.prototype.naKolaj.call(P, k.e, dl(this.voz.slice(this.voz.length - k.n)), vl, zak), r = najdi(N, vl, c, zak); if (!r) return null; for (const [key, i] of r.sw) N.state.set(key, i); this.krk = { sg: r.sg, d: r.d, o, obrat: r.obrat }; return r;
+    const zak = new Set(); for (const q of vsetky) if (q !== o) for (const p of q.P) zak.add(p.e); const kv = o && Posun.prototype.kVoznom.call(P, o, vl, this.voz.length), c = kv ? (k.z === undefined ? kv : { ...kv, vstup: (nx, sg) => ((nx & 1) === k.z ? kv.vstup(nx, sg) : -1) }) : k.a === 'pusti' ? kPahorku(N, this.D.P, dl(this.voz.slice(this.voz.length - k.n)), vl) : k.hl ? naMiesto(N, k, vl) : Posun.prototype.naKolaj.call(P, k.e, dl(this.voz.slice(this.voz.length - k.n)), vl, zak), r = najdi(N, vl, c, zak); if (!r) return null; for (const [key, i] of r.sw) N.state.set(key, i); this.krk = { sg: r.sg, d: r.d, o, obrat: r.obrat }; return r;
   }
   /** pripojí vozne skupiny g na koniec vlaku */
   pripoj(g) {
@@ -39,11 +40,13 @@ export class PosunSim {
     const V = this.V, a = V.voz[V.voz.length - n], l = V.at(a.D - a.z.len / 2), j = V.P.indexOf(l.p), P = V.P.slice(0, j + 1).map((p) => [p.e, p.d]), odd = this.voz.slice(this.voz.length - n), H = { P: V.P.map((p) => [p.e, p.d]), e: V.H.e, s: V.H.s, d: V.H.d };
     this.voz = this.voz.slice(0, this.voz.length - n); const g = { e: l.e, voz: odd, V: this.vlakN(odd, { P, e: l.e, s: l.s, d: l.d }) }; this.G.push(g); g.V.pose(0, 0, 0); V.set(['R' + RUS, ...this.voz], NIC); V.zPolohy(H); this.orez();
   }
+  /** vozne spustené z pahorka sa v simulácii hneď postavia na svoju koľaj */
+  zPahorka(k) { const { N } = this, g = this.G[this.G.length - 1], c = dolu(N, this.D.P, k.e), uz = this.G.filter((q) => q !== g && q.e === k.e).reduce((a, q) => a + dl(q.voz) + 3, 0); if (!c) return; const [e, d] = c.hrany[c.hrany.length - 1], m = kdeZastane(N, e, uz), E = N.edges[e]; g.e = e; g.voz.reverse(); g.V.set(g.voz, NIC); g.V.zPolohy({ P: [[e, d]], e, s: d > 0 ? m : E.len - m, d }); g.hot = 0; }
   /** vráti true, keď sa práve dokončil krok */
   krok(dt) {
     if (this.zle || !this.D.K[this.i]) return false; if (this.cakaj > 0) { this.cakaj -= dt; return false; } const q = this.krk; if (!q) { if (this.hladaj() || (this.voz.length && this.obehni() && this.hladaj())) this.cakaj = 0.8; else this.zle = 'Ďalšia cesta sa nenašla, skús Ďalší krok.'; return false; }
     const v = Math.max(0.35, Math.min(q.o && q.d < 25 && !q.obrat ? PRIBLIZ : RYCH, Math.sqrt(q.d * 0.9))), m = Math.min(q.d, v * dt), g = m ? Math.abs(this.V.move(q.sg * m)) : 0; this.di += g; this.w += q.sg * g / 0.5; this.v = v; q.d -= m; let hot = false;
-    if (q.d <= 0.01) { this.v = 0; this.krk = null; if (q.obrat) this.cakaj = 1.5; else { const k = this.D.K[this.i]; if (k.a === 'vezmi') this.pripoj(q.o.g); else this.odpoj(k.n); this.i++; this.cakaj = 3; hot = true; } } else if (m && g < m * 0.5) { this.krk = null; this.zas = (this.zas || 0) + 1; if (this.zas > 5) this.zle = 'Rušeň narazil na koniec koľaje, skús Ďalší krok.'; }
+    if (q.d <= 0.01) { this.v = 0; this.krk = null; if (q.obrat) this.cakaj = 1.5; else { const k = this.D.K[this.i]; if (k.a === 'vezmi') this.pripoj(q.o.g); else this.odpoj(k.n); if (k.a === 'pusti') this.zPahorka(k); this.i++; this.cakaj = 3; hot = true; } } else if (m && g < m * 0.5) { this.krk = null; this.zas = (this.zas || 0) + 1; if (this.zas > 5) this.zle = 'Rušeň narazil na koniec koľaje, skús Ďalší krok.'; }
     this.kresli(); return hot;
   }
   kresli() { this.V.pose(this.di, this.w, this.v); for (const g of this.G) if (!g.hot) { g.V.pose(0, 0, 0); if (g.p) for (const w of g.V.voz) Vlak.nalozVoz(w, 0); g.hot = 1; } }

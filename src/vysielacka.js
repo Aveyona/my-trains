@@ -105,14 +105,14 @@ export class Vysielacka {
   povedz(id) {
     const c0 = this.stav(), p = ponuka(c0).find((q) => q.id === id); if (!p || this.busy) return; this.busy = true; this.podpis = ''; if (this.h) this.kresli(c0); const t = p.text(c0), hotovo = () => { this.busy = false; this.podpis = ''; if (this.h && this.otvorena) this.kresli(); };
     const zive = this.online && this.online(t); this.ja(t, () => {
-      const c = this.stav(); if (zive) { if (id === 'porucha' && c.zan && c.zan.stav === 'ide' && c.stoji) this.rob('servis'); else if (/^(zver|prekazka)$/.test(id)) this.rob(id); if (id !== 'rusen') return hotovo(); } // odpovie živý výpravca
+      const c = this.stav(); if (zive) { if (id === 'porucha' && c.zan && c.zan.stav === 'ide' && c.stoji) this.rob('servis'); else if (id === 'kamene' && c.kam && c.kam.moze) this.rob('kamene'); else if (/^(zver|prekazka)$/.test(id)) this.rob(id); if (id !== 'rusen') return hotovo(); } // odpovie živý výpravca
       if (id === 'cuvanie') c.za = zaVlakom(this.h); const plati = p.kedy(c), o = plati || /^(zver|prekazka|meskanie)$/.test(id) ? p.odp(plati ? c : { ...c, stanica: c0.stanica, cp: c.cp || c0.cp }) : { t: `${V(c).charAt(0).toUpperCase() + V(c).slice(1)}, medzitým sa to zmenilo. Riaďte sa návestidlom.` }, kto = c.kto || (id === 'vchod' && c.dalsia ? 'Výpravca ' + c.dalsia.meno : vyp(c).replace(/^v/, 'V'));
       if (o.pytaj) { this.prijmi(kto, o.t, () => this.rob(o.robi, o), () => {}, o.pytaj); return hotovo(); }
       this.ukaz(); this.line('on', kto + ': ' + o.t); this.schovaj(); let hot = 0; const po = () => { if (hot) return; hot = 1; if (o.opak) this.ja(o.opak, hotovo); else hotovo(); if (o.robi) this.rob(o.robi, o); }; if (this.hovor(o.t, { kto, po: () => setTimeout(po, 350) })) setTimeout(po, 16000); else { this.kratko(0); setTimeout(po, 1500); }
     });
   }
   rob(co, o = {}) {
-    const h = this.h, on = h && h.online(); if (!h) return; if (co === 'servis') h.zaned.zavolaj(); else if (co === 'odtah') h.zaned.odtiahni(); else if (co === 'posun') h.posunU.start(); else if (co === 'cuvanie') this.cuv = { m: o.m, x: 0, t: performance.now() };
+    const h = this.h, on = h && h.online(); if (!h) return; if (co === 'servis') h.zaned.zavolaj(); else if (co === 'kamene') h.kam.zavolaj(); else if (co === 'odtah') h.zaned.odtiahni(); else if (co === 'posun') h.posunU.start(); else if (co === 'cuvanie') this.cuv = { m: o.m, x: 0, t: performance.now() };
     else if (co === 'skor') { const cp = on && on.cp, b = cp && cp.body[cp.i - 1]; if (b && !b.povol && !cp.gvd && !cp.ludia) { b.od0 = b.od0 || b.od; b.od = Math.min(b.od, Date.now()); on.cpPanel(); } }
     else if ((co === 'zver' || co === 'prekazka') && h.cfg && this.chat.okolie().length) this.chat.posli(0, { rychla: co }).catch(() => {});
   }
