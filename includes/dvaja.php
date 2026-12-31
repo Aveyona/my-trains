@@ -40,7 +40,7 @@ function mytn_dvaja_stav( $v, $now ) {
 
 /** Nová misia vodiča: všetko sa ráta odznova. */
 function mytn_dvaja_nova( $d ) {
-	unset( $d['ud'], $d['hist'], $d['hot'], $d['zleh'], $d['lis'], $d['ods'] );
+	unset( $d['ud'], $d['hist'], $d['hot'], $d['zleh'], $d['lis'], $d['ods'], $d['lisp'], $d['lsd'] );
 	return $d;
 }
 
