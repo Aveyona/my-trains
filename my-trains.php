@@ -145,6 +145,8 @@ require_once MYTN_DIR . 'includes/sladovna.php'; // misie zo sladovne v Trnave
 require_once MYTN_DIR . 'includes/opravovne.php'; // misie Železničných opravovní vo Vrútkach
 require_once MYTN_DIR . 'includes/cukrovar.php'; // misie pre cukrovar v Trenčianskej Teplej
 require_once MYTN_DIR . 'includes/misie-majetok.php'; // misie areálov: len pre vlastníka, raz za deň
+require_once MYTN_DIR . 'includes/psychotesty.php';
+require_once MYTN_DIR . 'includes/vkostolany.php'; // misie do dvoch areálov pri stanici Veľké Kostoľany
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';
