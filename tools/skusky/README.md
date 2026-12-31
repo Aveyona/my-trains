@@ -406,3 +406,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 
 - `php tools/skusky/zataz-menu.php <WordPress> <počet hráčov>`: počet dotazov a čas adries /som a /sync, keď má hru v menu otvorenú veľa hráčov. Počet dotazov nesmie rásť s počtom hráčov.
 `php pozvanka.php` a `pozvanka-menu.mjs [priečinok na obrázky] [tel]`: pozvánka do misie pre dvoch. Prvá skúša server (kto je v hre aj bez jazdy, dôvod, prečo sa pozvať nedá, opakovanie splnenej misie na pozvánku za celú odmenu), druhá hru (karta s pozvánkou v hlavnom menu, hráč bez vlaku na mape, Spolujazdci).
+
+`tatry-okolie.py '{"meno":[šírka,dĺžka,výška,cieľ šírka,dĺžka,výška,uhol]}' šírka,dĺžka`: zábery krajiny z ľubovoľného miesta (vyrobené pre okolie tatranskej trate), vypíše počet sietí a trojuholníkov. `NOC=22` nočný záber, `KOREN` iná kópia hry na porovnanie pred a po, `VYSTUP` priečinok na obrázky.
