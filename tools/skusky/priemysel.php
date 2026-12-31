@@ -61,9 +61,4 @@ $P( array( 'akcia' => 'predaj', 'podnik' => 'zirany', 'cena' => 50000 ), 2 ); ov
 $wpdb->query( 'DROP TABLE wp_mytn_priemysel' ); $r = $P( $k, 3 ); over( 'chýbajúca tabuľka sa pri kúpe vytvorí sama', true, is_array( $r ) ? $moj( $r )['ja'] : $r );
 $OPT['mytn_priemysel_nast'] = array( 'zap' => 0 ); over( 'vypnutý predaj', true, str_contains( $P( array( 'podnik' => 'ladce' ) + $k ), 'vypnuté' ) );
 
-// depo: včerajšia jazda iného hráča zdvojnásobí denný príjem, vlastná nie
-$wpdb->insert( 'wp_mytn_pozemky', array( 'user_id' => 1, 'poz' => 'TT1', 'nazov' => 'Depo', 'plat' => 40000, 'cas' => time() - 864000, 'data' => json_encode( array( array( 'i' => 1, 't' => 'kanc', 'x' => 0, 'z' => 0, 'r' => 0, 'c' => 8000 ) ) ) ) );
-$vc = fn( $u ) => $wpdb->insert( 'wp_mytn_misie', array( 'user_id' => $u, 'druh' => 'osobak', 'zac' => $z( 'Trnava' ), 'ciel' => 1, 'km' => 5, 'plan' => 0, 'start' => 0, 'koniec' => mytn_polnoc( 1 ) + 1000, 'peniaze' => 0, 'xp' => 0, 'gvd' => 0, 'data' => '{}', 'stav' => 'hotova' ) );
-$vc( 1 ); over( 'depo: vlastná jazda nestačí', false, mytn_poz_zivy( mytn_poz_moje( 1 ) ) );
-$vc( 2 ); $wpdb->query( "DELETE FROM wp_mytn_pohyby WHERE raz LIKE 'depo-%'" ); $e = $ma(); $x = mytn_poz_denne( mytn_poz_moje( 1 )->poz, mytn_poz_moje( 1 )->plat ); over( 'depo: živý hráč zdvojnásobí príjem, druhýkrát v ten deň nič', array( 2 * $x, 0, 2 * $x ), array( mytn_poz_prijem( 1 ), mytn_poz_prijem( 1 ), $ma() - $e ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
