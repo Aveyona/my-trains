@@ -235,6 +235,7 @@ function mytn_pm_rest( $uid, $in, $now ) {
 	mytn_pripis( $uid, $xp, 0, 0, false, 'policia', false );
 	mytn_na_ucet( $uid, $eur, 'urad', 'Policajná misia ' . $m['n'], 'urad-' . $j['m'] . '-' . $uid . '-' . wp_date( 'Ymd' ) );
 	mytn_urad_zarobil( $uid, $eur );
+	mytn_pz_splat( $uid, $eur );
 	mytn_pm_zapis( $uid, $j['m'] );
 	return array( 'dobre' => 1, 'koniec' => 1, 'z' => $m['z'], 'eur' => $eur, 'xp' => $xp, 'k' => (int) round( $n * 100 ), 'zle' => $j['zle'], 'narazy' => $nar, 'mes' => $mes, 'profil' => mytn_profil( $uid ), 'misia' => mytn_pm_stav( $uid, $now ) );
 }
@@ -294,6 +295,9 @@ function mytn_pol_prijat( $uid, $id, $now ) {
 		return '';
 	}
 	$d = mytn_spol( $uid, $now );
+	if ( $d && 'policajt' === $d['rola'] && $d['vodic'] === $uid && '' !== mytn_pol_zakaz( (int) $d['s'], $now ) ) {
+		return 'Druhý hráč má prácu policajta zakázanú. Pozvi niekoho iného.';
+	}
 	return $d && 'policajt' === $d['rola'] && $d['vodic'] === $uid ? '' : 'Túto misiu nemôžeš hrať sám. Pozvi druhého hráča do misie: Karta rušňovodiča, Spolujazdci, alebo klikni na hráča na mape. Keď pozvánku prijme, spusti misiu znova.';
 }
 
