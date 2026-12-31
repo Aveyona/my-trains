@@ -58,7 +58,7 @@ export class Jazda {
     if (!document.getElementById('mt-auto-css')) { const c = document.createElement('style'); c.id = 'mt-auto-css'; c.textContent = CSS; document.head.append(c); }
     const el = (c, o) => { const e = document.createElement('div'); e.className = c; if (o) e.innerHTML = o; this.h.ui.append(e); return e; }; this.hud = el('mt-auto', '<canvas width="336" height="336"></canvas><b></b><small></small><small>© OpenStreetMap</small>'); if (this.h.touch) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mt-apoh'; b.setAttribute('aria-label', 'Pohľad'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>'; b.onclick = () => { this.pohlad(); b.blur(); }; this.h.ui.append(b); this.tlP = b; } this.tma = el('mt-tma'); this.g = this.hud.querySelector('canvas').getContext('2d');
     this.data = siet(this.h.cfg.cesty).then((G) => { this.S = G; this.tunely(); }).catch(() => { if (!this.uz) this.h.toast('Sieť hlavných ciest sa nepodarilo stiahnuť. Jazdiť sa dá, navigácia zatiaľ nie.', 'bad'); });
-    if (m) { if (m.ciel) this.novyCiel(m.ciel); } else if (T.taxi) { this.h.toast('Vyber stanicu, kam ťa má taxikár odviezť.'); this.kam(); } else this.h.toast(this.h.touch ? 'Kruhom vľavo dole šoféruješ: hore plyn, dole brzda a spiatočka. Tlačidlom s okom zmeníš pohľad.' : `W = plyn, S = brzda a spiatočka, A D = volant, C = pohľad, ${this.h.klaves('von')} = vystúpiť.`);
+    if (m) { if (m.ciel) this.novyCiel(m.ciel); } else if (T.taxi && T.obj) { const { z, st, k } = T.obj; this.objednavka = k; this.vyber(st, z).then(() => { if (this.ciel < 0 && !this.uz && !this.okno) this.kam(); }); /* cieľ vybral v telefóne; keď sa nedá zaplatiť, môže si vybrať iný */ } else if (T.taxi) { this.h.toast('Vyber stanicu, kam ťa má taxikár odviezť.'); this.kam(); } else this.h.toast(this.h.touch ? 'Kruhom vľavo dole šoféruješ: hore plyn, dole brzda a spiatočka. Tlačidlom s okom zmeníš pohľad.' : `W = plyn, S = brzda a spiatočka, A D = volant, C = pohľad, ${this.h.klaves('von')} = vystúpiť.`);
   }
   uprac() { this.uz = 1; this.hud.remove(); this.tma.remove(); if (this.tlP) this.tlP.remove(); this.zavri(); this.h.volby.ukaz('auto', null); }
   dnu() { return !this.tret; }
@@ -66,7 +66,7 @@ export class Jazda {
   lz(x, z) { const r = this.h.net.raw; return [r.lon + x / r.kx, r.lat - z / r.ky]; }
   xz([lo, la]) { return [this.h.net.X(lo * 1e7), this.h.net.Z(la * 1e7)]; }
   // ---------------------------------------------------------------- výber cieľa
-  cena(z, c) { const s = this.h.net.stations, a = s[z], b = s[c]; return Math.round(3 + 1.2 * 1.3 * Math.hypot((a.lon - b.lon) / 1e7 * 73.2, (a.lat - b.lat) / 1e7 * 111.2)); } // rovnako ráta server, includes/auto.php
+  cena(z, c) { return this.s.cena(z, c); }
   tu() { let n = -1, D = 1e18; this.h.net.stations.forEach((s, i) => { const d = (s.x - this.T.x) ** 2 + (s.z - this.T.z) ** 2; if (d < D) { D = d; n = i; } }); return n; }
   kam() {
     if (this.okno) return this.zavri(); const { ui, esc, net, touch } = this.h, taxi = this.T.taxi, z = this.tu(), e = (this.okno = document.createElement('div')); e.className = 'mt-odch mt-kam'; e.innerHTML = `<div class="hl"><h3>${taxi ? 'Kam ťa odvezieme?' : 'Kam chceš ísť?'}</h3><button type="button" data-x>${taxi ? 'Vystúpiť' : 'Zavrieť'}</button></div><input type="search" placeholder="Hľadaj stanicu" aria-label="Hľadaj stanicu" autocomplete="off"><div class="te"></div>`; ui.append(e);

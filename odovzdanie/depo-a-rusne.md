@@ -245,3 +245,13 @@ Blikanie robia dve plochy rôznej farby v tej istej rovine. Skúška `tools/skus
 - Či má hráč prestavbu kúpenú: `mytn_ma_prestavbu( $uid )` na serveri, `maPrestavbu( garáž )` v src/moje.js. Misia na bežných koľajach si vypýta požičanú elektráreň cez `zamenRusen('elektraren', { ...skiny, sir: 1 })`, Karčiho misie bez toho ostávajú na 760 mm.
 - Kolesá pre oba rozchody sú v modeli, pri cudzích vlakoch sa vyberú podľa koľaje pod nimi. Podoba širokého podvozku je odhad.
 - V jazde online na bežných koľajach vezme elektráreň len servisný vlak alebo misiu, vozne neťahá (`lenSama` v src/kategorie.js, platí aj pre drezinu).
+
+## Ostrekovač čelného skla (31. 12. 2026, želanie majiteľa)
+- Zoznam a miesto tlačidla: `src/modely/rusne/ostrek.js`. Špina z jazdy a postrek: `src/ostrekovac.js`. Vzhľad vody a špiny: `src/stierace.js` (uG, uW, uJ). Skúška `tools/skusky/ostrek.mjs`.
+- Kto ostrekovač na zozname nemá, tomu sa tlačidlo neukáže a z pultu 350, 750, 753, 754 a 756 sa odstránilo, lebo naň nie je doklad. Sklo sa v každom vozidle umyje po 12 s státia v stanici alebo čistením v depe.
+- **Doložené:** 163 (atlaslokomotiv.net/page-pulzni.html, prepínač stieračov má polohu OS = ostrek), 363 (bakalárska práca ČVUT FEL 2019 o pulte 363, spínač stieračov a ostrekovačov čelných skiel).
+- **Rovnaký pult alebo sesterské vozidlo:** 162, 263, 362, 361; 7426 podľa návodu CZ LOKO k 742.71 (kapitola 3.3 Stierače a ostrekovače).
+- **Odhad podľa veku vozidla alebo prestavby:** 381, 383, 193 (1932 až 1935), 425, 495, 561, 660, 661, 671, 757, 813, 8131, 840, 861, 8611. Zdroj sa nenašiel.
+- **Bez dokladu, preto bez ostrekovača:** všetky ostatné, aj prestavané 753, 756, 736 a 752. Opis pultu 150 na atlaslokomotiv.net ostrekovač nespomína.
+- **Odhad hry:** sklo sa zašpiní naplno za 45 až 70 km podľa ročného obdobia, v skutočnosti to trvá dlhšie. Miesto tlačidla na pulte a dve trysky pod sklom sú odhad.
+- Kláves Shift + F je samostatná akcia `ostrek` v `src/klavesy.js`, hráč si ju môže zmeniť. Samotné F pri podržanom Shifte stierače nespustí.
