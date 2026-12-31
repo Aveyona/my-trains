@@ -220,7 +220,7 @@ export class World {
   }
   * predloha(glowN, G, x, ox, oz) {
     const M = materialy(), { G: g, b, o, t, svetla, lampy } = x.m.postav(x.m.nazov, textMat); if (!x.m.vchody) x.m.vchody = vchody(); yield; for (const [u, h, v] of lampy || []) this.LA.push([x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, -0.17]); for (const [q, m] of [[b, this.m.stat], [o, M.omietka], [t, M.tehla]]) { const e = new THREE.Mesh(q.build(), m); e.castShadow = e.receiveShadow = true; g.add(e); yield; }
-    g.position.set(x.x - ox, 0, x.z - oz); g.rotation.y = Math.atan2(-x.uz, x.ux); G.add(g); for (const [u, h, v, w, d] of svetla) glowN.box(x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, w, 0.05, d, 0xffedc4, g.rotation.y);
+    g.position.set(x.x - ox, 0, x.z - oz); g.rotation.y = Math.atan2(-x.uz, x.ux); G.add(g); for (const [u, h, v, w, d, vy] of svetla) glowN.box(x.x - ox + u * x.ux - v * x.uz, h, x.z - oz + u * x.uz + v * x.ux, w, vy || 0.05, d, 0xffedc4, g.rotation.y);
   }
 
   /** idú popod budovu koľaje? (napríklad hala nad traťou v Poprade); cez = len také, čo budovou prechádzajú, nie depá s koľajou dnu */
