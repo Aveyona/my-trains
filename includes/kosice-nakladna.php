@@ -1,7 +1,7 @@
 <?php
 /**
  * My Trains: misie košickej nákladnej stanice (data/misie-kosice-nakladna.json, história v data/historia.json). Posun s vozňami v tej istej stanici je v includes/posun-dvaja.php.
- * Sú otvorené všetkým. Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
+ * Patria k podniku kosice-hornad (pole mis v data/priemysel.json), kúpu aj limit raz za deň kontroluje spoločný kód. Každá ide samostatne aj vo dvojici: druhý hráč je vozmajster (includes/karci.php), obaja majú celú odmenu.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

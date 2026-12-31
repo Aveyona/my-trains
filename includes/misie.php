@@ -373,6 +373,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( 'udalostzac' === $a || 'udalost' === $a ) {
 		return mytn_udalost_rest( $uid, $in, $now );
 	}
+	if ( 'kamene' === $a ) {
+		return mytn_kamene_prec( $uid, $in, $now );
+	}
 	if ( 'servisak' === $a ) {
 		return mytn_servisak( $uid, $in, $now );
 	}

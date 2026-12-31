@@ -1,6 +1,6 @@
 // Záber nakladania na vlečke píly v Liptovskom Hrádku (misia hpil2) alebo v areáli: stroj musí stáť na zemi vedľa vlaku, nie v ňom ani v zemi.
 // SADA=magnezitka MISIA=hmag1 ukáže nakladanie sutiny v Magnezitke Ťahanovce.
-// node tools/skusky/pila-pohlad.mjs priečinok [čas nakládky v s, predvolene 60]   (treba zostavenú hru a playwright, asi minútu)
+// node tools/skusky/pila-pohlad.mjs priečinok [čas nakládky v s, predvolene 60]   (treba zostavenú hru a playwright, asi minútu). Iná misia: SADA=srot MISIA=hbyt2
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';

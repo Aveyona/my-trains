@@ -11,6 +11,7 @@ import { nacitajIhriska } from './ihriska.js';
 import { otvorPodjazdy } from './podjazdy.js';
 import { bezCiestNaTrati } from './korytnicka.js';
 import { opravLomy } from './lomy.js';
+import { opravPrirodne } from './prirodne.js';
 import { mapaDlazdica, vyskyDlazdica } from './zdroj.js';
 import { odsunOdKolaji } from './subeh.js';
 
@@ -93,7 +94,7 @@ export class Tiles {
           a.push({ t: f.type, id: p.id || 0, c: p.class || '', s: p.subclass || '', b: p.brunnel || '', h: p.render_height || 0, o: Math.sign(p.oneway || 0) || okr, pe: p.class === 'service' && p.foot === 'yes' && p.bicycle === 'yes' ? 1 : 0, za: p.access === 'no' ? 1 : 0, v: p.layer || 0, r: rings, x0, x1, z0, z1 });
         }
       }
-      if (n === 'landuse') await opravLomy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky);
+      if (n === 'landuse') for (const oprav of [opravLomy, opravPrirodne]) await oprav(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky);
       if (n === 'transportation' && z === 14) { await otvorPodjazdy(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); await bezCiestNaTrati(a, this.polia ? this.polia.replace(/polia\/$/, '') : '', (lo) => (lo - this.lon0) * this.kx, (la) => (this.lat0 - la) * this.ky); { const ax = this.mx(x, z), bx = this.mx(x + 1, z), az = this.mz(y, z), bz = this.mz(y + 1, z); odsunOdKolaji(a, (u, w) => u >= ax && u <= bx && w >= az && w <= bz); } cesty(a); }
       await new Promise((q) => setTimeout(q)); // neblokovať kreslenie
     }
