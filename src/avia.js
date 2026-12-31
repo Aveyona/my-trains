@@ -33,18 +33,16 @@ export class Avia {
     this.dv = [-1, 1].map((s) => { const d = new THREE.Mesh(dvere(s), m); d.position.set(s * (W - 0.05), Y0 + 0.02, ZAD); G.add(d); return d; });
     this.hl = [0, 1, 2].map((i) => { const z = new THREE.Mesh(zena(i), m); z.position.set((i === 1 ? -1 : 1) * 0.8, 2.22, OKNA[i]); z.rotation.y = i === 1 ? Math.PI / 2 : -Math.PI / 2; G.add(z); return z; }); G.visible = false; h.scene.add(G);
   }
-  /** voľné miesto pri nástupišti p: mimo domov, koľají a nástupíšť, čo najbližšie k bodu k0, kde zastaví vlak; false = nezmestí sa */
-  postav(p, k0) {
-    const { land, net, ces } = this.h, L = ces.os(p).L, t = Avia.blizko(ces, p, k0).t, m = ces.miesto(p, t, 0, {}), q = ces.miesto(p, t + 1, 0, {}), l = Math.hypot(q.x - m.x, q.z - m.z) || 1, tx = (q.x - m.x) / l, tz = (q.z - m.z) / l, sir = ces.os(p).W / 2, P = ces.world.platforms.filter((r) => r.rows.length > 1); let n = null;
+  /** voľné miesto pri bode B = { x, z, tx, tz } na koľaji, kde vlak zastaví: mimo domov, vody, koľají a nástupíšť, čo najbližšie; false = nezmestí sa */
+  postav(B) {
+    const { land, net, ces } = this.h, m = B, { tx, tz } = B, sir = 2.6, P = ces.world.platforms.filter((r) => r.rows.length > 1); let n = null;
     for (const s of [1, -1]) for (let o = sir + 2.4; o < 30; o += 1.6) for (let e = -32; e <= 32; e += 4) {
       const x = m.x - tz * s * o + tx * e, z = m.z + tx * s * o + tz * e, d = Math.hypot(o, e); if (n && d >= n.d) continue; const T = [-3.4, -1.7, 0, 1.7, 3.6, 5].map((k) => [x + tx * k, z + tz * k]); let y0 = 1e9, y1 = -1e9;
-      if (T.some(([a, b]) => { const u = land.at(a, b); if (!u || u[2] > 90) return true; y0 = Math.min(y0, u[0]); y1 = Math.max(y1, u[0]); return net.near(a, b, 6) < 4.2 || land.vDome(a, b, 1.5) || P.some((r) => ces.naPerone(r, a, b, 1.6)); }) || y1 - y0 > 0.9) continue;
+      if (T.some(([a, b]) => { const u = land.at(a, b); if (!u || u[2] > 12) return true; y0 = Math.min(y0, u[0]); y1 = Math.max(y1, u[0]); return net.near(a, b, 6) < 4.2 || land.vDome(a, b, 1.5) || P.some((r) => ces.naPerone(r, a, b, 1.6)); }) || y1 - y0 > 0.9) continue;
       let k = d; for (let i = 1; i < 6; i++) if (net.near(x + (m.x - x) * i / 7, z + (m.z - z) * i / 7, 3) < 2) { k += 25; break; } if (!n || k < n.d) n = { d: k, x, z, sm: e > 0 ? 1 : -1 };
     }
-    if (!n) return false; this.x = n.x; this.z = n.z; this.a = Math.atan2(-tx * n.sm, -tz * n.sm); /* zadné dvere k stredu nástupišťa */ this.o = this.oc = 0; this.D = null; this.hl.forEach((z) => { z.visible = true; }); this.g.visible = true; this.poloz(); return true;
+    if (!n) return false; this.x = n.x; this.z = n.z; this.a = Math.atan2(-tx * n.sm, -tz * n.sm); /* zadné dvere k vlaku */ this.o = this.oc = 0; this.D = null; this.hl.forEach((z) => { z.visible = true; }); this.g.visible = true; this.poloz(); return true;
   }
-  /** najbližšie miesto na nástupišti p k bodu k: t pozdĺž, d vzdialenosť */
-  static blizko(ces, p, k) { const L = ces.os(p).L; let b = { t: L / 2, d: 1e9 }; if (k) for (let t = Math.min(3, L / 2); t <= L - 2; t += 3) { const m = ces.miesto(p, t, 0, {}), d = Math.hypot(m.x - k.x, m.z - k.z); if (d < b.d) b = { t, d }; } return b; }
   poloz() { const { land } = this.h, s = -Math.sin(this.a), c = -Math.cos(this.a), Y = (a, b) => land.y(this.x + s * a - c * b, this.z + c * a + s * b, this.y || 0), p = Y(2, 0), z = Y(-2, 0); this.y = (p + z) / 2; this.g.position.set(this.x, this.y, this.z); this.g.rotation.set(Math.atan2(p - z, 4), this.a, Math.atan2(Y(0, -0.8) - Y(0, 0.8), 1.6) * -1); }
   /** bod vo svete podľa súradníc auta: x doprava, z dozadu */
   W(x, z) { const s = Math.sin(this.a), c = Math.cos(this.a); return { x: this.x + x * c + z * s, z: this.z - x * s + z * c }; }

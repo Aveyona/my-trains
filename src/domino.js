@@ -146,12 +146,15 @@ export class Domino {
 
   // ---------------------------------------------------------------- ľudia na zastávke
   ludiaPrec() { for (const q of this.L) q.c.zahod(); for (const m of this.bic || []) m.removeFromParent(); this.bic = null; if (this.av && !(this.av.D && this.av.D.length)) this.av.zrus(); this.L = []; this.lk = ''; this.nast = 0; }
-  /** kde bude vlak stáť: rušeň, keď je už pri stanici, inak bod stanice */
-  kdeZastavi(st) { const G = this.h.loco().body.position, b = this.h.net.stations[st]; return !b || b.x === undefined || Math.hypot(b.x - G.x, b.z - G.z) < 170 ? { x: G.x, z: G.z } : { x: b.x, z: b.z }; }
+  /** kde bude vlak stáť a kam tam vedie koľaj: rušeň, keď už stojí, inak bod na trati d metrov pred ním */
+  kdeZastavi(s) {
+    const { net, S } = this.h, d = s.stoji || s.pred ? 0 : s.d, u = this.W(0, 0), v = this.W(0, -1), D = { x: u.x, z: u.z, tx: v.x - u.x, tz: v.z - u.z }; if (!(d > 12) || !S.front) return D;
+    for (const q of net.ahead(S.front, 1, d + 60)) if (d <= q.d0 + q.len) { const p = net.at(q.e, q.from + (d - q.d0) * q.sign), l = Math.hypot(p.tx, p.tz) || 1; return { x: p.x, z: p.z, tx: p.tx / l, tz: p.tz / l }; } return D;
+  }
   krokLudi(s, dt) {
     const { S, ces } = this.h, key = s.key || s.pred || '', kde = s.key ? s.st : this.stPred, U = LUDIA[key], blizko = s.stoji || !!s.pred || (s.d < 350 && s.st >= 0), now = this.T; if (U && blizko && this.lk !== key && !(AVIA.has(key) && AVIA.has(this.lk) && (this.lk = key))) {
       this.ludiaPrec(); this.lk = key; this.stoj0 = 0; const [smer, ...P] = U; P.forEach((o, i) => { const c = new Clen({ scene: this.h.scene, ces }, HV, o, { neskor: 1, m: o.zena ? 0.95 : 1 }); c.r = 1.7; this.L.push({ c, i, smer, dnu: 0 }); });
-      const B = smer < 0 ? [] : ces.world.platforms.filter((p) => p.st === kde && p.rows.length > 1), av0 = AVIA.has(key), k0 = av0 && this.kdeZastavi(kde), bl = (q) => Avia.blizko(ces, q, k0).d, p = B.sort((a, b) => (av0 ? bl(a) - bl(b) : ces.os(b).L - ces.os(a).L))[0], av = p && AVIA.has(key) && (this.av ||= new Avia(this.h)).postav(p, k0); for (const q of this.L) { if (av) { const w = this.av.schodik; q.c.na(w.x, w.z, this.av.y); q.c.g.visible = false; } else if (p) { const m = ces.miesto(p, ces.os(p).L * 0.5 + q.i * 0.95, 0, {}); q.c.na(m.x, m.z, m.y); q.c.a = q.i * 0.7; } else if (smer >= 0) { const w = this.W(2.6, 6 + q.i); q.c.na(w.x, w.z, w.y); } else q.c.g.visible = false; }
+      const B = smer < 0 ? [] : ces.world.platforms.filter((p) => p.st === kde && p.rows.length > 1), p = B.sort((a, b) => ces.os(b).L - ces.os(a).L)[0], av = AVIA.has(key) && (this.av ||= new Avia(this.h)).postav(this.kdeZastavi(s)); for (const q of this.L) { if (av) { const w = this.av.schodik; q.c.na(w.x, w.z, this.av.y); q.c.g.visible = false; } else if (p) { const m = ces.miesto(p, ces.os(p).L * 0.5 + q.i * 0.95, 0, {}); q.c.na(m.x, m.z, m.y); q.c.a = q.i * 0.7; } else if (smer >= 0) { const w = this.W(2.6, 6 + q.i); q.c.na(w.x, w.z, w.y); } else q.c.g.visible = false; }
       if (key === 'xkar25') this.bic = this.L.map((q) => { const m = bicykel(), a = q.c.a + 0.5, x = q.c.x + Math.cos(a) * 0.5, z = q.c.z - Math.sin(a) * 0.5; m.position.set(x, ces.zem(x, z, q.c.y), z); m.rotation.y = a; m.rotation.z = 0.12; this.h.scene.add(m); return m; });
     }
     if (!this.L.length) return; const st = s.stoji && s.key === this.lk; if (st && !this.stoj0) { // vlak zastavil: prídu k nemu alebo z neho postupne vystúpia
