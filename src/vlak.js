@@ -282,4 +282,10 @@ export class Vlak {
 Vlak.prit = 1;
 export { F as PODLAHA };
 /** samotný vozeň mimo vlaku, napríklad prekážka v misii (src/kanon.js) */
+const DIALKA = new Map();
+/** skriňa vozňa pre hromadné kreslenie (src/odstavene-dialka.js): { telo, mat, naklad, farba }; kým nie je postavená a postav je false, vráti len farbu */
+export function vozenDialky(id, postav) {
+  let o = DIALKA.get(id); if (o) { o.nove = 0; return o; } if (!postav && !HOTOVE[id]) return null; const t = typ(id), c = t.telo.attributes.color, S = new Map(); for (let i = 0; i < c.count; i += 7) { const k = [c.getX(i), c.getY(i), c.getZ(i)].map((q) => Math.round(q * 24)).join(); S.set(k, (S.get(k) || 0) + 1); } // najčastejšia farba skrine
+  const [r, g, b] = [...S].sort((a, z) => z[1] - a[1])[0][0].split(',').map((q) => q / 24), n = t.naklad && !(t.kryty && !t.kryty.volny) ? t.naklad : null; o = { telo: t.telo, mat: t.mat || TELO, naklad: n, farba: new THREE.Color(r, g, b).getHex(), nove: 1 }; DIALKA.set(id, o); return o;
+}
 export function vozenSam(id) { const t = typ(id), z = t.m.roz || ROZ, O = new THREE.Group(), m = new THREE.Mesh(t.telo, t.mat || TELO); m.castShadow = m.receiveShadow = true; O.add(m); for (const e of [-1, 1]) { const B = t.m.podv ? t.m.podv() : podvozok(); B.position.z = e * z.bogie; O.add(B); } return { O, l: z.len / 2 }; }
