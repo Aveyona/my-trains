@@ -4,7 +4,7 @@ $JA = 1;
 function get_current_user_id() { return $GLOBALS['JA']; }
 function wp_rand( $a, $b ) { return mt_rand( $a, $b ); }
 require __DIR__ . '/server-zaklad.php';
-foreach ( array( 'sprievodca', 'dvaja', 'ocel', 'menaren', 'mondi', 'krmiva', 'silo', 'svit', 'srot' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
+foreach ( array( 'sprievodca', 'dvaja', 'ocel', 'menaren', 'mondi', 'krmiva', 'silo', 'svit', 'pila', 'srot' ) as $f ) { require_once MYTN_DIR . "includes/$f.php"; }
 update_user_meta( 2, 'mytn_vycvik_spr_skuska', 1 );
 if ( function_exists( 'mytn_online_install' ) ) { mytn_online_install(); }
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_mytn_spravy (id INTEGER PRIMARY KEY, od INT, komu INT, typ TEXT, text TEXT, ciel INT, cas INT)' );
