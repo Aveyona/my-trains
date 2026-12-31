@@ -23,6 +23,12 @@ function sTankom() {
   for (const s of [-1, 1]) { n.rod([s * 0.95, Y(1.25), 3.2], [s * 0.95, Y(1.25), 3.28], 0.09, 0xe6e2cc, 12); for (const e of [-1, 1]) n.rod([s * 1.0, Y(0.62), e * 3.35], [s * 1.36, Y(0.02), e * 4.9], 0.022, 0x8d9394, 6).box(s * 1.36, Y(0.03), e * 4.9, 0.12, 0.06, 0.12, DK); }
   return b;
 }
+function sKolajnicami() {
+  const b = new Builder(); plosina(b, 18.6); for (const s of [-1, 1]) for (const z of [-8, -4, 0, 4, 8]) b.box(s * 1.4, 1.72, z, 0.09, 1.0, 0.14, PO); const n = b.nk = new Builder(); n.casti = undefined;
+  for (let v = 0; v < 3; v++) { for (const z of [-6.6, -2.2, 2.2, 6.6]) n.box(0, 1.265 + v * 0.23, z, 2.5, 0.05, 0.12, 0x8a6a44); for (let i = 0; i < 9; i++) { const x = -1.04 + i * 0.26, y = 1.31 + v * 0.23; n.box(x, y, 0, 0.14, 0.03, 17.6, 0x6e3f28).box(x, y + 0.08, 0, 0.03, 0.12, 17.6, 0x6e3f28).box(x, y + 0.155, 0, 0.07, 0.04, 17.6, 0x9a8f86); } } // koľajnice v troch vrstvách na drevených prekladoch
+  return b;
+}
 export const KROMPACHY = {
+  RKO: { ...V('RKO', 'Plošinový vozeň s koľajnicami', 'koľajnice', 19.9, 7.45, 66000, sKolajnicami), odmena: true, lenKupa: true, tara: 25000, zisk: 'Kúpiť sa nedá. Vezieš ho v misii Deväť vozňov.', podv: () => y25(), texty: [['Náklad: 41 t', 0.13, 1.0, 0, '#f2f4f4', 1.395]] },
   VTT: { ...V('VTT', 'Plošinový vozeň s vyslobodzovacím tankom', 'vyslobodzovací tank', 14.58, 4.3, 71000, sTankom), odmena: true, lenKupa: true, tara: 26000, zisk: 'Kúpiť sa nedá. Vezieš ho v misii Deväť vozňov.', podv: () => y25(), texty: [['Náklad: 45 t', 0.13, 1.0, 0, '#f2f4f4', 1.395]] },
 };
