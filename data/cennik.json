@@ -668,6 +668,14 @@
    "n": "Plošinový vozeň s banskou lokomotívou",
    "c": 3600
   },
+  "NOK": {
+   "n": "Krajný vozeň pod mostným nosníkom",
+   "c": 3600
+  },
+  "NOS": {
+   "n": "Prostredný vozeň s mostným nosníkom",
+   "c": 3600
+  },
   "UDI": {
    "n": "Dielenský vozeň údržby",
    "c": 5400

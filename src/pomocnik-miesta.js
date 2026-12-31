@@ -9,6 +9,7 @@ export const MIESTO = {
   xmik53: [K0, K0, K1, K1], xmik54: SPOJ, xmik55: SPOJ, xmik62: L1, xmik63: L1, xmik65: L1, xzvo53: [K0, K1, K1], xzvo55: K1, xcad41: K0, xcad43: K0, xcad44: K0, xcie51: 'vozne', xcie52: SPOJ, xcie54: POSL,
   xkrm11: 'vozne', xkrm12: 'vozne', xkrm13: V1, xkrm14: V2, xkrm21: 'vozne', xkrm22: V2, xkrm23: 'vozne', xkrm24: V2, xkrm31: SPOJ, xkrm32: 'vozne', xkrm33: 'vozne', xkrm34: SPOJ,
   xmen21: 'vozne', xmen22: 'vozne', xmen23: V1, xmen24: V1, xmen31: I(1), xmen32: V2, xmen33: SPOJ, xmen41: 'vozne', xmen42: 'vozne',
+  xkys11: 'vozne', xkys12: 'vozne', xkys13: V1, xkys14: V2, xkys22: 'vozne', xkys23: [V2, V1, V1], xkys24: 'vozne', xkys31: [K0, K1, K1], mosttest: K1, xkys33: K1, xkys34: K1,
   xhut11: 'vozne', xhut12: 'vozne', xhut13: [V1, V2, V2], xhut14: V2, xhut21: V2, xhut22: 'vozne', xhut23: V2, xhut31: 'vozne', xhut32: 'vozne', xhut33: V1, xhut41: 'vozne', xhut42: 'vozne', xhut43: V1, xhut44: V1, xhut51: 'vozne', xhut52: 'vozne', xhut53: POSL, xhut54: 'vozne',
   xspv11: 'vozne', xspv12: 'vozne', xspv13: V2, xspv21: 'vozne', xspv22: 'vozne', xspv23: 'vozne', xspv24: V2, xspv31: CELO, xspv32: CELO, xspv33: CELO,
   xmon11: 'vozne', xmon12: POSL, xmon13: V1, xmon21: V2, xmon22: 'vozne', xmon23: V2, xmon31: 'vozne', xmon32: 'vozne', xmon33: V1,
