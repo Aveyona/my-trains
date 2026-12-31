@@ -22,6 +22,7 @@ class Clovek:
         try: r = urllib.request.urlopen(q, timeout=60); k = r.status
         except urllib.error.HTTPError as e: r = e; k = e.code
         t = r.read().decode('utf-8', 'replace')
+        if c.endswith('rest-nonce'): return k, t  # kód ako 12345e6789 by sa prečítal ako číslo
         try: return k, json.loads(t)
         except ValueError: return k, t
     def rest(s, m, c, **p): return s._(m, '/index.php?rest_route=' + c, json.dumps(p).encode() if m != 'GET' else None)
