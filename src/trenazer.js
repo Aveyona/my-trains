@@ -55,13 +55,13 @@ export class Trenazer {
   }
   /** prehliadka ovládačov: každý krok čaká, kým hráč ovládač naozaj použije */
   k_o(dt, v) {
-    const { S } = this.h, f = 'Je v ponuke Funkcie vlaku vpravo hore.', K = [
+    const { S } = this.h, f = 'Prepínač je na pulte, ťukni naň. Názov prvku sa ukáže nad prstom.', K = [
       ['Prepni svetlá', 'light', '', f, () => S.light !== this.o0.light], ['Pusti stierače', 'wiper', '', f, () => (S.stier || 0) !== this.o0.stier], ['Zahúkaj', 'horn', 'tlačidlom húkačky', 'Húka sa pred priecestím a keď je niekto na trati.', () => this.h.huka()],
       ['Povoľ brzdu', 'up', 'ľavou pákou nadol', 'Páka brzdy musí byť celkom dole, na nule.', () => !S.emerg && S.brake === 0], ['Pridaj ťah aspoň na druhý stupeň', 'up', 'pravou pákou nahor', 'Vlak sa o chvíľu pohne.', () => S.power >= 2], ['Uber ťah na nulu', 'down', 'pravou pákou nadol', 'Vlak ide zotrvačnosťou ďalej.', () => S.power === 0],
       ['Zabrzdi a zastav', 'down', 'ľavou pákou nahor', 'Drž brzdu, kým vlak nestojí.', () => S.brake > 0 && v < 0.2], ['Použi rýchlobrzdu', 'emerg', 'červeným tlačidlom Rýchlobrzda', 'V núdzi zastaví vlak najrýchlejšie.', () => S.emerg], ['Povoľ rýchlobrzdu', 'emerg', 'tým istým tlačidlom', 'Potom ešte treba povoliť brzdu ako na začiatku.', () => !S.emerg]];
     if (!this.o0) { this.o0 = { light: S.light, stier: S.stier || 0 }; this.ok = 0; } if (this.pauza > 0) { this.pauza -= dt; return; }
     if (K[this.ok][4]()) { this.ok++; this.pauza = 0.7; if (this.ok === K.length) return this.hotovo(this.t <= 60 ? 3 : this.t <= 120 ? 2 : 1, `Základné ovládače poznáš. Trvalo ti to ${Math.round(this.t)} s, tri hviezdičky sú do minúty.`); }
-    const [n, id, t, p] = K[this.ok]; this.pis(`${n}${dotyk ? (t ? ' ' + t : '') : ' klávesom ' + this.h.klaves(id)}.`, `${dotyk || p !== f ? p : 'V ponuke Funkcie vlaku je aj na kliknutie.'} Krok ${this.ok + 1} z ${K.length}.`);
+    const [n, id, t, p] = K[this.ok]; this.pis(`${n}${dotyk ? (t ? ' ' + t : '') : ' klávesom ' + this.h.klaves(id)}.`, `${dotyk || p !== f ? p : 'Alebo klikni na prepínač na pulte.'} Krok ${this.ok + 1} z ${K.length}.`);
   }
   k_r(dt, v) {
     const { S } = this.h; if (S.power > this.p0) { this.nP = this.t - this.tP < 1.5 ? this.nP + S.power - this.p0 : S.power - this.p0; this.tP = this.t; if (this.nP > 3) this.chyba('Ťah si pridal priveľmi naraz. Pridávaj po jednom stupni a chvíľu počkaj, inak vlakom trhne.'); } this.p0 = S.power;
