@@ -1,7 +1,7 @@
 // Misie zlatých baní pod zemou. Kremnica: Prvá fára pre jedného, Voda na koľaji a Protivlak pre dvoch; príbeh je v src/bana-vozik.js, Hodruša a Pezinok v src/bana-dalsie.js (prvok X). Odmenu, kroky a spoločný stav dvojice drží server (includes/bana-misie.php).
 // Tu je priebeh, návod, nakladanie pod násypkou, výťah, voda, čerpadlá, telefóny, postavy a vlak druhého hráča. Os trate v metroch je v src/bana-os.js.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { BanskaOs } from './bana-os.js';
 import { klietka, banskyMat, tma } from './bana.js';
 import { Vozik } from './bana-vozik.js';

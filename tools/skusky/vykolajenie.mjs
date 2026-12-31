@@ -1,0 +1,55 @@
+// Vykoľajenie elektrárne v zákrute na úzkych koľajach a prestavba na bežné koľaje: povolenou rýchlosťou sa nič nestane, pri 38 km/h príde varovanie a vlak sa prevráti von zo zákruty,
+// po prestavbe jazdí po bežných koľajach a nevykoľají sa. node tools/skusky/vykolajenie.mjs [priečinok na obrázky]   (treba zostavenú hru, playwright a php; RYCHLO=1 vynechá dlhšie jazdy)
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2];
+const CENY = JSON.parse(execFileSync('php', ['-r', `define('ABSPATH','x');define('MYTN_DIR','${R}/');function add_action(){} require '${R}/includes/garaz.php'; echo json_encode(mytn_ceny_uprav());`]).toString()), cennik = JSON.parse(await readFile(path.join(R, 'data/cennik.json'), 'utf8'));
+const CFG = { cennik, version: 't', test: 1, track: '/assets/siet/', trackVer: '', napatie: '/assets/napatie.json', zastavenia: '/assets/zastavenia.json', okolia: {}, supravy: null, modely: {}, hrac: { id: 1, meno: 'Skuska', nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil: { uroven: 1, xp: 0, peniaze: 900000, odznaky: [], misie: 0, km: 0, dalej: 100, od: 0 } } }; CFG.hrac.garaz = { vozidla: [{ kod: 'elektrarenq1', typ: 'elektraren', rusen: 1, cena: 99000, casti: [], op: Array(11).fill(0), d: {} }, ...(process.env.VLAK ? [{ kod: process.env.VLAK + 'q1', typ: process.env.VLAK, rusen: 1, cena: 1, casti: [], op: Array(11).fill(0), d: {} }] : [])], pozicane: [], supravy: [], ceny: CENY, zadarmo: [], vykup: 0.7 };
+if (process.env.KOR) CFG.korytnica = { zap: 1, ma: process.env.KOR === 'cudzia' ? 0 : 1 };
+CFG.cenyUprav = CENY; const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(CFG)}</script><script type=module src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch(), g = await b.newPage({ viewport: { width: 1280, height: 720 } }), chyby = [];
+g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 700)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 30000 }).catch((e) => { console.log(chyby.join('\n')); throw e; }); await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
+const stav = () => g.evaluate(() => ({ rusen: document.querySelector('[data-m=rusen]').value, stanica: document.querySelector('[data-m=st]').value }));
+const pripravena = () => g.waitForFunction('MYTN.S.ready', null, { timeout: 60000 });
+const stanica = async (n) => { await g.evaluate((n) => { const i = document.querySelector('[data-m=st]'); i.focus(); i.value = n; i.dispatchEvent(new Event('input', { bubbles: true })); const B = [...document.querySelectorAll('.list button[data-i]')]; (B.find((q) => q.textContent.trim().startsWith(n)) || B[0]).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); }, n); await pripravena(); return stav(); };
+const rusen = async (id) => { await g.evaluate((id) => { const a = document.querySelector('[data-m=rusen]'); if (![...a.options].some((q) => q.value === id)) { const k = document.querySelector('[data-m=katr] [data-k=""]'); if (k) k.click(); } a.value = id; a.dispatchEvent(new Event('change', { bubbles: true })); }, id); await pripravena(); return stav(); };
+const V = []; const over = (n, s, ok) => { V.push(ok); console.log(ok ? 'OK ' : 'ZLE', n, JSON.stringify(s)); };
+const zacni = async (zo, east) => { if (await g.evaluate(() => MYTN.S.run)) await g.evaluate(() => document.querySelector('[data-m=leave]').click()); await rusen('elektrarenq1'); await stanica(zo); await g.evaluate((v) => document.querySelector(`[data-m=east] [data-v="${v}"]`).click(), east ? 1 : 0); await pripravena(); await g.evaluate(() => document.querySelector('[data-m=go]').click()); };
+/** jazda stálou rýchlosťou v km/h, 0 = presne podľa povolenej rýchlosti trate; najviac max metrov */
+const jazda = (v, max) => g.evaluate(async ([v, max]) => {
+  const M = MYTN, { S, net, vykol } = M; if (M.start.preskoc) M.start.preskoc(); S.brake = 0; S.rucka = 0; S.rev = 1; let m = 0, naj = 0, pred = -1, zle = -1, nk = 0, k = 0, stal = 0, sn = null;
+  for (let i = 0; i < 40000 && m < max && !S.havaria && stal < 40; i++) {
+    S.brake = 0; S.emerg = false; S.bdel = 0; S.power = 5; S.v = (v || net.limit(S.front.e, S.front.s)) / 3.6; const d0 = S.dist, a = vykol.a, w = vykol.vystraha; if (w && pred < 0) pred = m; if (w && w.tu && zle < 0) zle = m; if (!w) pred = zle = -1; if (Math.abs(S.naklon) > Math.abs(nk)) nk = S.naklon; naj = Math.max(naj, Math.abs(a)); k = vykol.k;
+    M.step(0.1); const d = Math.abs(S.dist - d0); stal = d < 0.01 ? stal + 1 : 0; m += d; if (w && !sn) sn = document.querySelector('.mt-toast, .toast') && [...document.querySelectorAll('.mt-toast, .toast')].map((q) => q.textContent).join(' ').slice(0, 120);
+    if (i % 100 === 0) { net.load(M.center.x, M.center.z, 6000, () => 0).catch(() => {}); await new Promise((r) => setTimeout(r)); }
+  } const h = S.havaria; return { m: Math.round(m), vykol: !!h, naj: +naj.toFixed(2), R: k ? Math.round(1 / Math.abs(k)) : 0, stred: Math.sign(k), nk: +nk.toFixed(3), strana: h ? h.strana : 0, predM: pred < 0 ? -1 : Math.round(m - pred), zleM: zle < 0 ? -1 : Math.round(m - zle), rozchod: M.spec().rozchod, kolaj: net.edges[S.front.e].rz, sn };
+}, [v, max]);
+let s = await stanica('Čierny Balog'); over('začiatok na úzkych koľajach', s, s.rusen === 'elektrarenq1');
+if (!process.env.RYCHLO) for (const [st, e] of [['Čierny Balog', false], ['Čierny Balog', true], ['Vydrovo - Korytárske', false]]) { await zacni(st, e); const q = await jazda(0, 1200); over(`povolenou rýchlosťou zo stanice ${st}`, q, !q.vykol && q.m > 300 && q.naj < 0.6 && q.predM < 0); }
+let von = 0; for (const [st, e] of [['Čierny Balog', true], ...(process.env.RYCHLO ? [] : [['Čierny Balog', false]])]) {
+  await zacni(st, e); await g.evaluate(() => { const c = window.setTimeout; window.setTimeout = (f, t, ...a) => (t === 2600 ? ((window.KARTA = f), 0) : c(f, t, ...a)); /* karta nehody počká, kým sa vlak odfotí */ }); const q = await jazda(38, 4000); over(`38 km/h zo stanice ${st}`, q, !q.vykol ? q.m > 300 : q.predM > 15 && q.R < 105 && Math.sign(q.nk) === q.stred); if (!q.vykol) continue; von++;
+  // leží vlak na vonkajšej strane zákruty? stred oblúka je vpravo od čela, keď je stred = 1
+  const o = await g.evaluate(async () => { const M = MYTN, S = M.S; M.setHour(11); M.look.dist = 11; M.look.oy = 0.5; M.look.op = 0.16; document.querySelectorAll('.mt-help').forEach((q) => { q.hidden = true; }); for (let i = 0; i < 6 || Date.now() - S.havaria.od < 2600; i++) { M.step(0.03); M.draw(); await new Promise((r) => setTimeout(r, 20)); } const B = M.loco.body, u = B.up.clone().set(0, 1, 0).applyQuaternion(B.quaternion), y = M.S.yaw; return +(u.x * Math.cos(y) - u.z * Math.sin(y)).toFixed(2); });
+  if (kam) await g.screenshot({ path: `${kam}/vykolajeny-${von}.png` }); over('  strecha sa nakloní von (záporné = vľavo od čela)', { o, stred: q.stred }, Math.sign(o) === -q.stred && Math.abs(o) > 0.1);
+  await g.evaluate(() => window.KARTA()); const t = await g.evaluate(() => document.body.innerText.match(/Vlak sa vykoľajil[^\n]*|[^\n]*išiel v zákrute[^\n]*/g)); over('  karta nehody', t, !!t && t.length >= 2); await g.evaluate(() => { MYTN.S.havaria = null; MYTN.S.run = false; }); await g.reload(); await g.waitForFunction('window.MYTN&&MYTN.S&&MYTN.S.ready', null, { timeout: 60000 }); await g.evaluate(() => { window.requestAnimationFrame = () => 0; });
+}
+over('aspoň raz sa vykoľajil', von, von > 0);
+// prestavba: ponuka v depe, cena, prepínač a koniec vykoľajenia
+const D = await g.evaluate(() => { const d = MYTN.depo; if (!d.scene) d.postav(); d.otvor(); if (d.pesi.on) d.pesi.prepni(); d.zacniUpravy('elektrarenq1'); d.up.sek = 'tech'; d.obsah(); const z = () => ({ rz: d.h.model().spec.rozchod, kol: d.L.bogies[0].children.map((q) => q.visible), cena: d.cena(), uz: d.T.querySelectorAll('[data-uz]').length }), a = z(); d.T.querySelector('[data-vyl=sir]').click(); d.krok(0.02); const b = { ...z(), uzK: d.uzK.visible }; d.T.querySelector('[data-uz="1"]').click(); d.krok(0.02); const c = { ...z(), uzK: d.uzK.visible }; d.T.querySelector('[data-uz="0"]').click(); return { a, b, c }; });
+over('depo: prestavba', D, D.a.rz === 760 && D.a.uz === 0 && D.b.rz === 0 && D.b.cena === 45000 && !D.b.kol[0] && D.b.kol[1] && !D.b.uzK && D.c.rz === 760 && D.c.kol[0] && D.c.uzK);
+if (kam) { await g.evaluate(async () => { for (let i = 0; i < 30; i++) { MYTN.depo.krok(0.05); MYTN.depo.kresli(); await new Promise((r) => setTimeout(r, 60)); } }); await g.screenshot({ path: `${kam}/prestavba-depo.png` }); }
+await rusen('elektrarenq1'); await g.evaluate(() => { const d = MYTN.depo; d.zahod(); MYTN.nastavVzhlad('elektrarenq1', { x: ['sir'] }); d.h.menu(); }); await pripravena(); s = await stav(); over('po prestavbe začne na bežnej koľaji', s, s.rusen === 'elektrarenq1' && s.stanica !== 'Čierny Balog');
+if (kam) await zacni('Liptovská Teplá', true); if (kam) { await g.evaluate(async () => { const M = MYTN; if (M.start.preskoc) M.start.preskoc(); M.setHour(11); M.S.view = 1; M.look.dist = 9; M.look.oy = 0.5; M.look.op = 0.05; document.querySelectorAll('.mt-help').forEach((q) => { q.hidden = true; }); for (let i = 0; i < 12; i++) { M.step(0.02); M.draw(); await new Promise((r) => setTimeout(r, 150)); } }); await g.screenshot({ path: `${kam}/na-beznych-kolajach.png` }); }
+s = await stanica('Banská Bystrica'); over('stanica Banská Bystrica', s, s.rusen === 'elektrarenq1' && s.stanica === 'Banská Bystrica'); await zacni('Banská Bystrica', true); { const q = await jazda(40, 1200); over('40 km/h po bežných koľajach', q, !q.vykol && q.m > 1000 && q.rozchod === 0 && !(q.kolaj < 1435) && q.nk === 0); }
+s = await stanica('Čierny Balog'); over('späť v Čiernom Balogu ju nahradí iné vozidlo alebo nič', s, s.rusen !== 'elektrarenq1' || s.stanica !== 'Čierny Balog');
+console.log(chyby.length ? 'CHYBY ' + [...new Set(chyby)].slice(0, 3).join(' | ') : 'bez chýb'); await b.close(); srv.close(); process.exit(V.every(Boolean) && !chyby.length ? 0 : 1);

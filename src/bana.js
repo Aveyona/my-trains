@@ -1,7 +1,7 @@
 // Banská chodba podzemných železníc v Kremnici, Hodruši a Pezinku (rozchod 600 mm, sieť vyrába tools/bana.py): skala s kremennou žilou, drevená výstuž, lampy na stene, káble, vzduchovod,
 // pri ťažnej strane násypka na rudu, na druhom konci výťah k stanici. Chodba je vymyslená, skutočná trasa pod mestom takto nevedie.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 
 const SIR = 1.28, VYS = 2.4, LAMPA = 16, DREVO = [0x6b5138, 0x5c452f, 0x77603f], CI = 0x33383a, HR = 0x5b4538;
 const h2 = (a, b) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

@@ -1,13 +1,14 @@
 <?php
 /**
  * My Trains: cesta s cieľom. Cestujúci si kúpi lístok, po príchode do cieľovej stanice dostane XP a za prvú návštevu pečiatku.
+ * Lístok na čas (akcia cescas) platí hodinu v každom vlaku bez ohľadu na smer, jeho koniec v ms je v user meta mytn_listok_cas.
  * Lístok je v user meta mytn_cesta, pečiatky (názvy staníc) v mytn_peciatky. Server ráta cenu a stráži, či cesta mohla toľko trvať.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_CESTA = array( 'zaklad' => 1, 'km_eur' => 0.06, 'xp' => 5, 'xp_km' => 0.2, 'xp_max' => 60, 'xp_nova' => 25, 'xp_miesto' => 5, 'vmax' => 200, 'min' => 60000, 'strop' => 300, 'lozko' => 12 ); // strop = najviac XP za hodinu, lozko = príplatok v €
+const MYTN_CESTA = array( 'zaklad' => 1, 'km_eur' => 0.06, 'xp' => 5, 'xp_km' => 0.2, 'xp_max' => 60, 'xp_nova' => 25, 'xp_miesto' => 5, 'vmax' => 200, 'min' => 60000, 'strop' => 300, 'lozko' => 12, 'hod_eur' => 6, 'hod_max' => 5 ); // hod_eur = lístok na hodinu, hod_max = najviac hodín dopredu, strop = najviac XP za hodinu, lozko = príplatok v €
 
 /** Cena lístka v € podľa kilometrov. */
 function mytn_cesta_cena( $km ) {
@@ -24,11 +25,38 @@ function mytn_peciatky( $uid ) {
 	return is_array( $p ) ? $p : array();
 }
 
+/** Do kedy (ms) platí hráčovi lístok na čas; 0 = žiadny nemá alebo už skončil. */
+function mytn_listok_cas( $uid, $now ) {
+	$do = (int) get_user_meta( $uid, 'mytn_listok_cas', true );
+	return $do > $now ? $do : 0;
+}
+
+/** Akcia cescas: s kup = 1 kúpi hodinu jazdy (platný lístok predĺži), bez neho len povie cenu a koľko ms ešte zostáva. */
+function mytn_listok_cas_rest( $uid, $in, $now ) {
+	$do  = mytn_listok_cas( $uid, $now );
+	$eur = MYTN_CESTA['hod_eur'];
+	if ( ! empty( $in['kup'] ) ) {
+		$do = max( $do, $now ) + 3600000;
+		if ( $do - $now > MYTN_CESTA['hod_max'] * 3600000 ) {
+			return new WP_Error( 'cesta', 'Lístok na čas máš kúpený na dosť dlho dopredu.', array( 'status' => 409 ) );
+		}
+		mytn_profil_zaloz( $uid );
+		if ( ! mytn_zaplat( $uid, $eur, 'ine', 'Lístok na 1 hodinu jazdy' ) ) {
+			return new WP_Error( 'cesta', 'Na lístok nemáš dosť peňazí.', array( 'status' => 409 ) );
+		}
+		update_user_meta( $uid, 'mytn_listok_cas', (string) $do );
+	}
+	return array( 'ok' => true, 'eur' => $eur, 'zost' => max( 0, $do - $now ) ) + ( empty( $in['kup'] ) ? array() : array( 'profil' => mytn_profil( $uid ) ) );
+}
+
 /** Akcie cesinfo (ceny a pečiatky), cesstart (kúpa lístka) a ceskoniec (príchod do cieľa). */
 function mytn_listok_rest( $uid, $in, $now ) {
 	$zle = function ( $t, $s = 409 ) {
 		return new WP_Error( 'cesta', $t, array( 'status' => $s ) );
 	};
+	if ( 'cescas' === $in['akcia'] ) {
+		return mytn_listok_cas_rest( $uid, $in, $now );
+	}
 	$s = mytn_stanice_siet();
 	$z = (int) ( $in['z'] ?? -1 );
 	$p = mytn_peciatky( $uid );

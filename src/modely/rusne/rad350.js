@@ -45,16 +45,16 @@ function exterier() {
   // stredný znížený rám a skrine pod ním
   for (const s of [-1, 1]) { out(b, [[s * 1.46, 0.95, -2.5], [s * 1.46, 0.95, 2.5], [s * 1.46, 0.62, 1.35], [s * 1.46, 0.62, -1.35]], RAM); b.box(s * 1.2, 0.62, 0, 0.5, 0.04, 2.7, DK); b.box(s * 1.473, 1.21, 0, 0.03, 0.03, 13.2, 0x3a3f42); }
   // vodorovné prelisy len na červenej časti
-  for (const s of [-1, 1]) for (let y = 1.79; y < 3.46; y += 0.093) b.box(s * 1.473, y, 0, 0.022, 0.026, 11.88, R);
+  for (const s of [-1, 1]) for (let y = 1.786; y < 3.46; y += 0.093) b.box(s * 1.473, y, 0, 0.022, 0.026, 11.88, R);
   for (const s of [-1, 1]) b.box(s * 1.475, 3.5, 0, 0.05, 0.045, 13.0, 0x6f7578);
   const ramik = (s, z, y, w, h, t, col) => { b.box(s * 1.487, y + h / 2, z, 0.035, t, w + t, col).box(s * 1.487, y - h / 2, z, 0.035, t, w + t, col).box(s * 1.487, y, z - w / 2, 0.035, h, t, col).box(s * 1.487, y, z + w / 2, 0.035, h, t, col); };
   // pravý bok (+x) pri chodbičke: dve okná v strede, pri krajoch zakryté okná so sivými lamelami, pod nimi kryty, vzadu s vetracími štrbinami
   for (const e of [-1, 1]) {
     gl.box(1.488, 2.94, e * 0.97, 0.03, 0.42, 0.84, 0x2c3b41); ramik(1, e * 0.97, 2.94, 0.86, 0.44, 0.035, 0x24282a);
-    b.box(1.482, 2.94, e * 4.3, 0.025, 0.46, 0.84, 0x596166); for (let i = 0; i < 16; i++) b.box(1.5, 2.94, e * 4.3 - 0.39 + i * 0.052, 0.022, 0.43, 0.024, 0xa7b2b9); ramik(1, e * 4.3, 2.94, 0.86, 0.48, 0.035, 0x8f999f);
+    b.box(1.481, 2.94, e * 4.3, 0.027, 0.46, 0.84, 0x596166); for (let i = 0; i < 16; i++) b.box(1.5, 2.94, e * 4.3 - 0.39 + i * 0.052, 0.022, 0.43, 0.024, 0xa7b2b9); ramik(1, e * 4.3, 2.94, 0.86, 0.48, 0.035, 0x8f999f);
     const [z, w] = e < 0 ? [-3.95, 0.72] : [3.87, 1.96]; b.box(1.487, 2.2, z, 0.02, 0.62, w, 0xa81016); ramik(1, z, 2.2, w, 0.62, 0.018, 0x9d1015); for (const k of [-1, 1]) b.rod([1.49, 2.46, z + k * (w / 2 - 0.1)], [1.505, 2.46, z + k * (w / 2 - 0.1)], 0.022, 0x7c0d11, 8); if (e > 0) { ramik(1, 3.25, 2.2, 0.4, 0.56, 0.016, 0x9d1015); for (let i = 0; i < 9; i++) b.box(1.503, 1.98 + i * 0.054, 3.25, 0.015, 0.022, 0.24, 0x7c0d11); }
     // ľavý bok (−x): dva veľké bloky nasávacích žalúzií, každý z dvoch stĺpcov po troch poliach
-    { const z0 = 2.72, z1 = 5.46, y0 = 1.94, y1 = 3.47, zs = (z0 + z1) / 2, T = 0x5d0d10; b.box(-1.482, (y0 + y1) / 2, e * zs, 0.024, y1 - y0, z1 - z0, T); for (const z of [z0, zs, z1]) b.box(-1.497, (y0 + y1) / 2, e * z, 0.05, y1 - y0 + 0.07, 0.07, R); for (let k = 0; k < 4; k++) b.box(-1.497, y0 + (y1 - y0) * k / 3, e * zs, 0.056, 0.075, z1 - z0 + 0.07, R);
+    { const z0 = 2.72, z1 = 5.46, y0 = 1.94, y1 = 3.47, zs = (z0 + z1) / 2, T = 0x5d0d10; b.box(-1.486, (y0 + y1) / 2, e * zs, 0.016, y1 - y0, z1 - z0, T); for (const z of [z0, zs, z1]) b.box(-1.4985, (y0 + y1) / 2, e * z, 0.05, y1 - y0 + 0.07, 0.07, R); for (let k = 0; k < 4; k++) b.box(-1.5015, y0 + (y1 - y0) * k / 3, e * zs, 0.05, 0.075, z1 - z0 + 0.07, R);
       for (let k = 0; k < 3; k++) for (let i = 1; i < 9; i++) b.box(-1.494, y0 + (y1 - y0) * (k + i / 9) / 3, e * zs, 0.02, 0.02, z1 - z0, 0x7c0d11, 0, 0); }
     b.box(-1.487, 2.24, e * 1.45, 0.02, 0.6, 1.02, 0xa81016); ramik(-1, e * 1.45, 2.24, 1.02, 0.6, 0.018, 0x9d1015);
   }
@@ -82,7 +82,7 @@ for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB)
     b.rod([-e * 1.08, 2.04, e * 8.04], [-e * 0.72, 2.04, e * 8.04], 0.014, 0xdfe2e0, 7); for (const x of [1.06, 0.74]) b.rod([-e * x, 2.04, e * 8.04], [-e * x, 2.04, e * 7.99], 0.011, 0xdfe2e0, 6); b.box(-e * 0.45, 2.36, e * 8.02, 0.08, 0.12, 0.05, 0xb9bdbb).box(-e * 0.45, 2.38, e * 8.048, 0.05, 0.04, 0.008, 0x9d1015);
     for (const s of [-1, 1]) { const R0 = (y) => [s * (sideX(y) - 0.106), y, e * (zf(y) - 0.2)]; b.rod(R0(2.64), R0(3.45), 0.016, R, 7); } // tenká červená linka na hrane medzi bokom a čelom
     // horný reflektor: oválne puzdro s dvoma svetlami
-    for (const [q, z, c] of [[0.135, 7.42, 0x2a2d2f], [0.112, 7.428, 0x121415]]) { for (const s of [-1, 1]) b.rod([s * 0.19, 3.86, e * 6.95], [s * 0.19, 3.86, e * z], q, c, 24); b.box(0, 3.86, e * (6.95 + z) / 2, 0.38, 2 * q, z - 6.95, c); }
+    for (const [q, z, c] of [[0.135, 7.42, 0x2a2d2f], [0.112, 7.428, 0x121415]]) { for (const s of [-1, 1]) b.rod([s * 0.19, 3.86, e * (7.085 - q)], [s * 0.19, 3.86, e * z], q, c, 24); b.box(0, 3.86, e * (7.085 - q + z) / 2, 0.38, 2 * q, z - 7.085 + q, c); }
     // skriňa klimatizácie na streche a húkačky vedľa nej
     { const c = 0x666c6e, z0 = 6.2, z1 = 6.86, K = (x, y, z) => [x, y, e * z]; out(b, [K(-0.72, 3.9, z1), K(0.72, 3.9, z1), K(0.64, 4.3, z1 - 0.1), K(-0.64, 4.3, z1 - 0.1)], c, [0, 4, e * 6.5]); for (const s of [-1, 1]) out(b, [K(s * 0.72, 3.9, z0), K(s * 0.72, 3.9, z1), K(s * 0.64, 4.3, z1 - 0.1), K(s * 0.64, 4.3, z0)], c, [0, 4, 0]); b.box(0, 4.29, e * 6.48, 1.28, 0.03, 0.58, 0x767d80).box(0, 4.1, e * z0, 1.4, 0.4, 0.03, c); for (let i = 0; i < 6; i++) b.box(0, 3.99 + i * 0.05, e * (z1 - 0.018 - i * 0.0125), 1.26 - i * 0.02, 0.014, 0.016, 0x3a3f42); }
     // dvojité svetlomety na červenom páse, lišta pod nimi; číslo je napísané priamo na páse
@@ -251,7 +251,7 @@ function interier() {
     c.add(new THREE.Mesh(b.build(), mat)); });
   // zrkadlovo otočené stanovište 2 má dvere vľavo od rušňovodiča, preto druhá zadná stena je v strojovni
   // --- strojovňa
-  const m = new Builder(), cage = []; m.box(0.96, F - 0.04, 0, 0.8, 0.08, 10.6, 0x55595a); for (let z = -5.1; z < 5.1; z += 0.2) m.box(0.96, F + 0.004, z, 0.74, 0.012, 0.03, 0x74797a);
+  const m = new Builder(), cage = []; m.box(0.96, F - 0.043, 0, 0.8, 0.08, 10.6, 0x55595a); for (let z = -5.1; z < 5.1; z += 0.2) m.box(0.96, F + 0.004, z, 0.74, 0.012, 0.03, 0x74797a);
   wall(m, 1.4, -5.3, 5.3, F, 3.5, [[-1.4, -0.54, 2.72, 3.16], [0.54, 1.4, 2.72, 3.16]], 0xb7bab2); // okná presne tam, kde vonku
   for (const e of [-1, 1]) { m.box(1.355, 2.94, e * 4.3, 0.02, 0.5, 0.88, 0x8f999f); for (let i = 0; i < 16; i++) m.box(1.34, 2.94, e * 4.3 - 0.39 + i * 0.052, 0.015, 0.43, 0.024, 0xc3cbd0); } // zakryté krajné okná
   m.geo(new THREE.BoxGeometry(0.62, 0.05, 10.6), 0xa7aaa4, new THREE.Matrix4().makeRotationZ(-0.95).setPosition(1.26, 3.72, 0)).box(-0.42, F - 0.05, 0, 2.0, 0.08, 10.6, 0x4a4f50).box(1.38, F - 0.05, 0, 0.12, 0.08, 10.6, 0x4a4f50).box(0.75, 3.93, 0, 0.8, 0.05, 10.6, 0xa7aaa4).box(-0.4, 3.95, 0, 1.9, 0.05, 10.6, 0x8d918c).box(-1.4, 2.8, 0, 0.06, 2.4, 10.6, 0x7a7e7a);

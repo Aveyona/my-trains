@@ -3,7 +3,7 @@
 // Vzhľad podľa verejných fotografií, tie slúžili len na porovnanie a v hre nie sú. Odhad: steny od severu a východu, rozdelenie okien v podnoži, technika na streche.
 // Osi: x = pozdĺž Mýtnej ulice od západného rohu na severovýchod, z = na juhovýchod.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, textura } from '../stanice/spolocne.js';
 import { vystrazne } from '../../vystrazne.js';
 import { SVET } from '../../dym.js';
@@ -97,11 +97,11 @@ export const centralnaBanka = {
     // átrium: biele obvodové steny a presklená strecha s hrebeňmi pozdĺž budovy
     A.stena(HALA, 16, 22.4); telo(von(HALA, 0.25), 22.3, 22.7, BIE);
     const hu = (t, k) => { const a = [57 + 60 * t, 17 - 9.4 * t], c = [59 + 61 * t, 37 - 8.6 * t]; return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k]; }; for (let i = 0; i < 4; i++) for (const [p, q, y0, y1] of [[i / 4, (i + 0.5) / 4, 23, 25.6], [(i + 0.5) / 4, (i + 1) / 4, 25.6, 23]]) { const a = hu(0, p), c = hu(1, p), d = hu(1, q), e = hu(0, q), n = new THREE.Vector3(e[0] - a[0], y1 - y0, e[1] - a[1]).cross(new THREE.Vector3(c[0] - a[0], 0, c[1] - a[1])).normalize().toArray(); A.stvor([a[0], y0, a[1]], [e[0], y1, e[1]], [d[0], y1, d[1]], [c[0], y0, c[1]], [[0, 0], [0, 3], [60, 3], [60, 0]], n); }
-    for (const t of [0, 1]) for (let i = 0; i < 4; i++) { const a = hu(t, i / 4), m = hu(t, (i + 0.5) / 4), c = hu(t, (i + 1) / 4), T = [[a[0], 23, a[1]], [m[0], 25.6, m[1]], [c[0], 23, c[1]]]; b.tri(T[0], T[1], T[2], SKLO); b.tri(T[2], T[1], T[0], SKLO); } telo([[57, 17], [117, 7.6], [120, 28.4], [59, 37]], 22.7, 23.05, BIE);
+    for (const t of [0, 1]) for (let i = 0; i < 4; i++) { const a = hu(t, i / 4), m = hu(t, (i + 0.5) / 4), c = hu(t, (i + 1) / 4), T = [[a[0], 23.06, a[1]], [m[0], 25.6, m[1]], [c[0], 23.06, c[1]]]; b.tri(T[0], T[1], T[2], SKLO); b.tri(T[2], T[1], T[0], SKLO); } telo([[57, 17], [117, 7.6], [120, 28.4], [59, 37]], 22.7, 23.05, BIE);
     b.box(92, 24.3, 6.6, 17, 3, 5, SVE, 0.14).box(125, 23.6, 9, 7, 1.8, 14, 0xdfe0dd, 0.14).box(133, 23.4, 15, 9, 1.4, 6, SVE, 0.14).box(144, 23.8, 17, 5, 2.4, 9, 0xbfc3c1, 0.14); if (!MOB) for (let i = 0; i < 9; i++) b.box(64 + i * 4.2, 23.4, 11.6 - i * 0.62, 2.6, 1.3, 1.6, 0x9aa1a1, 0.14);
     // veža: prsteň po 34 m s vysokým skleným zábradlím, dve krídla po 70 m a hlavná časť
     stupen(PRST, 16, 34); zabr(PRST, 34.1, 2.9, -0.1, (x, z) => Math.hypot(x - 38, z - 32) > 19); stupen(KRIDLO1, 22, 70); stupen(KRIDLO2, 16, 70); stupen(VEZA, 16, 110.4);
-    const tm = (Q, i, y0, y1) => { const P = smer(Q), a = P[i], c = P[(i + 1) % P.length], r = Math.atan2(-(c[1] - a[1]), c[0] - a[0]), l = Math.hypot(c[0] - a[0], c[1] - a[1]); b.box((a[0] + c[0]) / 2, (y0 + y1) / 2, (a[1] + c[1]) / 2, l + 0.3, y1 - y0, 0.95, TMA, r); }; const kraj = (Q, x, z) => { const P = smer(Q); let m = 0, d = 1e9; P.forEach((a, i) => { const c = P[(i + 1) % P.length], q = Math.hypot((a[0] + c[0]) / 2 - x, (a[1] + c[1]) / 2 - z); if (q < d) { d = q; m = i; } }); tm(Q, m, 37, 70.1); }; kraj(KRIDLO1, 50.3, 14.5); kraj(KRIDLO2, 25, 47.4); // tmavé lamely na čelách krídel
+    const tm = (Q, i, y0, y1) => { const P = smer(Q), a = P[i], c = P[(i + 1) % P.length], r = Math.atan2(-(c[1] - a[1]), c[0] - a[0]), l = Math.hypot(c[0] - a[0], c[1] - a[1]); b.box((a[0] + c[0]) / 2, (y0 + y1) / 2, (a[1] + c[1]) / 2, l + 0.3, y1 - y0, 0.95, TMA, r); }; const kraj = (Q, x, z) => { const P = smer(Q); let m = 0, d = 1e9; P.forEach((a, i) => { const c = P[(i + 1) % P.length], q = Math.hypot((a[0] + c[0]) / 2 - x, (a[1] + c[1]) / 2 - z); if (q < d) { d = q; m = i; } }); tm(Q, m, 37, 70.08); }; kraj(KRIDLO1, 50.3, 14.5); kraj(KRIDLO2, 25, 47.4); // tmavé lamely na čelách krídel
     // panoramatické výťahy: sklenený valec so svetlými rebrami
     A.stena(VYTAH, 16, 109.6); telo(von(VYTAH, 0.3), 109.5, 110.3, BIE); const VP = smer(VYTAH); for (let y = 16 + PODL * 2; y < 108; y += PODL * 2) st(von(VYTAH, 0.12), y, y + 0.3, BIE); for (const p of VP) b.rod([p[0], 16, p[1]], [p[0], 109.6, p[1]], 0.13, BIE, 5);
     // vrch: rebrá pod heliportom, kruhová plošina bez nápisov

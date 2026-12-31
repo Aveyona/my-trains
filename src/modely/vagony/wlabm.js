@@ -32,7 +32,7 @@ function exterier() {
     // mriežky chladenia, stupienky a madlo pri dverách, zásuvky na bokoch
     for (const z of s < 0 ? [stred(4)] : [-5.6, -4.5, -3.4, -2.3]) { const y = s < 0 ? 1.45 : 0.72, h = s < 0 ? 0.7 : 0.36; b.box(s * (HW + 0.004), y, z, 0.012, h, 0.96, 0x9aa0a2); for (let i = 0; i < 8; i++) b.box(s * (HW + 0.012), y - h / 2 + 0.05 + i * (h - 0.1) / 7, z, 0.01, 0.014, 0.88, 0x6d7375); }
     b.rod([s * 1.46, 1.45, 12.67], [s * 1.46, 2.75, 12.67], 0.015, OC); for (const [y, x] of [[0.5, 1.36], [0.82, 1.32]]) b.box(s * x, y, 12.15, 0.26, 0.035, 0.76, 0x24282a); for (const k of [-0.38, 0.38]) b.box(s * 1.25, 0.72, 12.15 + k, 0.1, 0.5, 0.02, 0x24282a);
-    for (const e of [-1, 1]) { const y0 = 0.32, y1 = 0.96, z = e * JAMA, Q = [[-HW, y0, z], [HW, y0, z], [HW, y1, z], [-HW, y1, z]]; if (s > 0) b.quad(...(e > 0 ? Q : Q.reverse()), 0x3a3f43); b.box(s * 1.36, 0.93, e * (JAMA + K_) / 2, 0.1, 0.1, K_ - JAMA, 0x24282a).box(s * 0.85, 0.74, e * 11.62, 0.6, 0.34, 0.3, 0x3a3f42); }
+    for (const e of [-1, 1]) { const y0 = 0.32, y1 = 0.96, z = e * JAMA, Q = [[-HW, y0, z], [HW, y0, z], [HW, y1, z], [-HW, y1, z]]; if (s > 0) b.quad(...(e > 0 ? Q : Q.reverse()), 0x3a3f43); b.box(s * 1.355, 0.93, e * (JAMA + K_) / 2, 0.1, 0.1, K_ - JAMA, 0x24282a).box(s * 0.85, 0.74, e * 11.62, 0.6, 0.34, 0.3, 0x3a3f42); }
   }
   b.quad([-HW, 0.32, -JAMA], [HW, 0.32, -JAMA], [HW, 0.32, JAMA], [-HW, 0.32, JAMA], 0x2b2f32); for (const e of [-1, 1]) { const [a, c] = e > 0 ? [JAMA, K_] : [-K_, -JAMA]; b.quad([-HW, 0.96, a], [HW, 0.96, a], [HW, 0.96, c], [-HW, 0.96, c], 0x24282a); }
   // čelá s prechodom, nárazníky, háky a koncové svetlá

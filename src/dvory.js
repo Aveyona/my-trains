@@ -1,7 +1,7 @@
 // Život na dvoroch pri trati: záhradný traktorík kosí trávnik, na šnúre sa suší bielizeň a v chladnejšej časti roka si ľudia skladajú drevo na kúrenie.
 // Kde čo je, vychádza z domov na mape a zo spoločného času, všetci hráči vidia to isté. Ľudí kreslí Cestujuci (cez pri-domoch.js).
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { Stvorce, priStrome } from './stvorce.js';
 

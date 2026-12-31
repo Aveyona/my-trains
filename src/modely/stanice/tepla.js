@@ -3,7 +3,7 @@
 // Zadná strana skladu a časť dvora za stromami sú odhad.
 // Os x = východ pozdĺž koľaje, z = od koľaje na juh (krajná koľaj je na -6,6), y = 0 temeno koľajnice, počiatok je v línii steny pri koľaji.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur, obraz } from './spolocne.js';
 import { priehrada } from './vlachy.js';
 import { zahon } from './zahon.js';

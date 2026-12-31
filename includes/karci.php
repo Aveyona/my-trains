@@ -9,15 +9,64 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_KARCI = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4' ); // poradie misií, rovnaké id sú v data/misie-karci.json
+const MYTN_LAZNICKY   = array( 'hkarci5', 'hkarci6' ); // Lazníčky idú sadiť: ráno a večer, data/misie-laznicky.json. Do štyroch misií za elektráreň sa nerátajú, vo dvojici dostanú obaja celú odmenu.
+const MYTN_ELEKTRAREN = array( 'hkarci1', 'hkarci2', 'hkarci3', 'hkarci4', 'hkarci5', 'hkarci6', 'hzach1', 'hzach2', 'hzach3', 'hzach4' ); // misie s požičanou elektrárňou, v ktorej druhý hráč kúri
+
+/** Nové trasy Karčiho misií (majiteľ 30. 12. 2026): id => array( staré [ zac, ciel ], nové, variácia => [ zac, ciel ] ). Uložené misie sa zmenia raz a len tie, ktoré správca neupravil. */
+const MYTN_KARCI_TRASY = array(
+	'hkarci1' => array( null, null, array( 'Mokré polená' => array( 'Prostredná dolina', '' ) ) ),
+	'hkarci2' => array( array( 'Vydrovo - Horný tábor', 'Čierny Balog' ), array( 'Nový Krám', 'Hronec námestie' ), array( 'Lístie na koľaji' => array( 'Prostredná dolina', 'Vydrovo - Koliba' ), 'Najprv pohár vody' => array( 'Čierny Balog', 'Vydrovo - Horný tábor' ) ) ),
+	'hkarci3' => array( array( 'Čierny Balog', 'Šánske' ), array( 'Nový Krám', 'Dobroč' ), array( 'Koza bola rýchlejšia' => array( 'Šánske', 'Čierny Balog' ), 'Horúci deň' => array( 'Čierny Balog', 'Šánske' ) ) ),
+	'hkarci4' => array( null, null, array( 'Hostia na dvoch staniciach' => array( 'Hronec námestie', '' ) ) ),
+);
+
+/** misie $H s novými trasami */
+function mytn_karci_trasy( $H ) {
+	foreach ( MYTN_KARCI_TRASY as $id => list( $stara, $nova, $var ) ) {
+		if ( ! isset( $H[ $id ] ) ) {
+			continue;
+		}
+		if ( $stara && array( $H[ $id ]['zac'], $H[ $id ]['ciel'] ) === $stara ) {
+			list( $H[ $id ]['zac'], $H[ $id ]['ciel'] ) = $nova;
+		}
+		foreach ( (array) ( $H[ $id ]['var'] ?? array() ) as $i => $v ) {
+			if ( isset( $var[ $v['n'] ] ) && '' === $v['zac'] . $v['ciel'] ) {
+				list( $H[ $id ]['var'][ $i ]['zac'], $H[ $id ]['var'][ $i ]['ciel'] ) = $var[ $v['n'] ];
+			}
+		}
+	}
+	return $H;
+}
+
+add_action( 'init', function () {
+	if ( get_option( 'mytn_karci_trasy' ) || ! function_exists( 'mytn_misie_moje' ) ) {
+		return;
+	}
+	$o = mytn_misie_moje();
+	if ( ! isset( $o['hlavne']['hkarci1'] ) ) {
+		return; // misie ešte nie sú načítané
+	}
+	update_option( 'mytn_karci_trasy', 1 );
+	$n = mytn_karci_trasy( $o['hlavne'] );
+	if ( $n !== $o['hlavne'] ) {
+		update_option( 'mytn_misie_moje', array( 'hlavne' => $n ) + $o, false );
+	}
+}, 20 );
 
 function mytn_karci_stav( $uid ) {
 	$d = $uid ? get_user_meta( $uid, 'mytn_karci', true ) : array();
 	$d = is_array( $d ) ? $d : array();
-	return array( 's' => array_values( array_intersect( MYTN_KARCI, (array) ( $d['s'] ?? array() ) ) ), 'dar' => (int) ( $d['dar'] ?? 0 ) );
+	return array( 's' => array_values( array_intersect( MYTN_KARCI, (array) ( $d['s'] ?? array() ) ) ), 'laz' => array_values( array_intersect( MYTN_LAZNICKY, (array) ( $d['laz'] ?? array() ) ) ), 'dar' => (int) ( $d['dar'] ?? 0 ) );
 }
 
 /** Prečo hráč nesmie misiu prijať, prázdne = smie. Treba podiel v stanici (vo dvojici ho má mať vodič) a splnenú predchádzajúcu misiu. Ostatné misie sa tým neriadia. */
 function mytn_karci_preco( $uid, $id ) {
+	if ( in_array( $id, MYTN_LAZNICKY, true ) ) {
+		if ( ! $uid || ! function_exists( 'mytn_podiel_ma' ) || ! mytn_podiel_ma( $uid, 'Čierny Balog' ) ) {
+			return 'Misia s lazníčkami sa odomkne kúpou podielu v stanici Čierny Balog.';
+		}
+		return 'hkarci6' === $id && ! in_array( 'hkarci5', mytn_karci_stav( $uid )['laz'], true ) ? 'Najprv odvez lazníčky ráno do lesa.' : '';
+	}
 	$i = array_search( $id, MYTN_KARCI, true );
 	if ( false === $i ) {
 		return function_exists( 'mytn_opravar_preco' ) ? mytn_opravar_preco( $id ) : ''; // opravárske misie v Liptovskom Mikuláši
@@ -30,6 +79,16 @@ function mytn_karci_preco( $uid, $id ) {
 
 /** Misia je splnená: zapíše ju hráčovi a po štvrtej mu raz pripíše elektráreň. Vráti údaje na kartu alebo null. */
 function mytn_karci_hotova( $uid, $id, $now ) {
+	if ( $uid && in_array( $id, MYTN_LAZNICKY, true ) ) {
+		$d        = mytn_karci_stav( $uid );
+		$prva     = ! in_array( $id, $d['laz'], true );
+		$d['laz'] = array_values( array_unique( array_merge( $d['laz'], array( $id ) ) ) );
+		update_user_meta( $uid, 'mytn_karci', $d );
+		if ( function_exists( 'mytn_pod_misie_odohral' ) ) {
+			mytn_pod_misie_odohral( $uid );
+		}
+		return array( 'laz' => $prva && 'hkarci5' === $id ? 1 : 2, 'dar' => 0 );
+	}
 	if ( ! $uid || ! in_array( $id, MYTN_KARCI, true ) ) {
 		return null;
 	}
@@ -49,7 +108,7 @@ function mytn_karci_hotova( $uid, $id, $now ) {
 
 /** Pomocníci, ktorí robia prácu pri zastávkach vlaku, a misie, v ktorých ju majú. */
 function mytn_praca_roly() {
-	return array( 'domino' => MYTN_KARCI, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array() );
+	return array( 'domino' => MYTN_ELEKTRAREN, 'vozmajster' => defined( 'MYTN_OPRAVAR_DVAJA' ) ? MYTN_OPRAVAR_DVAJA : array(), 'veterinar' => mytn_far_dvaja(), 'strazca' => array_merge( mytn_zlato_dvaja(), array( MYTN_ZLATO_PRIBEH ) ), 'strelec' => defined( 'MYTN_VOJNA' ) ? MYTN_VOJNA : array(), 'usporiadatel' => defined( 'MYTN_FAN_DVAJA' ) ? array( MYTN_FAN_DVAJA ) : array(), 'tunelar' => defined( 'MYTN_HANDLOVA_DVAJA' ) ? MYTN_HANDLOVA_DVAJA : array() );
 }
 
 const MYTN_KARCI_KROKY = 3; // úloh Domina v každej misii, jedna ku každému kroku misie
@@ -60,7 +119,7 @@ function mytn_karci_domino( $uid, $now ) {
 	return $d && 'domino' === $d['rola'] && $d['vodic'] === $uid ? (int) $d['s'] : 0;
 }
 
-/** Podiel splnených úloh pomocníka 0 až 1. kar má jeden bit na úlohu, karn = koľko úloh misia má, karx = koľko ich prešlo pred jeho príchodom. */
+/** Podiel splnených úloh pomocníka 0 až 1. kar má jeden bit na úlohu, karn = koľko úloh misia má, karx = koľko ich prešlo bez neho (pred jeho príchodom, zrušené, vynechané). */
 function mytn_karci_podiel( $d ) {
 	$z = max( 1, (int) ( $d['karn'] ?? MYTN_KARCI_KROKY ) );
 	$n = -(int) ( $d['karx'] ?? 0 );
@@ -89,7 +148,7 @@ function mytn_dvaja_nezapise( $uid, $id, $now ) {
 function mytn_dvaja_dnes( $uid, $id, $now ) {
 	global $wpdb;
 	$o = array( 0, 0 );
-	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) ) {
+	if ( ! isset( mytn_dvaja_povinne()[ $id ] ) && ! ( defined( 'MYTN_LEV' ) && isset( MYTN_LEV[ $id ] ) ) ) {
 		return $o;
 	}
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT data, koniec, peniaze, xp FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'hotova' AND koniec > %d", $uid, $now - 90000000 ) ) as $r ) { // phpcs:ignore WordPress.DB
@@ -114,7 +173,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */
 function mytn_karci_uloha( $v ) {
-	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ) );
+	return array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karc' => (int) ( $v['karc'] ?? 0 ), 'kark' => (array) ( $v['kark'] ?? array() ), 'karn' => (int) ( $v['karn'] ?? MYTN_KARCI_KROKY ), 'karp' => (array) ( $v['karp'] ?? array( -1, 0 ) ), 'karx' => (int) ( $v['karx'] ?? 0 ) );
 }
 
 /** Akcia karstoj: Karči zastavil pri kroku i a Domino má prácu. Akcia karkrok: Domino ju splnil. Ráta sa len v Karčiho misii vodiča a po poradí. */
@@ -145,8 +204,8 @@ function mytn_karci_rest( $uid, $in, $now ) {
 		$v['karc']       = max( (int) ( $v['karc'] ?? 0 ), $i + 1 );
 		$v['kark'][ $i ] = $k;
 		$v['karn']       = count( $U );
-		for ( $j = 0; in_array( $r, array( 'veterinar', 'usporiadatel' ), true ) && $j < $i; $j++ ) { // úlohy spred príchodu pomocníka sa mu nedajú, ale ani nepripíšu
-			if ( ! isset( $v['kark'][ $j ] ) && ! ( $h >> $j & 1 ) ) {
+		for ( $j = 0; $j < $i + ( empty( $in['bez'] ) ? 0 : 1 ); $j++ ) { // úlohy spred príchodu pomocníka, zrušené, vynechané a nestihnuté (bez = vlak odišiel bez neho) sa mu nedajú, ale ani nepripíšu, inak by robil staré a vodič by čakal
+			if ( ! ( $h >> $j & 1 ) ) {
 				$h        |= 1 << $j;
 				$v['kar']  = $h;
 				$v['karx'] = (int) ( $v['karx'] ?? 0 ) + 1;
@@ -161,7 +220,37 @@ function mytn_karci_rest( $uid, $in, $now ) {
 	if ( $i < 0 || ! isset( $U[ $i ] ) || ( $h & ( 1 << $i ) - 1 ) !== ( 1 << $i ) - 1 ) {
 		return $zle( 'Najprv dokonči predchádzajúcu úlohu.' );
 	}
+	if ( isset( $in['n'] ) ) { // len časť úlohy: vodičovi ukáže, kde Domino práve pracuje, nič sa nepripíše
+		$v['karp'] = array( $i, max( 0, min( 20, (int) $in['n'] ) ) );
+		mytn_spol_uloz( $d['vodic'], $v );
+		return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
+	}
 	$v['kar'] = $h | 1 << $i;
 	mytn_spol_uloz( $d['vodic'], $v );
+	return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
+}
+
+const MYTN_KURIC_MS = 4000; // toľko sa prikladá jedno poleno, častejšie sa to nedá
+
+/** Koľkokrát druhý hráč priložil vodičovi do kotla. Počítadlo len rastie a je zvlášť od úloh, aby si ich dva zápisy naraz neprepísali. */
+function mytn_kuric_kolko( $vodic ) {
+	return (int) ( ( (array) get_user_meta( $vodic, 'mytn_kuric', true ) )[0] ?? 0 );
+}
+
+/** Akcia kurpriloz: druhý hráč priložil drevo. Tlak v kotle počíta hra vodiča (src/kotol.js), server len overí, že idú spolu v Karčiho misii. */
+function mytn_kuric_rest( $uid, $now ) {
+	global $wpdb;
+	$d = mytn_spol( $uid, $now );
+	if ( ! $d || 'domino' !== $d['rola'] || $d['vodic'] === $uid ) {
+		return new WP_Error( 'karci', 'Do kotla prikladá Domino.', array( 'status' => 409 ) );
+	}
+	$m = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' ORDER BY id DESC LIMIT 1", $d['vodic'] ) ), true ); // phpcs:ignore WordPress.DB
+	if ( ! in_array( $m['vl'] ?? '', MYTN_ELEKTRAREN, true ) ) {
+		return new WP_Error( 'karci', 'Karči teraz nemá žiadnu misiu.', array( 'status' => 409 ) );
+	}
+	$k = (array) get_user_meta( $d['vodic'], 'mytn_kuric', true );
+	if ( (int) ( $k[1] ?? 0 ) <= $now - MYTN_KURIC_MS ) {
+		update_user_meta( $d['vodic'], 'mytn_kuric', array( (int) ( $k[0] ?? 0 ) + 1, $now ) );
+	}
 	return array( 'ok' => true, 'spol' => mytn_spol_stav( $uid, $now ) );
 }

@@ -1,7 +1,7 @@
 // Podrobné okolie stanice uložené v databáze (tabuľka mytn_stanice): parkovisko s autami, zastávka, chodníky, stĺpy, prechody, nápisy.
 import { prechod } from './cesta-stanica.js';
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { Flota, FARBY } from './auta.js';
 import { textMat } from './world.js';
 import { rng, hash2 } from './nature.js';

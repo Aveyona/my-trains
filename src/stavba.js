@@ -3,7 +3,7 @@
 import { naPozemku } from './mimo-pozemkov.js';
 import * as THREE from 'three';
 import { odev, papier } from './odev.js';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { shell, wheels } from './auta.js';
 import { ZivotDepa } from './zivot-depa.js';
 import { dorobPostavy } from './clen.js';

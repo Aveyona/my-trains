@@ -20,8 +20,8 @@ export class Rozhlas {
   /** kde: stan, vlak alebo radio; vráti sľub, ktorý sa splní po dohraní */
   async prehraj(K, kde, sila = 1, zn) { const zac = performance.now();
     const { snd } = this.h; if (!snd.c || (this.zle || 0) > performance.now()) return false; const I = await this.index(); if (!I) return false; let L; try { L = (await Promise.all(K.map((k) => this.nahravka(I, k)))).filter(Boolean); } catch (e) { return false; } const c = snd.c; if (!L.length || !c || (this.stl && this.stl[kde] > zac)) return false;
-    const cie = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), [a, b] = { stan: [380, 3600], vlak: [220, 5600], radio: [200, 4000] }[kde]; hp.type = 'highpass'; hp.frequency.value = a; lp.type = 'lowpass'; lp.frequency.value = b; hp.connect(lp); lp.connect(cie); cie.gain.value = sila; if (kde === 'radio') { cie.gain.value = sila; cie.connect((this.rz = this.rz || new RadioZvuk(snd)).vstup()); } else cie.connect(snd.g.stan); // vysielačka má vlastné zafarbenie
-    if (kde === 'stan') { const d = c.createDelay(0.5), g = c.createGain(); [d.delayTime.value, g.gain.value] = OZVENA[snd.stVel ?? 1]; lp.connect(d); d.connect(g); g.connect(cie); g.connect(d); } // ozvena medzi budovami
+    const cie = c.createGain(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), [a, b] = { stan: [380, 3600], vlak: [220, 5600], radio: [200, 4000] }[kde]; hp.type = 'highpass'; hp.frequency.value = a; lp.type = 'lowpass'; lp.frequency.value = b; hp.connect(lp); let kon1 = lp; if (kde === 'stan' && snd.her) for (const f of [750, 1100]) { const m = c.createBiquadFilter(); m.type = 'lowpass'; m.frequency.value = f; m.Q.value = 0.5; kon1.connect(m); kon1 = m; } /* v herni cez stenu */ kon1.connect(cie); cie.gain.value = sila; if (kde === 'radio') { cie.gain.value = sila; cie.connect((this.rz = this.rz || new RadioZvuk(snd)).vstup()); } else cie.connect(snd.g.stan); // vysielačka má vlastné zafarbenie
+    if (kde === 'stan') { const d = c.createDelay(0.5), g = c.createGain(); [d.delayTime.value, g.gain.value] = OZVENA[snd.stVel ?? 1]; kon1.connect(d); d.connect(g); g.connect(cie); g.connect(d); } // ozvena medzi budovami
     let t = c.currentTime + 0.08; if (kde === 'stan') t = zahraj(c, zn || GONG, hp, t) + 0.25; else if (kde === 'vlak') { for (const f of [698, 587]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75); o.connect(g); g.connect(hp); o.start(t); o.stop(t + 0.8); t += 0.36; } t += 0.55; }
     const r = kde === 'radio' ? 0.88 : 1; let z = null; for (const x of L) { z = c.createBufferSource(); z.buffer = x; z.playbackRate.value = r; z.connect(hp); z.start(t); t += x.duration / r + 0.03; }
     this.hra[kde] = cie; return new Promise((ok) => { let h = 0; const kon = () => { if (h) return; h = 1; if (this.hra[kde] === cie) this.hra[kde] = null; setTimeout(() => { try { cie.disconnect(); } catch (e) { /* zvuk medzitým postavený nanovo */ } }, 900); ok(true); }; z.onended = kon; const s = setInterval(() => { if (h || snd.c !== c) { clearInterval(s); kon(); } }, 1000); });
@@ -36,13 +36,13 @@ export class Rozhlas {
   sila(kde) {
     const { S, cam, net } = this.h; if (!S.run || S.havaria) return 0; const v = S.view === 0, vozen = v && this.h.vozen();
     if (kde === 'vlak') return !v || !this.h.vezie() ? 0 : vozen ? 0.8 : this.h.osob() ? 0.55 : 0.2;
-    const s = net.stations[this.st]; if (!s) return 0; const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); return Math.max(0, 1 - d / DOSAH) ** 1.2 * (v ? 0.45 : 0.95);
+    const s = net.stations[this.st]; if (!s) return 0; if (this.h.snd.her) return 0.15; const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); return Math.max(0, 1 - d / DOSAH) ** 1.2 * (v ? 0.45 : 0.95);
   }
   raz(k, now) { if (this.bolo.has(k)) return false; this.bolo.set(k, now); if (this.bolo.size > 400) for (const [q, t] of this.bolo) if (now - t > 36e5) this.bolo.delete(q); return true; }
   krok(dt) {
     if ((this.t += dt) < 0.5) return; const D = this.t; this.t = 0; const { S, net, snd, cam } = this.h; if (!S.run || !S.ready || S.havaria || (S.sleduj && !S.vezie) || !snd.c) return;
     for (const k of ['stan', 'vlak']) if (this.hra[k]) this.hra[k].gain.setTargetAtTime(this.sila(k), snd.c.currentTime, 0.2);
-    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie() && !S.vezie) this.vlak(now, D); }
+    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
   }
   stanica(st, now) {
     const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
@@ -56,7 +56,7 @@ export class Rozhlas {
       }
       const s = net.stations[st]; for (const [id, g] of ai.V) { if (!g.ok || g.vrak || !(g.v > 12) || !g.T || g.T.Z.some((z) => z.st === st)) continue; const b = g.L.body.position, d = Math.hypot(b.x - s.x, b.z - s.z), bl = g.rzD !== undefined && d < g.rzD; g.rzD = d; if (bl && d > 250 && d < 900 && this.raz('x' + id + '.' + st, now)) this.daj('stan', ['prech'], now + 9000, 1); }
     }
-    if (cp && !cp.zav && this.h.vezie()) { // vlak hráča
+    if (cp && !cp.zav && !cp.mim && this.h.vezie()) { // vlak hráča
       const b = cp.body.findIndex((q, i) => i >= cp.i && q.st === st), p = cp.body[cp.i - 1], V1 = vlakSlovom(cp.cislo), s = net.stations[st], id = 'h' + cp.cislo + '.' + st; if (b >= 0 && cp.body[b].zast && Math.abs(S.v) > 2 && Math.hypot(s.x - center.x, s.z - center.z) < 600 && this.raz(id, now)) this.daj('stan', ['vaz', ...V1, 'dost', N(cp.ciel), 'prich', 'ustup'], now + 25000, 1);
       if (p && p.st === st && p.povol && !cp.hotovo && S.stopped === st && S.v === 0 && this.raz('o' + id, now)) this.daj('stan', veta('odchod', { cislo: cp.cislo, do: N(cp.ciel), kol: this.nove && this.h.hrana ? kolajHrany(this.h.hrana()) : '' }, this.nove), now + 15000, 1);
     }

@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const MYTN_TRESTY = array(
 	'auto'     => array( 4000, 300, 3 ),
 	'zarazadlo' => array( 4000, 300, 3 ), // prerazené zarážadlo na konci koľaje
+	'vykol'    => array( 4000, 300, 3 ), // vykoľajenie elektrárne v zákrute na úzkych koľajach
 	'traktor'  => array( 4000, 300, 3 ),
 	'motorka'  => array( 5000, 400, 4 ),
 	'nakladne' => array( 5000, 400, 4 ),
@@ -69,8 +70,8 @@ function mytn_strhni( $uid, $eur, $xp, $popis = '' ) {
 	mytn_z_uctu( $uid, $eur, 'pokuta', $popis );
 }
 
-/** Potrestá vinníka: $co = koho alebo čo zrazil, $hav = číslo havárie vlakov. Vráti pokutu, XP, trestné body s dôvodmi a stav po treste. */
-function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
+/** Potrestá vinníka: $co = koho alebo čo zrazil, $hav = číslo havárie vlakov, $dych = dôvody pozitívnej dychovej skúšky alebo null (includes/dychova-skuska.php). Vráti pokutu, XP, trestné body s dôvodmi a stav po treste. */
+function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0, $dych = null ) {
 	global $wpdb;
 	$n = mytn_rv_nast();
 	$d = array( array( 'nehoda', 'posun' === $co ? array( $n['peur'], $n['pxp'], $n['pb'] ) : MYTN_TRESTY[ $co ] ) );
@@ -80,6 +81,14 @@ function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
 	if ( $stoj ) {
 		$d[] = array( 'návestidlo Stoj', MYTN_TRESTY['stoj'] );
 	}
+	$s   = mytn_tresty_stav( $uid );
+	$vyn = mytn_rv_vynimka( mytn_rv( $uid ), $now );
+	if ( $now - (int) ( $s['dt'] ?? 0 ) < MYTN_DYCH_PLATI ) { // druhá zrážka tej istej nehody, skúška sa trestá raz
+		$dych = null;
+	}
+	if ( $dych ) {
+		$d[] = array( 'pozitívna dychová skúška', array( $d[0][1][0], 0, 0 ) );
+	}
 	$sum = function ( $i ) use ( $d ) {
 		return array_sum( array_map( function ( $q ) use ( $i ) {
 			return $q[1][ $i ];
@@ -87,22 +96,29 @@ function mytn_potrestaj( $uid, $co, $utek, $stoj, $now, $hav = 0 ) {
 	};
 	mytn_strhni( $uid, $sum( 0 ), $sum( 1 ), 'Zavinená nehoda' );
 	$km  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $uid ) ); // phpcs:ignore WordPress.DB
-	$s   = mytn_tresty_stav( $uid );
+	$s   = mytn_tresty_stav( $uid ); // po strhnutí XP v ňom pribudli oprávnenia
 	$ist = $now - (int) ( $s['nt'] ?? 0 ) < MYTN_TB_SPOLU; // tá istá nehoda, za ktorú už body má
 	$uz  = $ist ? (int) $s['np'] : 0;
 	$tb  = max( 0, $sum( 2 ) - $uz );
 	$b   = min( MYTN_TB_MAX, mytn_tresty( $uid, $km, $now )['b'] + $tb );
 	$poz = $s['s'] > $now ? (int) $s['s'] : 0;
-	$nove = $tb && $b >= MYTN_TB_MAX && ! ( $ist && $poz ) && ! mytn_rv_vynimka( mytn_rv( $uid ), $now ); // preukaz sa pozastaví teraz
-	$s   = array( 'b' => $b, 't' => $now, 'k' => $km, 's' => $nove ? $now + MYTN_TB_STOP : $poz, 'nt' => $ist ? (int) $s['nt'] : $now, 'np' => $uz + $tb, 'e' => $s['e'] + $sum( 0 ), 'z' => $s['z'] + ( 'vlak' === $co ? 1 : 0 ) ) + $s;
+	$nove = ( $dych || ( $tb && $b >= MYTN_TB_MAX ) ) && ! ( $ist && $poz ) && ! $vyn; // preukaz sa pozastaví teraz
+	$stop = $dych && ! $vyn ? max( $poz, $now + MYTN_DYCH_STOP ) : ( $nove ? $now + MYTN_TB_STOP : $poz );
+	$s   = array( 'b' => $b, 't' => $now, 'k' => $km, 's' => $stop, 'nt' => $ist ? (int) $s['nt'] : $now, 'np' => $uz + $tb, 'e' => $s['e'] + $sum( 0 ), 'z' => $s['z'] + ( 'vlak' === $co ? 1 : 0 ) ) + ( $dych ? array( 'dt' => $now ) : array() ) + $s;
 	$r   = array( 'peniaze' => $sum( 0 ), 'xp' => $sum( 1 ), 'utek' => $utek ? MYTN_TRESTY['utek'][0] : 0, 'tb' => array( 'n' => $tb, 'd' => $uz ? array() : array_map( function ( $q ) {
 		return array( $q[0], $q[1][2] );
-	}, $d ), 'b' => $b, 's' => mytn_rv_vynimka( mytn_rv( $uid ), $now ) ? 0 : $s['s'] ) );
+	}, array_values( array_filter( $d, fn( $q ) => $q[1][2] > 0 ) ) ), 'b' => $b, 's' => $vyn ? 0 : $s['s'] ) );
+	if ( $dych ) {
+		$r += array( 'dych' => $dych, 'dycheur' => $d[0][1][0], 'presk' => $vyn ? 0 : 1 );
+	}
 	if ( $hav ) {
 		$s['h'] = $hav;
 		$s['r'] = $r;
 	}
 	update_user_meta( $uid, 'mytn_tresty', wp_slash( wp_json_encode( $s ) ) );
+	if ( $dych && ! $vyn ) {
+		mytn_presk_zacni( $uid, $now );
+	}
 	mytn_rv_po_treste( $uid, $co, $r, $nove, $now );
 	return $r;
 }
@@ -120,9 +136,13 @@ function mytn_preukaz_chyba( $uid, $druh ) {
 		return $vyc;
 	}
 	$now = (int) round( microtime( true ) * 1000 );
-	$ms  = mytn_tresty( $uid, 0, $now )['s'] - $now;
-	if ( $ms <= 0 || in_array( $druh, MYTN_TB_SMIE, true ) ) {
+	$t   = mytn_tresty( $uid, 0, $now );
+	$ms  = $t['s'] - $now;
+	if ( ( $ms <= 0 && empty( $t['pr'] ) ) || in_array( $druh, MYTN_TB_SMIE, true ) ) {
 		return null;
+	}
+	if ( $ms <= 0 ) {
+		return new WP_Error( 'preukaz', 'Preukaz rušňovodiča dostaneš späť až po preskúšaní. Urobíš ho v časti Výcvik. Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.', array( 'status' => 403 ) );
 	}
 	$min = (int) ceil( $ms / 60000 );
 	return new WP_Error( 'preukaz', sprintf( 'Preukaz rušňovodiča máš pozastavený ešte %d h %d min. Dovtedy môžeš viesť osobné vlaky, opravovať trať a jazdiť voľne.', intdiv( $min, 60 ), $min % 60 ), array( 'status' => 403 ) );

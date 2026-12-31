@@ -1,7 +1,7 @@
 // Vysielač Úložisko nad Havránkom podľa dvoch fotografií: 65 m vysoká priehradová veža s dvoma veľkými plošinami, úzkym nadstavcom a červeno-bielym hrotom, pri päte prízemná budova.
 // Poloha, pôdorys a výška veže sú z OpenStreetMap. Os x = východ, z = juh, y = 0 terén pri päte veže. Nohy sú pootočené o UH.
 import * as THREE from 'three';
-import { Builder } from '../../build.js';
+import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
 import { vystrazne } from '../../vystrazne.js';
 

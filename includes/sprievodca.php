@@ -16,6 +16,25 @@ function mytn_spr_smie( $uid ) {
 	return function_exists( 'mytn_sprievodca_ma' ) && mytn_sprievodca_ma( $uid );
 }
 
+/** Vezie vlak $k (v345 = z grafikonu, h12 = vedie ho hráč 12) cestujúcich? Sprievodca inam nesmie; null = taký vlak nejde. */
+function mytn_spr_osobny( $k, $now ) {
+	global $wpdb;
+	if ( 'v' === $k[0] ) {
+		$v = mytn_gvd( (int) substr( $k, 1 ) );
+		return $v ? ! in_array( mytn_gvd_druh( $v['typ'] ), array( 'naklad', 'servis' ), true ) && 'Lv' !== $v['typ'] && 0 !== strpos( $v['cislo'], 'Lv' ) : null;
+	}
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", (int) substr( $k, 1 ), $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
+	if ( ! is_array( $d ) ) {
+		return null;
+	}
+	$c = mytn_cennik();
+	$o = function ( $id, $kde ) use ( $c ) { // kúpený kus má za typom q a číslo
+		$q = $c[ $kde ][ $id ] ?? $c[ $kde ][ preg_replace( '/q[0-9a-z]{1,8}$/i', '', $id ) ] ?? null;
+		return ! empty( $q['o'] );
+	};
+	return $o( (string) ( $d['rus'] ?? '' ), 'r' ) || ( ! empty( $d['voz'][0] ) && $o( (string) $d['voz'][0], 'v' ) );
+}
+
 /** Hodnosť 0 až 3 podľa bodov. */
 function mytn_spr_hodnost( $body ) {
 	$h = 0;
@@ -70,6 +89,13 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 		$d = array( 'od' => $now, 'vlak' => preg_match( '/^[vh]\d{1,12}$/', (string) ( $in['vlak'] ?? '' ) ) ? $in['vlak'] : '', 'hod' => $d['hod'] ?? 0, 'dal' => $d['dal'] ?? 0, 'body' => $body );
 		if ( ! $d['vlak'] ) {
 			return $zle( 'Tento vlak sa nenašiel.' );
+		}
+		$s = function_exists( 'mytn_spol' ) ? mytn_spol( $uid, $now ) : null;
+		if ( ! $s || 'sprievodca' !== $s['rola'] || 'h' . $s['vodic'] !== $d['vlak'] ) { // v misii pre dvoch vybral vlak vodič
+			$o = mytn_spr_osobny( $d['vlak'], $now );
+			if ( ! $o ) {
+				return $zle( null === $o ? 'Tento vlak už nejde, vyber si iný.' : 'Tento vlak nevozí cestujúcich, sprievodca doň nastúpiť nemôže.' );
+			}
 		}
 		update_user_meta( $uid, 'mytn_spr', wp_json_encode( $d ) );
 		return array( 'ok' => true, 'id' => $now ) + mytn_spr_stav( $body );

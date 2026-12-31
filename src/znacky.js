@@ -46,7 +46,7 @@ export function volneMiesto(world, z, od) {
 function namedznik(b, z, world, ox, oz) {
   const s = z.v || 1, o = 1.8 * s, x = z.x - z.fz * o, q = z.z + z.fx * o; if (world.blocked) { const bl = world.blocked(x, q, 3); if (bl && bl(x, q, 0.1)) return; }
   const X = x - ox, Q = q - oz, y = z.y - 0.24, ry = Math.atan2(-z.fx, -z.fz), P = (a, h, l) => [X - z.fz * a - z.fx * l, y + h, Q + z.fx * a - z.fz * l];
-  b.box(X, y + 0.1, Q, 0.6, 0.16, 0.16, B, ry); for (const k of [1, -1]) { b.box(...P(0.37 * k, 0.1, 0), 0.14, 0.161, 0.161, K, ry); const A = (h, l) => P(0.44 * k, h, l), C = (l) => P(0.6 * k, 0.02, l), t = [A(0.18, 0.08), A(0.18, -0.08), C(-0.08), C(0.08)]; if (k > 0) b.quad(t[0], t[3], t[2], t[1], B); else b.quad(t[0], t[1], t[2], t[3], B); for (const l of [0.08, -0.08]) { const u = [A(0.18, l), A(0.02, l), C(l)]; b.tri(...(k * l > 0 ? u : [u[0], u[2], u[1]]), B); } }
+  b.box(X, y + 0.1, Q, 0.6, 0.16, 0.16, B, ry); for (const k of [1, -1]) { b.box(...P(0.37 * k, 0.1, 0), 0.14, 0.17, 0.17, K, ry); const A = (h, l) => P(0.44 * k, h, l), C = (l) => P(0.6 * k, 0.02, l), t = [A(0.18, 0.08), A(0.18, -0.08), C(-0.08), C(0.08)]; if (k > 0) b.quad(t[0], t[3], t[2], t[1], B); else b.quad(t[0], t[1], t[2], t[3], B); for (const l of [0.08, -0.08]) { const u = [A(0.18, l), A(0.02, l), C(l)]; b.tri(...(k * l > 0 ? u : [u[0], u[2], u[1]]), B); } }
 }
 /** z = { t: druh, v: hodnota, x, z, y, fx, fz } (f = smer jazdy, pre ktorý značka platí) */
 export function znacka(b, T, z, world, ox, oz) {

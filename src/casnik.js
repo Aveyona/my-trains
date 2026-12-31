@@ -1,7 +1,7 @@
 // Reštauračný vozeň: čašník chodí uličkou, berie objednávky a nosí jedlo od baru k stolom. Keď si hráč sadne k stolu, čašník príde za ním a objednať si môže aj on.
 // Hostia sem prichádzajú z ostatných vozňov a po jedle odchádzajú späť, počet ľudí vo vlaku sa tým nemení. Beží len vo vozni, v ktorom hráč je.
 import * as THREE from 'three';
-import { Builder } from './build.js';
+import { Stavbar as Builder } from './build.js';
 import { sprievodca, obsad } from './modely/vagony/ludia.js';
 import { HM } from './modely/vagony/materialy.js';
 import { F } from './modely/vagony/spolocne.js';

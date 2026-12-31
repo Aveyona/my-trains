@@ -27,7 +27,7 @@ function mytn_av_install() {
   cas bigint(20) unsigned NOT NULL,
   auto bigint(20) unsigned NOT NULL,
   hrac bigint(20) unsigned NOT NULL DEFAULT 0,
-  data varchar(400) NOT NULL,
+  data varchar(800) NOT NULL,
   PRIMARY KEY  (id),
   KEY cas (cas),
   KEY hrac (hrac)
