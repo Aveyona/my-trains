@@ -68,7 +68,7 @@ export class Biznis {
     this.vsetko = L; return L.filter((q) => q.s === 'mo' || F[q.k] || q.mi);
   }
   /** miesto, ktoré na veľkej obrazovke zakrývajú karty nad mapou */
-  okraj() { const w = innerWidth, v = innerHeight; return !siroko() ? { l: 0, h: 0, p: 0, d: 0 } : { l: w < 1500 ? 170 : 0, h: 64, p: 0, d: v < 760 ? 84 : 110 }; }
+  okraj() { const w = innerWidth, v = innerHeight; return !siroko() ? { l: 0, h: 0, p: 0, d: 0 } : { l: w < 1500 ? 170 : 0, h: 64, p: 0, d: Math.min(v * 0.25, ((this.B && this.B.querySelector('.bz-f')) || { offsetHeight: 80 }).offsetHeight + 24) }; }
   zakryte() { const r = this.M.c.getBoundingClientRect(); return [...this.h.okno().querySelectorAll('.md-h,.ps-t,.md-hl,.bz-l,.bz-d,.bz-f,.bm-t,.bz-ch')].map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom).map((b) => [b.left - r.left - 6, b.top - r.top - 6, b.right - r.left + 6, b.bottom - r.top + 6]); }
   kresli() {
     const M = this.M || new BiznisMapa({ mapa: this.h.mapa, kolaje: this.h.kolaje, relief: this.h.relief, okraj: () => this.okraj(), zakryte: () => this.zakryte(), vyber: (q) => this.vyber(q.k, q.id) }); this.M = M; const L = this.miesta();

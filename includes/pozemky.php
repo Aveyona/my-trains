@@ -18,7 +18,7 @@ function mytn_pozemky_install() {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$t = mytn_poz_tab();
 	$c = $wpdb->get_charset_collate();
-	if ( $wpdb->get_results( "SHOW INDEX FROM $t WHERE Key_name = 'hrac'" ) ) { // phpcs:ignore WordPress.DB
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) ) && $wpdb->get_results( "SHOW INDEX FROM $t WHERE Key_name = 'hrac'" ) ) { // phpcs:ignore WordPress.DB
 		$wpdb->query( "ALTER TABLE $t DROP INDEX hrac" ); // phpcs:ignore WordPress.DB -- do 1.0.4 mohol mať hráč len jeden pozemok, dbDelta kľúče neodstraňuje
 	}
 	dbDelta( "CREATE TABLE $t (
