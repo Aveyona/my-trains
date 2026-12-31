@@ -14,7 +14,7 @@ export const posunKroku = (k, r = Math.random() * 0.4 - 0.2) => (UDALOSTI[k].sta
 /** trasa len 4 km: úlohy prídu skôr, zastavenie 1,2 km pred cieľom by sa už rátalo ako príchod */
 const KRATKA = [-0.2, -0.5];
 /** úlohy na presnom mieste, v metroch od začiatku: Biely prach ešte na vlečke, Hore na úvrať na vlečke, za prvou úvraťou pred cestou a za druhou pred halou; null = podľa dielu trasy */
-const NA = { hkub1: [150, 2250] /* tichá jazda pred mestom, stopy až za výhybkou do lesa */, hmag1: [120, null], hmag3: [1900, null, null] };
+const NA = { hkub1: [150, 2250] /* tichá jazda pred mestom, stopy až za výhybkou do lesa */, htrf3: [null, 60, null] /* čerpadlo sa prezerá v stanici Rača */, hmag1: [120, null], hmag3: [1900, null, null] };
 /** úloha príde až po zastávke rozpisu s poradím po - 1 a za metrov jazdy od nej: na úvratiach nestačí prejdená vzdialenosť, vlak na nich zastaví zakaždým inde */
 const ZA = { xmag32: { po: 2, za: 40 }, xmag33: { po: 3, za: 30 } };
 /** kroky misie z editora, v ľahkej bez prekážok na trati; d = dĺžka trasy v metroch; null = misia kroky nemá */

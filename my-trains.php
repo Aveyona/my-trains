@@ -136,6 +136,7 @@ require_once MYTN_DIR . 'includes/listok.php';
 require_once MYTN_DIR . 'includes/zlatovce-silo.php'; // misie do sila a výrobne krmív v Zlatovciach
 require_once MYTN_DIR . 'includes/liehovar.php'; // misie pre liehovar v Trenčíne-Zlatovciach
 require_once MYTN_DIR . 'includes/puchov.php'; // misie pre závod na pneumatiky v Púchove
+require_once MYTN_DIR . 'includes/trafo.php'; // misie zo závodu na transformátory v Bratislave-Rači
 require_once MYTN_DIR . 'includes/vykres.php';
 require_once MYTN_DIR . 'includes/turany.php'; // podnik a misie v areáli Drevina Turany
 require_once MYTN_DIR . 'includes/sucany.php'; // misie z betonárskeho závodu Prefa Sučany

@@ -77,15 +77,20 @@ export const AREALY = {
   [-93]: { name: 'Závod na pneumatiky Púchov', e: 7623, s: 300, lon: 183189126, lat: 491026675, m: 1480, r: 190 /* čelo vlaku stojí pri značke, rušeň tlačí zozadu */, kam: 'medzi haly závodu v Púchove', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri vykládke medzi halami', co: 'Závod na pneumatiky', v: 'medzi halami závodu', trolej: 0 },
   [-94]: { name: 'Závod na pneumatiky Púchov, sklad', e: 7628, s: 40, lon: 183218262, lat: 491016513, m: 1350, kam: 'k skladu pneumatík', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri sklade pneumatík', co: 'Sklad pneumatík', v: 'pri sklade pneumatík', trolej: 0, zd: 1, zac: { e: 8222, s: 20, d: -1 } },
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
+  // závod na transformátory v Bratislave-Rači: vlečka ide len do stanice Rača smerom na Bratislavu, na Pezinok a Trnavu vlak v Rači mení smer. -180 koľaj popri veľkej hale (vozne sa tlačia von), -181 obrat v stanici, -182 remíza, -183 rovnaká koľaj, rušeň stojí vpredu
+  [-180]: { name: 'Závod na transformátory Bratislava-Rača', e: 2010, s: 100, lon: 171855022, lat: 482219808, m: 2207, kam: 'k závodu na transformátory', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri veľkej hale závodu', co: 'Závod na transformátory', v: 'v závode na transformátory', trolej: 0, zd: 1, zac: { e: 2010, s: 100, d: 1 } },
+  [-181]: { name: 'Bratislava-Rača, vedľajšia koľaj', e: 2085, s: 150, lon: 171629079, lat: 482100083, m: 150, obrat: 1, pred: 1, kam: 'na vedľajšiu koľaj v stanici Bratislava-Rača', vNazve: /$^/, z: 'zo stanice Bratislava-Rača', pri: 'na vedľajšej koľaji v stanici', co: 'Vedľajšia koľaj v stanici Bratislava-Rača', v: 'na vedľajšej koľaji v stanici Bratislava-Rača', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 0 },
+  [-182]: { name: 'Remíza závodu Bratislava-Rača', e: 2005, s: 60, lon: 171822628, lat: 482209431, m: 1936, kam: 'k remíze závodu', vNazve: /$^/, z: 'z remízy závodu', pri: 'v remíze závodu', co: 'Remíza závodu', v: 'v remíze závodu', trolej: 0, zd: -1, zac: { e: 2005, s: 60, d: -1 } },
+  [-183]: { name: 'Závod na transformátory Bratislava-Rača', e: 2007, s: 120, lon: 171838803, lat: 482213040, m: 2275, kam: 'k závodu na transformátory', vNazve: /$^/, z: 'z areálu závodu', pri: 'pri veľkej hale závodu', co: 'Závod na transformátory', v: 'v závode na transformátory', trolej: 0, zd: -1, zac: { e: 2007, s: 120, d: -1 } },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
-const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94 };
+const Z_AREALU = { hpil2: -8, hmag1: -81, hsuc2: -45, hzil1: -57, hzil2: -57, hbyt1: -65, hbyt2: -65, hbyt3: -65, hpst1: -76, hpst2: -75, hpst3: -75, hkon1: -51, hkon3: -51, hpbs1: -72, hkub2: -125, hkub3: -125, hlie1: -97, hpuc2: -94, htrf3: -183 };
 /** misie, ktoré v areáli začínajú a v prvej stanici menia smer */
 const Z_OBRAT = new Set(['hkub2']);
 /** vozne v areáli už čakajú plné: na vlečke sa nenakladá, krátka koľaj by na popotiahnutie nestačila */
-const UZ_PLNE = new Set(['hlie1']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
+const UZ_PLNE = new Set(['hlie1', 'htrf1', 'htrf3']); export const kdeMisie = (kd, id) => (kd && UZ_PLNE.has(id) ? { ...kd, n: null } : kd);
 /** začiatok v areáli, z ktorého treba vozne vytlačiť a zmeniť smer: [areál, miesto obratu] */
-const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
+const OBRAT_Z = { hsvi3: [-12, -13], hpuc1: [-94, -95], htrf1: [-180, -181], htrf2: [-182, -181], htur1: [-35, -36], htur2: [-35, -36], htur3: [-35, -36] };
 export const arealZaciatku = (id) => Z_AREALU[id] || 0;
 /** vlečka odbočuje opačným smerom, než z ktorého vlak príde: namiesto stanice zastaví na tomto mieste, zmení smer a na vlečku vozne tlačí */
 const UVRAT = { hpil2: -18, hkon2: -52, hsiz1: -102, hpuc3: -95, hpuc4: -95 };
@@ -104,7 +109,7 @@ export const okruh = (st, id) => { const s = id === 'hspv3' || id === 'hmag3' ? 
 const MIN = 60000, DLHSIE = { hkys2: 4 /* s nosníkom pomaly */, hkys3: 11 /* skúška mosta */ };
 /** do hotového rozpisu (po naplánovaní nakládky a vykládky) pridá areál ako miesto vykládky; cp.vlecka = číslo areálu, cp.miesta = všetky miesta mimo zoznamu staníc, na ktorých misia zastaví */
 export function doArealu(cp, id) {
-  if (id === 'hpbs1') cp.prace = cp.prace.filter((p) => p.typ !== 'nakladka'); /* vlak je naložený, hráč zatiaľ hľadá falošné ciachy */ zArealu(cp, id); if (DLHSIE[id]) { const z = cp.body[cp.body.length - 1]; z.pr += DLHSIE[id] * MIN; z.od = Math.max(z.od, z.pr); }
+  if (id === 'htrf2' || id === 'htrf3') cp.krokom = 1; /* celá vlečka je pomalá, úlohy prichádzajú aj pri 6 km/h */ if (id === 'hpbs1') cp.prace = cp.prace.filter((p) => p.typ !== 'nakladka'); /* vlak je naložený, hráč zatiaľ hľadá falošné ciachy */ zArealu(cp, id); if (DLHSIE[id]) { const z = cp.body[cp.body.length - 1]; z.pr += DLHSIE[id] * MIN; z.od = Math.max(z.od, z.pr); }
   if (id === 'hkon3') return dveCasti(cp); const st = arealMisie(id); if (OBRAT_Z[id]) return zAreal(cp, ...OBRAT_Z[id]); if (id === 'hkos1' || id === 'hkos2') return zKostolian(cp, id); if (id === 'hkos3') return doKostolian(cp); if (!st) { if (cp.zArealu) cp.miesta = [cp.zArealu]; return cp; } if (st === -60) { const z = cp.body[cp.body.length - 1], t = AREALY[st].m / 12 * 1000, p = cp.body[cp.body.length - 2]; if (cp.body.length > 2 && p.zast === false && p.d > z.d - 2500) cp.body.splice(-2, 1); /* Košice predmestie: ku koľajam opravovne sa odbočuje pred ním */ cp.vlecka = st; cp.miesta = [st]; Object.assign(z, { st, d: z.d + AREALY[st].m, pr: z.pr + t, od: z.pr + t, zast: true, okr: 250, musi: 1 }); return cp; } cp.vlecka = st; cp.miesta = [st, ...Object.keys(AREALY).map(Number).filter((n) => AREALY[n].k === st && id !== 'hsiz2' /* od Púchova ide priamo, smer nemení */)]; if (id === 'hsvi1') obratZa(cp, -13); if (id === 'hkro2') obratZa(cp, -86, 1); if (id === 'hzil3') obratZa(cp, -56); if (id === 'hlad4') obratZa(cp, -90); const { m } = AREALY[st], B = cp.body, z = B[B.length - 1], v = cp.prace.find((p) => p.typ === 'vykladka'), T = m / 5 * 1000; // vlečkou asi 18 km/h
   if (st === -21) {
     const p = (q, d, t, x) => ({ st: q, k: z.k, d, pr: t, od: t, zast: true, stav: '', musi: 1, okr: AREALY[q].r, ...x }), o = AREALY[-22].m, C = (a) => a / 5 * 1000 + MIN;
@@ -131,7 +136,7 @@ function obratZa(cp, n, konc = 0) { const B = cp.body, z = B[B.length - 1], m = 
 /** misia sa začína v areáli n: vlak sa tam naloží, vytlačí vozne na zhlavie o a odtiaľ ide opačným smerom po trase */
 function zAreal(cp, n, o) {
   const B = cp.body, z = B[0], d = AREALY[n].m, T = d / 4 * 1000 + 2 * MIN; cp.miesta = [n, o]; cp.zaciatok = n; for (const b of B.slice(1)) { b.d += d + AREALY[o].m; b.pr += T + 2 * MIN; b.od += T + 2 * MIN; }
-  B.splice(0, 1, { ...z, st: n, uvrat: true }, { st: o, k: z.k, d, pr: z.od + T, od: z.od + T + MIN, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }, { st: z.st, k: z.k, d: d + AREALY[o].m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: false, stav: '' }); for (const p of cp.prace) if (p.i > 0) p.i += 2; return cp;
+  B.splice(0, 1, { ...z, st: n, uvrat: true }, { st: o, k: z.k, d, pr: z.od + T, od: z.od + T + MIN, zast: true, stav: '', okr: 250, uvrat: true, musi: 1 }, { st: z.st, k: z.k, d: d + AREALY[o].m, pr: z.od + T + 2 * MIN, od: z.od + T + 2 * MIN, zast: false, stav: '' }); const bez = AREALY[o].pred ? B.splice(2, 1).length : 0; /* smer sa mení ešte pred stredom stanice, vlak ňou už neprejde */ for (const p of cp.prace) if (p.i > 0) p.i += 2 - bez; return cp;
 }
 /** vlak z dvoch častí: s prvou za výhybku, cúvnuť k druhej, s celým vlakom do stanice Žilina a tam zmeniť smer na Čadcu */
 function dveCasti(cp) {
