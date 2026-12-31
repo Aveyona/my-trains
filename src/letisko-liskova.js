@@ -38,7 +38,7 @@ export class LetiskoLiskova {
     const { volby, S, touch, klaves } = this.h, D = Math.hypot(p.x - this.sx, p.z - this.sz), tu = S.run && p.on && !p.vo && !p.auto && this.blizko && D < 260 && !this.h.zamknute(); if (!tu) { if (this.pan) { this.pan = 0; volby.ukaz('rogalo', null); } return; } this.pan = 1; const pri = D < 3.4, V = this.misie.vysledok(); if (V) return volby.ukaz('rogalo', V);
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => p.naPeron() }] : [];
     const naChoc = { t: 'Na Predný Choč k rogalistom', f: () => this.choc.letiet() };
-    if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v časti Magnát, na mape klikni na Letisko Lisková.', volby: [naChoc, ...spat] });
+    if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v časti Moje impérium, na mape klikni na Letisko Lisková.', volby: [naChoc, ...spat] });
     volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: `<b>Teraz:</b> ${pri ? `Sadni si do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a leť.${this.misie.veta()}` : `Choď k motorovému rogalu na tráve za budovou, je ${km(Math.max(10, D))} od teba.`}`, volby: [...(pri ? [{ t: 'Letieť', main: 1, f: () => this.sadni() }, ...this.misie.tlacidla()] : [{ t: 'Prejsť k rogalu', f: () => this.naLetisko() }]), naChoc, ...spat] });
   }
   /** m = misia zo src/rogalo-misie.js */

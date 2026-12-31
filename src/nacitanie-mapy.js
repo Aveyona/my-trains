@@ -1,4 +1,4 @@
-// Načítacia obrazovka stránky s majetkom (karta Mapa v časti Magnát): tmavé Slovensko, na ktorom sa rozsvecujú miesta z častí, ktoré už prišli zo servera, a dole ide rušeň podľa skutočného priebehu.
+// Načítacia obrazovka stránky s majetkom (karta Mapa v časti s majetkom): tmavé Slovensko, na ktorom sa rozsvecujú miesta z častí, ktoré už prišli zo servera, a dole ide rušeň podľa skutočného priebehu.
 // Mapa leží rovnako ako v src/biznis-mapa.js, aby sa obrazovka do nej plynulo rozplynula. Vzhľad je v assets/trains.css pri .mt-nm.
 const KX = 0.665, RELIEF = [16.3, 47.4, 23.1, 49.95], ROZPLYN = 250, KROK = 600 /* ms, za ktoré by rušeň prešiel celú trať, keď je všetko hneď hotové */;
 const rozbal = (a, od = 0) => { let x = 0, y = 0; const P = []; for (let i = od; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; P.push([x / 1e4, y / 1e4]); } return P; };
