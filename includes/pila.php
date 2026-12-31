@@ -14,7 +14,7 @@ const MYTN_PILA_POSUN = array( 'id' => 'hpil3', 'st' => MYTN_PILA_ST, 'n' => 'Ra
 
 /** Má hráč odmenu za ranný posun z posledných 24 hodín? */
 function mytn_pila_dnes( $uid, $now ) {
-	return mytn_posun_misia_dnes( $uid, MYTN_PILA_POSUN['id'], $now );
+	return function_exists( 'mytn_posun_misia_dnes' ) && mytn_posun_misia_dnes( $uid, MYTN_PILA_POSUN['id'], $now );
 }
 
 /** Misie v spoločnom zozname staníc. */
