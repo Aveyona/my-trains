@@ -36,7 +36,9 @@ const VEZA = new Set([3, 4, 5, 10, 11]);
 export function rozumna(q, g, n) { const m = q && q.h > 4.5 && VYS_MAX[q.k], t = q && q.h > 20 && VEZA.has(q.k); if (!m && !t) return q; let a = 0; for (let i = 0; i < n; i++) a += g[2 * i] * g[2 * i + 3] - g[2 * i + 2] * g[2 * i + 1]; a = Math.sqrt(Math.abs(a) / 2);
   if (t) return q.h > 3.6 * a ? { ...q, h: 0, r: 0, l: 0 } : q; // laser trafil komín alebo stožiar nad malou budovou
   return q.h > m[0] + m[1] * a ? { ...q, h: 0, r: 0 } : q; }
-export const plotyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).P.get(cx + ',' + cz)) || []);
+/** brány v plotoch [lon, lat × 1e7, polomer m]: pri rampe na vlečke huty v Krompachoch schádza v misii Deväť vozňov tank z vozňa */
+const BRANY = [[208721043, 489217927, 30]];
+export const plotyV = (ts, net, cx, cz) => { const L = ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).P.get(cx + ',' + cz)) || []), B = BRANY.map(([a, b, r]) => [net.X(a), net.Z(b), r]).filter(([x, z]) => Math.abs(x - cx * 200 - 100) < 200 && Math.abs(z - cz * 200 - 100) < 200); return B.length ? L.filter((q) => B.every(([x, z, r]) => Math.hypot((q[2] + q[4]) / 2 - x, (q[3] + q[5]) / 2 - z) > r)) : L; };
 export const stromyV = (ts, net, cx, cz) => ts.flatMap((t) => (t.ok === 1 && v(0, t.data, net).S.get(cx + ',' + cz)) || []);
 
 // ------------------------------------------------------------ budovy

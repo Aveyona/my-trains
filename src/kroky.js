@@ -12,9 +12,13 @@ const ULOHA = (n) => n + (n === 1 ? ' úloha' : n < 5 ? ' úlohy' : ' úloh');
 export const posunKroku = (k, r = Math.random() * 0.4 - 0.2) => (UDALOSTI[k].stan ? -0.3 : r);
 /** trasa len 4 km: úlohy prídu skôr, zastavenie 1,2 km pred cieľom by sa už rátalo ako príchod */
 const KRATKA = [-0.2, -0.5];
+/** úlohy na presnom mieste, v metroch od začiatku: Biely prach ešte na vlečke, Hore na úvrať na vlečke, za prvou úvraťou pred cestou a za druhou pred halou; null = podľa dielu trasy */
+const NA = { hmag1: [120, null], hmag3: [1900, null, null] };
+/** úloha príde až po zastávke rozpisu s poradím po - 1 a za metrov jazdy od nej: na úvratiach nestačí prejdená vzdialenosť, vlak na nich zastaví zakaždým inde */
+const ZA = { xmag32: { po: 2, za: 40 }, xmag33: { po: 3, za: 30 } };
 /** kroky misie z editora, v ľahkej bez prekážok na trati; d = dĺžka trasy v metroch; null = misia kroky nemá */
 export function krokyMisie(vl, ob, d) {
-  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k, i) => ({ k, n: UDALOSTI[k].n, s: '', p: /^hhan/.test(vl.id || '') ? 0 : k === 'meranie' ? -0.8 /* brána musí byť aj s celým vlakom pred cieľom */ : /^(hcad[23]|hsvi2)$/.test(vl.id || '') ? KRATKA[i] : vl.id === 'hcad5' ? (i ? -0.5 : -0.3) /* lampy: Turzovka je hneď po polovici trasy */ : vl.id === 'hspv3' ? (i ? -0.5 : -0.35) /* výhybka a potom vlečka, obe ešte pred silom */ : jeNocnaZmena(vl.id) ? (i ? 0.25 : 0) /* prvá pred areálom papierne, druhá až na ceste späť */ : posunKroku(k) })) : []; return L.length ? { L, d } : null;
+  const L = vl && vl.kroky ? vl.bocne.filter((k) => UDALOSTI[k] && !(ob === 'lahka' && PREKAZKY.includes(k))).map((k, i) => ({ k, n: UDALOSTI[k].n, s: '', ...ZA[k], p: d && NA[vl.id] && NA[vl.id][i] ? NA[vl.id][i] * (vl.bocne.length + 0.2) / d - i - 0.35 : /^hhan/.test(vl.id || '') ? 0 : k === 'xkys33' || k === 'xkys34' ? -2.3 /* hneď za skúšaným mostom; vzdialenosť sa tu ráta až od neho, predošlé úlohy majú pevné miesto */ : k === 'meranie' ? -0.8 /* brána musí byť aj s celým vlakom pred cieľom */ : /^(hcad[23]|hsvi2|hkos3)$/.test(vl.id || '') ? KRATKA[i] : vl.id === 'hcad5' ? (i ? -0.5 : -0.3) /* lampy: Turzovka je hneď po polovici trasy */ : vl.id === 'hspv3' ? (i ? -0.5 : -0.35) /* výhybka a potom vlečka, obe ešte pred silom */ : jeNocnaZmena(vl.id) ? (i ? 0.25 : 0) /* prvá pred areálom papierne, druhá až na ceste späť */ : posunKroku(k) })) : []; return L.length ? { L, d } : null;
 }
 /** riadok pri výbere misie */
 export function krokyText(vl, ob) { const K = krokyMisie(vl, ob, 0), n = (vl && NALADA[vl.nalada]) || ''; return [n, K ? `${ULOHA(K.L.length)} počas jazdy, za všetky o ${KROKY_BONUS} % viac` : '', vl && vl.var && vl.var.length ? 'zakaždým prebehne inak' : ''].filter(Boolean).join(' · '); }
