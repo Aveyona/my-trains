@@ -67,6 +67,10 @@ over( 'druhý hráč ich vidí, medzi svojimi nemá', array( 2, 0, 1 ), array( c
 over( 'majiteľ ich medzi cudzími nemá, 5 km ďalej nie sú', array( 0, 0 ), array( count( $zam( 1, 'autookolie', $tu )['ine'] ), count( $zam( 2, 'autookolie', array( 'x' => $tu['x'] + 0.07 ) + $tu )['ine'] ) ) );
 over( 'cudzie auto nikto neodomkne', true, is_wp_error( $zam( 2, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) ) ) );
 over( 'svoje odomkne raz', array( 1, true ), array( count( $zam( 1, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) )['moje'] ), is_wp_error( $zam( 1, 'autoodomkni', array( 'id' => $r1['moje'][0]['id'] ) ) ) ) );
+$pz = json_decode( file_get_contents( MYTN_DIR . 'assets/pozemky.json' ), true )['p'][0];
+function mytn_poz_vsetky_moje( $u ) { global $pz; return $pz && 2 === (int) $u ? array( (object) array( 'poz' => $pz['id'] ) ) : array(); }
+$pm = array( 'x' => $pz['lo'] / 1e7, 'y' => $pz['la'] / 1e7 ) + $tu;
+over( 'na vlastnom pozemku sa zamkne a má jeho názov, cudzí nie', array( $pz['n'], false ), array( $zam( 2, 'autozamkni', $pm )['moje'][0]['poz'] ?? '', '' !== mytn_autozam_pozemok( 1, $pm['x'], $pm['y'] ) ) );
 $L = mytn_autozam( 1 );
 $L[0]['do'] = 1;
 mytn_autozam_uloz( 1, $L );

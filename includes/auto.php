@@ -100,6 +100,22 @@ function mytn_autozam_okolie( $uid, $x, $y ) {
 	return $o;
 }
 
+/** Vlastný pozemok hráča do 120 m od miesta: jeho názov, inak ''. */
+function mytn_autozam_pozemok( $uid, $x, $y ) {
+	$L = function_exists( 'mytn_poz_vsetky_moje' ) ? mytn_poz_vsetky_moje( $uid ) : ( function_exists( 'mytn_poz_moje' ) ? array( mytn_poz_moje( $uid ) ) : array() );
+	if ( ! array_filter( (array) $L ) ) {
+		return '';
+	}
+	$P = array_column( json_decode( (string) file_get_contents( MYTN_DIR . 'assets/pozemky.json' ), true )['p'] ?? array(), null, 'id' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	foreach ( (array) $L as $r ) {
+		$q = $P[ is_object( $r ) ? $r->poz : ( $r['poz'] ?? '' ) ] ?? null;
+		if ( $q && mytn_vzd( $q['lo'] / 1e7, $q['la'] / 1e7, $x, $y ) < 0.12 ) {
+			return (string) $q['n'];
+		}
+	}
+	return '';
+}
+
 /** Akcie autozamkni, autoodomkni (aj návrat na parkovisko) a autookolie. */
 function mytn_autozam_rest( $uid, $in, $now ) {
 	$zle = function ( $t, $s = 409 ) {
@@ -137,8 +153,9 @@ function mytn_autozam_rest( $uid, $in, $now ) {
 			$s = $i;
 		}
 	}
-	if ( $s < 0 ) {
-		return $zle( 'Auto sa dá zamknúť len pri stanici.' );
+	$poz = mytn_autozam_pozemok( $uid, $x, $y );
+	if ( $s < 0 && '' === $poz ) {
+		return $zle( 'Auto sa dá zamknúť len pri stanici alebo na vlastnom pozemku.' );
 	}
 	$k = (int) ( $in['k'] ?? 5 );
 	$L[] = array(
@@ -150,7 +167,7 @@ function mytn_autozam_rest( $uid, $in, $now ) {
 		'c'  => max( 0, min( 0xffffff, (int) ( $in['c'] ?? 0 ) ) ),
 		'st' => $s,
 		'do' => $now + MYTN_AUTOZAM_DNI * DAY_IN_SECONDS * 1000,
-	);
+	) + ( '' === $poz ? array() : array( 'poz' => $poz ) );
 	mytn_autozam_uloz( $uid, $L );
 	return array( 'ok' => true, 'moje' => $L );
 }
