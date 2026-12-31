@@ -437,7 +437,7 @@
    "kde": "stanica",
    "stan": "",
    "do": null,
-   "lim": 10,
+   "lim": 20,
    "plyn": 0,
    "rych": 0,
    "konceB": [],
@@ -451,8 +451,8 @@
    "n": "Pomaly do oblúka",
    "kto": "Fero",
    "stoj": 24,
-   "t": "Pred nami je najhoršia zákruta v doline, práve v nej sa elektráreň raz vykoľajila. Do ďalšej stanice choď najviac 10 km/h.",
-   "u": "Choď najviac 10 km/h a zastav v stanici.",
+   "t": "Pred nami je najhoršia zákruta v doline, práve v nej sa elektráreň raz vykoľajila. Do ďalšej stanice choď najviac 20 km/h.",
+   "u": "Choď najviac 20 km/h a zastav v stanici.",
    "stoji": "Domino obchádza kolesá.",
    "konce": [
     "Zákruta je za nami a všetky kolesá sú na koľajniciach. Fero si vydýchol nahlas."

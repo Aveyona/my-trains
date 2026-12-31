@@ -1,0 +1,9 @@
+// Rýchlosti na úzkych koľajach (tools/uzke-rychlosti.mjs): nikde nie je povolená taká, pri ktorej by sa elektráreň nakláňala, ani také bočné zrýchlenie na Korytničke, ktoré necítiť ako bezpečné. Asi 3 sekundy: node tools/skusky/uzke-rychlosti.mjs
+import fs from 'node:fs'; import { buildSync } from 'esbuild';
+const zdroj = (f) => import('data:text/javascript;base64,' + Buffer.from(buildSync({ entryPoints: [new URL('../../src/' + f, import.meta.url).pathname], bundle: true, format: 'esm', write: false, logLevel: 'error' }).outputFiles[0].contents).toString('base64'));
+globalThis.MYTN_CONFIG = { korytnica: { zap: 1, ma: 1 } }; const { Net } = await zdroj('net.js'), { krivost, bezpecne } = await zdroj('vykolajenie.js'), D = new URL('../../assets/siet/', import.meta.url).pathname, ix = JSON.parse(fs.readFileSync(D + 'index.json')), net = new Net(ix, '', ''); let zle = 0;
+net.setOrigin(net.stations.find((s) => s.name === 'Hronec')); const G = {}; for (const [n] of ix.c) if (/^(kor|chz)_/.test(n)) { const d = JSON.parse(fs.readFileSync(D + n + '.json')); (G[n.slice(0, 3)] ||= []).push(...net.add(d)); }
+for (const [k, L] of Object.entries(G)) { const aB = k === 'chz' ? bezpecne(760) : 0.95; let naj = 0, vm = 0, m = 0, sk = 0, kde = '';
+  for (const E of L) if (E.main) { m += E.len; for (const sm of [1, -1]) for (const [d, c] of krivost(net, { e: E.i, s: sm > 0 ? 0.1 : E.len - 0.1, d: 1 }, sm, E.len - 0.2)) { const s = sm > 0 ? d : E.len - d, v = net.limit(E.i, Math.max(0, s)) / 3.6, a = v * v * Math.abs(c); if (a > naj) { naj = a; kde = `hrana ${E.i} v ${Math.round(s)} m, ${Math.round(v * 3.6)} km/h`; } vm = Math.max(vm, v * 3.6); if (a > aB) sk++; } }
+  const ok = !sk && vm > 35; if (!ok) zle++; console.log(ok ? 'ok  ' : 'ZLE ', k, `${(m / 1000).toFixed(1)} km, najviac ${Math.round(vm)} km/h, bočné zrýchlenie do ${naj.toFixed(2)} (hranica ${aB.toFixed(2)}), ${kde}, nad hranicou ${sk} miest`); }
+process.exit(zle ? 1 : 0);
