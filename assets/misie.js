@@ -45,7 +45,6 @@ magnezit v: Ko\u0161ice=Magnezitka \u0164ahanovce
 \u0161trk na cestu v: Ko\u0161ice=dvor pri hornej hale Magnezitky
 drevo n: Ko\u0161ice=sklad pri Horn\xE1de
 \u0161trk v: Ko\u0161ice=sklad pri Horn\xE1de
-plynov\xFD motor v: Ko\u0161ice=Tepl\xE1re\u0148 Ko\u0161ice
 papier n: \u017Dilina osobn\xE1 stanica=papiere\u0148 \u017Dilina
 debny so strojmi n: \u017Dilina osobn\xE1 stanica=Celul\xF3zka
 toaletn\xFD papier n: \u017Dilina osobn\xE1 stanica=papiere\u0148 \u017Dilina

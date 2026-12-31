@@ -7,7 +7,7 @@ import { Stavbar as Builder } from './build.js';
 export const VODIC_TEPLAREN = new Set(['tepvaha', 'tepkvas', 'tepmost', 'tepznac']);
 const VAHA = { e: 19468, s: 100 } /* spoločný začiatok vlečky, za ním sa koľaje delia */, KROK = 10;
 /** značka pod závesom, to isté miesto ako AREALY[-155]; presne = tolerancia v metroch, inak = potiaľ sa ešte dá popotiahnuť */
-export const ZAVES = { e: 19448, s: 330, presne: 3, od: 700 };
+export const ZAVES = { e: 19448, s: 330, presne: 8, od: 700 };
 /** kvások: prvé miešanie po koľkých metroch, rozostup, koľko ich je, koľko sekúnd držať rýchlosť, o koľko km/h sa smie zmeniť, dokedy vydrží */
 export const KVAS = { od: 700, krok: 2000, n: 3, drz: 12, od_kmh: 20, tol: 3, cas: 100 };
 /** mosty: najviac km/h, koľko mostov, najkratší most, odkiaľ sa brzdí (nákladný vlak zo 100 km/h potrebuje aspoň 800 m) */
@@ -60,13 +60,13 @@ export function pridajTeplaren(P) {
     if (x > m[1] + L && ++s.i >= s.M.length) this.hotovo(true, 'Mosty sú za nami a ani jeden sa nesťažoval. V Margecanoch pozrieme reťaze.');
   };
   // ------------------------------------------------------------ Motor pre mesto: zastaviť presne pri žltej značke
-  P.z_tepznac = function () { const L = this.kPrameni('tepznac'), v = Math.abs(this.h.S.v); if (!L || L.d > ZAVES.od || L.d < v * v / 0.9 + 40) return null; const { net } = this.h; return { ...L, a: net.at(L.e, L.s, {}), y: net.y(L.e, L.s), cis: 0, t: `Záves žeriavu je o ${kde(L.d)} a nepohne sa. Zastavte rušňom presne pri žltej značke, tolerancia sú ${ZAVES.presne} metre.` }; };
+  P.z_tepznac = function () { const L = this.kPrameni('tepznac'), v = Math.abs(this.h.S.v); if (!L || L.d > ZAVES.od || L.d < v * v / 0.9 + 40) return null; const { net } = this.h; return { ...L, a: net.at(L.e, L.s, {}), y: net.y(L.e, L.s), cis: 0, t: `Záves žeriavu je o ${kde(L.d)} a nepohne sa. Zastavte rušňom presne pri žltej značke, tolerancia je ${ZAVES.presne} metrov.` }; };
   P.s_tepznac = function (s) {
     const b = new Builder(), k = this.bok(s, 5) || 1; b.rod([k * 2.75, -0.3, 0], [k * 2.75, 1.9, 0], 0.035, 0x8d9394, 10).box(k * 2.75, 2.15, 0, 0.62, 0.62, 0.04, 0xf2c21a); for (const e of [-1, 1]) b.box(k * 2.75, 2.15, e * 0.026, 0.1, 0.5, 0.012, 0x17191b).box(k * 2.75, 2.15, e * 0.027, 0.5, 0.1, 0.012, 0x17191b);
     const G = (s.G = new THREE.Group()), m = new THREE.Mesh(b.build(), mat); m.castShadow = true; G.add(m); G.position.set(s.a.x, s.y, s.a.z); G.rotation.y = Math.atan2(-s.a.tx * s.sm, -s.a.tz * s.sm); this.h.scene.add(G); const [x, z] = this.bod(s, 3, k * 4.4); this.clovek(s, x, z, s.y, { hore: 0xe07a1c, dole: 0x2a2f36, ciapka: 0xf2f2ee });
   };
   P.k_tepznac = function (s, dt, v, d) {
-    const lim = d > 250 ? 25 : d > 60 ? 12 : 6; if (v < 0.05 && Math.abs(d) <= ZAVES.presne) { s.cis += dt; s.txt = 'Stoj, montážnici merajú polohu závesu.'; s.nav = { stoj: s.txt }; if (s.cis > 6) this.hotovo(true, `Sedí to na ${Math.max(1, Math.round(Math.abs(d) * 10)) * 10} centimetrov. Motor beriem.`); return; } s.cis = 0;
+    const lim = d > 250 ? 25 : d > 60 ? 12 : 6; if (v < 0.05 && Math.abs(d) <= ZAVES.presne) { s.cis += dt; s.txt = 'Stoj, montážnici merajú polohu závesu.'; s.nav = { stoj: s.txt }; if (s.cis > 2) this.hotovo(true, `Sedí to na ${Math.max(1, Math.round(Math.abs(d) * 10)) * 10} centimetrov. Motor beriem.`); return; } s.cis = 0; s.mimo = v < 0.05 && Math.abs(d) < 14 ? (s.mimo || 0) + dt : 0; if (s.mimo > 8) return this.hotovo(false, `Značka je o ${kde(Math.abs(d))} vedľa. Motor dotiahneme bokom.`); /* cieľ misie (AREALY[-155].r) je o kúsok širší, úloha by inak visela a misia by sa nedokončila */
     if (d < -40) return this.hotovo(false, 'Značka je ďaleko za vami. Motor musia dotiahnuť bokom.'); const za = d < -ZAVES.presne;
     s.txt = za ? `Značka je ${kde(-d)} za tebou. Zastav a pomaly cúvni.` : d <= ZAVES.presne ? 'Si pri značke, zastav.' : `Zastav pri žltej značke, je o ${kde(d)}.`; s.nav = { n: 'pri žltej značke', d: Math.abs(d), lim, spat: za ? 1 : 0 };
   };

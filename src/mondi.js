@@ -79,7 +79,7 @@ export const AREALY = {
   [-95]: { name: 'Púchov, severné zhlavie', e: 8251, s: 560, lon: 183273526, lat: 491143694, m: 70, obrat: 1, kam: 'na severnú stranu stanice Púchov', vNazve: /$^/, z: 'zo stanice Púchov', pri: 'na severnej strane stanice', co: 'Severná strana stanice Púchov', v: 'na severnej strane stanice', veta: 'Stojíš na mieste, kde vlak mení smer.', trolej: 1 },
   /* Tepláreň Košice: slepá vlečka zo stanice na juh, rovno dopredu. -154 pod zásobníkom na uhlie, -155 pri závese na ceste k strojovni (malé r: motor musí stáť presne), -156 zastávka výletného vlaku, tam mení smer */
   [-154]: { name: 'Tepláreň Košice', e: 19452, s: 170, lon: 212720743, lat: 486948873, m: 3250, kam: 'do teplárne', vNazve: /$^/, z: 'z vlečky teplárne', pri: 'pri vykládke v teplárni', co: 'Tepláreň', v: 'na vlečke teplárne', trolej: 0 },
-  [-155]: { name: 'Tepláreň Košice', e: 19448, s: 330, lon: 212714126, lat: 486989017, m: 2830, r: 15, kam: 'do teplárne', vNazve: /$^/, z: 'z vlečky teplárne', pri: 'pri závese v teplárni', co: 'Tepláreň', v: 'na vlečke teplárne', trolej: 0 },
+  [-155]: { name: 'Tepláreň Košice', e: 19448, s: 330, lon: 212714126, lat: 486989017, m: 2830, r: 10, kam: 'do teplárne', vNazve: /$^/, z: 'z vlečky teplárne', pri: 'pri závese v teplárni', co: 'Tepláreň', v: 'na vlečke teplárne', trolej: 0 },
   [-156]: { name: 'Tepláreň Košice', e: 19448, s: 300, lon: 212714766, lat: 486991682, m: 2800, r: 120, obrat: 1, kam: 'do teplárne', vNazve: /$^/, z: 'z vlečky teplárne', pri: 'pri zastávke v teplárni', co: 'Tepláreň', v: 'na vlečke teplárne', trolej: 0 },
 };
 /** areál, v ktorom sa misia začína: vlak sa tam naloží a ide k prvej stanici */
