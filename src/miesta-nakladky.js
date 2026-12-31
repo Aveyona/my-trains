@@ -6,6 +6,7 @@
 //      Vlečka k silu v Trenčíne-Zlatovciach je v [1] (km 121,357). Že sa po nej obilie aj dováža, je odvodené z výroby krmív pri sile.
 //      Vlečka U. S. Steel v Turni nad Bodvou (lom Včeláre) je v [1] a píše o nej aj sk.nipponsteel.com, vlak Kamenár.
 //      Chemosvit vo Svite: vlečka je v [1], granulát sa po nej vozil (chemosvitgroup.com, História dopravy). Že granulát ide z Biskupíc a fólie odchádzajú vlakom, je úsudok.
+//      Bratislava-Rača: mäsokombinát, terminál pohonných hmôt a veľkosklad železa mali vlečky okolo roku 2000 (rail.sk/arp/slovakia/ba/ba-zst.htm), dnes sa k nim vlakom nevozí. Druh tovaru je úsudok.
 //      Prefa Sučany: vlečka je v [1] pri Vrútkach nákladnej stanici, jej kilometer 311,54 aj koľaje sú však pri stanici Sučany. Že sa po nej vozil cement, štrk a rúry, je úsudok.
 //      Dolomit zo starej stanice Kostoľany nad Hornádom do Hanisky pre U. S. Steel: vlaky.net, správa 5656 z roku 2015. Či sa vozí aj dnes, sme neoverili.
 //      Kovohuty Krompachy: vlečka je v [1], koks a odvoz medi po koľaji opisuje štúdia z roku 2023 (enviroportal.sk/eia/dokument/376805). Odkiaľ koks ide, je úsudok. Tank po vlečke doložený nie je, prišiel po vykoľajení v roku 2019.
@@ -128,6 +129,16 @@ piesok v: Trnava=skláreň vlákien
 vápenec v: Trnava=skláreň vlákien
 sklené vlákno n: Trnava=skláreň vlákien
 káble a transformátor v: Trnava=skláreň vlákien
+klobásy n: Bratislava-Rača=mäsokombinát
+chladené výrobky n: Bratislava-Rača=mäsokombinát
+soľ v: Bratislava-Rača=mäsokombinát
+obaly v: Bratislava-Rača=mäsokombinát
+palivo v: Bratislava-Rača=terminál pohonných hmôt
+pohonné hmoty v: Bratislava-Rača=terminál pohonných hmôt
+oceľové tyče v: Bratislava-Rača=veľkosklad železa
+oceľové profily v: Bratislava-Rača=veľkosklad železa
+oceľové rúry v: Bratislava-Rača=veľkosklad železa
+klince v: Bratislava-Rača=veľkosklad železa
 `;
 /** doložené miesta, kde sa k vlaku nezmestí nakladací stroj: vlak tam stojí naložený (n) alebo sa odovzdá naložený (v). Na začiatku misie si vlak k nakladacej koľaji postaví src/miesto-vlaku.js; na vykládke zastavuje hráč, preto sú tam vynechané stanice, kde koľaj pre stroj nie je pri strede. Zisťuje to tools/skusky/narocna.mjs, režim stroje */
 const BEZ = { n: new Set(['Hačava skálie', 'Turany' /* v areáli nie je pri vlečke spevnená plocha pre stroj, dvere aj drevo vezie vlak už naložené */, 'Pezinok' /* na vlečku sa ide úvraťou, vlak je už naložený */]), v: new Set(['Zemianske Kostoľany', 'Boleráz', 'Okoličné' /* vlečka odbočuje až pri Liptovskom Mikuláši, vlak sa odovzdá naložený */, 'Turany', 'Pezinok']) };

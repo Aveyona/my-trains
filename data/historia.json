@@ -3096,5 +3096,56 @@
     "https://www.vlaky.net/upload/images/reports/001629/zoznam_vlecky_ZSR.pdf"
    ]
   ]
+ },
+ "hrac1": {
+  "h": [
+   "Mäsokombinát pri stanici Rača postavili asi v 60. rokoch 20. storočia a okolo roku 2000 mal ešte vlastnú vlečku.",
+   "Psy, veniec klobás aj vrátnik sú vymyslené. Nápad pripomína povesť o potkaniarovi, ktorý píšťalkou vyviedol potkany z mesta Hameln.",
+   "Čo z mäsokombinátu odchádzalo vlakom, sa nezistilo. Trasa do Nového Mesta je náš úsudok."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "Wikipédia: Pied Piper of Hamelin",
+    "https://en.wikipedia.org/wiki/Pied_Piper_of_Hamelin"
+   ]
+  ]
+ },
+ "hrac2": {
+  "h": [
+   "Benzín sa v chlade naozaj stiahne. Pri ochladení o 10 °C stratí z objemu asi jedno percento, preto sa jeho množstvo prepočítava na 15 °C.",
+   "V hre je pravidlo zjednodušené: na každých 5 °C klesne hladina o 1 cm. V skutočnej cisterne to závisí od jej tvaru a naplnenia.",
+   "Terminál pri stanici Rača mal nádrže a vlastnú vlečku. Krádež, zlodej aj zimná jazda sú vymyslené."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "Wikipedia: Volume correction factor",
+    "https://en.wikipedia.org/wiki/Volume_correction_factor"
+   ]
+  ]
+ },
+ "hrac3": {
+  "h": [
+   "Oceľové tyče sa v skladoch naozaj označujú farbou na konci, aby sa nepomiešali druhy ocele, ktoré vyzerajú rovnako.",
+   "Farby nie sú všade rovnaké, každý výrobca alebo sklad má vlastný zoznam. Preto sa bez zoznamu farba nedá prečítať.",
+   "Veľkosklad železa v Rači mal vlastnú vlečku. Vlak z Trnavy, zoznam aj jeho zmena sú vymyslené."
+  ],
+  "z": [
+   [
+    "Vlečky v okolí Bratislavy, stav okolo roku 2000",
+    "https://www.rail.sk/arp/slovakia/ba/ba-zst.htm"
+   ],
+   [
+    "OpenStreetMap: Bratislava-Rača, koľaje pri stanici",
+    "https://www.openstreetmap.org/?mlat=48.2151&mlon=17.1666#map=16/48.2151/17.1666"
+   ]
+  ]
  }
 }

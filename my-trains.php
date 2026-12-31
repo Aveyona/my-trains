@@ -154,6 +154,7 @@ require_once MYTN_DIR . 'includes/trnava-zapad.php'; // misie zo strojární a z
 require_once MYTN_DIR . 'includes/automobilka.php'; // misie z automobilky pri Trnave
 require_once MYTN_DIR . 'includes/piestany.php'; // misie zo skladu dreva v Piešťanoch
 require_once MYTN_DIR . 'includes/nove-mesto.php'; // misie výhybkárne a obilného sila v Novom Meste nad Váhom
+require_once MYTN_DIR . 'includes/raca.php'; // misie z areálov pri stanici Bratislava-Rača
 require_once MYTN_DIR . 'includes/lod.php'; // lístok na loď po Liptovskej Mare
 require_once MYTN_DIR . 'includes/auto.php'; // jazda autom a taxíkom
 require_once MYTN_DIR . 'includes/vezie.php';

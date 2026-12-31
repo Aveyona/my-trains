@@ -134,6 +134,8 @@ PEVNE = {
     3934, 3935, 3937, 3938, 3939, 3930, 3803,
     # Nové Mesto nad Váhom: obilné silo, výhybkáreň, koľaj, kde vlak zo sila mení smer
     4843, 4844, 4845, 4846, 4847, 4848, 4854, 4855, 4874, 4876, 4909, 4936, 4937, 4938, 4939,
+    # Bratislava-Rača: mäsokombinát, terminál pohonných hmôt so skladmi, veľkosklad železa
+    2000, 2001, 2003, 2109, 2114, 2118, 2119, 2120, 2126, 2127, 2128, 2129, 2130, 2131, 2132, 2133, 2134, 2136, 2137, 2138, 2139, 2140, 2141, 2142, 2143,
     # šrotovisko Bytča
     9350, 9351, 9352, 9353, 9354, 9355, 9356, 9360,
     # cementáreň Ladce: vlečka cez závod z oboch strán, koľaje pod nakladacími silami
