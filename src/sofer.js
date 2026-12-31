@@ -7,6 +7,7 @@ import { povrch } from './priecestie.js';
 import { sirka } from './paint.js';
 import { cezPlot } from './zasah.js';
 import { textMat } from './world.js';
+import { naVozovke, hlbka, polSirky } from './auto-tvar.js';
 
 const OSOBNE = [0, 1, 5, 6, 7], ZLTA = 0xf2c21c, DOSAH = 1.7, OKOLO = 450;
 const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -17,6 +18,7 @@ export class Sofer {
   constructor(h) {
     Object.assign(this, { h, st: null, P: new Map(), nechane: [], cudzie: new Map(), J: null, t: 0, ro: null, nacitava: false }); const d = h.cars.dalsie, bol = () => (d ? d() : []);
     h.cars.dalsie = () => bol().concat(this.stoja());
+    h.cars.cudzie = () => { const p = this.h.parkovanie && this.h.parkovanie(), J = this.J; return [...this.stoja(), ...this.cudzie.values(), ...(p ? p.L : []), ...(J && !J.tun ? [J.T] : [])]; }; // na tieto autá dáva premávka pozor
   }
   // ---------------------------------------------------------------- zaparkované autá a taxíky
   /** cena taxíka zo stanice z do stanice c; rovnako ráta server, includes/auto.php */
@@ -34,9 +36,11 @@ export class Sofer {
   poloz(c) {
     const { land, net, cars, okolie } = this.h; if (!land.at(c.X, c.Z) || !cars.lines.length) return; const w = cars.naCeste(c.X, c.Z, c.taxi ? 45 : 70), tx = w ? w.tx : 1, tz = w ? w.tz : 0, o = w && c.taxi ? sirka(w.l.f) / 2 + 1.3 : 0, sd = w && (c.X - w.x) * -tz + (c.Z - w.z) * tx < 0 ? -1 : 1;
     const X0 = o ? w.x - tz * o * sd : c.X, Z0 = o ? w.z + tx * o * sd : c.Z, a = Math.atan2(-tx * (c.taxi ? sd : 1), -tz * (c.taxi ? sd : 1)) + (c.taxi ? 0 : Math.PI / 2), ine = okolie.vsetkyAuta().filter((q) => !q.nie).concat(this.stoja());
-    for (const e of [0, 1, -1, 2, -2, 3, -3, 4, -4]) for (const f of c.taxi ? [0] : [0, 6, -6, 12, -12]) { const s = (e + (c.taxi ? 0 : c.n)) * (c.taxi ? 6 : 2.75), x = X0 + tx * s - tz * f, z = Z0 + tz * s + tx * f, m = land.at(x, z); if (!m || m[2] > 90) continue; if (net.near(x, z, 6) < 5.5 || [-2, 0, 2].some((k) => land.vDome(x - Math.sin(a) * k, z - Math.cos(a) * k, 1.1)) || ine.some((q) => Math.hypot(q.x - x, q.z - z) < 2.6)) continue; const v = cars.naCeste(x, z, 6); if (v && v.D < sirka(v.l.f) / 2 + 0.8 && v.l.k[0] > 6) continue; Object.assign(c, { x, z, a, y: land.y(x, z) + 0.02 }); this.sklon(c); return; }
+    for (const e of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) for (const f of c.taxi ? [0] : [0, 3, -3, 6, -6, 9, -9, 12, -12, 16, -16]) { const s = (e + (c.taxi ? 0 : c.n)) * (c.taxi ? 6 : 2.75), x = X0 + tx * s - tz * f, z = Z0 + tz * s + tx * f, m = land.at(x, z); if (!m || m[2] > 90) continue; if (net.near(x, z, 6) < 5.5 || [-2, 0, 2].some((k) => land.vDome(x - Math.sin(a) * k, z - Math.cos(a) * k, 1.1)) || ine.some((q) => Math.hypot(q.x - x, q.z - z) < 2.6)) continue; if (this.vCeste(x, z, a)) continue; Object.assign(c, { x, z, a, y: land.y(x, z) + 0.02 }); this.sklon(c); return; }
     c.nejde = 1;
   }
+  /** zasahuje stojace auto do vozovky? Uličky na parkovisku sa rátajú tiež */
+  vCeste(x, z, a) { return naVozovke(this.h.land.world, x, z, a) !== false; }
   sklon(c) { const s = -Math.sin(c.a), k = -Math.cos(c.a), Y = (a, b) => this.zem(c.x + s * a - k * b, c.z + k * a + s * b, c.y + 0.5, s, k) ?? c.y; c.p = Math.atan2(Y(1.4, 0) - Y(-1.4, 0), 2.8); c.r = Math.atan2(Y(0, 0.78) - Y(0, -0.78), 1.56); c.y = (Y(1.4, 0) + Y(-1.4, 0)) / 2; }
   /** výška vozovky pod kolesom: mostovka, priecestie alebo terén; null = krajina tu ešte nie je. y = výška auta (1e8 a viac = nemá ju), kr = most, na ktorom auto je; po volaní je v this.most most pod kolesom */
   zem(x, z, y, tx, tz, kr = null) {
@@ -111,4 +115,4 @@ export class Sofer {
   preZrazky() { const o = [], J = this.J; if (J && !J.tun) o.push({ id: this.h.uid || 0, ja: 1, k: J.T.k, c: J.T.c, x: J.T.x, y: J.T.y, z: J.T.z, a: J.T.a, v: J.T.v, ...(J.T.taxi ? { taxi: 1 } : {}) }); for (const g of this.cudzie.values()) if (g.y !== undefined) o.push({ id: g.id, k: g.k, c: g.c, x: g.x, y: g.y, z: g.z, a: g.a, v: g.v }); return o; }
   zvuk() { const J = this.J; return J ? (0.35 + Math.min(1, Math.abs(J.T.v) / 30) * 0.9) * (this.h.snd.rad ? 0.35 : 1) : 0; }
 }
-Object.assign(Sofer.prototype, { DRUHY, pred, sirka, cezPlot, THREE });
+Object.assign(Sofer.prototype, { DRUHY, pred, sirka, cezPlot, THREE, hlbka, polSirky });
