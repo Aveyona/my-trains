@@ -10,6 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'kufor-ktory-nie-je-moj', 'v' => '1.0.8', 't' => 'Kufor, ktorý nie je môj', 'p' => 'Na nástupišti v Čiernej nad Tisou stojí muž v klobúku a má pre teba kufor.', 'i' => array( 'kufor-cierna', 'Policajt so psom prechádza vozňom.' ), 'o' => array(
+			'Misia je len pre cestujúceho a začína sa jedine v Čiernej nad Tisou. V kufri sú cigarety vymyslenej značky Tiská hmla a treba ho odviezť do Slovenského Nového Mesta.',
+			'Kufor daj do police a sadni si inam. Keď ide vozňom policajt, nevstávaj a na kufor sa nepozeraj.',
+			'Úplne bez dozoru ho nenechaj, v oblúku môže spadnúť alebo ho niekto odnesie sprievodcovi. Pri druhej kontrole príde aj pes.',
+			'Odmena je 4 000 €. Koho chytia, príde o kufor a zaplatí pokutu. Kufor môžeš kedykoľvek odovzdať policajtovi.',
+			'Príbeh aj postavy sú vymyslené. Skutočnosť je, že colníci v Čiernej nad Tisou našli 28. februára 2020 v medzinárodnom rýchliku vyše 50 000 cigariet.',
+		), 'k' => 'V ponuke Hrať online zvoľ Cestujúci, začni v stanici Čierna nad Tisou a oslov muža v klobúku. Misiu dostaneš raz za deň.' ),
 		array( 's' => 'sladovna-trnava', 'v' => '1.0.8', 't' => 'Sladovňa v Trnave: mikrofilm, syry a pivovary', 'p' => 'Sladovňu pri stanici Trnava si môžeš kúpiť a dostaneš k nej tri misie.', 'i' => array( 'sladovna-trnava', 'Sladovňa Trnava, vlečka vedie popod krídlo sila.' ), 'o' => array(
 			'Budovy, silá aj vlečka stoja tam, kde v skutočnosti. Sladovňa tu vznikla v roku 1893.',
 			'V Mojom biznise stojí 400 000 €. Za vlak s jačmeňom alebo sladom dostaneš 4 500 €, najviac za tri vlaky denne.',

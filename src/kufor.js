@@ -29,7 +29,11 @@ export function uholPohladu(yaw, pitch, o, b) { const c = Math.cos(pitch), dx = 
 function kufor() { const b = new Makke(); b.kufor(0, 0, 0, 0.17, 0.34, 0.5, 0xb5762a); const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true })); m.geometry.userData.hned = 1; m.castShadow = true; m.name = 'kufor'; return m; }
 function klobuk(G, c = 0x2b2a28) { const b = new Builder(); b.geo(new THREE.CylinderGeometry(0.175, 0.18, 0.014, 20).translate(0, 0.1, 0.005), c).geo(new THREE.CylinderGeometry(0.095, 0.112, 0.13, 16).translate(0, 0.165, 0.005), c).geo(new THREE.CylinderGeometry(0.1135, 0.1145, 0.028, 16).translate(0, 0.121, 0.005), 0x8a1f1c); const m = new THREE.Mesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true })); m.geometry.userData.hned = 1; G.userData.hlava.add(m); }
 function postava(mat, o) { const G = sprievodca(mat, { prazdne: 1, uniforma: 0, ...o }); G.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return G; }
-let napisM = null; const policajt = (mat) => { const G = postava(mat, POL), n = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.085), (napisM ||= textMat('POLÍCIA', { bg: '#16181b', w: 512, h: 144 }))); n.position.set(0, 1.33, 0.15); G.add(n); return G; };
+let napisM = null, vestaG = null; /** policajt: čierna taktická vesta s vreckami, sivé plecia a nápis vpredu aj vzadu, ako v src/zasah.js */
+const policajt = (mat) => {
+  const G = postava(mat, POL); if (!vestaG) { const b = new Builder(); b.geo(new THREE.CylinderGeometry(0.2, 0.19, 0.42, 14).scale(1, 1, 0.76), 0x2b3036, new THREE.Matrix4().setPosition(0, 1.2, 0)); for (const x of [-0.1, 0.1]) b.box(x, 1.08, -0.158, 0.1, 0.12, 0.05, 0x1b1f23); for (const k of [-1, 1]) b.geo(new THREE.BoxGeometry(0.085, 0.014, 0.06), 0x767b80, new THREE.Matrix4().makeRotationZ(-k * 0.5).setPosition(k * 0.137, 1.452, 0.008)); vestaG = b.build(); vestaG.setAttribute('pa', new THREE.Float32BufferAttribute(new Float32Array(vestaG.attributes.position.count * 4), 4)); }
+  G.add(new THREE.Mesh(vestaG, mat)); for (const k of [-1, 1]) { const n = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.068), (napisM ||= textMat('POLÍCIA', { bg: '#2b3036', w: 512, h: 144 }))); n.position.set(0, 1.31, k * 0.158); n.rotation.y = k < 0 ? Math.PI : 0; G.add(n); } return G;
+};
 const zrus = (G) => { if (!G) return; G.removeFromParent(); G.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); };
 
 export class Kufor {

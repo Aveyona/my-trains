@@ -191,3 +191,10 @@ function mytn_kufor_rest( $uid, $in, $now ) {
 	}
 	return $zle( 'Neznáma akcia.' );
 }
+
+/** Misia v spoločnom zozname podľa staníc a v administrácii (includes/misie-stanic.php). Nepatrí k žiadnemu areálu, dostane ju každý cestujúci. */
+add_filter( 'mytn_misie_stanic', function ( $o ) {
+	$o   = (array) $o;
+	$o[] = array( 'st' => MYTN_KUFOR['z'], 'n' => 'Muž v klobúku', 'kto' => '', 'kde' => 'Hrať online, Cestujúci', 'm' => array( array( 'id' => 'kufor', 'n' => 'Kufor, ktorý nie je môj', 't' => 'Len pre cestujúceho. Na nástupišti ti muž v klobúku dá kufor, osobným vlakom ho odvez do stanice ' . MYTN_KUFOR['do'] . ' a nedaj sa chytiť policajtovi. Raz za deň.', 'hraci' => 1, 'eur' => MYTN_KUFOR['eur'], 'druh' => 'pribeh' ) ) );
+	return $o;
+} );
