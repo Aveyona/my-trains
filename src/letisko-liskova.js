@@ -47,7 +47,7 @@ export class LetiskoLiskova {
   }
   koniec(nechaj = null) { const J = this.J, p = this.h.peso(); if (!J) return; this.J = p.auto = null; J.uprac(); p.way = null; this.nechane = nechaj; this.h.zmena(); const on = this.h.online(); if (on) on.skor(); }
   /** z karty v Mojom biznise alebo zo stanice: rozbehnutú jazdu to nesmie prerušiť */
-  async letiet(kam = () => this.naLetisko(), t = 'Ideš na letisko Lisková…') { const { S, toast, esc } = this.h, p = this.h.peso(); if (this.J) return; if (S.run && !(S.cest && p.on && !p.vo && !p.auto)) return toast('Najprv dokonči jazdu alebo vystúp z vlaku, potom môžeš ísť na letisko.', 'bad'); toast(t); this.misie.tN = 0; /* možno ho práve kúpil */ try { await kam(); } catch (e) { toast(esc(e.message || 'Skús to znova.'), 'bad'); } }
+  async letiet(kam = () => this.naLetisko(), t = 'Ideš na letisko Lisková…') { const { S, toast, esc } = this.h, p = this.h.peso(); if (this.J) return; if (S.run && !((S.cest || (this.h.volny && this.h.volny())) && p.on && !p.vo && !p.auto)) return toast('Najprv dokonči jazdu alebo vystúp z vlaku, potom môžeš ísť na letisko.', 'bad'); toast(t); this.misie.tN = 0; /* možno ho práve kúpil */ try { await kam(); } catch (e) { toast(esc(e.message || 'Skús to znova.'), 'bad'); } }
   /** tlačidlo do panela cestujúceho v stanici Lisková zastávka */
   tlacidlo() { const p = this.h.peso(); if (this.J || !this.moj() || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (this.sta ||= this.h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na letisko k rogalu', f: () => this.letiet() } : null; }
   /** hráč sa ocitne pešo pri rogale na letisku */
