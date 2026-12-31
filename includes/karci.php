@@ -200,7 +200,7 @@ function mytn_karci_ulohy( $rola, $m ) {
 	if ( 'usporiadatel' === $rola ) {
 		return mytn_fan_ulohy( $m );
 	}
-	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array_merge( array( 'meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko' ), defined( 'MYTN_ZILINA_VODIC' ) ? MYTN_ZILINA_VODIC : array(), 'ladvyp1', 'ladvyp2' ) ), 0, 'tunelar' === $rola || ( defined( 'MYTN_RAMPOVA' ) && in_array( $m['vl'], MYTN_RAMPOVA, true ) ) ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest, pri moste a stožiaroch sú štyri
+	return 'veterinar' === $rola ? mytn_far_ulohy( $m ) : array_slice( array_diff( mytn_misia_kroky( $m ), array_merge( array( 'meranie', 'setrit', 'svpriec', 'nosnik', 'kosvyk', 'krpomaly', 'podbitie', 'lozisko', 'ladvyp1', 'ladvyp2' ), defined( 'MYTN_ZILINA_VODIC' ) ? MYTN_ZILINA_VODIC : array() ) ), 0, 'tunelar' === $rola || ( defined( 'MYTN_RAMPOVA' ) && in_array( $m['vl'], MYTN_RAMPOVA, true ) ) ? 5 : MYTN_KARCI_KROKY ); // v tuneli je päť miest, pri moste a stožiaroch sú štyri
 }
 
 /** Čo má Domino robiť, pre obe hry: misia, koľko úloh je otvorených a kľúč poslednej otvorenej (texty sú v src/karci.js). */
