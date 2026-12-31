@@ -20,6 +20,7 @@ const MYTN_ZMAZ_RIADKY = array(
 	'mytn_posun_dvaja'      => array( 'user_id' ),
 	'mytn_autovlak'         => array( 'hrac' ),
 	'mytn_spravy'           => array( 'od', 'komu' ),
+	'mytn_pokuty'           => array( 'od', 'komu' ),
 	'mytn_kanon'            => array( 'kto' ),
 	'mytn_havarie'          => array( 'a', 'b' ),
 	'mytn_vlast_log'        => array( 'od', 'komu' ),

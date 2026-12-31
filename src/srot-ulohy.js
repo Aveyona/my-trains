@@ -1,5 +1,6 @@
 // Úlohy vozmajstra v misiách zo šrotoviska Bytča (data/misie-srot.json). S druhým hráčom ich robí jeho postava, sám hráč ich spraví tlačidlami. Kreslí ich src/karci.js, miesta sú v src/pomocnik-miesta.js.
 // Nové druhy: cas = sekundy na celú úlohu (druhý hráč má dvojnásobok, musí prejsť pešo), dobre ako zoznam = pri každom kuse niečo iné, vaha = nakladanie bagrom podľa váhy.
+import { PRED_KNA } from './kosice-ulohy.js';
 /** [čo robiť teraz, tlačidlo alebo hľadanie, koľkokrát, hotovo] */
 export const SROT = {
   // Čo magnet nezdvihne
@@ -20,7 +21,7 @@ export const SROT = {
 /** je to úloha, ktorú sám hráč urobí tlačidlami? */
 export const jeSrot = (k) => !!SROT[k];
 /** úlohy, ktoré prídu ešte pred odchodom z areálu, kým sa vlak nakladá */
-export const PRED_ODCHODOM = new Set(['xbyt11', 'xbyt31']);
+export const PRED_ODCHODOM = new Set(['xbyt11', 'xbyt31', 'xpez31' /* lístky v Pezinku */, 'xboh11', 'xboh12', 'xboh21', ...PRED_KNA, 'xvaz31' /* lopaty sa rozdajú ešte pred odchodom, data/misie-vaznica.json */, 'xele11', 'xele15']);
 const DRAPAK = [['Plný drapák, asi 6 t', 6], ['Pol drapáka, asi 3 t', 3], ['Za hrsť, asi 1 t', 1]], t1 = (x) => x.toFixed(1).replace('.', ',') + ' t';
 /** nakladanie podľa váhy: v = { i: koľký vozeň, t: tony, posl }; hotovo = všetky vozne sú v medziach */
 export class Vaha {

@@ -227,10 +227,23 @@ function mytn_prm_odviezol( $uid, $m, $dat, $hotova, $eur ) {
 
 // ---------------------------------------------------------------- hra
 
-/** Posledné vlaky od kúpy súčasným majiteľom: kto, cas, eur. */
-function mytn_prm_jazdy( $r, $kolko = 5 ) {
+/** Posledné jazdy pre všetky podniky hráča jedným dotazom: podnik => riadky. $R = jeho riadky z tabuľky podnikov. */
+function mytn_prm_jazdy_vsetky( $R, $kolko = 5 ) {
 	global $wpdb;
-	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kto, cas, eur FROM ' . mytn_prm_tab() . '_jazdy WHERE podnik = %s AND user_id = %d AND cas >= %d ORDER BY cas DESC, misia DESC LIMIT %d', $r->podnik, $r->user_id, $r->cas, $kolko ) ); // phpcs:ignore WordPress.DB
+	$o = array();
+	foreach ( array_chunk( $R, 25 ) as $C ) {
+		$q = array();
+		foreach ( $C as $i => $r ) {
+			$q[] = $wpdb->prepare( 'SELECT * FROM (SELECT podnik, kto, cas, eur, misia FROM ' . mytn_prm_tab() . "_jazdy WHERE podnik = %s AND user_id = %d AND cas >= %d ORDER BY cas DESC, misia DESC LIMIT %d) t$i", $r->podnik, $r->user_id, $r->cas, $kolko ); // phpcs:ignore WordPress.DB
+		}
+		foreach ( (array) $wpdb->get_results( implode( ' UNION ALL ', $q ) ) as $j ) { // phpcs:ignore WordPress.DB
+			$o[ $j->podnik ][] = $j;
+		}
+	}
+	foreach ( $o as &$L ) {
+		usort( $L, fn( $a, $b ) => array( (int) $b->cas, (int) $b->misia ) <=> array( (int) $a->cas, (int) $a->misia ) );
+	}
+	return $o;
 }
 
 /** Stav pre hráča: p = všetky podniky, ja = je môj, v = všetci majitelia od najstaršieho [ meno, som to ja ], z = koľko vlakov mi podnik zaplatí, pri cudzom najviac z jeho majiteľov, j = posledné vlaky [ meno, čas, €, bol to on ]. */
@@ -238,6 +251,7 @@ function mytn_prm_stav( $uid ) {
 	$n = mytn_prm_nast();
 	$K = mytn_prm_riadky();
 	$mis = mytn_mj_karty(); // čo kúpa odomkne
+	$J   = mytn_prm_jazdy_vsetky( array_values( array_filter( array_merge( array(), ...array_values( $K ) ), fn( $q ) => (int) $q->user_id === (int) $uid ) ) );
 	$o = array();
 	foreach ( mytn_prm_miesta() as $id => $b ) {
 		$V   = $K[ $id ] ?? array();
@@ -246,7 +260,7 @@ function mytn_prm_stav( $uid ) {
 		$z   = $ja ? mytn_prm_zasoba( $r, $n ) : max( array( 0, ...array_map( fn( $q ) => mytn_prm_zasoba( $q, $n ), $V ) ) );
 		$krk = $n['dopln'] * 3600;
 		$o[] = array( 'cena' => $n[ 'cena_' . $id ], 'vlak' => $n[ 'vlak_' . $id ], 'ja' => $ja, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ), 'z' => $z )
-			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), mytn_prm_jazdy( $r ) ) ) : array() ) + ( isset( $mis[ 'priemysel:' . $id ] ) ? array( 'misie' => $mis[ 'priemysel:' . $id ] ) : array() ) + $b;
+			+ ( $ja ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vlaky' => (int) $r->vlaky, 'vykup' => mytn_prm_vykup( $r, $n ), 'dalsi' => $z < $n['zasoba'] ? $krk - ( time() - (int) $r->od ) % $krk : 0, 'j' => array_map( fn( $j ) => array( mytn_poz_meno( (int) $j->kto ) ?: 'Hráč', (int) $j->cas, (int) $j->eur, (int) $j->kto === (int) $uid ), $J[ $id ] ?? array() ) ) : array() ) + ( isset( $mis[ 'priemysel:' . $id ] ) ? array( 'misie' => $mis[ 'priemysel:' . $id ] ) : array() ) + $b;
 	}
 	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_PRM_CISLA + array( 'zap' => 1 ) ) + array( 'nasob' => mytn_biz_nasob() );
 }
