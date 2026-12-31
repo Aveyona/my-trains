@@ -1,8 +1,9 @@
 // Návod radí nižšiu z rýchlosti trate a rušňa. node tools/skusky/navod-rychlost.mjs   (bez prehliadača, pár sekúnd; treba esbuild z npm install)
 import { build } from 'esbuild';
 import path from 'node:path';
-const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "export { pokyn, hranica, nutne } from './src/navod.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error',
+const R = path.resolve(import.meta.dirname, '../..'), o = await build({ stdin: { contents: "import './src/priebeh-misie.js'; export { pokyn, hranica, nutne } from './src/navod.js';", resolveDir: R }, bundle: true, write: false, format: 'esm', loader: { '.json': 'json' }, logLevel: 'error',
   plugins: [{ name: 'bez-3d', setup(b) { b.onResolve({ filter: /trat-ulohy/ }, () => ({ path: 'x', namespace: 'n' })); b.onLoad({ filter: /.*/, namespace: 'n' }, () => ({ contents: 'export const CEZ = 10, PJ = [], STOJKY = [];' })); } }] });
+const nic = new Proxy(() => nic, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nic), set: () => true }); Object.assign(globalThis, { document: { createElement: () => ({ getContext: () => nic }) }, matchMedia: () => ({ matches: false }), window: globalThis, addEventListener: () => 0 }); // niektoré moduly si pri načítaní kreslia textúru
 const { pokyn, hranica, nutne } = await import('data:text/javascript;base64,' + Buffer.from(o.outputFiles[0].text).toString('base64'));
 let zle = 0; const ok = (n, t, vzor) => { const d = vzor.test(t); if (!d) zle++; console.log(d ? 'OK ' : 'ZLE', n, '|', t); };
 const q = (kmh, trat, vmax, x = {}) => { const v = pokyn({ S: { v: kmh / 3.6, power: 3, brake: 0, rev: 1, cyl: 0 }, ...hranica(trat, vmax), nl: null, nakl: 0, dotyk: 0, kde: 'trat', ciel: { typ: 'st', n: 'Uľanka', d: 5000, presne: 0 }, nav: null, ...x }); return `${v.t} ${v.p || ''}${v.zle ? ' [zle]' : ''}`; };
@@ -53,5 +54,6 @@ for (const [oproti, cd] of [[false, 0], [true, 0], [false, 60], [true, 60], [fal
     const brz = /^(Zastav|Uber|Spomaľ|Zatiahni)/.test(r.t), ist = /^(Choď|Prid|Pridávaj|Vlak)/.test(r.t); if (brz) { S.brake = 4; S.power = 0; } else if (/^Stiahni/.test(r.t) || ist) { S.brake = 0; if (ist) S.power = S.v < 5.2 ? 3 : 0; } S.v = Math.max(0, S.v + (S.brake ? -0.25 : S.power ? 0.15 : -0.01) * 0.5); d -= S.v * 0.5; }
   ok(`k stojacemu vlaku${oproti ? ' oproti' : ''}, ${cd ? 'stanica ' + cd + ' m pred ním' : 'bez stanice'}`, `ostalo ${Math.round(d)} m, zmien ${zmien}: ${V.join(' ')}`, cd ? /^ostalo \d\d m, zmien [1-5]: .*Si$/ : /^ostalo (\d\d|1[0-4]\d) m, zmien [1-3]: Choď Zastav:? ?Stoj$/); }
 ok('oproti, vlak sa hýbe odbrzdený', q(-0.36, 100, 0, { ...pr(400, 30, { oproti: true }), S: { v: -0.1, power: 0, brake: 0, rev: 1, cyl: 0, proti: { c: 'Os 3421', t: Date.now(), p: 'Oproti.' } } }), /^Zatiahni brzdu \(S\), stoj/);
+ok('trať dovolí viac než rušeň', q(30, 50, 0, { vmax: 50 }), /Najviac 50 km\/h, rýchlejšie tento rušeň nesmie\./); ok('hranicu dáva trať', q(30, 50, 0), /Najviac 50 km\/h\./);
 ok('rýchlo pred červenou', q(120, 100, 0, { nav: { stav: 'stoj', d: 300 } }), /pred červenou.*zle/); ok('rýchlobrzda', q(30, 100, 0, { S: { v: 8, power: 0, brake: 10, emerg: true, rev: 1, cyl: 5 } }), /^Vlak brzdí rýchlobrzdou/);
 console.log(zle ? 'CHYBY ' + zle : 'všetko sedí'); process.exitCode = zle ? 1 : 0;
