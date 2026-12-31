@@ -1,6 +1,6 @@
 <?php
 /**
- * My Trains: štyri misie okolo vápenky Varín (data/misie-varin.json, história v data/historia.json). Sú otvorené všetkým.
+ * My Trains: štyri misie okolo vápenky Varín (data/misie-varin.json, história v data/historia.json). Patria k podniku varin (mis v data/priemysel.json), kúpu a denný limit stráži spoločný kód.
  * hvar1 Biele stopy = posun (src/posun-misie.js, odmena v includes/posun.php), sám alebo so stopárom. hvar2 a hvar3 sú len pre dvoch, hvar4 sám alebo s vozmajstrom.
  * Prácu druhého hráča stráži includes/karci.php, texty sú v src/varin-ulohy.js. Celú odmenu dostanú obaja.
  */

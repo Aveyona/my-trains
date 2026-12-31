@@ -10,7 +10,7 @@ import { dotyk } from './telefon.js';
 
 /** koľaj, meter na nej a smer vlaku */
 export const HUBICA = { e: 11740, s: 226, d: 1 };
-const TOL = 1.8, SYPE = 9, CAKA = 150, HORE = 5.4, DOLE = 4.15; // m, o ktoré smie stred vozňa minúť hubicu; s na jeden vozeň; s, po ktorých prácu dokončí obsluha
+const TOL = 2.5, SYPE = 9, CAKA = 150, HORE = 5.4, DOLE = 4.15; // m, o ktoré smie stred vozňa minúť hubicu; s na jeden vozeň; s, po ktorých prácu dokončí obsluha
 /** rozpis misie: vlak sa plní po vozňoch, treba na to viac času */
 export function podHubicu(cp) { const p = cp.prace.find((q) => q.typ === 'nakladka'); if (!p) return; p.hub = { i: 0, f: 'posun', t: 0 }; const ms = 420000 - (p.nav || 0); p.nav = 0; cp.body.forEach((b, i) => { if (i) b.pr += ms; b.od += ms; }); }
 const med = (a, b, c) => Math.max(b, Math.min(c, a));
@@ -45,6 +45,6 @@ export class Hubica {
   /** riadky do panela */
   html() {
     const p = this.p, N = this.h.vlak.nakladne; if (!p || !this.G || !N[p.hub.i]) return ''; const h = p.hub, n = `${h.i + 1}. vozeň zo ${N.length}`, q = h.f === 'posun' ? navod(this.h.S, this.d ?? 0, '', dotyk, TOL) : { t: h.f === 'sype' ? `Stoj, sype sa vápno: ${n}.` : `Stoj, druhý hráč otvára strechu: ${n}.` }, kl = this.h.klText || ((x) => x);
-    return `<div class="boc${q.zle ? ' zle' : ''}"><b>Plnenie pod hubicou, ${n}</b><span class="teraz">${kl(q.t)}</span><i class="nv">${N.map((w, i) => `<u${i === h.i ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i><small>Stred vozňa má byť pod hubicou, stačí na necelé dva metre. Najlepšie to vidíš zvonku${dotyk ? '' : ' (C)'}.</small></div>`;
+    return `<div class="boc${q.zle ? ' zle' : ''}"><b>Plnenie pod hubicou, ${n}</b><span class="teraz">${kl(q.t)}</span><i class="nv">${N.map((w, i) => `<u${i === h.i ? ' class="on"' : ''}><s style="height:${Math.round((w.nal || 0) * 100)}%"></s></u>`).join('')}</i><small>Stred vozňa má byť pod hubicou, stačí na dva metre. Najlepšie to vidíš zvonku${dotyk ? '' : ' (C)'}.</small></div>`;
   }
 }
