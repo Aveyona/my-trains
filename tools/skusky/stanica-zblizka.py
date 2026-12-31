@@ -13,7 +13,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         s.send_response(200); s.send_header('Content-Type', 'text/html'); s.end_headers(); s.wfile.write(b)
 S = http.server.ThreadingHTTPServer(('127.0.0.1', PO), H); threading.Thread(target=S.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/opt/pw-browsers/chromium'), args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 1280, 'height': 720}); pg.on('pageerror', lambda e: print('ERR', str(e)[:400]))
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/opt/pw-browsers/chromium'), args=['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=int(os.environ.get('HUSTOTA', 1))); pg.on('pageerror', lambda e: print('ERR', str(e)[:400]))
     pg.goto('http://127.0.0.1:%d/e.html#%f,%f,150,0,40' % (PO, la / 1e7, lo / 1e7)); pg.wait_for_function('window.MYTNED&&MYTNED.ready', timeout=90000); pg.add_style_tag(content='body>*:not(#mytn-editor),.e-top,.e-vr,.e-ob,.e-dole{display:none!important}')
     for i in range(40):
         m = pg.evaluate('()=>{const M=MYTNED,t=performance.now();while(performance.now()-t<900)M.krok(0.05);return M.land.miss}'); time.sleep(.1)
