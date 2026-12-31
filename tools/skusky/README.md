@@ -14,7 +14,8 @@ Treba Python modul `playwright` a Chrome (premenná `CHROME`, predvolene `/usr/b
 - `hra.py`: rýchla kontrola pred vydaním, posledný riadok má byť `[]`.
 - `vysky-popri-trati.py výstup.json šírka,dĺžka …`: či stožiare, návestidlá a značky nevisia nad terénom (10 až 20 s na miesto).
 - `stoj.mjs "Ružomberok" 08:58:00 15`: hráč medzi vlakmi z poriadku, či nikdy neprejde Stoj a po uvoľnení sa pohne (`presiel` má byť 0).
-- `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, automatický výber a zachovanie starších nastavení (asi 40 s).
+- `grafika.py`: voľba grafiky v menu na PC, mobile a tablete, prevod starších nastavení (Automaticky, Tablet a slabší PC, Vlastná) a či prepnutie stupňa nemení vzdialenosť, stromy ani tiene (asi minúta).
+- `mobil.mjs`: koľko kreslení, trojuholníkov a času procesora má telefón v kabíne a vonku, zvlášť jeden obraz spätného zrkadla (asi 2 minúty). Najprv `node tools/zostav.mjs --citatelne /tmp/cit`, potom `node tools/skusky/mobil.mjs /tmp/cit/trains.js Kraľovany 754`.
 - `stupne.py full,ultra "Kraľovany" 100`: porovná stupne grafiky v jednej stanici: príkazy na kreslenie, trojuholníky, pamäť, čas výpočtu, obrázky (asi 4 minúty).
 - `fps.py full,ultra "Kraľovany" 20`: skutočné FPS na počítači s grafickou kartou počas jazdy, podiel procesora a miesta v kóde pri zaseknutiach (asi 1,5 minúty na stupeň).
 - `nacitavac.py`: hlavné súbory hry pri chybe servera 502 (opakovanie, správa, tlačidlo; asi pol minúty).
@@ -124,7 +125,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `nova-verzia.py`: prechod na novú verziu na skutočnom WordPresse a MariaDB: desať požiadaviek naraz, pád uprostred, zmenené a ručne upravené stanice, chýbajúca tabuľka. `python3 -I tools/skusky/nova-verzia.py /priečinok/s/wordpressom`, do minúty; databázu `skuska` vymaže.
 - `peniaze.py` (obrázky robí `peniaze-obr.mjs`): herné peniaze na skutočnom WordPresse a MariaDB: uvítanie raz, poslanie od správcu, dvojité kliknutie, súčasné platby, oprávnenia a súčet pohybov. `python3 -I tools/skusky/peniaze.py /priečinok/s/wordpressom [/tmp/obr]`, do minúty; databázu `skuska` vymaže.
 - `vlastnictvo.py` (obrázky robí `vlastnictvo-obr.mjs`): stránka Vlastníctvo na skutočnom WordPresse a MariaDB: prevod, odobratie a zbúranie depa, vrátenie peňazí, dvojité kliknutie, oprávnenia, záznam. Spúšťa sa ako `peniaze.py`, prípravu má spoločnú.
-- `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`.
+- `sutaz.php`: preteky Košice – Bratislava ako súťaž na kóde servera (`includes/sutaz.php`): kontrola času, rýchlosti, pobytov a vlaku, víťaz podľa najkratšieho času, bonus len raz, vyradenie jazdy. `php -d memory_limit=1G tools/skusky/sutaz.php`. Overí aj prekážky na trati: prirážku 10 minút za zrazenie, zatajené zrazenie a zvýšenie výhry. `sutaz.mjs` v hre prejde štyri prekážky, na dve zatrúbi a dve zrazí, a uloží ich obrázky.
 - `rychlost-server.php`: rýchlosť podľa servera (`includes/rozhodca.php`). Oneskorené a zhluknuté hlásenia polohy nesmú vyrobiť falošné prekročenie, zamlčané skutočné prekročenie sa musí zachytiť. `php tools/skusky/rychlost-server.php`
 - `sutaz.mjs /tmp/obr`: tá istá súťaž v hre: upozornenie v menu na počítači aj telefóne, štart, štart bez siete, výpadok počas jazdy a pokračovanie po zavretí hry. Asi minúta.
 - `narocna.mjs 350 /tmp/obr odvolanie`: koniec jazdy po zavinenej nehode a návrat do hlavného menu (`src/odvolanie.js`).

@@ -358,7 +358,7 @@ function mytn_misia_akcia( $uid, $in ) {
 	if ( ! empty( $in['nova'] ) && in_array( $a, array( 'prijat', 'pretekystart' ), true ) ) {
 		delete_user_meta( $uid, 'mytn_cheat' );
 	}
-	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
+	if ( mytn_cheat( $uid ) && in_array( $a, array( 'prijat', 'pretekystart', 'pretekyst', 'pretekyzr', 'zastavka', 'bocna', 'hotovo', 'udalostzac', 'udalost', 'posunzac', 'posunhotovo' ), true ) ) {
 		return new WP_Error( 'cheat', 'V tejto jazde bol zapnutý cheat, misie a odmeny sa nepočítajú. Začni novú jazdu.', array( 'status' => 409 ) );
 	}
 	if ( 'prijat' === $a && ! empty( $in['gvd'] ) ) {
@@ -375,6 +375,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( 'odtah' === $a ) {
 		return mytn_odtah( $uid, $now );
+	}
+	if ( in_array( $a, array( 'poskod', 'zrazkazac', 'havaria' ), true ) && mytn_v_pretekoch( $uid, $now ) ) { // zrážky v pretekoch sa netrestajú
+		return 'poskod' === $a ? array( 'vozidlo' => null ) : new WP_Error( 'preteky', 'V pretekoch sa zrážky netrestajú.', array( 'status' => 409 ) );
 	}
 	if ( 'poskod' === $a ) {
 		return mytn_poskod( $uid, $in, $now );
@@ -438,6 +441,9 @@ function mytn_misia_akcia( $uid, $in ) {
 	}
 	if ( 'preteky' === $a ) {
 		return mytn_pret_info( $uid, (string) ( $in['trat'] ?? '' ) );
+	}
+	if ( 'pretekystart' === $a && empty( $in['prek'] ) ) { // stará hra otvorená spred zmeny pravidiel by prekážky nehlásila
+		return new WP_Error( 'preteky', 'Preteky majú nové pravidlá. Obnov stránku a skús to znova.', array( 'status' => 409 ) );
 	}
 	if ( 'pretekystart' === $a ) {
 		return mytn_pret_start( $uid, (string) ( $in['trat'] ?? '' ), $now );
@@ -588,6 +594,9 @@ function mytn_misia_akcia( $uid, $in ) {
 		return array( 'ok' => true );
 	}
 	if ( 'preteky' === $m->druh ) { // preteky majú vlastné overenie času
+		if ( 'pretekyzr' === $a ) {
+			return mytn_pret_zrazenie( $m, $in );
+		}
 		return 'pretekyst' === $a ? mytn_pret_zastavka( $uid, $m, $in, $now ) : new WP_Error( 'misia', 'Neznáma akcia.', array( 'status' => 400 ) );
 	}
 	if ( 'zastavka' === $a ) {
