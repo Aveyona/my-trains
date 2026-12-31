@@ -23,7 +23,7 @@ function plast(q, k, K, uu) {
   }
 }
 /** v noci svieti časť okien, v závode sa pracuje na zmeny; pásy okien sú rovnaké ako v hala() */
-function okna(q, k, K, plna) {
+export function okna(q, k, K, plna) {
   const [x0, x1, z0, z1, h, g] = k, v = h - g, S = Math.min(x1 - x0, z1 - z0), D = Math.max(x1 - x0, z1 - z0); if (S < 5 || v < 3.4) return; const dom = !plna && (v > 15 && S < 28 && S > 12 && D > 34 || v > 9 && S < 20);
   for (let i = 0; i < 4; i++) {
     const [a, e] = i < 2 ? [z0, z1] : [x0, x1], L = e - a, od = kryje(K, k, i); if (L < 6 || h - od < 2.4) continue; const p = dom ? Math.max(2, Math.round(v / 4.3)) : 1, m = Math.max(1, Math.round(L / 6)), kr = L / m;
@@ -35,7 +35,7 @@ function prejazd(b, [x0, x1, z0, z1, h, g, f]) { kv(b, x0, x1, g + 6.4, h, z0, z
 /** strecha z polí rôznych farieb podľa leteckej snímky */
 function polia(b, k) { const [nu, nv, ...F] = k[8], w = (k[1] - k[0] - 0.8) / nu, d = (k[3] - k[2] - 0.8) / nv, y = k[4] + 0.05; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const x = k[0] + 0.4 + i * w, z = k[2] + 0.4 + j * d; b.quad([x, y, z + d], [x + w, y, z + d], [x + w, y, z], [x, y, z], parseInt(F[j * nu + i], 16)); } }
 /** nádrž, varák alebo otvorená nádrž čistiarne; t: z betónová, m modrá, n nerezová, v varák, o voda, h hnedá voda */
-function nadrz(q, [x, z, r, h, g, t]) {
+export function nadrz(q, [x, z, r, h, g, t]) {
   const { b } = q, n = r > 12 ? 40 : 20, prstenec = (y, d, c, v = 0.2) => valec(b, x, z, y, y + v, r + d, r + d, c, n);
   if (t === 'o' || t === 'h') { const y = Math.min(h, g + 6.5), w = y - 0.7; valec(b, x, z, g - 3, y, r, r, BET, n); valec(b, x, z, w - 0.1, w, r - 0.45, r - 0.45, t === 'h' ? KAL : VODA, n, true); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, c = (i + 1) / n * 2 * PI, A = (R, e, yy) => [x + Math.cos(e) * R, yy, z + Math.sin(e) * R]; b.quad(A(r, c, y + 0.02), A(r, a, y + 0.02), A(r - 0.45, a, y + 0.02), A(r - 0.45, c, y + 0.02), 0xc4c0b4); b.quad(A(r - 0.45, a, w), A(r - 0.45, c, w), A(r - 0.45, c, y), A(r - 0.45, a, y), 0x9d9a90); }
     if (r > 7) { b.box(x + r / 2, y + 0.5, z, r, 0.18, 1.1, SI2); for (const s of [-0.5, 0.5]) b.rod([x, y + 1.5, z + s], [x + r, y + 1.5, z + s], 0.05, 0xd2b23a, 4); valec(b, x, z, w - 0.2, y + 0.9, 0.9, 0.9, SI, 12, true); } return; } // hrablový most
@@ -44,10 +44,10 @@ function nadrz(q, [x, z, r, h, g, t]) {
   b.rod([x + r + 0.3, g, z], [x + r + 0.3, h + 0.8, z], 0.12, TM, 4); // rebrík
 }
 /** potrubný most: rúry a káblová lávka na oceľových stojkách; stojky rozmiestnil nástroj tak, aby nestáli na koľaji */
-function most(q, [x0, z0, x1, z1, h, g, S], i) { const { b, lampy } = q, L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, c = (z1 - z0) / L; for (const [s, r, col, y] of [[-1.5, 0.42, RUR, 0], [-0.5, 0.26, 0xa9b0b1, 0], [0.4, 0.42, RUR, 0], [1.4, 0.2, 0xc9b34a, 0], [-0.9, 0.3, 0xb7bbbc, -1.7], [0.7, 0.34, RUR, -1.7]]) b.rod([x0 - c * s, h + y - 0.4, z0 + a * s], [x1 - c * s, h + y - 0.4, z1 + a * s], r, col, 7);
+export function most(q, [x0, z0, x1, z1, h, g, S], i) { const { b, lampy } = q, L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, c = (z1 - z0) / L; for (const [s, r, col, y] of [[-1.5, 0.42, RUR, 0], [-0.5, 0.26, 0xa9b0b1, 0], [0.4, 0.42, RUR, 0], [1.4, 0.2, 0xc9b34a, 0], [-0.9, 0.3, 0xb7bbbc, -1.7], [0.7, 0.34, RUR, -1.7]]) b.rod([x0 - c * s, h + y - 0.4, z0 + a * s], [x1 - c * s, h + y - 0.4, z1 + a * s], r, col, 7);
   for (const [n, t] of S.entries()) { const x = x0 + a * t, z = z0 + c * t; for (const s of [-1.9, 1.9]) b.rod([x - c * s, g - 1.5, z + a * s], [x - c * s, h - 0.1, z + a * s], 0.16, SI2, 5); for (const y of [0.95, 2.6]) b.rod([x + c * 2, h - y, z - a * 2], [x - c * 2, h - y, z + a * 2], 0.14, SI2, 5); if ((n + i) % 4 === 1 && lampy.length < 26) { lampy.push([x - c * 2.6, g + 4.8, z + a * 2.6]); b.box(x - c * 2.4, g + 4.95, z + a * 2.4, 0.7, 0.14, 0.4, TM); } } }
 /** krytý dopravník štiepky alebo hranatý spalinovod: hranol medzi dvomi bodmi rôznej výšky */
-function dopravnik(b, [x0, z0, x1, z1, y0, y1, w, f, S]) { const L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, c = (z1 - z0) / L, k = w / 2, H = Math.min(3.4, w * 0.9), F = parseInt(f, 16), A = (e, s, y) => e ? [x1 - c * s * k, y1 - y, z1 + a * s * k] : [x0 - c * s * k, y0 - y, z0 + a * s * k];
+export function dopravnik(b, [x0, z0, x1, z1, y0, y1, w, f, S]) { const L = Math.hypot(x1 - x0, z1 - z0), a = (x1 - x0) / L, c = (z1 - z0) / L, k = w / 2, H = Math.min(3.4, w * 0.9), F = parseInt(f, 16), A = (e, s, y) => e ? [x1 - c * s * k, y1 - y, z1 + a * s * k] : [x0 - c * s * k, y0 - y, z0 + a * s * k];
   b.quad(A(0, 1, H), A(1, 1, H), A(1, 1, 0), A(0, 1, 0), F); b.quad(A(1, -1, H), A(0, -1, H), A(0, -1, 0), A(1, -1, 0), F); b.quad(A(0, 1, 0), A(1, 1, 0), A(1, -1, 0), A(0, -1, 0), 0x8d979c); b.quad(A(0, -1, H), A(1, -1, H), A(1, 1, H), A(0, 1, H), TM); b.quad(A(0, -1, H), A(0, 1, H), A(0, 1, 0), A(0, -1, 0), F); b.quad(A(1, 1, H), A(1, -1, H), A(1, -1, 0), A(1, 1, 0), F);
   if (w < 3.6) for (const s of [1.02, -1.02]) { const Q = [A(0, s, H * 0.55), A(1, s, H * 0.55), A(1, s, H * 0.3), A(0, s, H * 0.3)]; if (s < 0) Q.reverse(); b.quad(...Q, OK); }
   for (const [t, g] of S) { const y = y0 + (y1 - y0) * t / L - H, x = x0 + a * t, z = z0 + c * t; if (y - g < 2) continue; for (const s of [-1, 1]) b.rod([x - c * s * (k + 1), g - 1, z + a * s * (k + 1)], [x - c * s * k * 0.8, y, z + a * s * k * 0.8], 0.2, SI2, 5); if (y - g > 9) b.rod([x - c * (k + 0.6), (y + g) / 2, z + a * (k + 0.6)], [x + c * (k + 0.6), (y + g) / 2, z - a * (k + 0.6)], 0.12, SI2, 4); } }
@@ -56,19 +56,19 @@ function vetrak(b, [x0, x1, z0, z1, h, g, n, osU]) { kv(b, x0, x1, g - 2, h - 1.
 
 let CELA = null, BOKY = null;
 /** drevo v kopách: na dlhých stranách vidno čelá kmeňov, inde kôru */
-function drevo() {
+export function drevo() {
   if (CELA) return [BOKY, CELA]; const p = (w, h, fn) => { const q = document.createElement('canvas'); q.width = w; q.height = h; fn(q.getContext('2d')); const t = new THREE.CanvasTexture(q); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }; let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
   const a = p(256, 256, (e) => { e.fillStyle = '#2b2119'; e.fillRect(0, 0, 256, 256); for (let j = -1; j < 11; j++) for (let i = -1; i < 11; i++) { const x = (i + (j & 1 ? 0.5 : 0)) * 25.6 + R() * 5, y = j * 24 + R() * 5, r = 9.5 + R() * 4.5, l = 58 + R() * 18; e.fillStyle = '#4a3a2b'; e.beginPath(); e.arc(x, y, r + 1.6, 0, 7); e.fill(); e.fillStyle = `hsl(${32 + R() * 8},${34 + R() * 14}%,${l}%)`; e.beginPath(); e.arc(x, y, r, 0, 7); e.fill(); e.fillStyle = `hsl(28,36%,${l - 14}%)`; e.beginPath(); e.arc(x, y, r * 0.3, 0, 7); e.fill(); } });
   const k = p(128, 128, (e) => { e.fillStyle = '#6b5a48'; e.fillRect(0, 0, 128, 128); for (let i = 0; i < 12; i++) { const x = i * 10.67; e.fillStyle = `hsl(${26 + R() * 10},${14 + R() * 14}%,${32 + R() * 24}%)`; e.fillRect(x, 0, 9, 128); e.fillStyle = 'rgba(20,14,10,.75)'; e.fillRect(x + 9, 0, 1.7, 128); } });
   const m = (t) => zasnez(new THREE.MeshLambertMaterial({ map: t }), 'drevo', 0.8, MEADOW); CELA = m(a); BOKY = m(k); return [BOKY, CELA];
 }
 /** rady kôp dreva ako jedna sieť; w = [x, z, uhol, výška, zem] */
-function kopy(W) {
+export function kopy(W) {
   const g = new THREE.BoxGeometry(7, 1, 4.3), M = drevo(), uv = g.attributes.uv; for (let i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * (i < 8 ? 1.4 : 2.3), uv.getY(i) * 1.1); const o = new THREE.InstancedMesh(g, [M[0], M[0], M[0], M[0], M[1], M[1]], W.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(0, 1, 0), t = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   g.clearGroups(); g.addGroup(0, 24, 0); g.addGroup(24, 12, 4); W.forEach(([x, z, u, h, y], i) => { o.setMatrixAt(i, m.compose(t.set(x, y + h / 2 - 0.2, z), q.setFromAxisAngle(e, -u * PI / 180), s.set(0.97, h + 0.4, 1))); const n = ((x * 7 + z * 13) % 9 + 9) % 9 / 9; o.setColorAt(i, c.setRGB(0.78 + n * 0.22, 0.76 + n * 0.2, 0.72 + n * 0.2)); }); o.computeBoundingSphere(); o.castShadow = o.receiveShadow = true; return o;
 }
 /** kopa štiepky z mriežky po 6 m */
-function stiepka(b, [x, z, n, m, g, H]) { const y = (i, j) => H[j * (n + 1) + i] / 10; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const h = [y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)]; if (Math.max(...h) < 0.5) continue; const A = (p, q) => [x + (i + p) * 6, g + y(i + p, j + q) - 0.15, z + (j + q) * 6], c = [0xb89968, 0xae8f60, 0xc0a274][(i * 7 + j * 3) % 3]; b.tri(A(0, 1), A(1, 1), A(1, 0), c); b.tri(A(0, 1), A(1, 0), A(0, 0), c); } }
+export function stiepka(b, [x, z, n, m, g, H]) { const y = (i, j) => H[j * (n + 1) + i] / 10; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const h = [y(i, j), y(i + 1, j), y(i, j + 1), y(i + 1, j + 1)]; if (Math.max(...h) < 0.5) continue; const A = (p, q) => [x + (i + p) * 6, g + y(i + p, j + q) - 0.15, z + (j + q) * 6], c = [0xb89968, 0xae8f60, 0xc0a274][(i * 7 + j * 3) % 3]; b.tri(A(0, 1), A(1, 1), A(1, 0), c); b.tri(A(0, 1), A(1, 0), A(0, 0), c); } }
 
 /** spevnené plochy, ktoré mapa nemá: okolie novej haly a sklady dreva; osi areálu */
 const DVORY = { 0: [[[-898, -196], [-622, -196], [-622, -68], [-898, -68]], [[-612, -196], [-444, -196], [-444, -106], [-612, -106]], [[-374, -152], [-50, -152], [-50, -106], [-374, -106]]], 1: [[[545, 16], [952, 16], [952, 221], [545, 221]], [[666, -100], [985, -118], [985, 14], [666, 14]], [[752, -262], [930, -210], [930, -158], [752, -222]], [[570, -96], [664, -96], [664, -66], [570, -66]], [[336, -192], [480, -192], [480, -116], [336, -116]]] };
