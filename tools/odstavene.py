@@ -102,9 +102,16 @@ def suprava_nakladna(r, nap, L):
     return V if sum(map(dl, V)) <= L and not (len(V) == 1 and V[0][0] != 'R') else []
 
 
-VLECKY = {15605, 15608, 15609, 15612, 15607, 15606,  # vlečka píly v Liptovskom Hrádku: nakladá sa a posúva na nej v misiách, cudzie vozne tam nesmú stáť
-          14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,  # Mondi v Ružomberku; hrany vypíše tools/skusky/arealy-volne.mjs
-          16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}  # Chemosvit Svit, silo Spišské Vlachy
+# koľaje, ktoré potrebujú podniky a misie; čísla hrán platia pre assets/siet v 1.0.7
+PEVNE = {
+    # košická nákladná stanica: zvážny pahorok, príchod na pahorok, južná a severná opravovňa vozňov, Hornád (uhlie, kamenivo, rampa, sklad), misie
+    19834, 19810, 19803, 19823, 19850, 19851, 19848, 19849, 19852, 19858, 19868, 19870, 19871, 19714, 19717,
+    # vlečka píly v Liptovskom Hrádku
+    15605, 15608, 15609, 15612, 15607, 15606,
+    # Mondi v Ružomberku; hrany ďalších vlečiek vypíše tools/skusky/arealy-volne.mjs
+    14584, 14582, 14585, 14587, 14589, 24956, 14598, 14597, 14602, 14541, 14542, 14544, 14631, 14630, 14645,
+    # Chemosvit Svit, silo Spišské Vlachy
+    16603, 16615, 16619, 16618, 16617, 16594, 16592, 16591, 16510, 16512, 16511, 18101, 18100, 18099}
 
 
 def vynechane():
@@ -112,7 +119,7 @@ def vynechane():
     n = lambda f: json.load(open(f'assets/{f}.json')); o = {e for t in n('tocne') for e in t['k']} | {m['e'] for m in n('nasypky')} | {e for d in n('depa') for e in d.get('e', [])}
     o |= set(json.load(open('tools/kolaje-nakladka.json')))  # nakladacie koľaje od Riadenia premávky; po zmene čísel hrán v assets/siet ich treba vyrobiť znova
     for p in n('posun-dvaja').values(): o |= {q['e'] for q in p['S'] + p['K'] if 'e' in q}
-    return o | VLECKY
+    return o | PEVNE
 
 
 def odchody(E, zab, cast):
@@ -200,7 +207,7 @@ def main():
     for n in STANICE:
         if n not in meno: print('CHÝBA stanica', n); continue
         st = meno[n]; sp = (S[st][1] / 1e7, S[st][2] / 1e7); r = random.Random('odstavene-' + n)
-        K = [i for i, e in E.items() if not e['m'] and not e['zle'] and e['rz'] >= 1435 and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X and i not in VLECKY]
+        K = [i for i, e in E.items() if i not in PEVNE and not e['m'] and not e['zle'] and e['rz'] >= 1435 and e['L'] >= 48 and i not in zab and vzd(bod(e, .5), sp) < OKOLIE and i not in X]
         K.sort(); r.shuffle(K); K.sort(key=lambda i: (E[i]['L'] < 110, vzd(bod(E[i], .5), sp) > 500)); treba = min(NAJ, max(2, round(len(K) * .22))); moje = []
         for i in K:
             if len(moje) >= treba: break
