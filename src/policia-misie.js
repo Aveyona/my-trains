@@ -104,7 +104,7 @@ export class PoliciaMisie {
   dalsie() { const d = this.h.spol().d; return d ? [0, 1, 2].findIndex((i) => i >= (this.di || 0) && !((d.kar || 0) >> i & 1)) : -1; }
   async dvaja() {
     const { h } = this, d = h.spol().d; if (this.ide || !d || d.vediem) return; this.ide = 1; this.di = 0;
-    try { const D = h.pol().D && h.pol().D.misia ? h.pol().D : await h.pol().nacitaj(); this.PR = D.misia.priec; const i = Math.max(0, this.dalsie()), s = this.st('Sereď'); this.di = i; await h.cestStart(s, 0); const c = this.PR[i]; this.D2 = await h.sofer.misia({ od: s, voz: { ...VOZ, maj: 1 }, ciel: c, okruh: 60, text: () => this.text2(), prichod: () => this.zaisti(), koniec: () => { this.D2 = null; } }); h.toast('Choď pred vlakom a zastav pri každom priecestí skôr, než k nemu dôjde.'); }
+    try { const D = h.pol().D && h.pol().D.misia ? h.pol().D : await h.pol().nacitaj(); this.PR = D.misia.priec; const i = Math.max(0, this.dalsie()), s = this.st('Sereď'); this.di = i; await h.cestStart(s, 0); const c = this.PR[i]; this.D2 = await h.sofer.misia({ od: s, voz: { ...VOZ, maj: 1, hu: 1 }, ciel: c, okruh: 60, text: () => this.text2(), prichod: () => this.zaisti(), koniec: () => { this.D2 = null; } }); h.toast('Choď pred vlakom a zastav pri každom priecestí skôr, než k nemu dôjde.'); }
     catch (e) { h.toast(h.esc(e.message), 'bad'); } finally { this.ide = 0; }
   }
   text2() { const d = this.h.spol().d, n = d ? [0, 1, 2].filter((i) => (d.kar || 0) >> i & 1).length : 0; return this.di > 2 ? `Zabezpečené priecestia: ${n} z 3. Vlak má voľnú cestu do Piešťan.` : `Zastav pri priecestí skôr, než k nemu dôjde korunný vlak. Zabezpečené: ${n} z 3.`; }

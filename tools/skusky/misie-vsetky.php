@@ -70,6 +70,7 @@ $ciel = function ( $m, $z ) use ( $st ) { // voľný cieľ: prvá stanica v dovo
 $n = 0; $dl = 0; $odm = array(); $vypis = getenv( 'VYPIS' );
 foreach ( $H as $id => $m0 ) {
 	if ( isset( $argv[1] ) && 0 !== strpos( $id, $argv[1] ) ) { continue; }
+	if ( function_exists( 'mytn_kv_rola' ) && mytn_kv_rola( $id ) ) { continue; } // každý hráč vedie vlastný vlak: tools/skusky/kosice-dvaja.php
 	foreach ( range( 0, count( $m0['var'] ?? array() ) ) as $va ) {
 		$me = $id . ( $va ? "/$va" : '' );
 		$m  = mytn_hlavna_var( $m0, $va );

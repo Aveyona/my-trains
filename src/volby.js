@@ -1,6 +1,6 @@
 // Spoločný panel s možnosťami na výber: rozhovor, práca sprievodcu a miesto, na ktorom hráč sedí. Vyberá sa ťuknutím, myšou alebo číslicami.
 // Naraz vidno len to najdôležitejšie; kto = kľúč z PORADIA.
-const PORADIE = ['spanok', 'pribeh', 'rogalo', 'lod', 'let', 'pol', 'polo', 'polz', 'polm', 'rozhovor', 'spolu', 'udalost', 'elek', 'karci', 'kna', 'pomoc', 'farma', 'fan', 'kostolany', 'sklad', 'partak', 'drezina', 'para', 'vyk', 'bana', 'sprievodca', 'stali', 'cesta', 'auto', 'taxitel', 'autozam', 'cestaon', 'kamarat', 'miesto', 'vystup', 'pumpa', 'taxin'];
+const PORADIE = ['spanok', 'pribeh', 'rogalo', 'lod', 'let', 'pol', 'polo', 'polz', 'polm', 'rozhovor', 'spolu', 'kufor', 'udalost', 'elek', 'karci', 'kna', 'hladac', 'pomoc', 'farma', 'fan', 'kostolany', 'piestany', 'sklad', 'pezinok', 'trnava', 'partak', 'drezina', 'para', 'vyk', 'bana', 'sprievodca', 'stali', 'cesta', 'auto', 'taxitel', 'autozam', 'cestaon', 'kamarat', 'miesto', 'vystup', 'pumpa', 'taxin'];
 // Pešo má najdôležitejší úkon (prvý s main, alebo ten s e: 1) kláves E a odloženie, zavretie či „Teraz nie“ kláves Q. Rozhovory (rec: 1) a výber z viacerých rovnocenných možností majú číslice.
 // Zrušenie misie na Q zámerne nie je, stlačilo by sa pri chôdzi omylom. Číslice fungujú vždy, aj keď je na tlačidle písmeno.
 const ODLOZ = /^(Teraz nie|Schovať|Odložiť|Zavrieť|Späť$|Nechať)/;
