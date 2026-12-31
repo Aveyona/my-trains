@@ -38,7 +38,7 @@ export const PRIBEHY_STANIC = {
     let v = 0; const P = L.flat(), d = P.find((q) => q.m.ok && !q.zam && !q.nie) || P[0]; this.obtVyber(T, znova); this.joJazdy(T, g, P, d ? d.v : -1, (n) => { v = n; }); T.querySelectorAll('[data-kup]').forEach((b) => { b.onclick = () => this.h.kupMisie(J[+b.dataset.kup].kup); });
     g.onclick = () => {
       const q = J[v]; if (!q) return; if (!q.m.ok) return q.kup && this.h.kupMisie(q.kup); if (q.m.druh === 'posun') return this.h.posunD.ponuka(q.m.st); if (q.m.id === 'drezina') return this.h.drez().start(); if (/^bm-/.test(q.m.id)) return this.h.bana().start(q.m.id.slice(3));
-      if (!this.volna(q.r.st)) return this.h.toast(`V stanici <b>${e(this.meno(q.r.st))}</b> práve stojí vlak iného hráča. Skús to o chvíľu, alebo si vyber inú misiu.`, 'bad'); return this.vyStart(g, { ...q.r.q, zac: q.r.st, pridel: 1 });
+      return this.vyStart(g, { ...q.r.q, zac: q.r.st, pridel: 1 });
     };
   },
 };

@@ -9,6 +9,7 @@ function delete_option( $k ) { global $OPT; unset( $OPT[ $k ] ); return true; }
 class WP_REST_Response { public $data; function __construct( $d ) { $this->data = $d; } function header() {} }
 function wp_rand( $a = 0, $b = 1 ) { return $b; }
 require __DIR__ . '/server-zaklad.php';
+require_once MYTN_DIR . 'includes/vezie.php';
 update_option( 'mytn_mimoriadnosti', array( 'mesk' => 0, 'naklad' => 0 ) );
 foreach ( array( 'mytn_server_ohlas', 'mytn_push_zacal', 'mytn_server' ) as $f ) {
 	if ( ! function_exists( $f ) ) { eval( "function $f() { return null; }" ); }

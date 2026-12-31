@@ -49,6 +49,7 @@ over( 'príkaz misie', 'misie', mytn_hc_prikaz( 'vyrob misie znova' )[0] ?? '' )
 over( 'príkaz vyraď', array( 'vyrad', array( 'text' => '2 zajtra' ) ), mytn_hc_prikaz( 'vyraď misiu 2 zajtra' ) );
 over( 'príkaz trať', 'trat', mytn_hc_prikaz( 'otvor trať Vrútky' )[0] ?? '' );
 over( 'príkaz vypni', array( 'prepni', array( 'co' => 'koment', 'na' => 0 ) ), mytn_hc_prikaz( 'vypni komentáre' ) );
+over( 'príkaz vypni novinky', array( 'prepni', array( 'co' => 'koment', 'na' => 0 ) ), mytn_hc_prikaz( 'vypni novinky' ) );
 over( 'otázka nie je príkaz', null, mytn_hc_prikaz( 'prečo je zatvorená trať?' ) );
 
 // stav s hráčom a nehodou
@@ -115,9 +116,55 @@ over( 'nehoda zmizla', 'Na trati nie je žiadna nehoda.', $povedz( 'je tam nehod
 mytn_hc_tik( $now + 2000 );
 over( 'komentár o otvorení', 'Trať po nehode je znova voľná, stanica Vrútky.', $posl() );
 over( 'denník', 4, (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mytn_hermes' ) );
-$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 2, 'druh' => 'osobak', 'zac' => $i, 'ciel' => $i, 'km' => 150, 'koniec' => $now + 2500, 'stav' => 'hotova' ) );
-mytn_hc_tik( $now + 3000 );
-over( 'dlhá jazda', 'Dlhá jazda je dokončená: Hráč 2, Vrútky – Vrútky, 150 km.', $posl() );
+
+// novinky: nákupy, príbehy, rekord, dlhá jazda; spolu v jednej správe a najviac raz za pol hodiny
+$spolu = function ( $posun ) use ( $now ) { global $CHAT; $n = count( $CHAT ); mytn_hc_tik( $now + $posun ); return array_column( array_slice( $CHAT, $n ), 1 ); };
+$MENA = array( 3 => 'Janko', 4 => 'Žofia', 9 => 'Tester' );
+$OPT['mytn_testeri'] = array( 9 );
+$OPT['mytn_hermes']['report'] = 0;
+$wpdb->query( 'CREATE UNIQUE INDEX nak_raz ON wp_mytn_nakupy (raz)' ); // skúšobná databáza kľúče z dbDelta vynecháva
+$wpdb->query( 'CREATE TABLE wp_usermeta (user_id INT, meta_key TEXT)' );
+$poh = fn( $u, $druh, $eur, $popis, $s = 100 ) => $wpdb->insert( 'wp_mytn_pohyby', array( 'user_id' => $u, 'cas' => $now - $s * 1000, 'druh' => $druh, 'suma' => $eur, 'popis' => $popis, 'raz' => null ) );
+$poh( 3, 'stanica', -52000, 'Podiel 10 %: Vrútky' );
+$pribeh = function ( $u, $k, $v ) use ( $wpdb ) { $wpdb->insert( 'wp_usermeta', array( 'user_id' => $u, 'meta_key' => $k ) ); update_user_meta( $u, $k, $v ); };
+$pribeh( 4, 'mytn_cadca', array_slice( MYTN_CADCA, 0, 4 ) );
+$wpdb->insert( 'wp_mytn_preteky', array( 'trat' => 'ke-ba', 'user_id' => 3, 'spolu' => 15000, 'jazda' => 15000, 'kedy' => 5 ) );
+$OPT['mytn_hc_pamat']['nov'] = $now - 1000000;
+over( 'pred pol hodinou sa čaká', array(), $spolu( 100000 ) );
+$r = $spolu( 900000 );
+over( 'rekord a nákup spolu', array( "Novinky z hry\nJanko: nový rekord v pretekoch Košice – Bratislava, 4:10:00\nNákup, Janko: 10 % v stanici Vrútky za 52 000 €" ), str_replace( "\u{a0}", ' ', $r ) );
+over( 'druhý raz nič', array(), $spolu( 2800000 ) );
+$V = array_key_first( mytn_cennik()['v'] );
+$poh( 3, 'vozidlo', -4000, 'Vozeň ' . strtoupper( $V ) . ', 4 ks', -2700 );
+$poh( 3, 'vozidlo', -2000, 'Vozeň ' . strtoupper( $V ) . ', 2 ks', -2700 );
+$poh( 3, 'depo', -25000, 'Stavba v depe', -2700 );
+$poh( 3, 'depo', -30000, 'Stavba v depe', -2700 );
+$poh( 3, 'depo', 30000, 'Vrátená platba za stavbu', -2701 );
+$poh( 3, 'herna', -5000, 'Ruleta', -2700 );
+$poh( 3, 'poslane', -5000, 'Pre hráča Žofia', -2700 );
+$poh( 3, 'predaj', 60000, 'Rušeň 754', -2700 );
+$poh( 9, 'sypka', -50000, 'Kúpa sila: Leopoldov', -2700 );
+$poh( 4, 'sypka', -50000, 'Kúpa sila: Leopoldov', -2890 ); // práve teraz, ešte sa môže vrátiť
+$pribeh( 4, 'mytn_cadca', MYTN_CADCA );
+$pribeh( 3, 'mytn_karci', array( 's' => MYTN_KARCI, 'dar' => 1 ) );
+$pribeh( 9, 'mytn_karci', array( 's' => MYTN_KARCI, 'dar' => 1 ) );
+$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 4, 'druh' => 'osobak', 'zac' => $i, 'ciel' => $i, 'km' => 350, 'koniec' => $now + 2850000, 'stav' => 'hotova' ) );
+$wpdb->insert( 'wp_mytn_misie', array( 'user_id' => 4, 'druh' => 'osobak', 'zac' => $i, 'ciel' => $i, 'km' => 150, 'koniec' => $now + 2850000, 'stav' => 'hotova' ) );
+$r = $spolu( 2900000 );
+over( 'jedna správa so všetkým, bez herne, darov, predaja a testera', array( "Novinky z hry\nJanko: dokončený celý príbeh Karči, Čierny Balog\nŽofia: dokončený celý príbeh Svetlá na Kysuciach, Čadca\nŽofia: dokončená dlhá jazda Vrútky – Vrútky, 350 km\nJanko: stavba vo vlastnom depe za 25 000 €\nNákup, Janko: " . mytn_cennik()['v'][ $V ]['n'] . ', 6 ks za 6 000 €' ), str_replace( "\u{a0}", ' ', $r ) );
+over( 'čerstvý nákup ide až v ďalšej správe', array( array(), array( "Novinky z hry\nNákup, Žofia: Silo Leopoldov za 50 000 €" ) ), array( $spolu( 3000000 ), str_replace( "\u{a0}", ' ', $spolu( 4710000 ) ) ) );
+for ( $q = 0; $q < 10; $q++ ) { $poh( 10 + $q, 'sypka', -50000 - $q, 'Kúpa sila: Žilina', -4800 ); }
+$r = $spolu( 6600000 );
+over( 'veľa nákupov sa skráti', array( 1, 10, true ), array( count( $r ), count( explode( "\n", $r[0] ) ), str_ends_with( $r[0], 'a ešte 2 ďalšie nákupy' ) ) );
+$OPT['mytn_hermes']['koment'] = 0;
+$poh( 3, 'sypka', -50000, 'Kúpa sila: Trnava', -6700 );
+$spolu( 8500000 );
+$OPT['mytn_hermes']['koment'] = 1;
+over( 'čo sa stalo pri vypnutých, sa neskôr nepíše', array(), $spolu( 10400000 ) );
+over( 'meškanie sa samostatne nepíše', array(), array_filter( $CHAT, fn( $c ) => str_contains( $c[1], 'Pozor na zdržanie' ) ) );
+unset( $OPT['mytn_hermes'] );
+$over_od = mytn_hc_v_nakup( array( 'kup' => array( 4, 3, 'vozidlo', 'Bardotka' ), 'ks' => 1, 'eur' => 70000 ) );
+over( 'obchod medzi hráčmi', 'Nákup, Žofia od hráča Janko: Bardotka za 70 000 €', str_replace( "\u{a0}", ' ', $over_od ) );
 
 // report raz za hodinu
 $d8 = ( new DateTimeImmutable( 'today 8:02', mytn_zona() ) )->getTimestamp() * 1000;

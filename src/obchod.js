@@ -8,9 +8,9 @@ const kluc = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.
 export class Obchod {
   /** h ako v biznis.js */
   constructor(h) { this.h = h; this.co = 'predaj'; this.cisti(); }
-  cisti() { this.f = { vec: '', ks: 1, cena: '', eur: '', vsetkym: 1 }; this.komu = null; this.L = null; this.jeho = null; this.istota = ''; this.razPre = null; }
+  cisti() { this.f = { vec: '', ks: 1, cena: '', eur: '', vsetkym: 1 }; this.komu = null; this.L = null; this.jeho = null; this.razPre = null; }
   async otvor(B) {
-    this.B = B; this.istota = ''; B.innerHTML = '<p>Načítavam obchod…</p>';
+    this.B = B; B.innerHTML = '<p>Načítavam obchod…</p>';
     try { const r = await this.h.posli(this.h.url('obchod'), { akcia: 'stav' }); if (!r || !r.nast) throw new Error('Obchod sa nepodarilo načítať. Skús to o chvíľu znova.'); if (this.B === B && B.isConnected) this.prijmi(r); } catch (e) { if (this.B === B) B.innerHTML = `<p class="zle">${this.h.esc(e.message)}</p>`; }
   }
   prijmi(r) { this.r = r; if (r.profil) this.h.prisla(r); this.kresli(); }
@@ -25,8 +25,8 @@ export class Obchod {
     this.formular();
   }
   ponuka(q) {
-    const { esc } = this.h, i = this.istota === 'p' + q.id, kupujem = !q.predavam, malo = !q.moja && kupujem && q.cena > this.h.penaze(), o = q.moja ? (q.typ === 'predaj' ? `Predávaš${q.komu ? ' hráčovi ' + esc(q.komu) : ' všetkým'}` : `Chceš kúpiť od hráča ${esc(q.komu)}`) : q.typ === 'predaj' ? `Predáva ${esc(q.od)}` : `${esc(q.od)} to chce od teba kúpiť`, zost = Math.max(1, Math.ceil((q.do - this.r.cas) / 86400));
-    const T = q.moja ? `<button type="button" data-a="obzrus" data-v="${q.id}">Zrušiť</button>` : `${this.r.nie ? '' : `<button type="button" class="main" data-a="obber" data-v="${q.id}"${q.nie || malo ? ' disabled' : ''}>${i ? 'Naozaj ' : ''}${kupujem ? (i ? 'kúpiť' : 'Kúpiť') : i ? 'predať' : 'Predať'} za ${suma(q.cena)}</button>`}${q.mne ? `<button type="button" data-a="obzrus" data-v="${q.id}">Odmietnuť</button>` : ''}`;
+    const { esc } = this.h, kupujem = !q.predavam, malo = !q.moja && kupujem && q.cena > this.h.penaze(), o = q.moja ? (q.typ === 'predaj' ? `Predávaš${q.komu ? ' hráčovi ' + esc(q.komu) : ' všetkým'}` : `Chceš kúpiť od hráča ${esc(q.komu)}`) : q.typ === 'predaj' ? `Predáva ${esc(q.od)}` : `${esc(q.od)} to chce od teba kúpiť`, zost = Math.max(1, Math.ceil((q.do - this.r.cas) / 86400));
+    const T = q.moja ? `<button type="button" data-a="obzrus" data-v="${q.id}">Zrušiť</button>` : `${this.r.nie ? '' : `<button type="button" class="main" data-a="obber" data-v="${q.id}"${q.nie || malo ? ' disabled' : ''}>${kupujem ? 'Kúpiť' : 'Predať'} za ${suma(q.cena)}</button>`}${q.mne ? `<button type="button" data-a="obzrus" data-v="${q.id}">Odmietnuť</button>` : ''}`;
     return `<li><div><b>${esc(q.n)}</b>${q.m ? ` <small>${esc(q.m)}</small>` : ''}<p>${o}. Hodnota je ${suma(q.hodnota)}, ponuka platí ešte ${den(zost)}.</p>${q.nie || malo ? `<p class="zle">${q.nie ? esc(q.nie) : `Chýba ti ${suma(q.cena - this.h.penaze())}.`}</p>` : ''}</div><strong>${suma(q.cena)}</strong><div class="ob-t">${T}</div></li>`;
   }
   /** vybraná vec z ponuky majetku */
@@ -61,13 +61,13 @@ export class Obchod {
     const v = this.vec; if (!v || f.cena === '' || ((co === 'kupa' || !f.vsetkym) && !this.komu)) return null; const m = this.medze(v), e = cislo(f.cena); return !e ? 'Napíš cenu ako celé číslo.' : e < m.od || e > m.do ? `Cena musí byť od ${suma(m.od)} do ${suma(m.do)}.` : co === 'kupa' && e > this.h.penaze() ? 'Toľko na účte nemáš.' : '';
   }
   stavTlacidla() {
-    const K = this.B.querySelector('[data-a=obposli]'); if (!K) return; const x = this.chyba(), i = this.istota === 'f', e = cislo(this.co === 'eur' ? this.f.eur : this.f.cena); this.B.querySelector('.ob-v').textContent = x || ''; K.disabled = x !== '';
-    K.textContent = this.co === 'eur' ? (x === '' ? `${i ? 'Naozaj poslať' : 'Poslať'} ${suma(e)}${i ? ' hráčovi ' + this.komu.m : ''}` : 'Poslať eurá') : this.co === 'predaj' ? (i ? `Naozaj ponúknuť za ${suma(e)}` : 'Ponúknuť na predaj') : i ? `Naozaj ponúknuť ${suma(e)}` : 'Poslať ponuku';
+    const K = this.B.querySelector('[data-a=obposli]'); if (!K) return; const x = this.chyba(), e = cislo(this.co === 'eur' ? this.f.eur : this.f.cena); this.B.querySelector('.ob-v').textContent = x || ''; K.disabled = x !== '';
+    K.textContent = this.co === 'eur' ? (x === '' ? `Poslať ${suma(e)}` : 'Poslať eurá') : this.co === 'predaj' ? 'Ponúknuť na predaj' : 'Poslať ponuku';
   }
 
   // ---------------------------------------------------------------- ovládanie
   vstup(e) {
-    const { f } = this; if (!/^ob/.test(e.name || '')) return false; this.istota = '';
+    const { f } = this; if (!/^ob/.test(e.name || '')) return false;
     if (e.name === 'obhrac') this.hladaj(e.value); else if (e.name === 'obvec') { f.vec = e.value; f.ks = 1; const v = this.vec; f.cena = v ? String(this.medze(v).h) : ''; this.formular(); this.B.querySelector('[name=obvec]').focus(); return true; } else if (e.name === 'obeur') f.eur = e.value; else if (e.name === 'obcena') f.cena = e.value;
     else if (e.name === 'obks') { f.ks = Math.round(+e.value) || 1; const m = this.medze(this.vec); f.cena = String(m.h); this.B.querySelector('[name=obcena]').value = f.cena; this.B.querySelector('.ob-m').textContent = this.pomoc(m); } this.stavTlacidla(); return true;
   }
@@ -78,21 +78,26 @@ export class Obchod {
   klik(a, v) {
     if (!/^ob/.test(a)) return false; const { f } = this;
     if (a === 'obco') { this.co = v; this.cisti(); this.kresli(); this.B.querySelector(`[data-a=obco][data-v=${v}]`).focus(); }
-    else if (a === 'obkomu') { f.vsetkym = +v; this.komu = null; this.istota = ''; this.formular(); this.B.querySelector(`[data-a=obkomu][data-v="${v}"]`).focus(); }
-    else if (a === 'obiny') { this.komu = this.jeho = null; this.istota = ''; if (this.co === 'kupa') { f.vec = ''; f.cena = ''; } this.formular(); this.B.querySelector('[name=obhrac]').focus(); }
+    else if (a === 'obkomu') { f.vsetkym = +v; this.komu = null; this.formular(); this.B.querySelector(`[data-a=obkomu][data-v="${v}"]`).focus(); }
+    else if (a === 'obiny') { this.komu = this.jeho = null; if (this.co === 'kupa') { f.vec = ''; f.cena = ''; } this.formular(); this.B.querySelector('[name=obhrac]').focus(); }
     else if (a === 'obhr') { this.komu = (this.L || []).find((q) => q.id === +v) || null; this.formular(); const e = this.B.querySelector('.ob-f :is(select,[name=obeur],[data-a=obposli])'); if (e) e.focus(); if (this.co === 'kupa' && this.komu) this.nacitajMajetok(this.komu); }
-    else if (a === 'obposli') { if (this.chyba() !== '') return true; if (this.istota !== 'f') { this.istota = 'f'; this.stavTlacidla(); return true; } this.odosli(); }
+    else if (a === 'obposli') { if (this.chyba() === '') this.h.potvrd(this.oPonuke()).then((ano) => ano && this.odosli()); }
     else if (a === 'obzrus') this.posli({ akcia: 'zrus', id: +v }, 'Ponuka je zrušená.');
-    else if (a === 'obber') { const q = [...this.r.mne, ...this.r.vsetkym].find((x) => x.id === +v); if (!q) return true; if (this.istota !== 'p' + v) { this.istota = 'p' + v; this.kresli(); this.B.querySelector(`[data-a=obber][data-v="${v}"]`).focus(); } else this.posli({ akcia: 'prijmi', id: q.id, cena: q.cena }, q.predavam ? `Predané. Na účet ti prišli peniaze za: ${q.n}.` : `Kúpené: ${q.n}.`); }
+    else if (a === 'obber') { const q = [...this.r.mne, ...this.r.vsetkym].find((x) => x.id === +v); if (q) this.h.potvrd({ co: q.predavam ? 'predať' : 'kúpiť', n: q.n, eur: q.predavam ? q.cena - (q.popl || 0) : -q.cena, cena: q.cena, t: q.popl ? `Centrálna banka si z ceny nechá ${suma(q.popl)} ako poplatok.` : '' }).then((ano) => ano && this.posli({ akcia: 'prijmi', id: q.id, cena: q.cena }, q.predavam ? `Predané. Na účet ti prišli peniaze za: ${q.n}.` : `Kúpené: ${q.n}.`)); }
     return true;
   }
   async nacitajMajetok(kto) { try { const r = await this.h.posli(this.h.url('obchod'), { akcia: 'majetok', komu: kto.id }); if (this.komu === kto) { this.jeho = r.majetok; this.formular(); } } catch (e) { if (this.komu === kto) { this.komu = null; this.formular(); this.h.hlas(e.message, 1); } } }
+  /** otázka pred odoslaním formulára */
+  oPonuke() {
+    const { f, komu, vec: v } = this, c = cislo(f.cena); if (this.co === 'eur') return { co: 'poslať', n: `Hráčovi ${komu.m}`, eur: -cislo(f.eur), t: 'Poslané eurá sa nedajú vrátiť.' };
+    const p = `Podiel ${this.kusy(v) * v.pct} %`, n = !v.pct ? v.n : v.druh === 'stanica' ? `${p} v stanici ${v.n}` : `${p}: ${v.n}`; return this.co === 'predaj' ? { co: 'ponúknuť', n, cena: c, t: `${komu ? `Ponuku dostane ${komu.m}.` : 'Ponuku uvidia všetci hráči.'} Peniaze ti prídu, keď ju niekto prijme.` } : { co: 'ponúknuť', n, eur: -c, kedy: 'Po kúpe ti ostane', t: `Ponuku dostane ${komu.m}. Zaplatíš, až keď ju prijme.` };
+  }
   async odosli() {
     const { f, komu, vec: v } = this, eur = this.co === 'eur', k = eur ? komu.id + ':' + cislo(f.eur) : ''; if (this.razPre !== k) { this.razPre = k; this.raz = kluc(); } const ok = await this.posli(eur ? { akcia: 'posli', komu: komu.id, eur: cislo(f.eur), raz: this.raz } : { akcia: 'ponuka', typ: this.co, druh: v.druh, vec: v.vec, ks: this.kusy(v), cena: cislo(f.cena), komu: komu ? komu.id : 0 }, eur ? `Hráčovi ${komu.m} sme poslali ${suma(cislo(f.eur))}.` : this.co === 'predaj' ? 'Ponuka je zverejnená. Keď ju niekto prijme, peniaze ti prídu na účet.' : `Ponuku sme poslali hráčovi ${komu.m}.`);
     if (ok) { this.cisti(); this.kresli(); } else if (ok === false) this.razPre = null;
   }
   async posli(b, ok) {
-    if (this.caka) return null; this.caka = 1; this.B.classList.add('caka'); this.istota = ''; let z = true;
+    if (this.caka) return null; this.caka = 1; this.B.classList.add('caka'); let z = true;
     try { const r = await this.h.posli(this.h.url('obchod'), b); if (r.zmena === 'vozidlo') this.h.zmena(); /* vystavené vozidlá v depách */ this.prijmi(r); this.h.hlas(ok); } catch (e) { z = e instanceof TypeError || /^server odpovedal/.test(e.message) ? null : false; /* null = odpoveď neprišla, zopakovanie pôjde s tým istým kľúčom */ this.h.hlas(e.message, 1); try { const r = await this.h.posli(this.h.url('obchod'), { akcia: 'stav' }); if (r && r.nast) this.prijmi(r); } catch { this.kresli(); } } this.caka = 0; this.B.classList.remove('caka'); this.h.hore(); return z;
   }
 }
