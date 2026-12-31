@@ -84,6 +84,46 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', $o, false );
 }, 12 ); // až po načítaní sád
 
+/** Kratšie trasy misií (majiteľ 31. 12. 2026): $n = data/kratke-misie.json, id => pole => [ staré, nové ]. Mení len to, čo správca neupravil. */
+function mytn_misie_skrat( $o, $n ) {
+	$zmen = function ( $m, $p ) {
+		foreach ( $p as $k => list( $stare, $nove ) ) {
+			if ( ( $m[ $k ] ?? '' ) === $stare ) {
+				$m[ $k ] = $nove;
+			}
+		}
+		return $m;
+	};
+	foreach ( array( 'hlavne', 'bocne' ) as $g ) {
+		foreach ( array_intersect_key( $n['polia'], (array) ( $o[ $g ] ?? array() ) ) as $id => $p ) {
+			$o[ $g ][ $id ] = $zmen( $o[ $g ][ $id ], $p );
+		}
+	}
+	foreach ( array_intersect_key( $n['var'], (array) ( $o['hlavne'] ?? array() ) ) as $id => $v ) {
+		foreach ( (array) ( $o['hlavne'][ $id ]['var'] ?? array() ) as $i => $m ) {
+			$o['hlavne'][ $id ]['var'][ $i ] = $zmen( $m, $v[ $m['n'] ?? '' ] ?? array() );
+		}
+	}
+	return $o;
+}
+
+add_action( 'init', function () {
+	$hotove = (array) get_option( 'mytn_misie_kratke', array() );
+	$sady   = array_diff( array( 'hkarci1', 'hkarci5', 'hkor1' ), $hotove ); // každá sada zvlášť, Korytnička sa načíta až po zapnutí
+	if ( ! $sady || ! get_option( 'mytn_karci_benzin' ) ) {
+		return;
+	}
+	$o    = mytn_misie_moje();
+	$sady = array_values( array_filter( $sady, fn( $id ) => isset( $o['hlavne'][ $id ] ) ) );
+	$n    = $sady ? json_decode( (string) file_get_contents( MYTN_DIR . 'data/kratke-misie.json' ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( ! is_array( $n ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_kratke', array_merge( array_values( $hotove ), $sady ) );
+	$moje = fn( $id ) => in_array( preg_match( '/^[hx]kor/', $id ) ? 'hkor1' : ( preg_match( '/^(hkarci[1-4]|xkar)/', $id ) ? 'hkarci1' : 'hkarci5' ), $sady, true );
+	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
+}, 23 ); // až po prechode na benzín
+
 /** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
 add_action( 'init', function () {
 	if ( get_option( 'mytn_misie_mena' ) ) {
