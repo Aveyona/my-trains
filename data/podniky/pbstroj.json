@@ -1,0 +1,17 @@
+{
+  "historia": [
+    ["1929", "7. júla sa v Považskej Bystrici začal stavať závod zbrojovky."],
+    ["1931", "Rozbehla sa výroba."],
+    ["1946", "7. marca vznikol samostatný podnik Považské strojárne."],
+    ["1947", "Začala sa vyrábať motorka Manet M90. Do roku 1951 ich bolo 37 630."],
+    ["1970", "Prišla Babetta, prvý moped z Považskej Bystrice."],
+    ["1976", "Výroba mopedov sa presťahovala do pobočiek v iných mestách."],
+    ["2016", "V auguste začali búrať komín vysoký 201 metrov."]
+  ],
+  "vlak": "K teplárni v areáli vedie vlečka.",
+  "zdroje": [
+    ["Jawa 50, história strojární", "https://www.jawa-50.cz/clanek/povazske-strojarne-historie.html"],
+    ["Historická PB, vznik strojární", "https://historickapb.sk/2019/08/21/povazske-strojarne-vznik-1-cast/"],
+    ["TASR, búranie komína, august 2016"]
+  ]
+}
