@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.6';
+const MYTN_VERSION = '1.0.7';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -37,6 +37,7 @@ require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
 require_once MYTN_DIR . 'includes/kupaliska.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
+require_once MYTN_DIR . 'includes/rdepa.php'; // kúpaliská a aquaparky hráčov, zisk zo vstupného a z vlakov
 require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráčov, zápasy a ich výsledky
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión

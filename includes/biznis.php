@@ -23,7 +23,7 @@ function mytn_zivy( $suma, $kto, $majitel ) {
 
 /** Druh pohybu pre graf: príjem z vlastníctva má predponu b a pozná sa podľa kľúča raz, ostatné kladné pohyby pri podnikoch sú predaj alebo vrátené peniaze. */
 function mytn_biz_druh( $druh, $suma, $raz ) {
-	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'kupele', 'letisko', 'kupalisko', 'cbanka', 'stadion' ), true );
+	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'kupele', 'letisko', 'kupalisko', 'rdepo', 'cbanka', 'stadion' ), true );
 	if ( $suma < 0 ) {
 		return 0 === strpos( $raz, 'dotacia-' ) ? 'dotacia' : ( $podnik ? 'kupa' : $druh ); // dotacia = denná dotácia letiska Lisková
 	}
@@ -63,7 +63,7 @@ function mytn_biz_fin( $uid ) {
 }
 
 /**
- * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko, cbanka, kupele, kupalisko, stadion ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky vyplatené dni letiska alebo zápasy na štadióne, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
+ * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko, cbanka, kupele, kupalisko, rdepo, stadion ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky vyplatené dni letiska alebo zápasy na štadióne, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
  * dni = posledných 14 dní od najstaršieho: [ deň, depo, stanice, sýpky, farmy, bane, priemysel, letiská, štadióny, kúpele, kúpaliská ]; spolu = súčty.
  */
 function mytn_biznis( $uid ) {
@@ -115,6 +115,12 @@ function mytn_biznis( $uid ) {
 	foreach ( mytn_let_prehlad() as $q ) {
 		if ( (int) $q->user_id === (int) $uid && isset( MYTN_LETISKA[ $q->letisko ] ) ) {
 			$daj( 'letisko', MYTN_LETISKA[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
+		}
+	}
+	$n = mytn_rdp_nast();
+	foreach ( mytn_rdp_prehlad() as $q ) {
+		if ( (int) $q->user_id === (int) $uid && isset( mytn_rdepa()[ $q->rdepo ] ) ) {
+			$daj( 'rdepo', mytn_rdepa()[ $q->rdepo ]['n'], $q->rdepo, 0, (int) $q->plat, 0, (int) $q->cas, mytn_rdp_vykup( $q, $n ), true ); // depo nezarába
 		}
 	}
 	$n = mytn_kpa_nast();
