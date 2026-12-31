@@ -102,6 +102,14 @@ await skus('tichy', 'v tichu', (f) => { eval(f)(1); MYTN.radioM.hlukTrate = () =
 await skus('pena', 'svižná jazda', () => __jazda('pena', 18), 'ok');
 await skus('pena', 'krokom', () => __jazda('pena', 2), 'zle');
 await skus('pena', 'dlhé státie s poliatím', () => __jazda('pena', (s, u, t) => (t > 20 && t < 160 ? 0 : 18), (s, u, U) => { if (s.otazka) U.volba(0); }), 'ok');
+// sklad hnojív v Trenčianskych Bohuslaviciach (ST='Nové Mesto nad Váhom'): pašerák, kotúľajúca sa tekvica, chladnúce hnojivo
+await skus('bohticho', 'ako vždy', () => __jazda('bohticho', 25), 'ok');
+await skus('bohticho', 'trúbi', () => { MYTN.radioM.priecestie = () => false; return __jazda('bohticho', 25, (s, u, U, t) => { __huk = Math.floor(t) % 4 === 0 ? 1 : 0; }); }, 'zle');
+await skus('kotula', 'zľahka', () => __jazda('kotula', 20), 'ok');
+await skus('kotula', 'jedno prudké brzdenie a priviazanie', () => __jazda('kotula', (s, u, t) => (s.volna ? 0 : !s.n && t > 60 ? 20 - (t - 60) * 1.3 : 20), (s, u, U) => { if (s.otazka) U.volba(0); }), 'ok');
+await skus('kotula', 'stále prudko', () => __jazda('kotula', (s, u, t) => (s.volna ? 0 : 20 - (t % 16) * 1.3), (s, u, U) => { if (s.otazka) U.volba(0); }), 'zle');
+await skus('mraz', 'svižná jazda', () => __jazda('mraz', 20), 'ok');
+await skus('mraz', 'krokom', () => __jazda('mraz', 5), 'zle');
 const KOTOLJ = (s) => (s.stoji ? 0 : s.f ? 5 : s.d > 300 ? 20 : s.d > 80 ? 5 : 0);
 for (const k of ['kotol1', 'kotol2']) await skus(k, 'zastaví, otočí a prejde', ([f, k]) => __jazda(k, eval(f)), 'ok', [String(KOTOLJ), k]);
 await skus('kotol1', 'bez zastavenia', () => __jazda('kotol1', 15), 'zle');

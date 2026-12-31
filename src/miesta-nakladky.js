@@ -18,6 +18,7 @@
 //      Strojársky areál v Považskej Bystrici (bývalé Považské strojárne): vlečka je v [1] (Tepláreň), stroje a ložiská sa v závode vyrábali (historickapb.sk). Že dnes po koľaji chodí oceľ, plech, stroje a ložiská, je úsudok.
 //      Kontajnerové prekladisko v Žiline (vlečka je v [1]): diely pre automobilku a vlak s rozloženými autami z 30. 6. 2007 sú na k-report.net, Terminál Žilina s novou perspektívou.
 //      Liehovar v Zlatovciach: vlečka je v [1], stáčanie liehu z cisterien v crz.gov.sk 3998537. Že lieh ide do Slovnaftu a melasa z cukrovarov, je úsudok, sklady pri stanici majú účel vymyslený.
+//      Sklad hnojív v Trenčianskych Bohuslaviciach: vlečka je v [1] (Agropodnik Trnava), prečerpávanie tovaru do nádrží na jej konci je na snímkach z roku 2009 (vlaky.net, objekt 1600). Že sa sem vozilo hnojivo zo Šale, je úsudok. Vlečka výrobcu je v [1] pri stanici Trnovec nad Váhom.
 //      Závod na pneumatiky v Púchove: vlečka v km 157,6 (vlaky.net) a vlaky s kaučukom z prístavu Koper do Púchova (railtarget.cz). Že pneumatiky odchádzajú vlakom, je úsudok; stroje sú len v misii z roku 1948.
 //      Drevársky závod Pezinok: vlečka stanice Pezinok je v [1] (km 18,490 a 19,235). Že vedie do bývalého drevokombinátu a že po nej ide guľatina dnu a dosky von, je úsudok.
 //      Drevina Turany: vlečka stanice Turany je v [1] (km 307,888, dnes PEGASS SK). Že je to práve vlečka pri areáli Dreviny a že po nej idú drevo a dvere, je úsudok.
@@ -104,6 +105,8 @@ prevodovky v: Žilina osobná stanica=kontajnerové prekladisko
 rozložené autá n: Žilina osobná stanica=kontajnerové prekladisko
 lieh n: Trenčín-Zlatovce=liehovar
 lieh v: Podunajské Biskupice=Slovnaft
+hnojivo n: Trnovec nad Váhom=Duslo
+hnojivo v: Trenčianske Bohuslavice=sklad hnojív
 melasa n: Sereď=cukrovar; Trenčianska Teplá=cukrovar
 melasa v: Trenčín-Zlatovce=droždiareň
 stavebný materiál v: Trenčín-Zlatovce=sklady pri stanici
