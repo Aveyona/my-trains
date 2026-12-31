@@ -8,6 +8,7 @@ const K0 = M(0, -0.8), K1 = M(0, 0.8), V1 = M(1), V2 = M(2), V3 = M(3), L1 = M(1
 export const MIESTO = {
   xmik53: [K0, K0, K1, K1], xmik54: SPOJ, xmik55: SPOJ, xmik62: L1, xmik63: L1, xmik65: L1, xzvo53: [K0, K1, K1], xzvo55: K1, xcad41: K0, xcad43: K0, xcad44: K0, xcie51: 'vozne', xcie52: SPOJ, xcie54: POSL,
   xkrm11: 'vozne', xkrm12: 'vozne', xkrm13: V1, xkrm14: V2, xkrm21: 'vozne', xkrm22: V2, xkrm23: 'vozne', xkrm24: V2, xkrm31: SPOJ, xkrm32: 'vozne', xkrm33: 'vozne', xkrm34: SPOJ,
+  xram11: V3, xram12: POSL, mostdiel1: [V3, POSL, POSL], mostdiel2: [V3, POSL, POSL], mostdiel3: [V3, POSL, POSL, POSL], xram21: V1, xram22: [V1, K0, K0], xram23: V2, xram31: 'vozne', xram32: V3, stoz1: [K0, V2, K0], stoz2: [K0, V2, K0], stoz3: [K0, V2, K0, V2],
   xmen21: 'vozne', xmen22: 'vozne', xmen23: V1, xmen24: V1, xmen31: I(1), xmen32: V2, xmen33: SPOJ, xmen41: 'vozne', xmen42: 'vozne',
   xkys11: 'vozne', xkys12: 'vozne', xkys13: V1, xkys14: V2, xkys22: 'vozne', xkys23: [V2, V1, V1], xkys24: 'vozne', xkys31: [K0, K1, K1], mosttest: K1, xkys33: K1, xkys34: K1,
   xhut11: 'vozne', xhut12: 'vozne', xhut13: [V1, V2, V2], xhut14: V2, xhut21: V2, xhut22: 'vozne', xhut23: V2, xhut31: 'vozne', xhut32: 'vozne', xhut33: V1, xhut41: 'vozne', xhut42: 'vozne', xhut43: V1, xhut44: V1, xhut51: 'vozne', xhut52: 'vozne', xhut53: POSL, xhut54: 'vozne',
@@ -19,6 +20,8 @@ export const MIESTO = {
   xtur11: K0, xtur12: K1, xtur21: 'vozne', xtur22: 'vozne', xtur23: V1, xtur24: V1, xtur31: V1, xtur32: 'vozne', xtur33: [V1, V1, V2, V2], xtur41: V1, xtur42: V1, xtur43: V1,
   xpil11: 'vozne', xpil12: 'vozne', xpil13: 'vozne', xpil21: 'vozne', xpil22: V1, xpil23: V2,
   xkos11: 'vozne', xkos12: POSL, xkos21: 'vozne', xkos22: 'vozne', xkos23: V2, xkos31: [V1, POSL, POSL], xkos32: 'vozne',
+  xkna11: 'vozne', xkna12: POSL, xkna13: 'vozne', xkna14: POSL,
+  xzil11: 'vozne', xzil12: V2, xzil21: 'vozne', xzil22: V1, xzil31: 'vozne', xzil32: 'vozne', xzil33: 'vozne',
   pecat: 'vozne', vzorky: V1, stado: [V1, V2, V2], xfar41: V1, xfar42: V1, xfar51: K0, xfar52: 'vozne', xfar61: V1, xfar62: 'vozne', xfar63: 'vozne', xfar71: 'vozne', xfar72: 'vozne', xfar81: V1, xfar82: V1, xfar91: [V1, V2, V3, M(4)], xfar92: [V1, V1, V2], xfar93: V1,
   xzla41: [V1, V1, V2, V3], xzla42: 'vozne', xzla43: [V1, V2, V3, V3], xzla51: 'vozne', xzla52: V1, xzla53: [V1, V2, V3, V3], xzla61: K0, xzla62: K0, xzla63: V1, xzla71: [V1, V2, POSL, POSL], xcba31: V1, xcba32: V1, xcba33: V1,
   nastup: [I(1, -0.6), I(1, 0.1), I(1, 0.8), I(1, 0.8)], xfut51: [I(1, -0.4), I(1, 0.3), I(2, -0.5), I(2, -0.5)], xfut52: [I(1), I(2, -0.5), I(2, 0.1), I(2, 0.1)], xfut53: [I(1, 0.8), I(1), I(-1), I(-1)], xfut54: [I(1), I(2, -0.4), I(2, 0.3), I(2, 0.3)], xfut55: I(1, 0.4),
