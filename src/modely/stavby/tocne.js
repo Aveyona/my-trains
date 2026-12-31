@@ -18,7 +18,7 @@ m.kruh = [R + 1.7, DNO - 0.3]; return true;
   m.postav = () => postav(m); return m;
 }
 
-function postav(m) {
+export function postav(m) {
   const { r: R, u, K } = m.T, G = new THREE.Group(), b = new Builder(), n = 48, bod = (a, r, y) => [Math.cos(a) * r, y, Math.sin(a) * r], pas = (r0, y0, r1, y1, col) => { for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI, c = (k + 1) / n * 2 * Math.PI; b.quad(bod(a, r0, y0), bod(a, r1, y1), bod(c, r1, y1), bod(c, r0, y0), col); b.quad(bod(a, r0, y0), bod(c, r0, y0), bod(c, r1, y1), bod(a, r1, y1), col); } };
   pas(0.01, DNO, R + 0.02, DNO, TB); pas(R + 0.02, DNO, R + 0.02, -0.17, BET); pas(R + 0.02, -0.17, R + 0.55, -0.17, 0xbab5aa); pas(R + 0.55, -0.17, R + 0.55, -0.42, BET); pas(R + 0.55, -0.42, R + 3, -0.5, KAM); pas(R + 3, -0.5, R + 3.6, -1.2, KAM); // dno, stena a veniec jamy
   pas(R - 0.62, DNO + 0.16, R - 0.55, DNO + 0.16, KOL); pas(R - 0.62, DNO, R - 0.62, DNO + 0.16, 0x5c4636); pas(R - 0.55, DNO + 0.16, R - 0.55, DNO, 0x5c4636); // kruhová koľajnica pre kolesá mosta

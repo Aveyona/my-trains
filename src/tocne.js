@@ -3,6 +3,8 @@ import { naTocni } from './net.js';
 import { DEPA_STAVBY } from './modely/stavby/depa.js';
 import { TOCNE_STAVBY } from './modely/stavby/tocne.js';
 
+/** model točne: skutočná zo zoznamu, na pozemku hráča T.model = { nazov, most, a: otočenie pozemku } */
+const model = (T) => T.model || TOCNE_STAVBY[T.i] || { nazov: 'Súkromná točňa' };
 const RYCH = 0.14, BLIZKO = 45, rozd = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const DEPO_E = new Set(DEPA_STAVBY.filter((m) => m.druh === 'depo').flatMap((m) => m.hrany));
 
@@ -21,7 +23,7 @@ export class Tocne {
   /** cudzí vlak na moste alebo práve prechádza cez okraj */
   cudzi(T) { return this.h.duchovia().find((q) => q.e === T.e || (q.P || []).some((p) => p[0] === T.e)); }
   meno(q) { return this.mena.get(q.k); }
-  menovky(T) { let k = 0, d = 0; this.mena = new Map(T.K.map((q) => [q.k, DEPO_E.has(q.k >> 1) ? `Depo, stojisko ${++d}` : `Koľaj ${++k}`])); }
+  menovky(T) { let k = 0, d = 0; this.mena = new Map(T.K.map((q) => [q.k, T.poz ? (q.k & 1 ? 'Výjazd na trať' : 'Koľaj do haly') : DEPO_E.has(q.k >> 1) ? `Depo, stojisko ${++d}` : `Koľaj ${++k}`])); }
   naKolaj(k) { const T = this.T, q = T.K.find((o) => o.k === k); if (q) { this.vyber = k; this.spusti(T, T.u + rozd(q.u - this.smer(T))); } }
   susedna(s) { const T = this.T, u = this.smer(T), D = T.K.map((q) => ({ q, d: ((q.u - u) * s % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) })).filter((o) => o.d > 0.02 && o.d < 6.26).sort((a, b) => a.d - b.d)[0]; if (D) { this.vyber = D.q.k; this.spusti(T, T.u + s * D.d); } }
   spusti(T, ciel) {
@@ -30,7 +32,7 @@ export class Tocne {
   }
   /** most sa hýbe s rušňom, preto musí stáť */
   get drzi() { return !!this.ide && this.h.vlak.P.some((p) => p.e === this.ide.T.e); }
-  model(T) { const m = TOCNE_STAVBY[T.i]; if (m.most) m.most.rotation.y = -T.u; }
+  model(T) { const m = model(T); if (m.most) m.most.rotation.y = (m.a || 0) - T.u; }
   uloz() { const o = {}; for (const T of this.h.net.toc.values()) if (T.m) o[T.i] = +T.u.toFixed(5); return o; }
   obnov(o) { for (const [i, u] of Object.entries(o || {})) { const T = this.h.net.toc.get(+i); if (T && Number.isFinite(+u)) { T.m = 1; this.h.net.natocMost(T, +u, true); this.model(T); } } }
   krok(dt) {
@@ -46,7 +48,7 @@ export class Tocne {
     const { net, S, vlak, center, esc } = this.h; let T = null, bd = 1e9; for (const q of net.toc.values()) { const d = Math.hypot(q.x - center.x, q.z - center.z); if (d < bd) { bd = d; T = q; } }
     for (const g of this.h.duchovia()) if (naTocni(g.e)) { const Q = [...net.toc.values()].find((q) => q.e === g.e); if (!Q || (this.ide && this.ide.T === Q) || vlak.P.some((p) => p.e === Q.e)) continue; const c = g.f * g.d, u = Math.atan2(-Math.cos(g.a) * c, -Math.sin(g.a) * c), q = Q.K.find((k) => Math.abs(rozd(k.u - u)) < 0.012), p = Q.K.find((k) => Math.abs(rozd(k.u - u - Math.PI)) < 0.012); Q.m = 1; net.natocMost(Q, q ? q.u : p ? rozd(p.u + Math.PI) : u, true); this.model(Q); } // cudzí rušeň si most natočil sám
     if (!T || bd > T.r + BLIZKO + 15 || !S.run || S.havaria || S.sleduj || !S.front || !this.h.volne()) { this.el.hidden = true; this.T = null; return; }
-    if (this.T !== T) { this.T = T; this.vyber = null; this.menovky(T); } const hl = (p) => `<div class="hl"><b>${esc(TOCNE_STAVBY[T.i].nazov)}</b><span>${p}</span></div>`, na = vlak.P.some((p) => p.e === T.e); let t = '';
+    if (this.T !== T) { this.T = T; this.vyber = null; this.menovky(T); } const hl = (p) => `<div class="hl"><b>${esc(model(T).nazov)}</b><span>${p}</span></div>`, na = vlak.P.some((p) => p.e === T.e); let t = '';
     if (na) {
       if (this.ide) t = hl('') + '<p>Most sa otáča, stoj.</p>'; else if (vlak.voz.length) t = hl('') + '<p>Točňa otočí len samotný rušeň. Vozne nechaj na koľaji pred ňou, odpojíš ich klávesom G.</p>'; else if (!this.cely(T)) t = hl('') + `<p>${vlak.L > 2 * T.r - 1.4 ? 'Toto vozidlo je na túto točňu dlhé.' : 'Zájdi celým rušňom na most a zastav v strede.'}</p>`; else if (Math.abs(S.v) > 0.05) t = hl('') + '<p>Zastav na moste.</p>';
       else { const q = T.spoj[this.predok], z = T.spoj[1 - this.predok]; if (this.vyber === null || !T.K.some((k) => k.k === this.vyber)) this.vyber = (q || T.K[0]).k; t = hl('') + `<p>Vpredu: ${q ? esc(this.meno(q)) : 'bez koľaje'}. Vzadu: ${z ? esc(this.meno(z)) : 'bez koľaje'}.</p><div class="tl"><select aria-label="Kam otočiť rušeň">${T.K.map((k) => `<option value="${k.k}"${k.k === this.vyber ? ' selected' : ''}>${esc(this.meno(k))}</option>`).join('')}</select><button type="button" class="main" data-t="na">Otočiť na vybranú koľaj</button><button type="button" data-t="-1">Susedná vľavo</button><button type="button" data-t="1">Susedná vpravo</button><button type="button" data-t="obrat">Obrátiť rušeň o 180°</button></div>`; }
