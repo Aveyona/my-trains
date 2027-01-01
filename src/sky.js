@@ -5,7 +5,7 @@ import { lenivo } from './lenive.js';
 import { POC } from './rocne.js';
 import { TMA } from './tma.js';
 import { Hmla } from './hmla.js';
-import { Oblaky, PAN, TIEN_OBL } from './oblaky.js';
+import { Oblaky, PAN, TIEN_OBL, DRUHY } from './oblaky.js';
 import { smer, dni, hviezdnyCas, mesiac, slnko, HVIEZDY } from './nebo.js';
 
 const C = (h) => new THREE.Color(h);
@@ -30,11 +30,11 @@ export const BLESK = 2.6;
 export class Sky {
   constructor(renderer, scene) {
     this.scene = scene; this.renderer = renderer;
-    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk, uHm: { value: 0 } /* hustota hmly pri zadanom dohľade (My Planes), inak 0 */ }; this.oblaky = new Oblaky(renderer); Object.assign(this.u, this.oblaky.u); this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
+    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uRi: { value: -1 }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk, uHm: { value: 0 } /* hustota hmly pri zadanom dohľade (My Planes), inak 0 */ }; this.oblaky = new Oblaky(renderer); Object.assign(this.u, this.oblaky.u); this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
     const mat = new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform vec3 uSl,uMe; uniform mat3 uHv; uniform float uPz,uHm;
+      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform float uRi; uniform vec3 uSl,uMe; uniform mat3 uHv; uniform float uPz,uHm;
       ${OBLAKY}
       ${PAN}
       // hviezdy v mriežke na kocke okolo hráča, otáčajú sa s oblohou; Mliečna cesta je pás hustejších a slabších
@@ -61,7 +61,7 @@ export class Sky {
         if(uL<0.5) c+=sunC*smoothstep(0.99975,0.99990,s)*mix(14.0,2.0,night);
         if(v.y>0.015){
           if(uL>0.5&&sivo<0.9){ // vysoké riasy: jemné vlákna nad kopovitými oblakmi
-            vec2 z=v.xz/(v.y+0.30)*0.85-uVo*0.35, zk=vec2(n(z*0.9+3.0),n(z*0.9+11.0))-0.5; z+=zk*1.5; float ri=fbm(vec2(z.x*0.8+z.y*0.6,(z.y*0.8-z.x*0.6)*2.3)*1.5), rk=smoothstep(0.44,0.92,ri*0.75+n(z*0.7+5.0)*0.42)*(0.10+0.42*cloud)*zak*smoothstep(0.02,0.28,v.y);
+            vec2 z=v.xz/(v.y+0.30)*0.85-uVo*0.35, zk=vec2(n(z*0.9+3.0),n(z*0.9+11.0))-0.5; z+=zk*1.5; float ri=fbm(vec2(z.x*0.8+z.y*0.6,(z.y*0.8-z.x*0.6)*2.3)*1.5), rk=smoothstep(0.44,0.92,ri*0.75+n(z*0.7+5.0)*0.42)*(uRi<0.0?0.10+0.42*cloud:uRi)*zak*smoothstep(0.02,0.28,v.y);
             vec3 rc=mix(mix(hor,sunC,0.55)*1.05+sunC*pow(s,24.0)*0.5,(hor*0.5+vec3(0.10,0.12,0.18)*uMf*0.6)*1.0,night); if(zor>0.01) rc=mix(rc,zf*1.25,zor*0.8); c=mix(c,rc,rk); }
           if(uPz>0.5){ // priestorové oblaky (oblaky.js)
             vec4 o=pan(v); float K=o.a, pr=clamp(o.b/max(K,0.02),0.0,1.0), dn=1.0-night, si=sivo*sivo, op=smoothstep(0.015,mix(0.15,0.06,sivo),v.y); // farby sa rátajú rovno s krytím, preto okraje nemajú lem
@@ -145,7 +145,7 @@ ${PAN}
     if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45 + this.night * (1.6 + 6 * (1 - Math.max(this.sivo, this.obl * 0.6))); /* v noci slabé svetlo z okolia, aby rušne a vozne neboli čierne; zem a stromy to nemení, tie odraz oblohy nemajú; jasná nočná obloha je tmavšia ako mraky, treba viac */
   }
 
-  update(cam, dt, vonku = true) { this.u.uHm.value = this.dohlad ? 1 - THREE.MathUtils.smoothstep(this.vis, 1000, 12000) : this.inv ? this.hmla.hore(cam.position.y) : 0; POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, inv: this.inv, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5, presne: this.dohlad }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
+  update(cam, dt, vonku = true) { this.u.uRi.value = DRUHY.ri; this.u.uHm.value = this.dohlad ? 1 - THREE.MathUtils.smoothstep(this.vis, 1000, 12000) : this.inv ? this.hmla.hore(cam.position.y) : 0; POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, inv: this.inv, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5, presne: this.dohlad }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
     this.u.t.value += dt; if (dt) { const w = this.vietor; this.u.uVo.value.x += dt * (w ? w.x : -2) * 0.0022; this.u.uVo.value.y += dt * (w ? w.y : -0.8) * 0.0022; this.oblaky.posun(dt, (w ? w.x : -2) * 2, (w ? w.y : -0.8) * 2); } else { this.oblaky.krok(cam, this); this.sun.intensity = this.sila * TIEN_OBL.uObK.value; if (this.oblaky.novy) { this.oblaky.novy = false; if (this.oblaky.skok) this.znova = 1; } } /* oblak pred slnkom zoslabí svetlo pri hráčovi */ if (!dt) { this.hv.visible = this.night > 0.35 && this.sivo < 0.95 && POC.uLesk.value > 0.5; this.hv.material.uniforms.uPx.value = Math.max(1, this.renderer.domElement.height / 760) * Math.min(2, 50 / (cam.fov || 50)); } if (this.znova && !--this.znova) this.obloha();
     this.sun.target.position.copy(cam.position); this.sun.position.copy(this.dir).multiplyScalar(350).add(cam.position); this.tiene.krok(cam, this.dir, vonku);
   }
