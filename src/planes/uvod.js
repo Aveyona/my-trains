@@ -7,13 +7,13 @@ const CFG = window.MYTN_CONFIG || {}, app = document.getElementById('mytn-app'),
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } }, set(k, v) { try { localStorage.setItem('mytn_' + k, JSON.stringify(v)); } catch { /* súkromné okno */ } } };
 const menu = document.createElement('div'); menu.className = 'mt-menu mt-hm pl-uvod'; app.append(menu);
-menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: {}, supravy: [], sup: '', roky: [], pocasie: { volba: {} }, typy: {}, hodiny: [], stanica: '', domov: '', get: (k, d) => store.get(k, d), profil: CFG.hrac ? `<div class="mt-prof"><b>${esc(CFG.hrac.meno)}</b><span></span><span></span><span>${Number(CFG.hrac.eur || 0).toLocaleString('sk')} €</span></div>` : '<div class="mt-prof"><b>Nie si prihlásený</b></div>', sk: {}, vol: 1, cela: cela.da(), touch, mobil: touch });
+menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: {}, supravy: [], sup: '', roky: [], pocasie: { volba: {} }, typy: {}, hodiny: [], stanica: '', domov: '', get: (k, d) => store.get(k, d), profil: CFG.hrac ? `<div class="mt-prof"><b>${esc(CFG.hrac.meno)}</b><span></span><span></span><span>${Number(CFG.hrac.eur || 0).toLocaleString('sk')} €</span></div>` : '<div class="mt-prof"><b>Nie si prihlásený</b>' + (CFG.loginUrl ? `<a class="pl-pri" href="${esc(CFG.loginUrl)}">Prihlásiť sa</a>` : '') + '</div>', sk: {}, vol: 1, cela: cela.da(), touch, mobil: touch });
 new PlanesMenu(menu, { cfg: CFG, esc, store, touch, uvod: 1 });
 menu.querySelector('h1').insertAdjacentHTML('beforeend', '<small>Beta, pracuje sa</small>');
 
 const q = (s) => menu.querySelector(s), nahrad = (k, t, telo) => { const s = q(`section[data-s=${k}]`); if (s) s.remove(); menu.insertAdjacentHTML('beforeend', str(k, t, telo)); };
 { const o = q('.pl-ovl').outerHTML; nahrad('ovl', 'Ovládanie', o); }
-nahrad('nast', 'Nastavenia', neskor('Nastavenia pripravujeme. Budú rovnaké ako v My Trains.'));
+nahrad('nast', 'Nastavenia', neskor('Nastavenia grafiky, zvuku a hry sú spoločné s My Trains. Čo zmeníš v jednej hre, platí aj v druhej. Táto stránka zatiaľ hru nespúšťa, preto ich nájdeš v My Trains.'));
 nahrad('mdepo', 'Moje impérium', neskor('Túto časť v My Planes pripravujeme. Moje impérium bude spoločné s My Trains, už teraz ho nájdeš v hre My Trains.'));
 nahrad('mapa', 'Mapa', neskor('Mapu v My Planes pripravujeme. Bude spoločná s My Trains.'));
 q('section[data-s=plvyc] .popis').textContent = 'Výcvik pripravujeme. Naučí ťa rozbehnúť sa, nájsť stúpavý prúd a pristáť.';

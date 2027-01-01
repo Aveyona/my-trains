@@ -1,0 +1,73 @@
+// Model závesného rogala podľa skutočných rozmerov (src/planes/rogala.js): plachta s vlastnou kresbou, rúrky, laná, hrazda, postroj a prilba.
+// Počiatok je miesto závesu pilota pod krídlom, nos smeruje k −z, hrazda je 1,55 m pod ním. Používa ho Hangár aj let (RogaloLet).
+import * as THREE from 'three';
+import { Builder } from '../build.js';
+import { ZavesModel } from '../zaves-model.js';
+import { najdiRogalo } from './rogala.js';
+import { podorys, kresliPlachtu, farbyRogala } from './plachta.js';
+
+const RURA = 0xb9bec3, TMAVA = 0x25282d, LANO = 0x6d7276, GUMA = 0x1b1c1e, NS = 44, NU = 12;
+export const HRAZDA = { y: -1.55, x: 0.72, z: -0.12 };
+
+/** výška bodu krídla nad závesom; strana 1 = vrch, 0 = spodok */
+function profil(r, P) {
+  const hr = r.ds > 0.5 ? 0.125 : 0.02, kl = r.ds > 0.5 ? 0.055 : 0.095, tw = (r.stup < 3 ? 9 : 6) * Math.PI / 180;
+  const ob = (u) => (u < 0.32 ? (kl / 0.1024) * (0.64 * u - u * u) : (kl / 0.4624) * (0.36 + 0.64 * u - u * u)), hru = (u) => hr * 5 * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4);
+  return (s, u, vrch) => { const c = P.hl(s), zak = 0.02 + 0.2 * s + u * c * Math.tan(tw * s ** 1.25) + 0.05 * Math.max(0, 1 - s * 7) * u, pr = Math.cos(s * (r.lat + 0.4) * Math.PI * 2) * 0.006 * u; // medzi výstuhami sa plachta jemne vydúva
+    const V = c * (ob(u) + hru(u)); if (vrch) return zak + V - pr; const d = c * (ob(u) - hru(u) * 0.55), q = Math.max(0, Math.min(1, (u - r.ds + 0.14) / 0.14)); return zak + (r.ds > 0.5 ? d * (1 - q) + (V - 0.006) * q : u < r.ds ? V - 0.006 - c * 0.02 * Math.sin(u / r.ds * Math.PI) : V - 0.006) - pr; };
+}
+function plocha(r, P, Y, vrch) {
+  const p = [], uv = [], I = [], N = NS * 2; for (let i = 0; i <= N; i++) { const a = i / NS - 1, s = Math.min(1, Math.abs(a)) ** 0.85, b = a < 0 ? -1 : 1, x = b * s * P.h; for (let j = 0; j <= NU; j++) { const u = (j / NU) ** 1.5, z = P.nab(s) + P.hl(s) * u; p.push(x, Y(s, u, vrch), z); uv.push(0.5 + (vrch ? 1 : -1) * b * s / 2, 1 - (z - P.z0) / (P.z1 - P.z0)); } }
+  const q = NU + 1; for (let i = 0; i < N; i++) for (let j = 0; j < NU; j++) { const a = i * q + j, b = a + 1, c = a + q, d = c + 1; I.push(...(vrch ? [a, b, c, c, b, d] : [a, c, b, c, d, b])); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/** sploštená rúrka medzi dvoma bodmi, dlhšia strana prierezu ide v smere letu */
+function plocha2(b, A, B, sir, hlb, c) { const a = new THREE.Vector3(...A), e = new THREE.Vector3(...B), y = e.clone().sub(a), l = y.length(); y.normalize(); const x = new THREE.Vector3().crossVectors(y, new THREE.Vector3(0, 0, 1)).normalize(), z = new THREE.Vector3().crossVectors(x, y), m = new THREE.Matrix4().makeBasis(x.multiplyScalar(sir), y.multiplyScalar(l), z.multiplyScalar(hlb)).setPosition(a.add(e).multiplyScalar(0.5)); b.geo(new THREE.CylinderGeometry(1, 1, 1, 12), c, m); }
+function kostra(r, P, Y, X) {
+  const b = new Builder(), { y: hy, x: hx, z: hz } = HRAZDA, zad = P.nab(0) + P.hl(0) + 0.22, nos = [0, -0.03, P.nab(0) + 0.1], chv = [0, 0.02, zad], ma = (k) => X.includes(k), sp = ma('hra'), la = ma('lan') ? 0.0025 : 0.0045, rura = ma('kar') ? TMAVA : RURA, spo = (s, u) => Y(s, u, 0);
+  b.rod(nos, [0, -0.05, 0], 0.024, rura, 10).rod([0, -0.05, 0], chv, 0.024, rura, 10).rod(chv, [0, 0.022, zad + 0.06], 0.028, GUMA, 10); b.geo(new THREE.SphereGeometry(0.085, 12, 8), TMAVA, new THREE.Matrix4().makeScale(1, 0.7, 1.3).setPosition(0, 0.02, P.nab(0) + 0.03));
+  const sk = 0.62, prK = (k) => [k * sk * P.h, spo(sk, 0.06) + 0.005, P.nab(sk) + 0.1]; for (const k of [-1, 1]) {
+    for (let i = 0; i < 10; i++) { const s0 = i / 10 * 0.97, s1 = (i + 1) / 10 * 0.97, B = (s) => [k * s * P.h, (Y(s, 0.03, 1) + spo(s, 0.03)) / 2, P.nab(s) + 0.05 + 0.02 * (1 - s)]; if (r.ds < 0.5) b.rod(B(s0), B(s1), 0.022, rura, 8); }
+    const zo = [k * 0.03, -0.1, -0.1], ro = [k * hx, hy, hz]; if (sp) plocha2(b, zo, ro, 0.014, 0.036, TMAVA); else b.rod(zo, ro, 0.0145, rura, 10);
+    if (r.ds < 0.5) b.rod([0, -0.02, 0.1], prK(k), 0.025, rura, 10); const K = prK(k); // priečna rúrka, pri dvojitom poťahu je vnútri krídla
+    for (const [c, q] of [[nos, 1], [[0, 0.0, zad - 0.12], 1], [[K[0], spo(sk, 0.1) - 0.004, K[2] + 0.04], 1]]) if (q) b.rod(ro, c, la, LANO, 4);
+    if (r.vez) { const v = [0, 1.0, -0.06]; b.rod(v, [K[0], Y(sk, 0.08, 1), K[2] + 0.04], la * 0.8, LANO, 4); for (const s of [0.3, 0.5, 0.72]) b.rod([0, 1.0, -0.04], [k * s * P.h, Y(s, 0.97, 1), P.nab(s) + P.hl(s) * 0.97], 0.002, LANO, 3); }
+    b.rod([k * hx, hy, hz], [k * (hx + 0.05), hy, hz], 0.022, GUMA, 10);
+    if (ma('kol')) { const w = (x, q, c) => b.rod([k * x, hy, hz], [k * (x + 0.06), hy, hz], q, c, 24); w(hx - 0.2, 0.13, GUMA); b.rod([k * (hx - 0.207), hy, hz], [k * (hx - 0.133), hy, hz], 0.088, 0xe8b21e, 20); }
+  }
+  if (r.vez) { b.rod([0, Y(0, 0.35, 1) - 0.1, -0.05], [0, 1.0, -0.05], 0.015, rura, 10); b.rod([0, 1, -0.05], [0, Y(0, 0.02, 1), P.nab(0) + 0.06], la * 0.8, LANO, 4).rod([0, 1, -0.05], [0, 0.06, zad - 0.08], la * 0.8, LANO, 4); }
+  if (sp) { const Z = (i) => [(i / 8 - 1) * hx, hy, hz - 0.1 * (1 - (i / 8 - 1) ** 2)]; for (let i = 0; i < 16; i++) plocha2(b, Z(i), Z(i + 1), 0.013, 0.032, TMAVA); } else { b.rod([-hx, hy, hz], [hx, hy, hz], 0.0145, rura, 10); for (const k of [-1, 1]) b.rod([k * 0.24, hy, hz], [k * 0.48, hy, hz], 0.018, TMAVA, 10); }
+  b.rod([0, -0.04, 0], [0, -0.28, 0], 0.012, 0x17181a, 6); return b.build();
+}
+/** postroj visiaci pod krídlom; bežný je otvorený vak, pretekársky hladká špička */
+function postroj(c, pret) {
+  const b = new Builder(), B = pret ? [[0.02, -0.62], [0.13, -0.58], [0.205, -0.35], [0.225, 0], [0.205, 0.45], [0.16, 0.95], [0.1, 1.4], [0.045, 1.68], [0.01, 1.74]] : [[0.02, -0.42], [0.17, -0.4], [0.205, -0.2], [0.2, 0.25], [0.175, 0.8], [0.15, 1.3], [0.12, 1.42], [0.02, 1.45]];
+  const m = (sx, sy) => new THREE.Matrix4().makeScale(sx, sy, 1).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition(0, -1.2, 0); b.geo(new THREE.LatheGeometry(B.map(([x, y]) => new THREE.Vector2(x, y)), 22), c, m(1, 0.92));
+  b.box(0, -1.39, 0.35, 0.05, 0.03, pret ? 1.3 : 1.0, 0x17181a); b.box(0, -1.02, 0.12, 0.2, 0.06, 0.55, 0x17181a); for (const z of [-0.14, 0.34]) b.rod([0, -0.28, 0], [0, -1.01, z], 0.009, 0x17181a, 5); for (const k of [-1, 1]) b.box(k * 0.185, -1.2, -0.02, 0.05, 0.1, 0.4, 0x2b2e33); return b.build();
+}
+const platno = () => { const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+export class Rogalo3D {
+  /** i = { id, d: { f farby, k vzor, t nápis, x vylepšenia } }, body = šírka kresby v bodoch */
+  constructor(i, body = 2048) { this.G = new THREE.Group(); this.w = body; this.T = [platno(), platno()]; const k = { roughness: 0.62, metalness: 0 }; this.mV = new THREE.MeshStandardMaterial({ ...k, map: this.T[0], emissive: 0xffffff, emissiveMap: this.T[0], emissiveIntensity: 0.06 }); this.mS = new THREE.MeshStandardMaterial({ ...k, map: this.T[1], emissive: 0xffffff, emissiveMap: this.T[1], emissiveIntensity: 0.16 }); this.mK = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.35 }); this.mP = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); this.daj(i); }
+  /** prerobí len to, čo sa zmenilo */
+  daj({ id, d = {} }) {
+    const r = (this.r = najdiRogalo(id)), P = podorys(r), F = farbyRogala(r, d), X = d.x || [], kt = id + X.join();
+    if (id !== this.id) { const Y = (this.Y = profil(r, P)); this.zmaz('v', 's'); this.v = new THREE.Mesh(plocha(r, P, Y, 1), this.mV); this.s = new THREE.Mesh(plocha(r, P, Y, 0), this.mS); this.v.castShadow = true; this.v.receiveShadow = true; this.s.receiveShadow = true; this.G.add(this.v, this.s); this.id = id; this.kF = ''; }
+    if (kt !== this.kT) { this.kT = kt; this.zmaz('k'); this.k = new THREE.Mesh(kostra(r, P, this.Y, X), this.mK); this.k.castShadow = true; this.G.add(this.k); }
+    const kF = JSON.stringify([F, d.k, d.t]); if (kF !== this.kF) { this.kF = kF; for (const q of [0, 1]) { const t = this.T[q], w = t.image.width; kresliPlachtu(t.image, r, { F, k: d.k, t: d.t }, q, this.w); if (w !== t.image.width || t.vys !== t.image.height) { t.dispose(); t.vys = t.image.height; } t.needsUpdate = true; } }
+    const kP = F.pos + X.includes('pos') + F.pri; if (kP !== this.kP) { this.kP = kP; this.zmaz('p', 'h'); this.p = new THREE.Mesh(postroj(F.pos, X.includes('pos')), this.mP); const b = new Builder(); b.geo(new THREE.SphereGeometry(0.155, 20, 14), F.pri, new THREE.Matrix4().makeScale(0.92, 1, 1.12)); b.geo(new THREE.SphereGeometry(0.15, 18, 8, Math.PI * 1.15, Math.PI * 0.7, 1.25, 0.62), 0x15181c, new THREE.Matrix4().makeScale(1, 1, 1.18)); this.h = new THREE.Mesh(b.build(), this.mP); this.p.castShadow = this.h.castShadow = true; this.G.add(this.p, this.h); this.prilba(this.pk); }
+  }
+  /** kde je prilba: poloha [x, y, z] voči závesu */
+  prilba(p = [0, -1.08, -0.6]) { this.pk = p; this.h.position.set(...p); }
+  zmaz(...K) { for (const k of K) if (this[k]) { this.G.remove(this[k]); this[k].geometry.dispose(); this[k] = null; } }
+  uprac() { this.zmaz('v', 's', 'k', 'p', 'h'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
+}
+
+/** rogalo hráča za letu: pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára */
+export class RogaloLet extends ZavesModel {
+  constructor(scene, i) { super(scene, 0); this.G.remove(this.kr); this.R = new Rogalo3D(i, 1024); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(this.R.G); this.G.add(this.kr); this.pos = new THREE.Group(); this.pos.add(this.R.p, this.R.h); this.telo.add(this.pos); }
+  daj(T, dt, zem) { super.daj(T, dt, zem); this.pos.visible = !!T.let; }
+  odlozene(...a) { super.odlozene(...a); this.pos.visible = false; }
+  uprac() { super.uprac(); this.pos.clear(); this.R.uprac(); }
+}
