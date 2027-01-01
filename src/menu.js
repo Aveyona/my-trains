@@ -1,6 +1,7 @@
 // Hlavné menu: obrazovky, prepínanie medzi nimi a nastavenie klávesov. Hodnoty číta a mení main.js cez data-m.
 import { AKCIE } from './klavesy.js';
 import { ZVUKY } from './sound.js';
+import { UBERA, ULTRA } from './stupne.js';
 import { ikona } from './menu-ikony.js';
 
 const seg = (k, meno, L, on) => `<div class="seg" data-m="${k}" role="group" aria-label="${meno}">${L.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(on)}">${t}</button>`).join('')}</div>`;
@@ -46,6 +47,7 @@ export function menuHtml(o) {
       <label class="po"><b>Počet áut<output data-m="autaT"></output></b><small>Autá na cestách aj zaparkované. Autá v misiách ostanú vždy, v pretekoch ich majú všetci hráči rovnako.</small><input type="range" min="0" max="150" step="5" data-m="auta"></label>
       <label class="po"><b>Ostatné objekty<output data-m="objektyT"></output></b><small>Zvieratá, burina pri koľajach a záhrady pri domoch. Burina a záhrady sú len na PC a PC Ultra.</small><input type="range" min="0" max="100" step="5" data-m="objekty"></label>
       <label class="po"><b>Dohľadnosť stromov<output data-m="stromyDT"></output></b><small>Kratšia zrýchli hru na slabšom počítači, dlhšia ukáže lesy aj na vzdialených kopcoch</small><input type="range" min="0" max="7000" step="500" data-m="stromyD"></label>
+      <div class="po sir ult" data-m="ult" hidden><b>Vylepšenia PC Ultra<output data-m="ultT"></output></b><small>Má ich navyše len PC Ultra. Keď chceš viac FPS, vypni najprv tie, ktoré uberajú najviac.</small><div class="ug">${ULTRA.map(([k, n, t, f]) => `<label><input type="checkbox" data-u="${k}"><span><b>${n}</b><small>${t}</small><i class="u${f}">${UBERA[f]}</i></span></label>`).join('')}</div><div class="seg"><button type="button" data-v="1">Zapnúť všetky</button><button type="button" data-v="0">Vypnúť všetky</button></div></div>
       ${pole('Kývanie pohľadu', seg('kyv', 'Kývanie pohľadu', [[1, 'Zapnuté'], [0.5, 'Mierne'], [0, 'Vypnuté']], +get('kyvanie', 1)), 'Vo vlaku sa pohľad jemne hýbe na výhybkách, stykoch a pri trhnutí, v rogale ho hádže vzduch.')}
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
       ${pole('Silvestrovské ohňostroje', zap('ohen', 'Silvestrovské ohňostroje', 'Zapnuté', 'Vypnuté'), 'Raz v roku, na Silvestra o polnoci')}

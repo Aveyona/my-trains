@@ -79,7 +79,7 @@ export class Oblaky {
   /** raz za snímku, pred kreslením: dopočíta ďalší pás oblohy */
   krok(cam, sky) {
     const st = POC.uLesk.value, L = HMLA.land, P = TIEN_OBL.uObP.value; if (st < 1.5) { this.u.uPz.value = 0; P.w = 0; TIEN_OBL.uObK.value = 1; return; }
-    this.velkost(L && L.tienD > 900 ? 2048 : 1024); const { R, rt, u } = this, M = this.m.uniforms, na = this.dt >= 0.033 || !this.hotove, dt = na ? Math.min(0.1, this.dt || 0) : 0; if (na) this.dt = 0; const p = this.miesto(cam.position.x, cam.position.z, this._p || (this._p = new THREE.Vector2()));
+    this.velkost(L && L.ultra && L.ultra.oblaky ? 2048 : 1024); const { R, rt, u } = this, M = this.m.uniforms, na = this.dt >= 0.033 || !this.hotove, dt = na ? Math.min(0.1, this.dt || 0) : 0; if (na) this.dt = 0; const p = this.miesto(cam.position.x, cam.position.z, this._p || (this._p = new THREE.Vector2()));
     const krytie = Math.min(1, sky.obl * 0.78 + sky.sivo * 0.3);
     if (this.y < 0) { // nový obraz: zapamätá si polohu, slnko a počasie
       const z = rt[2].zapis, a = rt[0].zapis; z.poz.copy(p); z.sl.copy(sky.dir); z.obl = krytie; z.sivo = sky.sivo; this.skok = !this.hotove || a.poz.distanceTo(p) > 1500 || a.sl.dot(sky.dir) < 0.985 || Math.abs(a.obl - krytie) > 0.12 || Math.abs(a.sivo - sky.sivo) > 0.15;

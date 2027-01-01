@@ -70,7 +70,7 @@ const FUNKCIA = /* glsl */`
 
 /** pásma podľa kvality: [polovica šírky v m, veľkosť mapy]; r = spôsob rozostrenia */
 const PASMA = {
-  norm: { low: [[[50, 2048]], 0], mid: [[[32, 2048], [125, 2048]], 0], high: [[[30, 4096], [140, 4096]], 1], full: [[[26, 4096], [95, 4096], [330, 4096]], 1], ultra: [[[26, 4096], [105, 4096], [600, 4096]], 1] },
+  norm: { low: [[[50, 2048]], 0], mid: [[[32, 2048], [125, 2048]], 0], high: [[[30, 4096], [140, 4096]], 1], full: [[[26, 4096], [100, 4096], [600, 4096]], 1], ultra: [[[26, 4096], [105, 4096], [600, 4096]], 1] },
   niz: { low: [[[50, 1024]], 2], mid: [[[60, 1024]], 2], high: [[[75, 2048]], 2], full: [[[75, 2048]], 2] },
 };
 /** ms medzi obnoveniami pásiem: z kabíny a pri pohľade zvonka (tam blízky tieň vlaku v každej snímke) */

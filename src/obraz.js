@@ -46,6 +46,8 @@ export class Obraz {
     const T = this.T = new THREE.WebGLRenderTarget(w, h, { samples: 4, depthTexture: d, generateMipmaps: false }); T.texture.colorSpace = THREE.SRGBColorSpace; T.texture.internalFormat = 'RGBA8'; /* bez neho má textúra iný formát než vyhladzovaný obraz a karta ho neprenesie */ T.isXRRenderTarget = true; /* Three.js potom kreslí farby presne ako na plátno, tými istými programami */ T.hlavny = true; /* src/lenive.js: nie je to odraz ani zrkadlo */
     this.A = [m(1, THREE.HalfFloatType), m(1, THREE.HalfFloatType)]; this.J = [2, 3, 4, 5].map((k) => m(k));
   }
+  /** ktoré časti hráč chce: tmavé kúty, žiara svetiel, odrazy na mokrej zemi; vypnutá časť sa ani nepočíta */
+  nastav(kuty, ziara, odraz) { const c = this.cast; if (c && c.kuty === kuty && c.ziara === ziara && c.odraz === odraz) return; this.cast = { kuty, ziara, odraz }; this.hotove = false; }
   zahod() { if (this.T) { this.T.depthTexture.dispose(); for (const t of [this.T, ...this.A, ...this.J]) t.dispose(); } this.T = null; this.w = this.h = 0; }
   krok(m, kam) { this.o.material = m; this.R.setRenderTarget(kam); this.R.render(this.S, this.kam); }
   /** vozidlá v okolí, pod ktorými má byť tma: [[skupina, dĺžka], …]; karte ide najviac 16 najbližších */
@@ -60,10 +62,10 @@ export class Obraz {
     R.setRenderTarget(this.T); R.clear(); kresli(); const l = R.lenive; R.lenive = false; this.dokonci(cam, noc, mokro, dohlad); R.lenive = l;
   }
   dokonci(cam, noc, mokro, dohlad) {
-    const R = this.R, { T, A, J, mK, mH, mJ, mS } = this, w = this.w, h = this.h, ty = Math.tan(cam.fov * Math.PI / 360) / cam.zoom, st = [R.shadowMap.autoUpdate, R.toneMapping]; R.shadowMap.autoUpdate = false; mK.uniforms.uP.value.set(cam.near, cam.far, ty * cam.aspect, ty);
-    mK.uniforms.tH.value = T.depthTexture; mK.uniforms.uB.value.set(1 / w, 1 / h); this.krok(mK, A[0]); mH.uniforms.tA.value = A[0].texture; mH.uniforms.uB.value.set(1 / A[0].width, 1 / A[0].height); this.krok(mH, A[1]);
-    const zi = 0.08 + 1.02 * noc; let z = T; J.forEach((j, i) => { mJ.uniforms.tO.value = z.texture; mJ.uniforms.uB.value.set((i ? 0.5 : 1) / z.width, (i ? 0.5 : 1) / z.height); mJ.uniforms.uPr.value = i ? 0 : 0.93 - 0.28 * noc; this.krok(mJ, j); z = j; });
-    const u = mS.uniforms; u.tO.value = T.texture; u.tH.value = T.depthTexture; u.tA.value = A[1].texture; J.forEach((j, i) => { u['tJ' + (i || '')].value = j.texture; }); u.uB.value.set(1 / w, 1 / h); u.uA.value.set(1 / A[1].width, 1 / A[1].height); u.uK.value = THREE.MathUtils.smoothstep(dohlad, 150, 1500) * 0.35 + 0.65; u.uZ.value = zi; u.uM.value = mokro > 0.05 ? 1 : 0; u.uPr.value.copy(cam.projectionMatrix); u.uV.value.copy(cam.matrixWorld);
+    const R = this.R, { T, A, J, mK, mH, mJ, mS } = this, cast = this.cast || { kuty: 1, ziara: 1, odraz: 1 }, w = this.w, h = this.h, ty = Math.tan(cam.fov * Math.PI / 360) / cam.zoom, st = [R.shadowMap.autoUpdate, R.toneMapping]; R.shadowMap.autoUpdate = false; mK.uniforms.uP.value.set(cam.near, cam.far, ty * cam.aspect, ty);
+    if (cast.kuty) { mK.uniforms.tH.value = T.depthTexture; mK.uniforms.uB.value.set(1 / w, 1 / h); this.krok(mK, A[0]); mH.uniforms.tA.value = A[0].texture; mH.uniforms.uB.value.set(1 / A[0].width, 1 / A[0].height); this.krok(mH, A[1]); }
+    const zi = 0.08 + 1.02 * noc; let z = T; if (cast.ziara) J.forEach((j, i) => { mJ.uniforms.tO.value = z.texture; mJ.uniforms.uB.value.set((i ? 0.5 : 1) / z.width, (i ? 0.5 : 1) / z.height); mJ.uniforms.uPr.value = i ? 0 : 0.93 - 0.28 * noc; this.krok(mJ, j); z = j; });
+    const u = mS.uniforms; u.tO.value = T.texture; u.tH.value = T.depthTexture; u.tA.value = A[1].texture; J.forEach((j, i) => { u['tJ' + (i || '')].value = j.texture; }); u.uB.value.set(1 / w, 1 / h); u.uA.value.set(1 / A[1].width, 1 / A[1].height); u.uK.value = cast.kuty ? THREE.MathUtils.smoothstep(dohlad, 150, 1500) * 0.35 + 0.65 : 0; u.uZ.value = cast.ziara ? zi : 0; u.uM.value = cast.odraz && mokro > 0.05 ? 1 : 0; u.uPr.value.copy(cam.projectionMatrix); u.uV.value.copy(cam.matrixWorld);
     this.krok(mS, null); R.shadowMap.autoUpdate = st[0];
   }
 }
