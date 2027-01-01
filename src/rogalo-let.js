@@ -2,6 +2,7 @@
 import { RogaloModel } from './rogalo-model.js';
 import { Kokpit } from './let-kokpit.js';
 import { LetPocit } from './let-pocit.js';
+import { LetZvuk } from './let-zvuk.js';
 import { odkial } from './vietor-let.js';
 import { blizko, narazStrom } from './lietanie.js';
 
@@ -24,10 +25,10 @@ export class Let {
   uprac() { this.uz = 1; this.ohlas(); this.hud.remove(); this.kok.uprac(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
   dnu() { return !this.tret; }
   vidno() { return false; }
-  // ------------------------------------------------------------ zvuk dvojtaktného motora
-  zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(snd.out); o.start(); o2.start(); this.Z = { c, o, o2, f, g }; }
-  zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); Z.o2.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
-  zvuk() { if (this.h.snd.c && (!this.Z || this.Z.c !== this.h.snd.c)) { this.Z = null; this.zvukZap(); } const Z = this.Z; if (!Z) return; const t = Z.c.currentTime, k = this.zv, hz = 42 + 62 * k; Z.o.frequency.setTargetAtTime(hz, t, 0.12); Z.o2.frequency.setTargetAtTime(hz * 1.51, t, 0.12); Z.f.frequency.setTargetAtTime(260 + 520 * k, t, 0.15); Z.g.gain.setTargetAtTime((0.025 + 0.06 * k) * (this.h.snd.rad ? 0.35 : 1), t, 0.12); }
+  // ------------------------------------------------------------ zvuk: motor, vietor a plachta sú v src/let-zvuk.js
+  zvukZap() { this.Z = new LetZvuk(this.h.snd, { motor: 1 }); }
+  zvukVyp() { if (this.Z) this.Z.vyp(); this.Z = null; }
+  zvuk() { if (this.Z) this.Z.krok({ v: this.T.v, let: this.let, vs: this.vz, plyn: this.zv, r: this.T.r }); }
   // ------------------------------------------------------------ let
   /** zem pod rogalom v m scény; null = krajina tam ešte nie je */
   zem(x, z) { const { land } = this.h, m = land.t && land.at(x, z); return m ? m[0] : null; }
@@ -108,7 +109,7 @@ export class Let {
   panel() {
     this.hud.classList.toggle('kok', !this.tret && !this.h.touch); /* čísla sú na prístrojoch, na telefóne ostanú aj tu */
     const T = this.T, B = this.hud.querySelectorAll('b'), s = this.hud.querySelector('.s'), C = this.ciel(), D = Math.hypot(C.x - T.x, C.z - T.z), da = (e, t) => { if (e.textContent !== t) e.textContent = t; }; da(B[0], '' + Math.round(T.v * 3.6)); da(B[1], '' + Math.max(0, Math.round(this.ag))); da(B[2], this.let ? vario(this.vz) : '0,0'); da(B[3], '' + Math.round(T.y + this.h.net.raw.h0)); s.firstChild.style.transform = `rotate(${-uhol(this.k(C.x, C.z) - this.h.look.yaw)}rad)`; da(s.lastChild, `${C.n} ${km(D)}${this.let && this.vt ? ', ' + odkial(this.vt) : ''}`);
-    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ra]));
-    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), dom, ra] });
+    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ...this.l.dymTlacidlo(), ra]));
+    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), ...this.l.dymTlacidlo(), dom, ra] });
   }
 }
