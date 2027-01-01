@@ -31,22 +31,24 @@ const stlpik = (la, lo, nm, f) => ({ ...PRE, nazov: 'Stĺpik so značkou, Veľk�
 function balvan(b, x, z, r, s) {
   const g = new THREE.IcosahedronGeometry(1, 0), P = g.attributes.position, n = (k) => { const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), k = Math.round(X * 7 + Y * 13 + Z * 29), d = 0.72 + 0.5 * n(k); P.setXYZ(i, X * d * r * (0.8 + 0.5 * n(1)), (Y * d * (0.55 + 0.4 * n(2)) - 0.25) * r, Z * d * r * (0.8 + 0.5 * n(3))); }
-  g.computeVertexNormals(); b.geo(g, [0xb9b6ab, 0xa7a398, 0x97948a, 0xc4c1b6][Math.floor(n(4) * 4)], new THREE.Matrix4().makeRotationY(n(5) * 6.28).setPosition(x, 0, z));
+  g.computeVertexNormals(); b.geo(g, [0xa5a297, 0x96938a, 0x87847b, 0xaeab9f][Math.floor(n(4) * 4)], new THREE.Matrix4().makeRotationY(n(5) * 6.28).setPosition(x, 0, z));
 }
 // Stred voľného kruhu štartu; skaly sú rozmiestnené okolo neho. Vrchol Veľkého Choča je vápencový: na plošine nízke kamene v tráve, na hranách a svahoch bralá a balvany.
 const SLA = 49.15086, SLO = 19.34338, KLO = 111320 * Math.cos(SLA * Math.PI / 180), rnd = (k) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 /** skupina skál: v = na východ, j = na juh od stredu (m), r = veľkosť najväčšej, n = počet */
-const skaly = (v, j, r, n, k) => ({ ...PRE, nazov: 'Skaly, Veľký Choč', druh: 'skala', naZemi: 1, p: bod(SLA - j / 111250, SLO + v / KLO), nm: 1606 - Math.hypot(v, j) * 0.3, dosah: 12, postav: (nz, textMat) => { const S = stavebnica({ F: 0 }, textMat); for (let i = 0; i < n; i++) { const a = rnd(k + i * 3.1) * 6.28, d = i ? (0.5 + rnd(k + i * 5.7)) * r * 1.5 : 0; balvan(S.b, Math.cos(a) * d, Math.sin(a) * d, i ? r * (0.3 + 0.5 * rnd(k + i * 9.3)) : r, k + i); } return spolu(S); } });
+/** skupina skál: v = na východ, j = na juh od stredu (m), r = veľkosť najväčšej, n = počet. Skaly ležia vedľa seba po vrstevnici (svah klesá od stredu), aby žiadna nevisela nad zemou. */
+export const skupina = (nazov, la0, lo0, v, j, r, n, k, nm) => ({ ...PRE, nazov, druh: 'skala', naZemi: 1, p: bod(la0 - j / 111250, lo0 + v / (111320 * Math.cos(la0 * Math.PI / 180))), nm, dosah: 12, postav: (nz, textMat) => { const S = stavebnica({ F: 0 }, textMat), l = Math.hypot(v, j) || 1, tx = -j / l, tz = v / l; let d = 0; for (let i = 0; i < n; i++) { const q = i ? r * (0.35 + 0.5 * rnd(k + i * 9.3)) : r, s = i % 2 ? 1 : -1; if (i) d += (q + r * 0.5) * 0.55; const o = (rnd(k + i * 5.7) - 0.5) * r * 0.4; balvan(S.b, tx * d * s + v / l * o, tz * d * s + j / l * o, q, k + i); } return spolu(S); } });
+const skaly = (v, j, r, n, k) => skupina('Skaly, Veľký Choč', SLA, SLO, v, j, r, n, k, 1606 - Math.hypot(v, j) * 0.3);
 const SKALY = [];
 for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + rnd(i) * 0.3, d = 9 + rnd(i + 40) * 19; SKALY.push(skaly(Math.sin(a) * d, -Math.cos(a) * d, 0.16 + rnd(i + 80) * 0.14, 2 + Math.floor(rnd(i + 20) * 3), i * 17 + 1)); } // na plošine len nízke kamene: rozbeh rogala nesmú zastaviť
-const BRALA = false; // ROZROBENÉ: veľké bralá na hranách a sutina ešte nie sú overené na svahu (či nevisia) ani podľa fotografií, preto sú vypnuté
-for (let i = 0; BRALA && i < 34; i++) { const a = i / 34 * 6.283 + rnd(i + 7) * 0.25, sev = Math.max(0, Math.cos(a)), d = 34 + rnd(i + 50) * (40 + sev * 45); SKALY.push(skaly(Math.sin(a) * d, -Math.cos(a) * d, 0.5 + rnd(i + 90) * (0.7 + sev * 1.3), 3 + Math.floor(rnd(i + 30) * 4), i * 31 + 500)); } // hrany a svahy, na sever a západ sú bralá väčšie
+const BRALA = true; // bralá a balvany na hranách: od 45 m od stredu, aby neprekážali rozbehu rogala; sutina (farba zeme) je vypnutá, kreslila sa ako ostrý obdĺžnik
+for (let i = 0; BRALA && i < 34; i++) { const a = i / 34 * 6.283 + rnd(i + 7) * 0.25, sev = Math.max(0, Math.cos(a)), d = 45 + rnd(i + 50) * (35 + sev * 45); SKALY.push(skaly(Math.sin(a) * d, -Math.cos(a) * d, 0.5 + rnd(i + 90) * (0.6 + sev * 1.1), 3 + Math.floor(rnd(i + 30) * 4), i * 31 + 500)); } // hrany a svahy, na sever a západ sú bralá väčšie
 /** sutina a vyšliapaná zem okolo skál a smerovníka */
 const flak = (v, j, r, k, farba) => ({ pts: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, q = r * (0.65 + 0.6 * rnd(k + i)); return [v + Math.cos(a) * q, j + Math.sin(a) * q]; }), farba, maska: '#000000' });
 const drobnost = (nazov, druh, v, j, stav) => ({ ...PRE, nazov, druh, naZemi: 1, p: bod(49.15083 - j / 111250, 19.34341 + v / KLO), nm: 1605.66, postav: (n, textMat) => { const S = stavebnica({ F: 0 }, textMat); return stav(S.b, S); } });
 export const VELKY_CHOC = [
   { ...PRE, nazov: 'Vrchol Veľký Choč', druh: 'turistický smerovník', naZemi: 1, p: bod(49.15083, 19.34341), nm: 1605.66, dosah: 70,
-    povrch: !BRALA ? [] : [flak(0, 0, 2.6, 1, '#8f8a78'), ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283 + rnd(i + 3), d = 30 + rnd(i + 60) * 45; return flak(Math.sin(a) * d, -Math.cos(a) * d, 3 + rnd(i + 70) * 5, i * 11 + 5, i % 3 ? '#9c998d' : '#8a8779'); })],
+    povrch: BRALA ? [] : [flak(0, 0, 2.6, 1, '#8f8a78'), ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283 + rnd(i + 3), d = 30 + rnd(i + 60) * 45; return flak(Math.sin(a) * d, -Math.cos(a) * d, 3 + rnd(i + 70) * 5, i * 11 + 5, i % 3 ? '#9c998d' : '#8a8779'); })],
     postav: (n, textMat) => {
     const S = stavebnica({ F: 0 }, textMat), b = S.b, Y = 2.35; b.rod([0, -1.6, 0], [0, Y, 0], 0.045, KOV, 12).rod([0, Y, 0], [0, Y + 0.05, 0], 0.055, 0x3c4143, 12);
     for (const [x, z, r] of [[0.16, 0.1, 0.2], [-0.18, 0.06, 0.17], [0.02, -0.2, 0.19], [-0.05, 0.24, 0.15]]) b.geo(new THREE.IcosahedronGeometry(r, 0), 0xa9a498, new THREE.Matrix4().setPosition(x, 0.0, z)); // kamene okolo päty
