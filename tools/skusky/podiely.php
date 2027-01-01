@@ -73,7 +73,7 @@ foreach ( array_diff_key( MYTN_MISIE_PODIEL, array_flip( $bez ) ) as $s => $q ) 
 	$r = $P( array( 'akcia' => $m ? 'misie' : 'kup', 'st' => $s, 'ks' => 1, 'cena' => $m ? mytn_pod_nast()['misie'] : array_column( mytn_pod_stanice(), null, 'n' )[ $s ]['c'] ), 7 );
 	$po = $hl( $r, $q['id'] ); $ot = array_column( array_filter( $r['misieStanic'] ?? array(), fn( $x ) => $s === $x['st'] && $x['ok'] ), 'id' );
 	over( "$s: misie sú v odpovedi na kúpu", array( array(), true, true ), array( $pred, in_array( $q['id'][0], $po, true ), in_array( $q['id'][0], $ot, true ) ) );
-	if ( 'niekto' === $q['kto'] ) { over( "$s: všetky misie", $q['id'], $po ); }
+	if ( 'dvojica' === $q['kto'] ) { over( "$s: všetky misie", $q['id'], $po ); }
 	$wpdb->query( "DELETE FROM wp_mytn_podiely WHERE st = '$s'" ); $wpdb->query( "DELETE FROM wp_mytn_pod_vstupy WHERE st = '$s'" );
 }
 // stanica bez osobných vlakov: podiel sa už nekúpi, kto ho má, tomu ostane a môže ho predať

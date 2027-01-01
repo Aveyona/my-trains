@@ -137,16 +137,24 @@ add_filter( 'my_users_tools', function ( $tools ) {
 	return $tools;
 }, 110 );
 
-/** Miestnosti My Chatu dostupné z vlaku (Nahlásenie poruchy a Vlaky), null bez doplnku My Chat. */
-function mytn_chat_cfg() {
+/**
+ * Miestnosti My Chatu dostupné z hry, null bez doplnku My Chat. Z vlaku skupina Vlaky (Nahlásenie poruchy, Vlaky, Stanica, Misie),
+ * z My Planes skupina Lietadlá (Nahlásenie poruchy, Lietadlá, Letisko, Misie). Kým letové miestnosti nie sú, ostávajú aj tam vlakové.
+ */
+function mytn_chat_cfg( $planes = false ) {
 	if ( ! function_exists( 'myc_api_room' ) ) {
 		return null;
 	}
 	$out = array();
-	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ) as $slug => $k ) {
-		$r = myc_api_room( $slug );
-		if ( $r && (int) $r['active'] ) {
-			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
+	foreach ( array_filter( array(
+		$planes ? array( 'lietadla-porucha' => 'porucha', 'lietadla' => 'lietadla', 'lietadla-letisko' => 'letisko', 'lietadla-misie' => 'misie' ) : null,
+		array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ),
+	) ) as $M ) {
+		foreach ( $out ? array() : $M as $slug => $k ) {
+			$r = myc_api_room( $slug );
+			if ( $r && (int) $r['active'] ) {
+				$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
+			}
 		}
 	}
 	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out, 'sklad' => is_user_logged_in() && function_exists( 'mys_rest_start' ) ? (string) wp_make_link_relative( rest_url( 'my-storage/v1/' ) ) : '' ) : null; // sklad = prílohy správ (snímka chyby zo servisného vlaku)
@@ -174,7 +182,7 @@ function mytn_nacitavac( $hudba, $hra ) {
 		b.onclick = function () { d.remove(); nac.classList.remove('js', 'sp'); napis('Sťahujem hru…'); spusti(); }; d.appendChild(t); d.appendChild(b); c.appendChild(d); b.focus();
 	}
 	function spusti() { skript(hra, 4, function () {}, koniec); }
-	skript(hudba, 1, spusti, spusti);
+	(window.MYTN_PRED || function (f) { f(); })(function () { skript(hudba, 1, spusti, spusti); }); // hra nad enginom môže štart chvíľu podržať (docs/engine.md)
 	// štýl
 	function styl(n) { var o = document.querySelector('link[rel=stylesheet]'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = znova(o.href, n); l.onload = function () { o.remove(); }; l.onerror = function () { l.remove(); if (n < 4) setTimeout(function () { styl(n + 1); }, POKUSY[n]); }; o.after(l); }
 	window.MYTN_STYL = styl; if (window.MYTN_BEZ_STYLU) styl(1); // chyba mohla prísť pred týmto skriptom aj po ňom
@@ -220,7 +228,16 @@ html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!im
 	<?php
 }
 
-function mytn_render() {
+/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. Pri vypnutom doplnku My Planes nikto. */
+function mytn_planes_smie() {
+	if ( ! function_exists( 'mytn_my_planes_render' ) ) {
+		return false;
+	}
+	return '0' !== (string) get_option( 'mytn_planes_zap', '1' ) || current_user_can( 'manage_options' );
+}
+
+/** @param bool $planes vstup My Planes: tá istá hra s letovým menu a vlastnými farbami */
+function mytn_render( $planes = false ) {
 	mytn_den_otvorenie();
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
@@ -231,8 +248,24 @@ function mytn_render() {
 	$title = 'My Trains – simulátor rušňovodiča · Hedlajner';
 	$desc  = 'Sadni si do kabíny rušňa a jazdi po železniciach celého Slovenska podľa skutočnej mapy. 3D hra priamo v prehliadači, aj na mobile.';
 	$img   = MYTN_URL . 'assets/og-vlak.jpg?ver=' . MYTN_VERSION;
+	$url   = mytn_url();
+	if ( $planes ) {
+		$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
+		$desc  = 'Lietaj na rogale nad skutočnou krajinou Slovenska. 3D hra priamo v prehliadači, aj na mobile.';
+		$url   = function_exists( 'mypl_url' ) ? mypl_url() : 'https://' . mytn_base_host() . '/my-planes/';
+	}
 	$cfg   = array(
 		'version' => MYTN_VERSION,
+		'hra'     => $planes ? 'planes' : 'trains',
+		'ceny'    => $planes && function_exists( 'mypl_ceny' ) ? mypl_ceny() : null, // meniteľný cenník My Planes (includes/planes-ceny.php)
+		'pocasieApi' => $planes ? wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) : '',
+		'vetry'   => $planes && function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : null,
+		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,
+		'hangarJs' => $planes ? mytn_asset( 'planes-hangar.js' ) : '',
+		'trainsUrl' => $planes ? mytn_url() : '',
+		'planesUrl' => ! $planes && function_exists( 'mypl_url' ) && mytn_planes_smie() ? mypl_url() : '', // malé tlačidlo do druhej hry v hlavnom menu
+		'most'    => $planes && function_exists( 'mypl_most_cfg' ) ? mypl_most_cfg() : null, // spoločné nastavenia s vlakmi na vlastnej adrese My Planes (src/planes/most.js)
+		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
 		'obce'     => mytn_data( 'obce.json' ),
 		'hudba'    => mytn_data( 'hudba-menu.mp3' ),
@@ -245,7 +278,6 @@ function mytn_render() {
 		'farmy'   => mytn_far_hra( get_current_user_id() ),
 		'korytnica'   => function_exists( 'mytn_korytnica_cfg' ) ? mytn_korytnica_cfg( get_current_user_id() ) : array( 'zap' => 0, 'ma' => 0 ),
 		'pripojky' => mytn_poz_pripojky(),
-		'pripojky' => mytn_poz_pripojky(),
 		'misieStanic' => function_exists( 'mytn_misie_stanic_cfg' ) ? mytn_misie_stanic_cfg( get_current_user_id() ) : array(),
 		'hry'     => mytn_hry_cfg( get_current_user_id() ),
 		'cennik'  => mytn_cennik(),
@@ -254,6 +286,7 @@ function mytn_render() {
 		'modely'  => (object) mytn_modely_verejne(),
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,
 		'grafikon' => mytn_data( 'grafikon.json' ),
+		'vietor'   => array( 'mapa' => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ), 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ) ), // lietanie (src/vietor-let.js)
 		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
 		'trate'   => mytn_data( 'trate.json' ),
 		'auto'    => array( 'js' => mytn_data( 'auto.js' ), 'cesty' => mytn_data( 'cesty/kostra.json' ), 'st' => mytn_data( 'auto-stanice.json' ) ), // jazda autom sa načíta až po nasadnutí
@@ -264,14 +297,14 @@ function mytn_render() {
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
-		'hrac'    => mytn_hrac_cfg(),
+		'hrac'    => $planes ? array_reduce( array_filter( array( 'mypl_hangar_cfg', 'mypl_lety_cfg' ), 'function_exists' ), fn( $h, $f ) => $f( $h ), mytn_hrac_cfg() ) : mytn_hrac_cfg(),
 		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
-		'naj'     => mytn_najlepsi(),
+		'naj'     => $planes && function_exists( 'mypl_lety_naj' ) ? mypl_lety_naj() : mytn_najlepsi(), // v My Planes piloti podľa zápisu letov
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
 		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),
 		'server'  => mytn_server_cfg(),
 		'mapy'    => mytn_mapy_url(),
-		'chat'    => mytn_chat_cfg(),
+		'chat'    => mytn_chat_cfg( $planes ),
 		'push'    => mytn_push_cfg(),
 		'loginUrl' => mytn_login_url(),
 		'ucet'    => mytn_ucet_cfg(),
@@ -291,23 +324,26 @@ function mytn_render() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?php echo esc_html( $title ); ?></title>
 <meta name="description" content="<?php echo esc_attr( $desc ); ?>">
-<link rel="canonical" href="<?php echo esc_url( mytn_url() ); ?>">
+<link rel="canonical" href="<?php echo esc_url( $url ); ?>">
+<?php if ( $planes && '0' === (string) get_option( 'mytn_planes_zap', '1' ) ) : ?>
+<meta name="robots" content="noindex">
+<?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HEDLAJNER">
 <meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
 <meta property="og:description" content="<?php echo esc_attr( $desc ); ?>">
-<meta property="og:url" content="<?php echo esc_url( mytn_url() ); ?>">
+<meta property="og:url" content="<?php echo esc_url( $url ); ?>">
 <meta property="og:image" content="<?php echo esc_url( $img ); ?>">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="sk_SK">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10150f">
+<meta name="theme-color" content="<?php echo $planes ? '#041a1e' : '#10150f'; ?>">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( mytn_asset( 'icon-180.png' ) ); ?>">
-<?php if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
+<?php if ( ! $planes && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
 <link rel="manifest" href="/manifest.webmanifest">
 <?php endif; ?>
-<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
+<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( $planes ? 'planes.css' : 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
 <?php function_exists( 'mytn_chyby_skript' ) && mytn_chyby_skript(); // počas nahrávania novej verzie ešte nemusí byť načítané ?>
 <?php function_exists( 'mytn_oznamy_skript' ) && mytn_oznamy_skript(); ?>
@@ -315,9 +351,12 @@ function mytn_render() {
 </head>
 <body>
 <div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
-<div id="mytn-nac"><div class="nc"><b>My Trains</b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
+<div id="mytn-nac"<?php echo $planes ? ' class="pl-nac"' : ''; ?>><div class="nc"><b><?php echo $planes ? 'My Planes' : 'My Trains'; ?></b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><?php if ( $planes ) : // kresba musí byť rovnaká ako ROGALO v src/planes/menu.js ?><path class="kr" d="M116 12 L30 2 Q52 10 20 15 L62 17 Z"/><path class="pa" d="M116 12 L62 17 L20 15 Q44 11 62 11 Z"/><path class="la" d="M70 15 L58 38 H76 L70 15M116 12 L76 38M24 14 L58 38M66 15 L64 27"/><path class="po" d="M28 29 Q48 23 70 26 L80 27 Q82 31 78 33 L66 34 Q46 36 28 31Z"/><circle class="hl" cx="84" cy="27" r="4.6"/><?php else : ?><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/><?php endif; ?></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
+<?php if ( $planes ) : // prihlási sa enginu, preto pred ním (docs/engine.md) ?>
+<script src="<?php echo esc_url( mytn_asset( 'planes.js' ) ); ?>"></script>
+<?php endif; ?>
 <?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>
 </body>
 </html>

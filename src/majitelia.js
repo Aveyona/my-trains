@@ -11,5 +11,7 @@ export function ktoMa(V) {
 export function majiteliaHtml(V, esc) {
   V = V || []; const m = ([n, ja]) => (ja ? '<b>Ty</b>' : esc(n)), h = `<h4>${V.length > 1 ? `Majitelia (${V.length})` : 'Majiteľ'}</h4>`;
   if (V.length && V[0][2]) return `${h}<ul class="bz-mj">${V.map((q) => `<li><span>${m(q)}</span><em>${q[2]} %</em></li>`).join('')}</ul>`;
+  const n = V.filter((q) => !q[1]).length; // bežný hráč cudzie mená zo servera nedostane (kto čo vlastní, vidí len správca), len počet
+  if (n && V.every((q) => q[1] || q[0] === 'iný hráč')) return `${h}<p>${[n < V.length ? '<b>Ty</b>' : '', `${n} ${n === 1 ? 'iný hráč' : n < 5 ? 'iní hráči' : 'iných hráčov'}`].filter(Boolean).join(' a ')}. Mená majiteľov sú tajné.</p>`;
   return `${h}<p>${V.length ? [...V].sort((a, b) => b[1] - a[1]).map(m).join(', ') : 'Zatiaľ nikto, môžeš byť prvý.'}</p>`;
 }

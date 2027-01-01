@@ -92,7 +92,7 @@ function mytn_vlast_plan( $r, $in ) {
 			if ( ! get_userdata( $in['komu'] ) || (int) $r->user_id === $in['komu'] ) {
 				return $zle( 'Vyber hráča, ktorý depo dostane.' );
 			}
-			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v Mojom biznise.' ) + $o;
+			return array( 'od' => 'Správca previedol tvoje depo ' . $depo . ' na iného hráča.' . $v, 'komu' => 'Správca ti dal depo ' . $depo . '. Nájdeš ho v časti Moje impérium.' ) + $o;
 		case 'odober':
 			return array( 'od' => 'Správca ti odobral depo ' . $depo . '.' . $v ) + $o;
 		case 'zbur':
@@ -197,7 +197,7 @@ function mytn_vlast_kusy() {
 		'bana'  => array( 'karta' => 'bane', 'zal' => 'Bane', 'n' => 'Baňa', 'naj' => 'baňu', 'to' => array( 'Túto', 'tvoju', 'ju' ), 'pr' => 'mytn_ban_prehlad', 'k' => 'bana', 'co' => defined( 'MYTN_BANE' ) ? MYTN_BANE : array() ),
 		'priemysel' => array( 'karta' => 'priemysel', 'zal' => 'Priemysel', 'n' => 'Podnik', 'naj' => 'podnik', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_prm_prehlad', 'k' => 'podnik', 'co' => function_exists( 'mytn_prm_miesta' ) ? mytn_prm_miesta() : array() ),
 		'kupele' => array( 'karta' => 'kupele', 'zal' => 'Kúpele', 'n' => 'Kúpele', 'naj' => 'kúpele', 'to' => array( 'Tieto', 'tvoje', 'ich' ), 'pr' => 'mytn_kup_prehlad', 'k' => 'kupele', 'co' => defined( 'MYTN_KUP_MIEST' ) ? MYTN_KUP_MIEST : array() ),
-		'letisko' => array( 'karta' => 'letiska', 'zal' => 'Letiská', 'n' => 'Letisko', 'naj' => 'letisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_let_prehlad', 'k' => 'letisko', 'co' => defined( 'MYTN_LETISKA' ) ? MYTN_LETISKA : array() ),
+		'letisko' => array( 'karta' => 'letiska', 'zal' => 'Letiská', 'n' => 'Letisko', 'naj' => 'letisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_let_prehlad', 'k' => 'letisko', 'co' => function_exists( 'mytn_let_vsetky' ) ? mytn_let_vsetky() : array() ),
 		'kupalisko' => array( 'karta' => 'kupaliska', 'zal' => 'Kúpaliská', 'n' => 'Kúpalisko', 'naj' => 'kúpalisko', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_kpa_prehlad', 'k' => 'kupalisko', 'co' => defined( 'MYTN_KUPALISKA' ) ? MYTN_KUPALISKA : array() ),
 		'rdepo' => array( 'karta' => 'rdepa', 'zal' => 'Rušňové depá', 'n' => 'Depo', 'naj' => 'rušňové depo', 'to' => array( 'Toto', 'tvoje', 'ho' ), 'pr' => 'mytn_rdp_prehlad', 'k' => 'rdepo', 'co' => function_exists( 'mytn_rdepa' ) ? mytn_rdepa() : array() ),
 		'urad'      => array( 'karta' => 'urad', 'zal' => 'Dopravný úrad', 'n' => 'Areál', 'naj' => 'areál', 'to' => array( 'Tento', 'tvoj', 'ho' ), 'pr' => 'mytn_ur_prehlad', 'k' => 'urad', 'co' => defined( 'MYTN_URAD' ) ? MYTN_URAD : array() ),
@@ -309,7 +309,7 @@ function mytn_vlast_pod_plan( $in ) {
 	}
 	if ( 'prevod' === $in['co'] ) {
 		return ! get_userdata( $in['komu'] ) || $in['komu'] === $in['hrac'] ? $zle( 'Vyber hráča, ktorý majetok dostane.' )
-			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus['to'][1] ?? 'tvoj' ) . ' ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus['to'][2] ?? 'ho' ) . ( 'vozidlo' === $in['typ'] ? ' v depe.' : ' v Mojom biznise.' ) );
+			: array( 'co' => 'prevod', 'eur' => 0, 'od' => 'Správca previedol ' . ( $kus['to'][1] ?? 'tvoj' ) . ' ' . $p . ' na iného hráča.', 'komu' => 'Správca ti dal ' . $p . '. Nájdeš ' . ( $kus['to'][2] ?? 'ho' ) . ( 'vozidlo' === $in['typ'] ? ' v depe.' : ' v časti Moje impérium.' ) );
 	}
 	$e = 'vsetko' === $in['vrat'] ? array_sum( $C ) : 0;
 	return array( 'co' => 'odober', 'eur' => $e, 'od' => 'Správca ti odobral ' . $p . '.' . ( $e ? ' Na účet sa ti vrátilo ' . mytn_rv_eur( $e ) . '.' : '' ), 'komu' => '' );

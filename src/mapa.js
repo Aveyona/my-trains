@@ -9,6 +9,9 @@ import { Mapka } from './mapka.js';
 import { naMape } from './drezina-navod.js';
 import { cielMisie, useky, znackaCiela } from './ciel-misie.js';
 import { bezOsobnej } from './bez-osobnej.js';
+import { MH_F } from './mapa-farby.js';
+import { druhPultu } from './pult-schema.js';
+import { teraz } from './hodiny.js';
 
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', N = 512, OBVOD = 40075016.7, F = '"Segoe UI", system-ui, sans-serif';
 const REZ = ['Automaticky deň a noc', 'Denná mapa', 'Nočná mapa'];
@@ -88,6 +91,19 @@ export class Mapa {
     let a = uz(st[0]); for (let i = 1; i < st.length; i++) { if (i % 6 === 0) { await cakaj(); if (this.P !== P) return; } const b = uz(st[i]); if (a >= 0 && b >= 0 && a !== b) { const D = new Map([[a, 0]]), pr = new Map(), hot = new Set(), H = [[V(a, b), a]], max = V(a, b) * 3 + 8; while (H.length) { let j = 0; for (let q = 1; q < H.length; q++) if (H[q][0] < H[j][0]) j = q; const [f, u] = H.splice(j, 1)[0]; if (u === b || f > max) break; if (hot.has(u)) continue; hot.add(u); for (const [w, d] of g.s[u]) { const n = D.get(u) + d; if (!(D.get(w) <= n)) { D.set(w, n); pr.set(w, u); H.push([n + V(w, b), w]); } } } if (pr.has(b)) { const c = []; for (let q = b; q !== undefined; q = pr.get(q)) c.push(g.x[q], g.y[q]); P.L.push({ i, c }); } else P.L.push({ i, c: [g.x[a], g.y[a], g.x[b], g.y[b]], rovno: 1 }); } if (b >= 0) a = b; }
   }
   // ------------------------------------------------------------ kreslenie
+  /** čo sa práve deje v hre, z tých istých údajov ako Mapa v hlavnom menu (src/mapa-hracov.js, o = Online): vlaky z poriadku, skutočné lietadlá, autá hráčov, vzdialení hráči, odstavené vozne a nehody */
+  dianie(g, o, T, W, H, p, menovka, F, mpp) {
+    const { net } = this.h, t = teraz(), je = Number.isFinite, xy = (lon, lat) => T(net.X(lon * 1e7), net.Z(lat * 1e7)), vid = (x, y) => je(x) && je(y) && x > -20 && y > -20 && x < W + 20 && y < H + 20, f = `700 ${11 * p}px ${F}`, popis = mpp < 400, M = (s, x, y, bg) => popis && s && menovka(String(s), x, y, f, '#fff', { bg, v: 12 }, 16);
+    const tvar = (x, y, a, col, B) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); B.forEach(([u, v], i) => (i ? g.lineTo(u * p, v * p) : g.moveTo(u * p, v * p))); g.closePath(); g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.6 * p; g.fill(); g.stroke(); g.restore(); };
+    const SIP = [[0, -8], [5.5, 6.5], [-5.5, 6.5]], LIET = [[0, -10], [2, -3], [10, 2], [10, 4], [2, 2], [1.5, 7], [4, 9], [4, 10], [0, 9], [-4, 10], [-4, 9], [-1.5, 7], [-2, 2], [-10, 4], [-10, 2], [-2, -3]], AUTO = [[-3.5, -5.5], [3.5, -5.5], [3.5, 5.5], [-3.5, 5.5]];
+    const G = o.graf, A = this.h.ai && this.h.ai.V;
+    if (G && G.dnes) { const Z = o.zabrate ? o.zabrate() : new Set(); for (const V of G.dnes(t)) { if (Z.has(V.id) || (A && A.has(V.id))) continue; const q = G.poloha(V, t); if (!q) continue; const [x, y] = xy(q.x, q.y); if (!vid(x, y)) continue; const m = G.meska(V, q.i); tvar(x, y, -q.a, V.vlastny ? MH_F.mimo : MH_F[druhPultu(V)], SIP); M(V.cislo + (m ? ' +' + m : ''), x, y, m ? 'rgba(122,45,0,.92)' : 'rgba(20,26,19,.88)'); } }
+    for (const q of o.vozne || []) { const [x, y] = xy(q.x, q.y); if (vid(x, y)) tvar(x, y, 0, '#d49a00', [[-7, -3.5], [7, -3.5], [7, 3.5], [-7, 3.5]]); }
+    for (const q of Array.isArray(o.auta) ? o.auta : []) { const [x, y] = xy(q.x, q.y); if (!vid(x, y)) continue; tvar(x, y, -(+q.a || 0), q.t === 'taxi' ? '#e0a800' : '#1f6f9c', AUTO); M(q.meno, x, y, 'rgba(18,60,84,.92)'); }
+    if (o.bodyH) for (const b of o.bodyH()) { const k = o.bodKde(b), [x, y] = xy(k.x, k.y); if (!vid(x, y)) continue; if (b.d === 1) tvar(x, y, -b.a, MH_F.hrac, [[0, -7], [6, 5], [0, 2], [-6, 5]]); else { g.beginPath(); if (b.d === 2) g.rect(x - 3.5 * p, y - 3.5 * p, 7 * p, 7 * p); else g.arc(x, y, (b.d === 3 ? 2.6 : 4.2) * p, 0, 7); g.fillStyle = MH_F.hrac; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * p; g.fill(); g.stroke(); } }
+    const Z = o.zdrojL && o.zdrojL(); if (Z) for (const q of Z.skutocne()) { if (q.zem || !je(q.lat) || !je(q.lon)) continue; const [x, y] = xy(q.lon, q.lat); if (!vid(x, y)) continue; tvar(x, y, je(q.kurz) ? q.kurz * Math.PI / 180 : 0, '#3d4a8f', LIET); M(o.menoL(q), x, y, 'rgba(38,46,96,.92)'); }
+    for (const q of o.hav || []) { if (q.koniec < t) continue; const [x, y] = xy(q.x, q.y); if (!vid(x, y)) continue; tvar(x, y, 0, '#d92d20', [[0, -11], [11, 8], [-11, 8]]); g.fillStyle = '#fff'; g.font = `700 ${12 * p}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, y + 2 * p); menovka(q.prace ? 'Nehoda, odpratáva sa' : 'Nehoda, trať je zablokovaná', x, y, f, '#fff', { bg: 'rgba(165,40,29,.94)', v: 12 }, 19); }
+  }
   kresli() {
     if (!this.mode) return this.mala.kresli();
     const { S, net, I, center, ai } = this.h, noc = this.rezN === 2 || (!this.rezN && this.h.noc()); if (noc !== this.noc) { this.noc = noc; this.D.clear(); this.rad.length = 0; } const W = this.cv.width, H = this.cv.height, g = this.c; if (this.mode === 2 || !W || !net.raw || !this.cv.clientWidth) return; const p = W / this.cv.clientWidth, big = this.mode === 1, mpp = this.mpp[big ? 1 : 0], sc = p / mpp, X0 = center.x + (big ? this.ox : 0), Z0 = center.z + (big ? this.oz : 0), cx = W / 2 + (this.pos = big && this.cv.clientWidth > 900 ? 140 : 0) * p, cy = H / 2;
@@ -119,6 +135,7 @@ export class Mapa {
     if (mpp < 25) for (const o of (this.h.odst ? this.h.odst() : [])) { const a = o.voz[0].G.position, b = o.voz[o.voz.length - 1].G.position, [x, y] = T((a.x + b.x) / 2, (a.z + b.z) / 2), R = o.voz.some((w) => /^R\d/.test(w.t.m.id)); g.fillStyle = R ? '#8fc7e8' : '#c9b98a'; g.strokeStyle = '#10150f'; g.lineWidth = 1.5 * p; g.beginPath(); g.rect(x - 5 * p, y - 3 * p, 10 * p, 6 * p); g.fill(); g.stroke(); }
     if (mpp < 90) for (const { p: q, vrak } of ai.body()) { const [x, y] = T(q.x, q.z); g.fillStyle = vrak ? '#ff4b3a' : '#7bc96f'; g.strokeStyle = '#10150f'; g.lineWidth = 1.5 * p; g.beginPath(); g.arc(x, y, 5 * p, 0, 7); g.fill(); g.stroke(); }
     // ostatní hráči; pretekár bliká
+    { const o = this.h.hraci(); if (big && o && o.cfg) try { this.dianie(g, o, T, W, H, p, menovka, F, mpp); } catch (e) { /* bez diania mapa kreslí ďalej */ } }
     { const o = this.h.hraci(); for (const q of o ? o.hraci : []) { if (q.id === o.cfg.id || o.vek(q) > 25) continue; const [x, y] = T(net.X(q.d.x * 1e7), net.Z(q.d.y * 1e7)); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; g.save(); if (q.d.zav && Date.now() % 1000 < 400) g.globalAlpha = 0.3; g.translate(x, y); g.rotate(-q.d.a); g.fillStyle = q.d.zav ? '#c98bff' : '#ffb02e'; g.strokeStyle = '#10150f'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(0, -10 * p); g.lineTo(7 * p, 8 * p); g.lineTo(0, 4 * p); g.lineTo(-7 * p, 8 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); menovka((q.d.zav ? 'Preteky · ' : '') + q.meno, x, y, `700 ${12 * p}px ${F}`, '#fff', { bg: q.d.zav ? 'rgba(94,44,140,.94)' : 'rgba(90,58,4,.94)', v: 13 }, 19); } }
     if (big && this.h.ciel) naMape(g, T, p, this.h.ciel(), center);
     { const [x, y] = T(center.x, center.z); g.save(); g.translate(x, y); g.rotate(-((this.h.smer && this.h.smer()) ?? S.yaw)); g.fillStyle = '#2f9be6'; g.strokeStyle = '#fff'; g.lineWidth = 2 * p; g.beginPath(); g.moveTo(0, -12 * p); g.lineTo(8 * p, 9 * p); g.lineTo(0, 5 * p); g.lineTo(-8 * p, 9 * p); g.closePath(); g.fill(); g.stroke(); g.restore(); }

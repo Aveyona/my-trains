@@ -183,6 +183,25 @@ function mytn_zrazka_body( $u ) {
 }
 
 
+/** Nezavinená zrážka sa zapíše k bežiacej misii, aby bola v jej zhrnutí: data['zr'] = [[druh, meno hráča v aute]], najviac 5. */
+function mytn_zrazka_do_misie( $uid, $s, $co ) {
+	global $wpdb;
+	$m = $wpdb->get_row( $wpdb->prepare( "SELECT id, data FROM {$wpdb->prefix}mytn_misie WHERE user_id = %d AND stav = 'ide' AND start <= %d ORDER BY id DESC LIMIT 1", $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB
+	if ( ! $m ) {
+		return;
+	}
+	$d       = json_decode( (string) $m->data, true );
+	$d       = is_array( $d ) ? $d : array();
+	$d['zr'] = array_slice( array_merge( (array) ( $d['zr'] ?? array() ), array( array( $co, (string) ( $s['meno'] ?? '' ) ) ) ), -5 );
+	$wpdb->update( $wpdb->prefix . 'mytn_misie', array( 'data' => wp_json_encode( $d ) ), array( 'id' => $m->id, 'stav' => 'ide' ), array( '%s' ), array( '%d', '%s' ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Beží ešte vyšetrovanie zrážky? Misia sa dovtedy neuzná. Po štyroch minútach sa už nečaká, hra záver zrejme nedokázala poslať. */
+function mytn_zrazka_otvorena( $uid, $now ) {
+	$s = json_decode( (string) get_user_meta( $uid, 'mytn_zrazka', true ), true );
+	return is_array( $s ) && ! empty( $s['tb'] ) && $now - (float) ( $s['t'] ?? 0 ) < 240000;
+}
+
 /** Akcie zrazkazac (hneď po zrážke, server si odloží čiernu skrinku), zrazka (záver vyšetrovania) a zrazkautek (hráč počas vyšetrovania zavrel hru, volá sa pri jej ďalšom spustení). */
 function mytn_zrazka_rest( $uid, $in, $now ) {
 	global $wpdb;
@@ -204,7 +223,7 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 		$dy = $dy ? array( 'dych' => $dy ) : array();
 		$x = mytn_skrinka_sucet( $uid, $now, 25 );
 		if ( function_exists( 'mytn_av_vlaku' ) && mytn_av_vlaku( $uid, $now ) ) { // do cesty vošlo auto iného hráča: platí len to, čo zaznamenala čierna skrinka
-			update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'hrac' => 1, 'huk' => 1, 'nad' => $x ? $x['nad'] : 0, 'cer' => $x && $x['stoj'] ? 1 : 0 ) ) );
+			update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'hrac' => 1, 'meno' => mytn_meno( mytn_av_vodic( $uid, $now ) ), 'huk' => 1, 'nad' => $x ? $x['nad'] : 0, 'cer' => $x && $x['stoj'] ? 1 : 0 ) ) );
 			return array( 'ok' => true ) + $dy;
 		}
 		update_user_meta( $uid, 'mytn_zrazka', wp_json_encode( array( 'tb' => 1, 't' => $now, 'co' => $co, 'huk' => empty( $in['huk'] ) ? 0 : 1, 'nad' => max( min( 200, max( 0, (int) ( $in['nad'] ?? 0 ) ) ), $x ? $x['nad'] : 0 ), 'cer' => ! empty( $in['cer'] ) || ( $x && $x['stoj'] ) ? 1 : 0 ) ) );
@@ -232,6 +251,7 @@ function mytn_zrazka_rest( $uid, $in, $now ) {
 		$kon = (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET stav = 'havaria', koniec = %d WHERE user_id = %d AND stav = 'ide' AND start <= %d", $now, $uid, $s['t'] ) ); // phpcs:ignore WordPress.DB -- vinníkovi sa misia končí, misia prijatá až po nehode ostáva
 	} else { // zdržanie pri vyšetrovaní nie je meškanie rušňovodiča
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}mytn_misie SET plan = plan + 180000 WHERE user_id = %d AND stav = 'ide' AND druh <> 'preteky'", $uid ) ); // phpcs:ignore WordPress.DB
+		mytn_zrazka_do_misie( $uid, $s, $co );
 	}
 	return array( 'vinny' => $vin, 'dovody' => $b[1], 'co' => $co, 'misia' => $kon > 0, 'profil' => mytn_profil( $uid ) ) + $tr;
 }

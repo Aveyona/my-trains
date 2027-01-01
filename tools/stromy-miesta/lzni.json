@@ -1,0 +1,24 @@
+{
+ "miesto": "Letisko Nitra",
+ "zdroj": "letecká snímka 2017, Street View",
+ "stromy": [
+  [
+   48.2794,
+   18.13683,
+   "ovocny",
+   10.4
+  ],
+  [
+   48.27946,
+   18.13699,
+   "listnac",
+   7.6
+  ],
+  [
+   48.27951,
+   18.13716,
+   "listnac",
+   10.9
+  ]
+ ]
+}

@@ -1,0 +1,16 @@
+// Presné letové zóny pre Mapu: z údajov, ktoré používa mapa.hedlajner.sk (doplnok My Map, Aveyona/hedlajner-my), urobí data/letove-zony.json.
+// node tools/letove-zony.mjs <my-map/assets/zones.json> <my-map/assets/drony.json>, potom npm run build a zvýšiť VERZIA v src/letecka.js.
+// zones.json: zakázané (LZP), obmedzené (LZR) a nebezpečné (LZD) priestory z MIL AIP SR ENR 5.1. drony.json: riadené okrsky letísk (CTR) z KML Dopravného úradu.
+// Výšky CTR v údajoch nie sú, ostávajú z letove-zony.json. Kontakty ani pokyny pre drony sa neprenášajú.
+import fs from 'node:fs';
+const [, , fz, fd] = process.argv, J = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), S = 'data/letove-zony.json', Q = J(S), r4 = (x) => Math.round(x * 1e4) / 1e4;
+/** vynechá body, ktoré čiaru posunú o menej než 12 m */
+const zjednodus = (P, m = 12) => { const D = (p, a, b) => { const kx = 73500, ky = 111200, X = (b[0] - a[0]) * kx, Y = (b[1] - a[1]) * ky, x = (p[0] - a[0]) * kx, y = (p[1] - a[1]) * ky, t = Math.max(0, Math.min(1, (x * X + y * Y) / (X * X + Y * Y || 1))); return Math.hypot(x - t * X, y - t * Y); }, f = (i, j) => { let n = 0, v = m; for (let k = i + 1; k < j; k++) { const d = D(P[k], P[i], P[j]); if (d > v) { v = d; n = k; } } return n ? [...f(i, n), ...f(n, j)] : [P[i]]; }, p = Math.floor(P.length / 2); return [...f(0, p), ...f(p, P.length - 1)]; };
+const ciara = (g) => zjednodus(g.coordinates[0]).flatMap((p) => p.map(r4));
+/** „5 000 ft AMSL“ → [5000, ''], „FL 245“ → [24500, 'FL 245'], „1 000 ft nad zemou“ → [1000, 'nad zemou'] */
+const vyska = (t) => { if (!t || t === 'zeme') return [0]; const c = +t.replace(/\D/g, ''); if (!c) throw new Error('výška ' + t); return /^FL/.test(t) ? [c * 100, t] : /nad zemou/.test(t) ? [c, 'nad zemou'] : [c]; };
+const MENA = { LZR314: 'Malacky', LZR315: 'Prešov', LZR225: 'Sliač' }, PRI_HRANICI = new Set(['LZR1', 'LZR2', 'LZR10', 'LZR55']);
+const Z = J(fz).features.map(({ properties: p, geometry: g }) => { const [od, odT] = vyska(p.lo), [dO, doT] = vyska(p.up); return { n: [p.id, p.name || MENA[p.id]].filter(Boolean).join(' '), t: p.id.slice(0, 3), od, ...(odT && { odT }), do: dO, ...(doT && { doT }), c: /^PO–PI/.test(p.time) ? 'v pracovné dni podľa plánu' : /nepretržite|H24/.test(p.time) ? 'nepretržite' : p.time.split('(')[0].trim(), ...(PRI_HRANICI.has(p.id) && { pr: 1 }), b: ciara(g) }; });
+const CTR = { 'CTR Štefánik': 'bratislava', 'CTR Košice': 'kosice', 'CTR Pieštany': 'lzpp', 'CTR Tatry': 'poprad', 'CTR Žilina': 'lzzi' }, C = {}; for (const f of J(fd).features) if (CTR[f.properties.id]) C[CTR[f.properties.id]] = ciara(f.geometry); if (Object.keys(C).length !== 5) throw new Error('chýba CTR');
+const strop = Object.fromEntries(Object.keys(C).map((k) => [k, Q.ctr.strop[k]]));
+fs.writeFileSync(S, JSON.stringify({ co: 'Vyrába tools/letove-zony.mjs z údajov mapa.hedlajner.sk. Zóny: MIL AIP SR ENR 5.1 (2022–2024), CTR: Dopravný úrad, zemepisné oblasti UAS, stav 19. 11. 2026. Výšky CTR a ATZ: učebný text LF TUKE 7_Vzdusny-priestor.pdf. Len pre hru, nie na skutočné lietanie.', ctr: { strop, b: C }, atz: Q.atz, zony: Z }).replace(/("zony":\[|\},)(?=\{"n")/g, '$1\n') + '\n'); console.log(Z.length, 'zón,', Object.keys(C).length, 'CTR,', fs.statSync(S).size, 'B');

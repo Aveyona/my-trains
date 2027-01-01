@@ -14,7 +14,7 @@ const MYTN_DREZ_EUR    = 5000;    // zachránená drezina, ľahká obtiažnosť
 const MYTN_DREZ_XP     = 300;
 const MYTN_DREZ_POKUTA = 500;
 const MYTN_DREZ_OPAK   = 4;       // opakovaná misia má štvrtinovú odmenu
-const MYTN_DREZ_NAJM   = 100000;  // ms, rýchlejšie sa drezina zo stanice odviezť nedá
+const MYTN_DREZ_NAJM   = 45000;   // ms, rýchlejšie sa drezina zo stanice odviezť nedá (beh k drezine aspoň 124 m, potom asi 580 m na drezine najviac 100 km/h)
 const MYTN_DREZ_NAJV   = 10800000;
 const MYTN_DREZ_KROKY  = 3;       // úloh parťáka v každej misii
 
@@ -77,7 +77,7 @@ function mytn_drez_podiel( $d ) {
 function mytn_drez_uloha( $v, $now ) {
 	$t = (array) ( $v['tp'] ?? array() );
 	$n = get_user_meta( $v['vodic'], 'mytn_dreznoc', true );
-	return array( 'noc' => is_array( $n ) && ! empty( $n['p'] ) && (int) $n['p'] === (int) $v['s'] && ( $n['c'] ?? 0 ) > $now - 20000 ? (int) $n['z'] : 0, 'dr' => (int) ( $v['dr'] ?? 0 ), 'drc' => (int) ( $v['drc'] ?? 0 ), 'drk' => (array) ( $v['drk'] ?? array() ), 'dm' => (string) ( $v['dm'] ?? '' ), 'tp' => array_map( fn( $i ) => isset( $t[ $i ][1] ) && $t[ $i ][1] > $now - 60000 ? (int) $t[ $i ][0] : 0, array( 0, 1 ) ) );
+	return array( 'noc' => is_array( $n ) && ! empty( $n['p'] ) && (int) $n['p'] === (int) $v['s'] && ( $n['c'] ?? 0 ) > $now - ( empty( $n['d'] ) ? 120000 : 20000 ) /* prvá správa príde, až keď sa vodičovi načíta stanica */ ? (int) $n['z'] : 0, 'dr' => (int) ( $v['dr'] ?? 0 ), 'drc' => (int) ( $v['drc'] ?? 0 ), 'drk' => (array) ( $v['drk'] ?? array() ), 'dm' => (string) ( $v['dm'] ?? '' ), 'tp' => array_map( fn( $i ) => isset( $t[ $i ][1] ) && $t[ $i ][1] > $now - 60000 ? (int) $t[ $i ][0] : 0, array( 0, 1 ) ) );
 }
 
 /** Vodič prijal misiu $id (prázdne = inú): úlohy začínajú od nuly. */
@@ -190,7 +190,7 @@ function mytn_drez_rest( $uid, $in, $now ) {
 	$a   = (string) ( $in['akcia'] ?? '' );
 	$m   = mytn_drez_stav( $uid );
 	if ( 'drezzac' === $a ) {
-		$par = mytn_drez_partak( $uid, $now );
+		$par = empty( $in['sam'] ) ? mytn_drez_partak( $uid, $now ) : null; // hráč si vybral, že ide sám, aj keď má dvojicu
 		if ( $par && ! $par[1] ) {
 			return $zle( 'Misiu začína ' . mytn_meno( $par[0] ) . ', ten povedie drezinu. Keď ju spustí, príde ti výzva a pridáš sa.' );
 		}
@@ -203,10 +203,22 @@ function mytn_drez_rest( $uid, $in, $now ) {
 		update_user_meta( $uid, 'mytn_dreznoc', array( 'z' => $now, 'p' => $par ? $par[0] : 0, 'vedie' => 1, 'ob' => $ob, 'd' => null, 'c' => $now ) );
 		return array( 'ok' => true, 'z' => $now, 'druhy' => $par ? mytn_meno( $par[0] ) : '' );
 	}
+	if ( 'drezpar' === $a ) { // vodič už misiu hrá a druhý prijal pozvánku až teraz
+		$n   = mytn_drez_noc( $uid, $now );
+		$par = mytn_drez_partak( $uid, $now );
+		if ( ! $n || ! $n['vedie'] || ! empty( $n['o'] ) || (int) ( $in['z'] ?? 0 ) !== $n['z'] || ! $par || ! $par[1] ) {
+			return $zle( 'Druhý hráč sa pridať nemôže.' );
+		}
+		if ( function_exists( 'mytn_spol_nastav' ) ) {
+			mytn_spol_nastav( $uid, $now, 'pumpar' );
+		}
+		update_user_meta( $uid, 'mytn_dreznoc', array( 'p' => $par[0], 'd' => null, 'c' => $now ) + $n );
+		return array( 'ok' => true, 'druhy' => mytn_meno( $par[0] ) );
+	}
 	if ( 'drezprid' === $a ) {
 		$par = mytn_drez_partak( $uid, $now );
 		$v   = $par && ! $par[1] ? mytn_drez_noc( $par[0], $now ) : null;
-		if ( ! $v || ! $v['vedie'] || (int) $v['p'] !== (int) $uid || ( $v['c'] ?? 0 ) < $now - 60000 ) {
+		if ( ! $v || ! $v['vedie'] || (int) $v['p'] !== (int) $uid || ( $v['c'] ?? 0 ) < $now - 120000 ) {
 			return $zle( 'Druhý hráč už nočnú misiu nehrá.' );
 		}
 		update_user_meta( $uid, 'mytn_drez', array( 'z' => $v['z'], 'ob' => $v['ob'] ) + $m );
@@ -322,7 +334,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	$o = (array) $o;
 	$n = mytn_obtiaznosti() ?: array( 1 );
 	$e = fn( $x ) => array( (int) round( $x * min( $n ) ), (int) round( $x * max( $n ) ) );
-	$o[] = array( 'st' => 'Vrútky', 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => 'drezina', 'n' => 'Nočná zmena vo Vrútkach', 't' => 'V noci pešo nájdi kľúč a drezinu, vyhni sa strážnikom a na výhybke ujdi polícii. Dá sa hrať sám aj vo dvojici.', 'hraci' => 1, 'eur' => $e( MYTN_DREZ_EUR ), 'druh' => 'pribeh' ) ) );
+	$o[] = array( 'st' => 'Vrútky', 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => 'drezina', 'n' => 'Nočná zmena vo Vrútkach', 't' => 'V noci pešo nájdi kľúč a drezinu, vyhni sa strážnikom a na výhybke ujdi polícii. Dá sa hrať sám aj vo dvojici.', 'hraci' => 1, 'eur' => $e( MYTN_DREZ_EUR ), 'druh' => 'pribeh', 'hot' => mytn_drez_stav( get_current_user_id() )['u'] > 0 ) ) );
 	foreach ( MYTN_DREZ as $id ) {
 		if ( ! empty( $H[ $id ]['zap'] ) ) {
 			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie s drezinou', 'kto' => '', 'kde' => 'Hrať online', 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => 2, 'eur' => $e( (int) $H[ $id ]['eur'] ), 'druh' => 'pribeh' ) ) );

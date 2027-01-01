@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_ZIVY = 20; // sekúnd od posledného ozvania
+const MYTN_OKOLIE_KM = 30; // hra s novým serverom premávky dostane z webu len hráčov do tejto vzdialenosti
 
 function mytn_online_install() {
 	global $wpdb;
@@ -68,6 +69,7 @@ function mytn_hrac_cfg() {
 		'nonce'    => wp_create_nonce( 'wp_rest' ),
 		'nonceUrl' => wp_make_link_relative( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
 		'sync'     => wp_make_link_relative( rest_url( 'my-trains/v1/sync' ) ),
+		'mena'     => wp_make_link_relative( rest_url( 'my-trains/v1/mena' ) ),
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
 		'farby'    => (object) mytn_farby( get_current_user_id() ),
 		'kartaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/karta' ) ),
@@ -198,6 +200,7 @@ function mytn_poloha_clean( $d ) {
 		'kot'  => is_array( $d['kot'] ?? null ) && 4 === count( $d['kot'] ) ? array_map( fn( $x ) => max( 0, min( 200, (int) $x ) ), array_values( $d['kot'] ) ) : 0, // agregát elektrárne pre druhého hráča: nádržka v stotinách, teplota motora, sud v stotinách, číslo misie
 		'nav'  => (int) $n( 'nav', 0, 999, 0 ), // skládka v Žiline: metre vozňov od prístrešku + 100, 0 = nenavádza sa (src/zilina.js)
 		'krp'  => (int) $n( 'krp', 0, 999999999, 0 ), // radar v misii Krúpy: poloha vlaku a dve búrky v jednom čísle (src/automobilka.js)
+		'obm'  => (int) $n( 'obm', 0, 72401, 0 ), // obloha misie pre druhého hráča: hodina a počasie v jednom čísle (src/obloha-misie.js)
 		'mes'  => (int) $n( 'mes', -999, 999, 0 ),
 		'misia' => mytn_text_von( $d['misia'] ?? '', 40 ),
 		'vlak' => mytn_text_von( $d['vlak'] ?? '', 24 ),
@@ -208,6 +211,19 @@ function mytn_poloha_clean( $d ) {
 		'neh'  => mytn_nehoda_clean( $d['neh'] ?? null ),
 		'vy'   => is_array( $d['vy'] ?? null ) && 6 === count( $d['vy'] ) ? array_map( fn( $x ) => is_numeric( $x ) ? max( 0, min( 9999999999, (int) $x ) ) : 0, array_values( $d['vy'] ) ) : 0, // dohoda s protiidúcim hráčom: s kým, poradie, kto ustúpi, dve koľaje, chce odísť
 	);
+}
+
+/** Kde stojí hráč, ktorý hrá ako cestujúci a je vonku (v zozname vlakov nie je): array( dĺžka, šírka ) alebo null. */
+function mytn_pesi_miesto( $uid, $now ) {
+	$v = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
+	return is_array( $v ) && 'n' === ( $v['k'] ?? '' ) && ( $v['cas'] ?? 0 ) > $now - 40000 && is_array( $v['pes'] ?? null ) ? array( (float) $v['pes'][0], (float) $v['pes'][1] ) : null;
+}
+
+/** Sú títo dvaja hráči pri sebe? $data = poloha prvého s vlakom, cestujúci pešo ju nemá. */
+function mytn_su_pri_sebe( $uid, $data, $komu, $now ) {
+	$ja = $data ? array( $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'] ) : mytn_pesi_miesto( $uid, $now );
+	$on = $ja ? mytn_pesi_miesto( $komu, $now ) : null;
+	return $ja && ( mytn_vozne_pri( $komu, $ja[0], $ja[1], $now ) || ( $on && mytn_vzd( $on[0], $on[1], $ja[0], $ja[1] ) <= 1.5 ) );
 }
 
 /** Všetci výpravcovia v poradí, v akom prišli: array( array( id, cas ), … ). */
@@ -327,7 +343,56 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => 'is_user_logged_in',
 		'callback'            => 'mytn_sync',
 	) );
+	register_rest_route( 'my-trains/v1', '/mena', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => 'mytn_mena',
+	) );
 } );
+
+/**
+ * Mená hráčov pre Mapu: živé polohy nesie server premávky, ktorý pozná len čísla hráčov.
+ * Telo { ids: [čísla, najviac 200] }, odpoveď { mena: [ { id, meno, ur, rezim, vlak } ] }. Vráti len hráčov, ktorých teraz ukazuje aj /sync:
+ * kto neposiela polohu (nočná misia, vypnuté ukazovanie) alebo má tajné auto, v odpovedi nie je.
+ */
+function mytn_mena( WP_REST_Request $q ) {
+	global $wpdb;
+	$in  = json_decode( $q->get_body(), true );
+	$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', is_array( $in['ids'] ?? null ) ? $in['ids'] : array() ), function ( $i ) {
+		return $i > 0;
+	} ) ) ), 0, 200 );
+	if ( ! $ids ) {
+		return new WP_REST_Response( array( 'mena' => array() ) );
+	}
+	$now = (int) round( microtime( true ) * 1000 );
+	$kde = implode( ',', $ids ); // samé celé čísla
+	$o   = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data FROM {$wpdb->prefix}mytn_hraci WHERE user_id IN ($kde) AND cas > %d", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$d                       = json_decode( $r->data, true );
+		$o[ (int) $r->user_id ] = array( 'rezim' => $r->rezim, 'vlak' => is_array( $d ) ? mytn_text_von( $d['vlak'] ?? '', 40 ) : '' );
+	}
+	update_meta_cache( 'user', $ids );
+	foreach ( $ids as $i ) {
+		$a = json_decode( (string) get_user_meta( $i, 'mytn_auto', true ), true );
+		if ( is_array( $a ) && empty( $a['taj'] ) && (int) ( $a['cas'] ?? 0 ) > $now - MYTN_AUTO_MS * 2 ) { // hra s novým serverom premávky sa webu ozýva raz za 10 s
+			$o[ $i ] = array( 'rezim' => (string) $a['t'], 'vlak' => (string) ( $a['n'] ?? '' ) );
+		}
+	}
+	$ur  = $o ? mytn_profily( array_keys( $o ) ) : array();
+	$von = array();
+	foreach ( $o as $i => $h ) {
+		$von[] = array( 'id' => $i, 'meno' => mytn_meno( $i ), 'ur' => $ur[ $i ] ?? 1 ) + $h;
+	}
+	return new WP_REST_Response( array( 'mena' => $von ) );
+}
+
+/** Ako dlho web počítal odpoveď: hra to odčíta a vedľa FPS ukáže čistý čas cesty na server a späť (ping). */
+add_filter( 'rest_post_dispatch', function ( $r, $s, $q ) {
+	if ( $r instanceof WP_REST_Response && '/my-trains/v1/sync' === $q->get_route() && ! empty( $_SERVER['REQUEST_TIME_FLOAT'] ) ) {
+		$r->header( 'Server-Timing', 'php;dur=' . round( ( microtime( true ) - (float) $_SERVER['REQUEST_TIME_FLOAT'] ) * 1000, 1 ), false );
+	}
+	return $r;
+}, 10, 3 );
 
 function mytn_sync( WP_REST_Request $q ) {
 	global $wpdb;
@@ -438,7 +503,11 @@ function mytn_sync( WP_REST_Request $q ) {
 			$m['text'] = mytn_vys_odkaz( $m['text'] ) ? '' : $m['text'];
 		} elseif ( in_array( $typ, array( 'nastup', 'nastupAno', 'nastupNie' ), true ) ) { // prosba o miesto v rušni, len medzi hráčmi, ktorí sú pri sebe
 			$komu = (int) ( $m['komu'] ?? 0 );
-			if ( ! $data || $komu === $uid || ! mytn_vozne_pri( $komu, $data['pes'][0] ?? $data['x'], $data['pes'][1] ?? $data['y'], $now ) ) {
+			if ( $komu === $uid || ! mytn_su_pri_sebe( $uid, $data, $komu, $now ) ) {
+				continue;
+			}
+			if ( 'nastup' === $typ && function_exists( 'mytn_misia_plna' ) && mytn_misia_plna( $komu, $uid, $now ) ) { // misiu už hrajú dvaja, vodiča to neruší
+				mytn_spol_sprava( $komu, $uid, 'nastupNie', '', -1, $now );
 				continue;
 			}
 			$m['text'] = '';
@@ -451,7 +520,7 @@ function mytn_sync( WP_REST_Request $q ) {
 			continue;
 		}
 		$text = mb_substr( sanitize_text_field( is_string( $m['text'] ?? null ) ? $m['text'] : '' ), 0, 200 );
-		if ( ++$posl > 30 || ( $komu > 0 && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $th WHERE user_id = %d AND cas > %d", $komu, $now - 60000 ) ) && ( ! $dis || $dis['id'] !== $komu ) ) ) { // phpcs:ignore WordPress.DB
+		if ( ++$posl > 30 || ( $komu > 0 && ! $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $th WHERE user_id = %d AND cas > %d", $komu, $now - 60000 ) ) && ( ! $dis || $dis['id'] !== $komu ) && ! ( 0 === strpos( $typ, 'nastup' ) && mytn_pesi_miesto( $komu, $now ) ) ) ) { // phpcs:ignore WordPress.DB
 			continue; // najviac 30 správ za minútu a len hráčom, ktorí sú v hre
 		}
 		if ( $komu > 0 && ( '' !== $text || in_array( $typ, array( 'trasa', 'misia', 'nastup', 'nastupAno', 'nastupNie' ), true ) ) ) {
@@ -473,13 +542,28 @@ function mytn_sync( WP_REST_Request $q ) {
 	$spr = array_merge( $spr, mytn_odt_oznamy( $uid ) );
 
 	$hr = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 1000", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( $r->data, true );
 		if ( $d ) {
 			$d['nec'] = (int) round( ( $now - (int) ( $d['sod'] ?? $now ) ) / 1000 );
 			unset( $d['sod'], $d['cb'], $d['sk'] );
 			$hr[] = array( 'id' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ), 'rezim' => $r->rezim, 'vek' => round( ( $now - (int) $r->cas ) / 1000, 2 ), 'd' => $d );
 		}
+	}
+	// Hra s novým serverom premávky (okolie: 1) dostane len hráčov do 30 km a tých, čo sa jej týkajú; vzdialených nesie server premávky a mená adresa /mena.
+	$tu = ! empty( $in['okolie'] ) ? ( $data ? $data : ( is_array( $in['auto'] ?? null ) ? $in['auto'] : null ) ) : null;
+	if ( $tu && is_numeric( $tu['x'] ?? null ) && is_numeric( $tu['y'] ?? null ) && count( $hr ) > 1 ) {
+		$moji = array_column( $spr, 'od' );
+		$dvo  = mytn_spol( $uid, $now );
+		if ( $dvo ) {
+			$moji[] = (int) $dvo['s'];
+		}
+		if ( $dis ) {
+			$moji[] = (int) $dis['id'];
+		}
+		$hr = array_values( array_filter( $hr, function ( $h ) use ( $tu, $moji, $uid ) {
+			return $h['id'] === $uid || in_array( $h['id'], $moji, true ) || ! isset( $h['d']['x'], $h['d']['y'] ) || mytn_vzd( (float) $tu['x'], (float) $tu['y'], (float) $h['d']['x'], (float) $h['d']['y'] ) < MYTN_OKOLIE_KM;
+		} ) );
 	}
 	$ur = mytn_profily( array_merge( array_column( $hr, 'id' ), $dis ? array( $dis['id'] ) : array() ) );
 	if ( $hr ) {
@@ -492,6 +576,10 @@ function mytn_sync( WP_REST_Request $q ) {
 			$hr[ $k ]['tes'] = 1; // skúšobný účet nesmie hráčovi držať stanicu
 		}
 		$hr[ $k ]['ur'] = $ur[ $h['id'] ] ?? 1;
+		$dvo = mytn_spol( $h['id'], $now );
+		if ( $dvo ) {
+			$hr[ $k ]['dvo'] = $dvo['s']; // s kým práve hrá, tretí sa k nim už nepridá
+		}
 		$ka = function_exists( 'mytn_kanon_von' ) ? mytn_kanon_von( $h['id'], $now ) : null;
 		if ( $ka ) {
 			$hr[ $k ]['ka'] = $ka; // výstrel z kanóna
@@ -510,7 +598,14 @@ function mytn_sync( WP_REST_Request $q ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM $th WHERE cas < %d", $now - 86400000 ) ); // phpcs:ignore WordPress.DB
 	}
 	mytn_server_ohlas();
-	$r = new WP_REST_Response( ( function_exists( 'mytn_bez_vlaku' ) ? array( 'bv' => mytn_bez_vlaku( $uid, $now ) ) : array() ) + array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'auta' => $au ? mytn_auta_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'kam' => function_exists( 'mytn_kamene_prec' ) ? (int) get_option( 'mytn_kamene', 0 ) : 0, 'av' => function_exists( 'mytn_av_teraz' ) ? mytn_av_teraz( $now ) : array(), 'vozne' => mytn_vozne_teraz( $now ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
+	$r = new WP_REST_Response( ( function_exists( 'mytn_bez_vlaku' ) ? array( 'bv' => mytn_bez_vlaku( $uid, $now ) ) : array() ) + array( 'spol' => mytn_spol_stav( $uid, $now ), 'vez' => $vz ? mytn_vezie_zoznam( $uid, $now ) : array(), 'spv' => function_exists( 'mytn_vezie_sprievodcovia' ) ? mytn_vezie_sprievodcovia( $now ) : array(), 'auta' => $au ? mytn_auta_zoznam( $uid, $now ) : array(), 'od' => $od, 'hraci' => $hr, 'spravy' => $spr, 'havarie' => mytn_havarie_teraz( $now ), 'nic' => function_exists( 'mytn_nic_stav' ) ? mytn_nic_stav( $uid, array_column( $hr, 'id' ), $now ) : null, 'kam' => function_exists( 'mytn_kamene_prec' ) ? (int) get_option( 'mytn_kamene', 0 ) : 0, 'av' => function_exists( 'mytn_av_teraz' ) ? mytn_av_teraz( $now ) : array(), 'vozne' => mytn_vozne_teraz( $now, $data['pes'][0] ?? $data['x'] ?? ( is_numeric( $in['auto']['x'] ?? null ) ? (float) $in['auto']['x'] : null ), $data['pes'][1] ?? $data['y'] ?? ( is_numeric( $in['auto']['y'] ?? null ) ? (float) $in['auto']['y'] : 0 ) ), 'odt' => mytn_nejazdia( $now ), 'gvdzam' => mytn_smie_gvd( $uid ) ? 0 : 1, 'stan' => array_keys( mytn_stanicne_vzate( $now ) ), 'dispecer' => $dis, 'vyp' => mytn_vypravcovia_mapa(), 'prv' => $ja_dis && ! empty( $plan ) ? mytn_vypravca_prednost( $plan ) : null, 'zasahy' => (int) ( $in['zv'] ?? -1 ) >= 0 ? mytn_zasahy_od( (int) $in['zv'], $now ) : array() ) + ( empty( $in['zt'] ) ? array() : array( 'zt' => mytn_server_listok( $uid ) ) ) );
 	$r->header( 'Cache-Control', 'no-store' );
+	$ak = is_array( $in['ak'] ?? null ) ? $in['ak'] : array(); // pravidelná otázka misie pre dvoch (src/spolu-otazka.js) ide v tej istej požiadavke
+	if ( in_array( $ak['akcia'] ?? '', array( 'bmstav', 'pdstav', 'kvstav' ), true ) ) {
+		$o        = mytn_misia_akcia( $uid, $ak );
+		$d        = $r->get_data();
+		$d['ako'] = is_wp_error( $o ) ? array( 'zle' => $o->get_error_message(), 'status' => (int) ( ( (array) $o->get_error_data() )['status'] ?? 400 ) ) : array( 'j' => $o instanceof WP_REST_Response ? $o->get_data() : $o );
+		$r->set_data( $d );
+	}
 	return $r;
 }

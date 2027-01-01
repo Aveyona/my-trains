@@ -10,7 +10,7 @@ import { PlanAut, nah, cislo, miesto, HUST, stupne, zber } from './plan-aut.js';
 import { Majak } from './majak.js';
 import { POC } from './rocne.js';
 import { vPodjazdeAuto } from './podjazdy.js';
-import { polSirky, hlbka } from './auto-tvar.js';
+import { naVrchu, polSirky, hlbka } from './auto-tvar.js';
 
 /** uzavreté areály [koľaj, metre na nej, okruh]: vnútorné cesty vedú tesne popri koľajach a cez ne bez priecestia, verejná premávka tam nejazdí (opravovňa vozňov v Trnave) */
 const ZATVORENE = [[3944, 330, 330]];
@@ -208,7 +208,7 @@ export class Premavka {
   }
   ground(c, p, os) { // výška cesty: most, priecestie alebo terén; os = bod v osi cesty pre kraj mosta
     const f = c.l.f, o = os || p; let y = this.land.mosty.auto(o, p.x, p.z); if (y === null && f.b === 'bridge') { y = this.land.mosty.vyska(f, p.x, p.z); if (os) y = y ?? this.land.mosty.vyska(f, os.x, os.z); if (y === null && c.l.len > 8) return null; /* most tu nie je nakreslený: auto radšej nevidno, než by išlo popod */ } if (y === null) { y = this.land.y(p.x, p.z, null); if (y !== null) y = vPodjazdeAuto(c.l, c.s, y, this.land, p.x, p.z); }
-    if (y === null) return null; for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
+    if (y === null) return null; y = naVrchu(this.land, p.x, p.z, y); for (const x of c.l.x) { const d = c.s - x.s; if (Math.abs(d) > 26) continue; const r = vyskaCesty(x.G.m, this.land, p.x, p.z)[0]; if (r > y) y = r; } return y + 0.02;
   }
 
   /** koľko metrov ostáva po tejto ceste: do jej konca alebo do miesta, kde vozidlo s cieľom odbočí */
@@ -300,7 +300,7 @@ export class Premavka {
 
   /** auto stojí na štyroch kolesách: výška, sklon do kopca aj bočný náklon presne podľa cesty pod ním */
   poloz(c, p, y, cam, j, dt) {
-    const blizko = Math.hypot(c.x - cam.x, c.z - cam.z) < 600; if (!blizko) { c.y += (y - c.y) * j; c.p = c.r = 0; c.kol = 0; return; }
+    const blizko = Math.hypot(c.x - cam.x, c.z - cam.z) < 600; if (!blizko) { const q = this._q || (this._q = {}); q.x = c.x; q.z = c.z; c.y = this.ground(c, q, p) ?? y; c.p = c.r = 0; c.kol = 0; return; } // bez tlmenia: v kopci by auto zaostávalo aj o dva metre pod cestou
     if (c.kol && (c.vd & 3) && !c.maj && Math.hypot(c.x - cam.x, c.z - cam.z) > 130) { c.y += (y - c.y) * (1 - Math.exp(-dt * 18)); return; } // ďalej od hráča sa náklon počíta len v každej štvrtej snímke
     const B = DRUHY[c.k].l * 0.31, S = c.k === BIC ? 0.12 : 0.78, sx = -Math.sin(c.a), sz = -Math.cos(c.a), q = this._q || (this._q = {}), h = (a, b) => { q.x = c.x + sx * a - sz * b; q.z = c.z + sz * a + sx * b; return this.ground(c, q, p) ?? y; };
     const A = h(B, -S), D = h(B, S), E = h(-B, -S), F = h(-B, S), Y = (A + D + E + F) / 4, P = Math.atan2((A + D - E - F) / 2, 2 * B), R = Math.atan2((D + F - A - E) / 2, 2 * S), k = c.kol ? 1 - Math.exp(-dt * 18) : 1; c.kol = 1; // krátke tlmenie ako pruženie

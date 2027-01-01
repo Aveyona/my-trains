@@ -10,7 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Beží požiadavka na subdoméne hry? */
 function mytn_na_subdomene() {
 	$h = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
-	return in_array( $h, mytn_hosts(), true );
+	return in_array( $h, mytn_hosts(), true ) || ( function_exists( 'mypl_host' ) && mypl_host() === $h );
+}
+
+/** Adresa hry, na ktorú sa hráč vráti po prihlásení a odhlásení. My Planes si ju filtrom mení na svoju. */
+function mytn_hra_url() {
+	return (string) apply_filters( 'mytn_hra_url', mytn_url() );
 }
 
 /** Patrí adresa hre? */
@@ -28,7 +33,7 @@ function mytn_prihlasenie_stranka() {
 	nocache_headers();
 	$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' );
 	if ( ! $post && ( is_user_logged_in() || empty( $_GET['okno'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		wp_safe_redirect( is_user_logged_in() ? mytn_url() : add_query_arg( 'ucet', 'prihlasenie', mytn_url() ) );
+		wp_safe_redirect( is_user_logged_in() ? mytn_hra_url() : add_query_arg( 'ucet', 'prihlasenie', mytn_hra_url() ) );
 		exit;
 	}
 	if ( $post && function_exists( 'my_users_handle_post' ) ) {
@@ -43,7 +48,7 @@ function mytn_prihlasenie_stranka() {
 
 /** Nastavenie prihlasovacieho okna. Prihlásenému odkazy na účet a odhlásenie, bez My Users null. */
 function mytn_ucet_cfg() {
-	$hra = mytn_url();
+	$hra = mytn_hra_url();
 	if ( is_user_logged_in() ) {
 		return array(
 			'odhlas' => html_entity_decode( wp_logout_url( $hra ) ),
@@ -78,7 +83,7 @@ function mytn_ucet_cfg() {
 
 /** Odkaz na prihlásenie, keď sa okno v hre nedá otvoriť. */
 function mytn_login_url( $spat = '' ) {
-	$spat = $spat ? $spat : mytn_url();
+	$spat = $spat ? $spat : mytn_hra_url();
 	return function_exists( 'my_users_login_page_url' ) ? my_users_login_page_url( array( 'redirect_to' => rawurlencode( $spat ) ) ) : wp_login_url( $spat );
 }
 

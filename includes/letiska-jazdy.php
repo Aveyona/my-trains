@@ -35,7 +35,7 @@ const MYTN_LEJ_MISIE = array(
 	), 'z' => 'Husle si podal priamo pri dverách. Večer v Londýne zahrala pridavok a venovala ho železničiarom a taxikárom.' ),
 	'hlet4' => array( 'let' => 'kosice', 'eur' => 0, 'xp' => 0, 'min' => 20, 'od' => array( 21.23657, 48.67334, -58 ), 'body' => array(
 		array( 'p' => 's', 'n' => 'Košice, stanica', 't' => 'Vezieš cestujúcich z lietadla k mimoriadnemu vlaku.' ),
-	), 'z' => 'Cestujúci prestupujú do vlaku. Nastúp k rušňovodičovi, do Popradu idete spolu.' ),
+	), 'z' => 'Cestujúci prestupujú do vlaku. Nastúp k rušňovodičovi, do Margecian idete spolu.' ),
 );
 const MYTN_LEJ_DVAJA = 'hlet4';
 const MYTN_LEJ_KM    = 0.3;      // km od miesta, kde už server uzná príchod; hra ho ohlási do 60 m
@@ -121,6 +121,15 @@ function mytn_lej_majitelom( $id, $uid, $start, $now ) {
 	}
 }
 
+/** Jazda $j pre hru: stanica, limit a miesta s otázkami; z = začiatok jazdy. */
+function mytn_lej_popis( $j ) {
+	$id = $j['let'];
+	$m  = $j['m'];
+	$q  = $m ? MYTN_LEJ_MISIE[ $m ] : MYTN_LEJ[ $id ];
+	return array( 'let' => $id, 'm' => $m, 'z' => $j['od'], 'st' => MYTN_LETISKA[ $id ]['st'], 'od' => $q['od'] ?? null, 'min' => $q['min'], 'hladko' => (int) ( $q['hladko'] ?? 0 ), 'ludi' => (int) ( $j['ludi'] ?? 1 ),
+		'body' => array_map( fn( $b ) => array( 'p' => mytn_lej_bod( $id, $b['p'] ), 'n' => $b['n'], 't' => $b['t'], 'q' => $b['q'] ?? null ), mytn_lej_body( $id, $m ) ) );
+}
+
 /** Akcie jazdy (stav), jazda (začiatok), krok (zastávka misie), ciel (príchod) a jzrus. */
 function mytn_lej_rest( $uid, $in, $now ) {
 	global $wpdb;
@@ -153,10 +162,9 @@ function mytn_lej_rest( $uid, $in, $now ) {
 		if ( ! $m && $dna >= $n['jazd'] ) {
 			return $zle( 'Dnes už na tomto letisku všetkých cestujúcich odviezli. Skús iné mesto alebo príď zajtra.' );
 		}
-		$q = $m ? MYTN_LEJ_MISIE[ $m ] : MYTN_LEJ[ $id ];
-		mytn_lej_uloz( $uid, 'mytn_let_jazda', array( 'let' => $id, 'm' => $m, 'od' => $now, 'i' => 0 ) );
-		return array( 'let' => $id, 'm' => $m, 'st' => MYTN_LETISKA[ $id ]['st'], 'od' => $q['od'] ?? null, 'min' => $q['min'], 'hladko' => (int) ( $q['hladko'] ?? 0 ), 'ludi' => $m ? 0 : wp_rand( 1, 4 ),
-			'body' => array_map( fn( $b ) => array( 'p' => mytn_lej_bod( $id, $b['p'] ), 'n' => $b['n'], 't' => $b['t'], 'q' => $b['q'] ?? null ), mytn_lej_body( $id, $m ) ) );
+		$j = array( 'let' => $id, 'm' => $m, 'od' => $now, 'i' => 0, 'ludi' => $m ? 0 : wp_rand( 1, 4 ) );
+		mytn_lej_uloz( $uid, 'mytn_let_jazda', $j );
+		return mytn_lej_popis( $j );
 	}
 	if ( 'krok' !== $a && 'ciel' !== $a ) {
 		return $zle( 'Neznáma akcia.', 400 );
@@ -270,7 +278,7 @@ add_filter( 'mytn_misia_preco', function ( $pre, $uid, $id ) {
 	$ma = fn( $u ) => array_column( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $u ), 'letisko' );
 	if ( MYTN_LEJ_DVAJA !== $id ) {
 		$l = MYTN_LEJ_MISIE[ $id ]['let'];
-		return in_array( $l, $ma( $uid ), true ) ? '' : 'Odomkne sa kúpou letiska v Mojom biznise: ' . MYTN_LETISKA[ $l ]['n'] . '.';
+		return in_array( $l, $ma( $uid ), true ) ? '' : 'Odomkne sa kúpou letiska v časti Moje impérium: ' . MYTN_LETISKA[ $l ]['n'] . '.';
 	}
 	$d = $uid ? mytn_spol( $uid, (int) round( microtime( true ) * 1000 ) ) : null;
 	$L = array_merge( $ma( $uid ), mytn_spol_volna( $d ) ? $ma( $d['s'] ) : array() );
@@ -295,7 +303,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	foreach ( MYTN_LEJ_MISIE as $id => $q ) {
 		if ( ! empty( $H[ $id ]['zap'] ) && mytn_misie_st( $H[ $id ]['zac'] ?? '' ) ) {
 			$e   = (int) $H[ $id ]['eur'] + $q['eur'];
-			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie letísk', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => null, 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => MYTN_LEJ_DVAJA === $id ? 2 : 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
+			$o[] = array( 'st' => $H[ $id ]['zac'], 'n' => 'Misie letísk', 'kde' => 'Hrať online', 'typ' => 'specialna', 'kup' => null, 'nema' => 1, 'm' => array( array( 'id' => $id, 'n' => $H[ $id ]['nazov'], 't' => $H[ $id ]['t'], 'hraci' => MYTN_LEJ_DVAJA === $id ? 2 : 1, 'eur' => array( $e * min( $ob ), $e * max( $ob ) ), 'druh' => 'pribeh', 'hot' => in_array( $id, $s, true ), 'pod' => (string) apply_filters( 'mytn_misia_preco', '', $uid, $id ) ) ) );
 		}
 	}
 	return $o;

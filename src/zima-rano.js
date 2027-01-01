@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Stavbar as Builder } from './build.js';
 import { nah, cislo, miesto } from './plan-aut.js';
 import { chlad } from './dav-model.js';
-import { SVET } from './dym.js';
+import { SVET, VIETOR } from './dym.js';
 import { efekty } from './efekty.js';
 
 const KOM = 48, OBL = 15, DYM = 430, AUTA = 330, mod = (a, n) => ((a % n) + n) % n;
@@ -13,10 +13,10 @@ export const kuri = (H) => (H < 4.5 ? 0.28 : H < 6 ? 0.28 + (H - 4.5) * 0.3 : H 
 /** dym zo všetkých komínov naraz: jedno kreslenie, oblaky počíta grafická karta. ia = [fáza, náhoda, náhoda, sila], ip = ústie komína */
 function dymDomov() {
   const N = KOM * OBL, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); for (const [k, s] of [['ia', 4], ['ip', 3]]) { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * s), s); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.instanceCount = 0;
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: SVET.uT, uSun: SVET.uSun, uSunC: SVET.uSunC, uZen: SVET.uZen, uHor: SVET.uHor, uNight: SVET.uNight },
-    vertexShader: `attribute vec4 ia; attribute vec3 ip; uniform float uT; varying vec2 vU; varying float vA,vS,vD;
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: SVET.uT, uSun: SVET.uSun, uSunC: SVET.uSunC, uZen: SVET.uZen, uHor: SVET.uHor, uNight: SVET.uNight, uV: VIETOR },
+    vertexShader: `attribute vec4 ia; attribute vec3 ip; uniform float uT; uniform vec2 uV; varying vec2 vU; varying float vA,vS,vD;
 void main(){ float zi=13.0, a=fract(uT/zi+ia.x), s=a*zi, q=ia.y*6.2832+floor(uT/zi+ia.x)*2.4, w=0.7+0.3*sin(uT*0.07+ia.y);
-  vec3 p=ip; p.y+=5.5*(1.0-exp(-s/4.0))+s*0.16; p.x+=w*(s*0.75-1.6*(1.0-exp(-s/2.2))); p.z+=w*s*0.14; p+=vec3(cos(q),0.3*sin(q*1.7),sin(q))*s*0.055;
+  vec3 p=ip; p.y+=5.5*(1.0-exp(-s/4.0))+s*0.16; float sv=length(uV); vec2 sm=sv>0.05?uV/sv:vec2(1.0,0.0); p.xz+=sm*w*clamp(sv,0.3,9.0)/2.0*(s*0.75-1.6*(1.0-exp(-s/2.2))); // dym z komínov domov ide s vetrom sveta p+=vec3(cos(q),0.3*sin(q*1.7),sin(q))*s*0.055;
   vec4 mv=viewMatrix*modelMatrix*vec4(p,1.0); mv.xy+=position.xy*(0.24+s*0.155*(0.8+0.4*ia.z)); vD=-mv.z; vU=position.xy; vS=ia.z; vA=smoothstep(0.0,0.05,a)*pow(1.0-a,1.2)*0.85*ia.w; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform vec3 uSunC,uZen,uHor; uniform float uNight,uT; varying vec2 vU; varying float vA,vS,vD;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }

@@ -26,7 +26,8 @@ export function kresliNalepku(mat, geo, vrstvy, velke) {
 let pisma = null;
 export const PISMA = ['Rovné', 'S obrysom', 'Grafity', 'Bubliny', 'Šablóna', 'Priestorové', 'Neón', 'Chróm', 'Tabuľka', 'Rýchlik', 'Len obrys', 'Pätkové', 'Do oblúka'], PRUHY = ['Rovný', 'Dvojitý', 'Šikmý', 'Vlna', 'Prechod'];
 
-function vrstva(g, v, W, H, s, znova) {
+/** nakreslí jednu vrstvu na plochu W × H; s = strana 1 alebo 2, znova() sa zavolá po načítaní obrázka. Používa ju aj krídlo v My Planes. */
+export function vrstva(g, v, W, H, s, znova) {
   if (v.t === 'sprej') return sprej(g, v, W, H, s); if (v.s && v.s !== s) return; const x = v.x / 1000 * W, y = v.y / 1000 * H, h = v.h / 1000 * H; g.save(); g.translate(x, y); if (v.t !== 'pruh') g.rotate(v.r * Math.PI / 180);
   if (v.t === 'text') text(g, v, h); else if (v.t === 'graf') { g.scale(h / 2, h / 2); g.lineJoin = g.lineCap = 'round'; (GRAF[v.k] || GRAF[0])[1](g, v.c, v.d); } else if (v.t === 'znak') { g.scale(h / 2, h / 2); kresliZnak(g, v); } else if (v.t === 'obr') { const i = znackaObr(v.k, znova); if (i) { const w = h * i.width / i.height; g.imageSmoothingQuality = 'high'; g.drawImage(i, -w / 2, -h / 2, w, h); } } else pruh(g, v, x, W, h); g.restore();
 }
