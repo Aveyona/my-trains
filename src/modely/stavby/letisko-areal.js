@@ -2,6 +2,7 @@
 // Pôdorysy, výšky, tvary a farby striech vyrába tools/letisko-areal.py z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a z OpenStreetMap do udaje-letisko-areal.js.
 // Oblúkový terminál v Košiciach, obe veže a osvetľovacie stožiare sú v modeli ručne z tých istých meraní.
 // Odhad: farby a okná stien, brány a vráta, drieky veží, hala z roku 2020 a novšia v Poprade (budova 20 laser ešte nemal). Dráhy, rolovačky a plochy kreslí src/letisko-prvky.js z assets/letiska.json.
+import { OKOLIA } from './letisko-okolia.js';
 import * as THREE from 'three';
 import { Stavbar as Builder } from '../../build.js';
 import { Mur } from '../stanice/spolocne.js';
@@ -164,3 +165,4 @@ function terminalBA(nazov, textMat) {
 const TERMINAL_BA = { nazov: 'Letisko Bratislava, terminál A', druh: 'letisko', ...BL, podlazia: 3, zem: 0, dosah: 400, dominanta: 7000, stred: [0, 0], obrys: [[-86, -43], [86, -43], [86, 43], [-86, 43]], casti: [[-76, 79, -31, 41.5]], skryte: [[-35, 5], [45, 5]], postav: terminalBA };
 
 export const LETISKO_AREAL = [...AREALY, TERMINAL, TERMINAL_BA];
+for (const m of LETISKO_AREAL) if (OKOLIA[m.nazov]) m.okolie = () => OKOLIA[m.nazov]; // parkoviská a zvodidlá pri letiskách
