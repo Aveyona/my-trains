@@ -18,7 +18,7 @@ const MYPL_HG_FARBY = array(
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
 const MYPL_HG_CENY   = array( 'plocha' => 150, 'kresba' => 600, 'napis' => 200, 'text' => 200, 'graf' => 300, 'pruh' => 150, 'sprej' => 250, 'znak' => 300, 'obr' => 600 ); // od text ďalej vrstvy na krídle
-defined( 'MYPL_HG_DYM_VLETE' ) || define( 'MYPL_HG_DYM_VLETE', false ); // kým sa dym nedá zapnúť v lete, nepredáva sa (v hre dymVlete v src/planes/vstup.js)
+defined( 'MYPL_HG_DYM_VLETE' ) || define( 'MYPL_HG_DYM_VLETE', true ); // dym sa dá zapnúť v lete, preto sa predáva (v hre dymVlete v src/planes/vstup.js)
 const MYPL_HG_DYM    = 1500; // akrobatický dym, kupuje sa raz a platí pre všetky stroje pilota, zmena farby je zadarmo
 const MYPL_HG_KRESBA_B = 60000; // najviac bajtov kresby na jednom rogale
 const MYPL_HG_MAX    = 20; // rogál na hráča

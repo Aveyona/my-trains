@@ -1,7 +1,8 @@
 // Počasie My Planes, ktoré správca nastavil v editore počasia: základ pre celé Slovensko a objekty na mape (stupáky, oblaky, vietor, zrážky).
 // Samostatný modul bez väzby na mapu aj na Three.js: číta ho editor a rovnako ho má čítať let. Údaje dáva includes/planes-pocasie.php, rozsahy hodnôt musia byť rovnaké ako tam.
 // Použitie v lete: const M = new MapaPocasia(d); M.up(lon, lat, m, zem, hod, cas) m/s hore; M.profil(lon, lat, hod, zaklad) pre triedu Vzduch; M.stav(lon, lat, hod) oblačnosť, dohľad, dážď, turbulencia.
-import { OBLAKY_DRUHY, POCET_DRUHOV, druhOblaku } from './oblaky-druhy.js';
+import { OBLAKY_DRUHY, POCET_DRUHOV, druhOblaku, mnozstvo } from './oblaky-druhy.js';
+import { stupPod } from './oblaky-let.js';
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hl = (a, b, x) => { const k = med((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export const ZAKLAD = { ter: [0, 200], od: [0, 24], do: [0, 24], obl: [0, 100], dno: [300, 4000], vid: [0.1, 60], dazd: [0, 100] };
 export const HLADINY = [300, 1000, 2000, 3500]; // m n. m., pre každú smer a rýchlosť vetra
@@ -25,13 +26,13 @@ export function tvar(R, W, H, r, v) { if (v < 0 || v >= H) return 0; const q = r
 const okraj = (u, r) => 1 - hl(u.r * 0.7, u.r, r);
 
 export class MapaPocasia {
-  constructor(d) { this.d = d || prazdne(); this.L = { stup: [], oblak: [], vietor: [], zrazky: [] }; for (const u of this.d.o) if (this.L[u.t]) this.L[u.t].push(u); }
+  constructor(d) { this.d = d || prazdne(); this.L = { stup: [], oblak: [], vietor: [], zrazky: [], uprava: [] }; for (const u of this.d.o) if (this.L[u.t]) this.L[u.t].push(u); }
   /** sila samočinnej termiky hry 0 až 2 v danú hodinu */
   termika(hod) { const z = this.d.z; return z.ter / 100 * platnost(z, hod); }
   /** o koľko m/s vzduch stúpa vo výške m nad morom; zem = výška zeme tamtiež */
   up(lon, lat, m, zem, hod, cas) {
     let v = 0; for (const u of this.L.stup) { const [x, y] = metre(u, lon, lat), r = Math.hypot(x, y); if (r > u.r * 4) continue; const k = platnost(u, hod) * cyklus(u, cas); if (k) v += tvar(u.r, u.w * k, u.h - zem, r, m - zem); }
-    for (const u of this.L.oblak) { if (u.q !== 2 || m > u.vrch) continue; const [x, y] = metre(u, lon, lat), r = Math.hypot(x, y); if (r < u.r) v += 6 * (1 - hl(u.r * 0.25, u.r * 0.7, r)) * hl(zem, u.dno, m) * platnost(u, hod); } // búrkový oblak nasáva vzduch zospodu
+    for (const u of this.L.oblak) { if (!druhOblaku(u.q).uc.stup || m > u.vrch) continue; const [x, y] = metre(u, lon, lat), r = Math.hypot(x, y); if (r < u.r) v += stupPod(u, r, m, zem) * platnost(u, hod); } // pod kopou to nesie, búrkový oblak nasáva vzduch zospodu
     return med(v, -8, 12);
   }
   /** vietor po výškach [{ m, v: na východ, s: na sever }] pre triedu Vzduch; zaklad = profil z predpovede, použije sa pri skutočnom počasí */
@@ -39,13 +40,13 @@ export class MapaPocasia {
     const z = this.d.z, P = z.rezim === 'vlastne' ? z.vie.map(([sm, v], i) => ({ m: HLADINY[i], ...slozky(sm, v) })) : zaklad; if (!P) return null; let Q = P;
     for (const u of this.L.vietor) { if (u.v === undefined) continue; const [x, y] = metre(u, lon, lat), k = okraj(u, Math.hypot(x, y)) * platnost(u, hod); if (!k) continue; const w = slozky(u.sm, u.v); Q = Q.map((q) => ({ m: q.m, v: q.v + (w.v - q.v) * k, s: q.s + (w.s - q.s) * k })); } return Q;
   }
-  /** počasie v bode: obl = pokrytie oblohy 0–1, dno = spodok oblakov m n. m., vid = dohľad km, dazd 0–1, turb 0–1; skut = skutočné počasie v tom istom tvare, keď základ nie je vlastný */
+  /** počasie v bode: obl = pokrytie oblohy 0–1, tien = ako veľmi oblaky z mapy tienia zem 0–1 (tlmí termiku), dno = spodok nízkych oblakov m n. m. (strop termiky), vid = dohľad km, dazd 0–1, turb 0–1; skut = skutočné počasie v tom istom tvare, keď základ nie je vlastný */
   stav(lon, lat, hod, skut = null) {
-    const z = this.d.z, o = z.rezim === 'vlastne' ? { obl: z.obl / 100, dno: z.dno, vid: z.vid, dazd: z.dazd / 100, turb: 0 } : { obl: 0.35, dno: 1800, vid: 40, dazd: 0, turb: 0, ...skut };
+    const z = this.d.z, o = z.rezim === 'vlastne' ? { obl: z.obl / 100, dno: z.dno, vid: z.vid, dazd: z.dazd / 100, turb: 0, tien: 0 } : { obl: 0.35, dno: 1800, vid: 40, dazd: 0, turb: 0, tien: 0, ...skut };
     for (const t of ['oblak', 'vietor', 'zrazky']) for (const u of this.L[t]) {
       const [x, y] = metre(u, lon, lat), k = okraj(u, Math.hypot(x, y)) * platnost(u, hod); if (!k) continue;
       if (t === 'vietor') o.turb = Math.max(o.turb, u.turb / 100 * k); else if (t === 'zrazky') { o.dazd = Math.max(o.dazd, u.dazd / 100 * k); o.vid = Math.min(o.vid, Math.exp(Math.log(o.vid) + (Math.log(u.vid) - Math.log(o.vid)) * k)); }
-      else { o.obl = Math.max(o.obl, u.kr / 100 * k); if (k > 0.3) o.dno = Math.min(o.dno, u.dno); if (u.q === 2) { o.dazd = Math.max(o.dazd, k); o.turb = Math.max(o.turb, 0.8 * k); o.vid = Math.min(o.vid, 40 - 33 * k); } }
+      else { const c = druhOblaku(u.q).uc, h = k * (u.q === 2 ? 1 : u.kr / 100 * mnozstvo(u)); o.obl = Math.max(o.obl, h * c.obl); o.tien = Math.max(o.tien, h * c.tien); if (c.nizky && k > 0.3) o.dno = Math.min(o.dno, u.dno); o.dazd = Math.max(o.dazd, h * c.dazd); o.turb = Math.max(o.turb, h * c.turb); if (c.vid) o.vid = Math.min(o.vid, Math.exp(Math.log(o.vid) + (Math.log(c.vid) - Math.log(o.vid)) * h)); }
     } return o;
   }
 }

@@ -75,4 +75,12 @@ export class Vzduch {
     let h = (U * hx + S * hy) * Math.min(1, 0.55 + 0.45 * k + Math.max(0, zm) * 0.3), t = 0; if (h < 0) { const sklon = r ? -h / r : 0; t = med((sklon - 0.12) / 0.3, 0, 1) * med(r / 10, 0, 1); h *= 1 - 0.35 * med((sklon - 0.12) / 0.3, 0, 1); } // za strmým hrebeňom sa prúd odtrhne: menší pokles, viac vírov
     return { v: (U * (1 + zm) - S * med(g, -0.5, 0.5)) * k, s: (S * (1 + zm) + U * med(g, -0.5, 0.5)) * k, h: h * Math.min(1, z / 5), t };
   }
+  /** Vlnové prúdenie za hrebeňmi v stabilnom vzduchu (zima, ráno, inverzia): vzduch, ktorý hrebeň vytlačil hore, za ním kmitá. Pol vlnovej dĺžky za náveterným svahom klesá (tam je pri zemi rotor),
+   *  o celú dĺžku ďalej znova stúpa, hladko a vysoko nad hrebene. Vráti m/s hore. stab = stabilita vzduchu 0 až 1, pri termike 0. Vlnová dĺžka rastie s vetrom (asi 0,5 km na každý m/s). */
+  vlna(lon, lat, nad, zem, stab = 1) {
+    if (stab < 0.05 || !this.meta) return 0; const P = vProfile(this.profil, zem + Math.max(300, nad)), r = Math.hypot(P.v, P.s), sila = stab * med((r - 5) / 4, 0, 1); if (sila < 0.02) return 0;
+    const lam = 524 * r, ex = P.v / r, ey = P.s / r, kx = 111320 * Math.cos(lat * Math.PI / 180); let w = 0;
+    for (let n = 1; n <= 4; n++) { const d = n * lam / 2, T = this.teren(lon - ex * d / kx, lat - ey * d / 111320, 400); if (T) w += (n % 2 ? -1 : 1) * 0.72 ** n * (P.v * T[0] + P.s * T[1]); }
+    return med(w * sila * 1.5, -3, 3.5) * med((nad - 120) / 500, 0, 1) * (1 - 0.6 * med((nad - 2500) / 2500, 0, 1));
+  }
 }

@@ -36,7 +36,7 @@ export class Let {
     const { land, net } = this.h, m = land.at(x, z); if (!m) return ''; if (m[2] > 140) return 'voda'; if (land.vDome(x, z, 1.2)) return 'dom'; if (net.near(x, z, 5) < 3.5) return 'kolaj'; if (m[3] > 120) return 'les'; const s = Math.sin(this.T.a), k = Math.cos(this.T.a), a = this.zem(x - s * 6, z - k * 6), b = this.zem(x + s * 6, z + k * 6), c = this.zem(x + k * 6, z - s * 6), d = this.zem(x - k * 6, z + s * 6); return Math.max(Math.abs((a ?? m[0]) - (b ?? m[0])), Math.abs((c ?? m[0]) - (d ?? m[0]))) > 3.4 ? 'svah' : '';
   }
   /** vietor a zvislý prúd v mieste letu, null = údaje ešte nie sú */
-  vetry(H, zem, juh = false) { return this.l.vetry.daj(this.T, H, zem, juh); }
+  vetry(H, zem, juh = false) { const q = this.l.vetry.daj(this.T, H, zem, juh); this.turb = q ? q.t || 0 : 0; /* hádzanie 0 až 1 (nárazy, rotor v závetrí), pre kokpit a zvuk */ this.vlna = q ? q.vlna || 0 : 0; return q; }
   /** kreslené stromy okolo bodu, pre zrážky */
   stromy(x, z, R) { const { land } = this.h, o = [], C = 200, K = land.trees && land.trees.types; if (!K) return o; for (let i = Math.floor((x - R) / C); i <= Math.floor((x + R) / C); i++) for (let j = Math.floor((z - R) / C); j <= Math.floor((z + R) / C); j++) { const c = land.ch.get(i + ',' + j); for (const t of (c && c.trees) || []) if (Math.abs(t[0] - x) < R && Math.abs(t[2] - z) < R) o.push({ x: t[0], z: t[2], r: K[t[3]].W * t[4] * 0.5, vrch: t[1] + K[t[3]].H * t[4] }); } return o; }
   /** zrážka so stromom alebo s iným rogalom vo vzduchu; true = let sa skončil */
@@ -108,7 +108,7 @@ export class Let {
   panel() {
     this.hud.classList.toggle('kok', !this.tret && !this.h.touch); /* čísla sú na prístrojoch, na telefóne ostanú aj tu */
     const T = this.T, B = this.hud.querySelectorAll('b'), s = this.hud.querySelector('.s'), C = this.ciel(), D = Math.hypot(C.x - T.x, C.z - T.z), da = (e, t) => { if (e.textContent !== t) e.textContent = t; }; da(B[0], '' + Math.round(T.v * 3.6)); da(B[1], '' + Math.max(0, Math.round(this.ag))); da(B[2], this.let ? vario(this.vz) : '0,0'); da(B[3], '' + Math.round(T.y + this.h.net.raw.h0)); s.firstChild.style.transform = `rotate(${-uhol(this.k(C.x, C.z) - this.h.look.yaw)}rad)`; da(s.lastChild, `${C.n} ${km(D)}${this.let && this.vt ? ', ' + odkial(this.vt) : ''}`);
-    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ra]));
-    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), dom, ra] });
+    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ...this.l.dymTlacidlo(), ra]));
+    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), ...this.l.dymTlacidlo(), dom, ra] });
   }
 }
