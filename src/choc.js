@@ -10,17 +10,20 @@ import { terazLeti, dajLet, bod } from './choc-lety.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
 import { civil, menovka } from './spoluhraci.js';
-import { krokKridla, naPristatie, priZemi, svah, vietor } from './lietanie.js';
+import { KRIDLO, krokKridla, naPristatie, priZemi, svah, vietor } from './lietanie.js';
 
-const V_ODL = 10.5, /* voči vzduchu */ STROP_NM = 2600, MOJE = [3.5, -5]; // m/s odlepenia; najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
+const STROP_NM = 2600, MOJE = [3.5, -5]; // najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
 // ľudia na čistine: [východ, juh, otočenie, číslo podoby]; prvý v každej skupine odchádza lietať
 const MENO_TR = 'Marcel Bukovy, tréner'; // skutočný tréner, s menom v hre súhlasil (31. 12. 2026). Len meno: žiadna podoba ani výroky, rady v paneli sú pravidlá hry.
 const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52], [5, 13, 3.0, 105], [-18, 2, 2.4, 116], [17, 19, 3.5, 127]], TRENER = [-3.5, -9, 3.4, 63], PARA = [[-13, 9, 2.9, 74], [15, 7, 3.4, 85], [-7, 21, 3.1, 96]];
 
+/** vlastné rogalo hráča z hry My Planes: h.rogalo() vráti { letove, model(scene) } alebo nič, vtedy platí základné krídlo. letove sú vlastnosti podľa KRIDLO v lietanie.js, model má rozhranie ako ZavesModel. */
+const moje = (h) => (h.rogalo && h.rogalo()) || null, mojModel = (h) => { const q = moje(h); return q && q.model ? q.model(h.scene) : new ZavesModel(h.scene, 0); };
+
 /** let hráča bez motora: rozbeh dolu svahom, kĺzanie, stúpavé prúdy; ovláda sa prenášaním tela */
 export class LetZ extends Let {
   constructor(l, T) { super(l, T); this.nazov = 'Závesné rogalo'; this.y0 = T.y; this.max = -1e9; this.tP = 0; this.dl = 11; }
-  model() { return new ZavesModel(this.h.scene, 0); }
+  model() { const q = moje(this.h); this.kridlo = { ...KRIDLO, ...(q && q.letove) }; return mojModel(this.h); }
   zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const N = c.sampleRate * 2, B = c.createBuffer(1, N, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < N; i++) D[i] = Math.random() * 2 - 1; const o = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); o.buffer = B; o.loop = true; f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.7; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.out); o.start(); this.Z = { c, o, f, g }; }
   zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
   /** vietor v závese a pípanie variometra: čím rýchlejšie stúpa, tým vyššie a častejšie */
@@ -31,7 +34,7 @@ export class LetZ extends Let {
   poZemi(dt, f, r, g) {
     const T = this.T, s = Math.sin(T.a), k = Math.cos(T.a), svah = ((this.zem(T.x - s * 5, T.z - k * 5) ?? g) - g) / 5, dolu = svah < -0.12, vm = svah > 0.1 ? 2 : dolu ? 9.5 : 5.5; this.dolu = dolu; if (this.pristal && T.v > 0.3 && f <= 0) T.v = Math.max(0, T.v - 4 * dt); else if (f > 0) T.v += stred(vm - T.v, -4 * dt, 3.2 * dt * f); else T.v = Math.max(0, T.v - 5 * dt);
     T.a -= r * dt * 1.1; const d = T.v * dt, x = T.x - s * d, z = T.z - k * d, w = d ? this.zle(x - s * 1.2, z - k * 1.2) : ''; if (w && w !== 'svah' && !this.zle(T.x, T.z).replace('svah', '')) { if (T.v > 1) this.h.toast({ voda: 'Ďalej je voda, otoč sa.', dom: 'Pred tebou je budova, otoč sa.', kolaj: 'Cez koľaje s rogalom neprejdeš.', les: 'Ďalej je les, otoč sa.' }[w]); T.v = 0; } else { T.x = x; T.z = z; this.km += d; }
-    T.y = this.zem(T.x, T.z) ?? g; T.p += (stred(Math.atan(svah) * 0.5 + 0.12, -0.3, 0.3) - T.p) * Math.min(1, dt * 5); T.r += (-T.r) * Math.min(1, dt * 5); this.vz = this.vs = 0; const pro = this.protiVetru(0); if (T.v > 4 && T.v + pro > V_ODL && dolu && f > 0) { this.let = 1; this.pristal = 0; this.tV = this.cas; this.vzlet = 1; this.vz = -0.2; T.v += pro; }
+    T.y = this.zem(T.x, T.z) ?? g; T.p += (stred(Math.atan(svah) * 0.5 + 0.12, -0.3, 0.3) - T.p) * Math.min(1, dt * 5); T.r += (-T.r) * Math.min(1, dt * 5); this.vz = this.vs = 0; const pro = this.protiVetru(0); if (T.v > 4 && T.v + pro > this.kridlo.vmin + 1.9 && dolu && f > 0) { this.let = 1; this.pristal = 0; this.tV = this.cas; this.vzlet = 1; this.vz = -0.2; T.v += pro; }
   }
   w() { return this.l.choc.vetrik(); }
   /** o koľko m/s fúka krídlu proti nosu */
@@ -39,7 +42,7 @@ export class LetZ extends Let {
   /** kĺzanie: hore = pritiahnuť hrazdu a zrýchliť, dole = odtlačiť a spomaliť, do strán = preniesť telo */
   vzduch(dt, f, r, g) {
     const T = this.T, { land, net } = this.h, H = T.y - g, od = this.cas - this.tV, D = this.odLetiska(); if (D > 20000) this.dom = 1; else if (D < 19000) this.dom = 0; if (this.dom) { const u = uhol(this.kLetisku() - T.a); if (Math.abs(u) > 0.15) r = u > 0 ? -1 : 1; }
-    const q = this.vetry(H, g, true), w = q ? q.w : this.w(); this.vt = w; this.sv = q ? q.up : svah((x, z) => this.zem(x, z), T.x, T.y, T.z, w); /* prúdenie okolo kopcov z výpočtu, kým sa nenačíta, jednoduchý odhad podľa svahu */ this.up = this.sv + this.l.stup.vz(T.x, T.y, T.z); if (f < -0.2 && H < 35) this.up = Math.min(this.up, 0.2) - (H > 4 ? 1.3 : 0); /* nízko nad zemou odtlačená hrazda zruší vztlak, inak by vietor nad svahom nedovolil pristáť */ const c0 = this.l.choc, P = f < -0.2 && od > 12 ? naPristatie(T, { x: c0.sx, z: c0.sz, y: this.zem(c0.sx, c0.sz) ?? 1e9, r: 28 }, (x, z) => this.zem(x, z), (x, z, R) => this.stromy(x, z, R), w) : null; this.pom = P; if (P && !P.dnu && Math.abs(r) < 0.5) r = P.r; if (P && P.dnu) T.v = Math.max(6, T.v - 3 * dt); T.vz = this.vz; this.km += krokKridla(T, dt, { f, r, up: this.up, w: P && P.dnu ? [0, 0] : w, H: P && P.dnu ? 1 : H, ...(q ? { k: 1 } : {}) }); if (P) { const k = Math.min(1, dt * 4), n = this.vz + (P.vz - this.vz) * k; T.y += (n - T.vz) * dt; T.vz = n; } /* s brzdou nad čistinou hra pomôže dosadnúť */
+    const q = this.vetry(H, g, true), w = q ? q.w : this.w(); this.vt = w; this.sv = q ? q.up : svah((x, z) => this.zem(x, z), T.x, T.y, T.z, w); /* prúdenie okolo kopcov z výpočtu, kým sa nenačíta, jednoduchý odhad podľa svahu */ this.up = this.sv + this.l.stup.vz(T.x, T.y, T.z); if (f < -0.2 && H < 35) this.up = Math.min(this.up, 0.2) - (H > 4 ? 1.3 : 0); /* nízko nad zemou odtlačená hrazda zruší vztlak, inak by vietor nad svahom nedovolil pristáť */ const c0 = this.l.choc, P = f < -0.2 && od > 12 ? naPristatie(T, { x: c0.sx, z: c0.sz, y: this.zem(c0.sx, c0.sz) ?? 1e9, r: 28 }, (x, z) => this.zem(x, z), (x, z, R) => this.stromy(x, z, R), w) : null; this.pom = P; if (P && !P.dnu && Math.abs(r) < 0.5) r = P.r; if (P && P.dnu) T.v = Math.max(6, T.v - 3 * dt); T.vz = this.vz; this.km += krokKridla(T, dt, { kridlo: this.kridlo, f, r, up: this.up, w: P && P.dnu ? [0, 0] : w, H: P && P.dnu ? 1 : H, ...(q ? { k: 1 } : {}) }); if (P) { const k = Math.min(1, dt * 4), n = this.vz + (P.vz - this.vz) * k; T.y += (n - T.vz) * dt; T.vz = n; } /* s brzdou nad čistinou hra pomôže dosadnúť */
     const nm = T.y + net.raw.h0; if (nm > STROP_NM && T.vz > 0) T.vz = 0; this.vz = T.vz; this.vs = (this.vs || 0) + (this.vz - (this.vs || 0)) * Math.min(1, dt * 2); this.max = Math.max(this.max, nm);
     const z = this.zem(T.x, T.z) ?? g, m = land.at(T.x, T.z), h = T.y - z; if (od < 5) { if (h < 0.4) T.y = z + 0.4; return; } if (!(P && Math.hypot(T.x - c0.sx, T.z - c0.sz) < 40) && this.zrazka(od)) return; if (m && m[3] > 120 && h < 4 && !(P && P.dnu)) return void this.nudzove('les'); const c = this.l.choc, u = h < 9 && (h < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (u && !(u === 'svah' && Math.hypot(T.x - c.sx, T.z - c.sz) < 45)) return void this.nudzove(u); // na čistinu na Choči sa dá pristáť do svahu
     if (h <= 0.05) { T.y = z; T.v = Math.max(0, T.v - Math.max(0, this.protiVetru(0))); this.let = 0; this.pristal = 1; this.h.snd.hit(0.2, 90); this.h.toast(`Pristál si! ${this.suhrn()}`, 'ok'); }
@@ -111,7 +114,7 @@ export class Choc {
   krok(dt) {
     if (!this.miesta()) return; const { center, land, cas, scene } = this.h; if ((this.t -= dt) <= 0) {
       this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.rez && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
-      const uz = je && D < 900 && !this.l.J && this.l.moj(); if (uz) { this.stoj ||= new ZavesModel(scene, 0); const y = this.y(this.mx, this.mz); this.stoj.odlozene(this.mx, y, this.mz, Math.PI, 0.42); } else if (this.stoj) this.stoj.skry();
+      const uz = je && D < 900 && !this.l.J && this.l.moj(); if (uz) { this.stoj ||= mojModel(this.h); const y = this.y(this.mx, this.mz); this.stoj.odlozene(this.mx, y, this.mz, Math.PI, 0.42); } else if (this.stoj) this.stoj.skry();
     }
     const T = cas(); if (this.L) { const t = T % 1e5; for (const q of [this.L.t, ...this.L.r.map((k) => k.o), ...this.L.p.map((k) => k.o)]) if (q.G.visible) q.G.userData.hyb(0, 0, t + q.id); } if (this.st && this.D < 400) this.vlaj(T % 1e5); this.lietaj(T, dt);
   }
