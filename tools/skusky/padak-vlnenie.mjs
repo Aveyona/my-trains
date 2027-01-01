@@ -1,0 +1,14 @@
+// Ukážka vlnenia plachty padákového klzáka: nakreslí snímky zo stránky padak-vlnenie.html a zloží z nich video. Spustenie: node tools/skusky/padak-vlnenie.mjs [priečinok výstupu]
+import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const koren = path.resolve(import.meta.dirname, '../..'), von = process.argv[2] || '/tmp/padak', FPS = 20, SEK = 14, typ = { '.js': 'text/javascript', '.html': 'text/html' };
+fs.mkdirSync(von + '/s', { recursive: true });
+const srv = http.createServer((q, o) => { const f = path.join(koren, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(koren) || !fs.existsSync(f)) { o.writeHead(404); return o.end(); } o.writeHead(200, { 'content-type': typ[path.extname(f)] || 'application/octet-stream' }); o.end(fs.readFileSync(f)); }).listen(0);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await b.newPage({ viewport: { width: 960, height: 540 } });
+s.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.text().slice(0, 600)); }); s.on('pageerror', (e) => console.log('CHYBA', e.message));
+await s.goto(`http://localhost:${srv.address().port}/tools/skusky/padak-vlnenie.html`); await s.waitForFunction('window.hotovo');
+const len = process.env.LEN ? process.env.LEN.split(',').map(Number) : null;
+if (len) for (const t of len) { await s.evaluate((t) => { window.krok(t - 0.05); window.krok(t); }, t); await s.screenshot({ path: `${von}/t${t}.png` }); }
+else { for (let i = 0; i < FPS * SEK; i++) { await s.evaluate((t) => window.krok(t), i / FPS); await s.screenshot({ path: `${von}/s/${String(i).padStart(4, '0')}.png` }); }
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', FPS, '-i', von + '/s/%04d.png', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', von + '/padak-vlnenie.mp4']); }
+await b.close(); srv.close(); console.log('hotovo', von);
