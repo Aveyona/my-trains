@@ -67,6 +67,7 @@ function mytn_my_planes_render() {
 		'hra'        => 'planes',
 		'trainsUrl'  => mytn_url(),
 		'pocasieUrl' => mytn_planes_pocasie_url(),
+		'novinky'    => array( 'url' => mytn_novinky_url(), 'c' => array() ), // len odkaz na denník zmien
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
 		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
@@ -77,6 +78,9 @@ function mytn_my_planes_render() {
 		'loginUrl'   => $uid ? '' : mytn_login_url( $url ),
 		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $url ) ) ) + (array) mytn_ucet_cfg() : null,
 	);
+	if ( function_exists( 'mypl_lety_cfg' ) ) {
+		$cfg['hrac'] = mypl_lety_cfg( $cfg['hrac'] ); // karta pilota a rebríček
+	}
 	?>
 <!doctype html>
 <html lang="sk">
