@@ -1,5 +1,6 @@
 // 3D pohľad editora počasia: tá istá krajina ako v hre a v nej stupáky ako stĺpy, oblaky vo svojej výške, šípky vetra a zrážky. Načíta ho src/planes/pocasie-editor.js, až keď treba.
 // Oranžové stĺpy sú prúdy z editora, zelené sú samočinné stupáky hry (src/stupaky.js), ktoré si letec nájde aj bez editora.
+import { zaciatokObrazu } from '../hlbka.js';
 import * as THREE from 'three';
 import { Net } from '../net.js';
 import { Sky } from '../sky.js';
@@ -56,7 +57,7 @@ window.MYPL_POC3D = (h) => {
   }
 
   // ------------------------------------------------------------ kamera a ovládanie
-  function kamera() { const y = zem(T.x, T.z); T.y += (y - T.y) * 0.2; const c = Math.cos(P.pitch), p = cam.position, v = T.y + Math.min(900, P.d * 0.16); p.set(T.x + Math.sin(P.yaw) * c * P.d, v + Math.sin(P.pitch) * P.d, T.z + Math.cos(P.yaw) * c * P.d); const g = zem(p.x, p.z) + 3; if (p.y < g) p.y = g; cam.near = Math.max(0.5, P.d / 400); cam.updateProjectionMatrix(); cam.lookAt(T.x, v, T.z); cam.updateMatrixWorld(); }
+  function kamera() { const y = zem(T.x, T.z); T.y += (y - T.y) * 0.2; const c = Math.cos(P.pitch), p = cam.position, v = T.y + Math.min(900, P.d * 0.16); p.set(T.x + Math.sin(P.yaw) * c * P.d, v + Math.sin(P.pitch) * P.d, T.z + Math.cos(P.yaw) * c * P.d); const g = zem(p.x, p.z) + 3; if (p.y < g) p.y = g; cam.near = zaciatokObrazu(Math.max(0.5, P.d / 400), p, P.d, (x, z) => zem(x, z)); cam.updateProjectionMatrix(); cam.lookAt(T.x, v, T.z); cam.updateMatrixWorld(); }
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), luc = (e) => { const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); ray.setFromCamera(v2, cam); return ray.ray; };
   function naZemi(R) { const p = new THREE.Vector3(); let t = 1, a = 0; for (let i = 0; i < 700 && t < 16000; i++) { R.at(t, p); const d = p.y - zem(p.x, p.z); if (d <= 0) { let b = t; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; R.at(m, p); if (p.y > zem(p.x, p.z)) a = m; else b = m; } return p; } a = t; t += Math.max(1, d * 0.45); } return null; }
   const dr = new Map(), kl = new Set(); let tl = 0, pos = 0, sir = 0;

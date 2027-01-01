@@ -1,4 +1,5 @@
 // My Trains: map editor (upravuje len správca, ostatní si môžu zverejnenú mapu prezerať). Kreslí tú istú krajinu ako hra, navyše vrstvy, výber objektov a ukladanie úprav do konceptu.
+import { zaciatokObrazu } from './hlbka.js';
 import { Napatie, NAP } from './napatie.js';
 import * as THREE from 'three';
 import { Net } from './net.js';
@@ -103,7 +104,7 @@ function start(data, koncept, nap) {
   // ------------------------------------------------------------ kamera: otáča sa okolo bodu na zemi
   const T = new THREE.Vector3(), P = { d: 260, yaw: 0.5, pitch: 0.75 }; let pripravene = false, chod = 0;
   const zem = (x, z) => { const y = land.at(x, z); return y ? y[0] : net.yNear(x, z, 400) ?? T.y; };
-  function kamera() { const y = zem(T.x, T.z); T.y += (y - T.y) * 0.2; const c = Math.cos(P.pitch), p = cam.position; p.set(T.x + Math.sin(P.yaw) * c * P.d, T.y + Math.sin(P.pitch) * P.d, T.z + Math.cos(P.yaw) * c * P.d); const g = zem(p.x, p.z) + 1.6; if (p.y < g) p.y = g; cam.near = Math.max(0.3, P.d / 400); cam.updateProjectionMatrix(); cam.lookAt(T); cam.updateMatrixWorld(); }
+  function kamera() { const y = zem(T.x, T.z); T.y += (y - T.y) * 0.2; const c = Math.cos(P.pitch), p = cam.position; p.set(T.x + Math.sin(P.yaw) * c * P.d, T.y + Math.sin(P.pitch) * P.d, T.z + Math.cos(P.yaw) * c * P.d); const g = zem(p.x, p.z) + 1.6; if (p.y < g) p.y = g; cam.near = zaciatokObrazu(Math.max(0.3, P.d / 400), p, P.d, (x, z) => zem(x, z)); cam.updateProjectionMatrix(); cam.lookAt(T); cam.updateMatrixWorld(); }
   const addNet = (e, d) => land.add(world.add(e, d));
   /** presun na zemepisné miesto; ďalekú stanicu berie ako nový počiatok súradníc */
   async function prejdi(lon, lat, d) {
