@@ -46,6 +46,7 @@ require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráč
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
+is_file( MYTN_DIR . 'includes/planes-let.php' ) && require_once MYTN_DIR . 'includes/planes-let.php'; // My Planes: lietanie bez vlastníctva letiska, vyvezenie na Choč
 require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
@@ -200,6 +201,7 @@ require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a c
 require_once MYTN_DIR . 'includes/page.php';
 is_file( MYTN_DIR . 'includes/planes.php' ) && require_once MYTN_DIR . 'includes/planes.php'; // hedlajner.sk/my-planes
 is_file( MYTN_DIR . 'includes/planes-hangar.php' ) && require_once MYTN_DIR . 'includes/planes-hangar.php'; // rogalá hráčov
+is_file( MYTN_DIR . 'includes/planes-lety.php' ) && require_once MYTN_DIR . 'includes/planes-lety.php'; // My Planes: záznam letov a karta pilota
 is_file( MYTN_DIR . 'includes/planes-pocasie.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie.php'; // My Planes: editor počasia
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
