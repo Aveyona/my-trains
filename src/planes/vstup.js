@@ -1,6 +1,7 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
+import { Sutaz } from './sutaz.js';
 import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
 import { letoveS } from './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba, udaje, ubytok } from './rogala.js';
@@ -49,6 +50,8 @@ window.MYTN_HRA = {
   vopred() { if (this.vop) this.vop(); },
   /** dym sa dá za letu zapnúť, preto ho obchod ponúka (na serveri MYPL_HG_DYM_VLETE) */
   dymVlete: true,
+  /** súťaž o dolet z Veľkého Choča: doplnok panela na štarte { text, volby } (src/planes/sutaz.js) */
+  sutaz(id) { return this.sut ? this.sut.panel(id) : null; },
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
@@ -75,7 +78,8 @@ window.MYTN_HRA = {
         e.zavriMenu(); await (start !== 'letisko' ? L().choc.letiet(start) : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });
-    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
+    if (CFG.hrac && CFG.hrac.sutaz) this.sut = new Sutaz({ data: () => CFG.hrac.sutaz, zmen: (s) => { if (s.reb) Object.assign(CFG.hrac.sutaz, { reg: s.reg || '', reb: s.reb }); }, posli: e.posli, toast: e.toast, esc: e.esc, pocasie: () => pocasieV().id });
+    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, plus: () => (this.sut ? this.sut.plus() : {}), zapis: (r) => { if (r.sutaz && this.sut) this.sut.zapis(r.sutaz); CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
     // príprava haly vopred: nie na dotyku, nie na pozadí, až po 2,5 s bez pohybu a najviac tri kroky za sekundu; pri chybe sa hala pripraví až pri otvorení
     let tP = performance.now(), tK = 0, koniecV = e.touch ? 1 : 0; for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { tP = performance.now(); }, { passive: true, capture: true });
     this.vop = () => { const t = performance.now(); if (koniecV || ide || document.hidden || t - tP < 2500 || t - tK < 300) return; tK = t; if (!hg) { koniecV = 1; vytvor().then(() => { koniecV = 0; }, (q) => console.warn('Hangár vopred', q)); return; } try { if (hg.vopred()) koniecV = 1; } catch (q) { koniecV = 1; console.warn('Hangár vopred', q); } };
