@@ -17,13 +17,13 @@ function mytn_clanky() {
 			'Pripravujeme, zatiaľ to v hre nie je:',
 			array( 'Malé letiská: v každom si kúpiš podiel. Nebude zarábať, je to príspevok na prevádzku letiska. Získaš ním práva na letisku, napríklad na štarty.', 'Veľké letiská: kupujú sa celé a ako jediné budú prinášať zisk.', 'Pozemky pri letiskách, podobne ako pri tratiach vo vlakoch.', 'Moje impérium pre pilotov: rovnaká mapa ako vo vlakoch, len s inými objektmi a možnosťami.', 'Súťaže namiesto misií: lietanie bude o súťažnom lietaní a o udalostiach, na ktorých sa súťaží. Prvá má byť dolet z Veľkého Choča.' ),
 			'Leteckých misií bude len zopár a budú sa spúšťať z hry My Trains. Ceny ani termíny ešte nie sú určené.',
-		), 'k' => 'Čo je už hotové, vyskúšaš v My Planes: v hlavnom menu My Trains zvoľ Prejsť do My Planes.', 'vv' => array( '1.0.18', '1.0.21' ) ),
+		), 'k' => 'Čo je už hotové, vyskúšaš v My Planes: v hlavnom menu My Trains zvoľ Prejsť na lietadlá.', 'vv' => array( '1.0.18', '1.0.21' ) ),
 		array( 's' => 'my-planes-otvorena', 'v' => '1.0.21', 'h' => 'planes', 't' => 'My Planes je otvorená pre všetkých', 'p' => 'Druhá hra na tej istej mape Slovenska: namiesto rušňa krídlo. Lietať môže každý, aj bez prihlásenia.', 'i' => array( 'my-planes-otvorena', 'Závesné rogalo nad svahom Predného Choča.' ), 'o' => array(
 			'My Planes beží na tej istej mape ako My Trains. Pod tebou sú tie isté stanice, trate a mestá a hráči vlakov ťa vidia na oblohe.',
 			'Štartuje sa z letísk alebo z kopca. Závesné rogalo vyvezú na Predný Choč, na Jakubcovú za 40 € alebo až na vrchol Veľkého Choča za 1 200 €. Platí sa až po odlepení od zeme.',
 			'Bez prihlásenia sa lieta zadarmo. Prihlásený pilot má kartu pilota s letmi, rekordmi a odznakmi a eurá má spoločné s vlakmi.',
 			'Novinky, denník zmien, Mapa aj Moje impérium sú v oboch hrách tie isté. Letisko si kúpiš z ktorejkoľvek z nich.',
-		), 'k' => 'V hlavnom menu My Trains zvoľ Prejsť do My Planes, vyber si stroj, miesto štartu a počasie a stlač Letieť.', 'vv' => array( '1.0.18', '1.0.19' ) ),
+		), 'k' => 'V hlavnom menu My Trains zvoľ Prejsť na lietadlá, vyber si stroj, miesto štartu a počasie a stlač Letieť.', 'vv' => array( '1.0.18', '1.0.19' ) ),
 		array( 's' => 'hangar-nove-stroje', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Plný hangár: vetrone, lietadlá aj vrtuľníky', 'p' => 'K závesným rogalám pribudli motorové rogalá, padákové klzáky, šesť vetroňov, šesť malých lietadiel a šesť vrtuľníkov.', 'i' => array( 'hangar-stroje', 'Vlek za ťahačom nad letiskom Lisková.' ), 'o' => array(
 			array( 'Rogalá majú kokpit podľa triedy krídla, od ručičiek na školskom po farebnú mapu na profesionálnom.', 'Malé lietadlá majú v kabíne fungujúce prístroje.', 'Vetroň štartuje vo vleku za lietadlom.', 'Výkonné krídla si klávesom R napneš na rýchlejší let.' ),
 			'Stroj sa lietaním opotrebúva. V hangári ho opravíš a umyješ, na krídlo si dáš nápis, značku alebo vlastný obrázok a kúpiš si akrobatický dym.',
