@@ -1,5 +1,6 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
+import { Lety } from './lety.js';
 import { najdiRogalo, KLUBOVE, letove } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
@@ -9,6 +10,8 @@ const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 window.MYTN_HRA = {
   id: 'planes',
+  /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
+  vzdialenost: 1.5,
   /** zverejnené počasie z editora, číta ho let */
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
   nacitanie: planesNacitanie,
@@ -16,6 +19,8 @@ window.MYTN_HRA = {
   rogalo() { const v = moje(), K = window.MYPL_HANGAR; return v && K ? { letove: letove(v), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
+  /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */
+  let(co, u) { if (this.lety) this.lety.let(co, u); },
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
@@ -41,6 +46,7 @@ window.MYTN_HRA = {
         e.zavriMenu(); await (stroj === 'zaves' ? L().choc.letiet() : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });
+    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); } });
     zmena(false); return { skonci: 'Skončiť lietanie' };
   },
 };

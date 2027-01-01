@@ -61,6 +61,9 @@ function mytn_my_planes_render() {
 		'loginUrl'   => $uid ? '' : mytn_login_url( $url ),
 		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $url ) ) ) + (array) mytn_ucet_cfg() : null,
 	);
+	if ( function_exists( 'mypl_lety_cfg' ) ) {
+		$cfg['hrac'] = mypl_lety_cfg( $cfg['hrac'] ); // karta pilota a rebríček
+	}
 	?>
 <!doctype html>
 <html lang="sk">
