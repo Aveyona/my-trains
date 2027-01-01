@@ -48,6 +48,10 @@ add_action( 'wp_loaded', function () {
 			mytn_render();
 			exit;
 		}
+		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
+			mytn_render( true );
+			exit;
+		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/grafikony' === untrailingslashit( $path ) ) {
 			mytn_grafikony_render();
 			exit;
@@ -72,6 +76,10 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( mytn_hosts()[0] !== $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // alias vedie na hlavnú adresu hry
 		wp_redirect( 'https://' . mytn_hosts()[0] . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+		exit;
+	}
+	if ( '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
+		mytn_render( true );
 		exit;
 	}
 	if ( '/grafikony' === untrailingslashit( $path ) ) {
@@ -220,7 +228,13 @@ html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!im
 	<?php
 }
 
-function mytn_render() {
+/** Kto vidí rozrobenú hru My Planes: správca, ostatní až po zapnutí voľby mytn_planes_zap. */
+function mytn_planes_smie() {
+	return current_user_can( 'manage_options' ) || (bool) get_option( 'mytn_planes_zap' );
+}
+
+/** @param bool $planes vstup My Planes: tá istá hra s letovým menu a vlastnými farbami */
+function mytn_render( $planes = false ) {
 	mytn_den_otvorenie();
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
@@ -231,8 +245,16 @@ function mytn_render() {
 	$title = 'My Trains – simulátor rušňovodiča · Hedlajner';
 	$desc  = 'Sadni si do kabíny rušňa a jazdi po železniciach celého Slovenska podľa skutočnej mapy. 3D hra priamo v prehliadači, aj na mobile.';
 	$img   = MYTN_URL . 'assets/og-vlak.jpg?ver=' . MYTN_VERSION;
+	$url   = mytn_url();
+	if ( $planes ) {
+		$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
+		$desc  = 'Lietaj na rogale nad skutočnou krajinou Slovenska. 3D hra priamo v prehliadači, aj na mobile.';
+		$url   = 'https://' . mytn_base_host() . '/planes/';
+	}
 	$cfg   = array(
 		'version' => MYTN_VERSION,
+		'hra'     => $planes ? 'planes' : 'trains',
+		'trainsUrl' => $planes ? mytn_url() : '',
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
 		'obce'     => mytn_data( 'obce.json' ),
 		'hudba'    => mytn_data( 'hudba-menu.mp3' ),
@@ -290,23 +312,26 @@ function mytn_render() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?php echo esc_html( $title ); ?></title>
 <meta name="description" content="<?php echo esc_attr( $desc ); ?>">
-<link rel="canonical" href="<?php echo esc_url( mytn_url() ); ?>">
+<link rel="canonical" href="<?php echo esc_url( $url ); ?>">
+<?php if ( $planes && ! get_option( 'mytn_planes_zap' ) ) : ?>
+<meta name="robots" content="noindex">
+<?php endif; ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HEDLAJNER">
 <meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
 <meta property="og:description" content="<?php echo esc_attr( $desc ); ?>">
-<meta property="og:url" content="<?php echo esc_url( mytn_url() ); ?>">
+<meta property="og:url" content="<?php echo esc_url( $url ); ?>">
 <meta property="og:image" content="<?php echo esc_url( $img ); ?>">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="sk_SK">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#10150f">
+<meta name="theme-color" content="<?php echo $planes ? '#041a1e' : '#10150f'; ?>">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url( mytn_asset( 'icon-180.png' ) ); ?>">
-<?php if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
+<?php if ( ! $planes && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) : ?>
 <link rel="manifest" href="/manifest.webmanifest">
 <?php endif; ?>
-<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
+<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( $planes ? 'planes.css' : 'trains.css' ) ); ?>" onerror="window.MYTN_STYL?MYTN_STYL(1):window.MYTN_BEZ_STYLU=1">
 <link rel="preload" as="script" href="<?php echo esc_url( mytn_asset( 'trains.js' ) ); ?>">
 <?php function_exists( 'mytn_chyby_skript' ) && mytn_chyby_skript(); // počas nahrávania novej verzie ešte nemusí byť načítané ?>
 <?php function_exists( 'mytn_oznamy_skript' ) && mytn_oznamy_skript(); ?>
@@ -314,7 +339,7 @@ function mytn_render() {
 </head>
 <body>
 <div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
-<div id="mytn-nac"><div class="nc"><b>My Trains</b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
+<div id="mytn-nac"><div class="nc"><b><?php echo $planes ? 'My Planes' : 'My Trains'; ?></b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
 <?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>

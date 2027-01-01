@@ -1,0 +1,48 @@
+// Hlavné menu hry My Planes. Vychádza z menu My Trains (src/menu.js): spoločné stránky ostávajú, vlakové prvky sa skryjú a pribudnú letové.
+// Vlakové prvky sa nemažú, lebo ich src/main.js ďalej číta a prepisuje. Farby a skrývanie sú v src/planes/planes.css.
+import { ikona } from '../menu-ikony.js';
+
+/** stroje v hangári; kam = funkcia, ktorá ho pripraví (pozri h.let v main.js) */
+export const STROJE = [
+  { id: 'zaves', n: 'Závesné rogalo', p: 'Bez motora. Rozbehneš sa dolu svahom a výšku získaš vo vetre nad hrebeňom alebo v stúpavom prúde.', info: [['Štart', 'Predný Choč'], ['Vietor', 'Južný, 6 m/s']] },
+  { id: 'motor', n: 'Motorové rogalo', p: 'S motorom a kolesami. Vzlietneš z trávnatej dráhy a výšku držíš plynom.', info: [['Štart', 'Letisko Lisková'], ['Vzlet', 'Z trávnatej dráhy']] },
+  { id: 'padak', n: 'Padákový klzák', p: 'Najpomalší a najľahší. Štartuje sa z kopca s naplneným padákom nad hlavou.', caka: 1 },
+];
+const REZIMY = [['volne', 'Voľné lietanie', 'Vyberieš si stroj a letíš, kam ťa vietor pustí. Ostatných pilotov vidíš vo vzduchu.', 'Letíš, kam chceš'], ['spolu', 'Lietať online', 'Spoločné lety s priateľmi v rovnakom vetre.', 'Spoločné lety', 1], ['ulohy', 'Letové úlohy', 'Presné pristátie, dolet, výška a misie z letísk.', 'Pristátie, dolet, misie', 1], ['odlozene', 'Odložené stroje', 'Pokračuješ pri stroji presne tam, kde si pristál.', 'Kde si pristál', 1]];
+const CAKA = '<em>Pripravujeme</em>', KLAVESY = [['Rozbeh, zrýchliť alebo plyn', 'W'], ['Spomaliť, pristáť', 'S'], ['Zatáčať', 'A a D'], ['Nasadnúť a vystúpiť', 'E'], ['Pohľad zvonku alebo z rogala', 'C']];
+const DOTYK = ['Kruh vľavo hore: rozbeh, zrýchliť alebo plyn.', 'Kruh dole: spomaliť a pristáť.', 'Kruh do strán: zatáčať.', 'Ťahaním po obrazovke sa rozhliadneš.'];
+const str = (k, t, telo) => `<section data-s="${k}" class="pl"><header><button type="button" class="spat" data-spat="">‹ Menu</button><h2>${t}</h2></header>${telo}</section>`;
+const neskor = (t) => `<p class="popis">${t}</p><div class="dole"><i></i><button type="button" class="main pl-sp" data-spat="">Späť do menu</button></div>`;
+
+/** h = { cfg, esc, store, touch, let(id) } */
+export class PlanesMenu {
+  constructor(menu, h) {
+    Object.assign(this, { el: menu, h }); const { cfg, esc } = h, q = (s) => menu.querySelector(s), skry = (s) => menu.querySelectorAll(s).forEach((e) => e.classList.add('pl-skry')), nav = q('nav');
+    menu.classList.add('mt-pl'); menu.dataset.pl = 1; this.vyb = STROJE.find((s) => s.id === h.store.get('plStroj', '') && !s.caka) || STROJE[0]; document.title = 'My Planes';
+    q('h1').textContent = 'My Planes'; q('nav [data-str=hrat] small').textContent = 'Voľné lietanie';
+    // ponuka: letové položky na miestach vlakových
+    const tl = (k, ik, t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.str = k; b.innerHTML = t + ikona(ik); return b; }; skry('nav [data-str=vycvik],nav [data-str=depo],nav [data-str=karta],nav .nvt,nav [data-m=inst]'); q('nav [data-str=hrat]').before(tl('plvyc', 'vycvik', 'Výcvik')); q('nav [data-str=depo]').after(tl('hangar', 'depo', 'Hangár')); q('nav [data-str=karta]').after(tl('pilot', 'karta', 'Karta pilota'));
+    if (cfg.trainsUrl) { const a = document.createElement('button'); a.type = 'button'; a.className = 'vl'; a.onclick = () => { location.href = cfg.trainsUrl; }; a.innerHTML = '<span>Prejsť do </span>My Trains' + VLAK; nav.append(a); }
+    // stránka Hrať: vlastné režimy a riadok s výberom stroja, pôvodné ostanú skryté
+    const S = q('section[data-s=hrat]'); skry('section[data-s=hrat]>:not(header):not(.dole):not([data-m=ide])'); skry('section[data-s=hrat] .dole>:not([data-m=leave])'); skry('.rezm,.sut');
+    const rez = (b) => REZIMY.map(([k, t, p, kr, c], i) => `<button type="button" data-pr="${k}" aria-pressed="${!i}"${c ? ' disabled' : ''}><strong>${t}</strong>${b ? `<small>${c ? 'Pripravujeme' : kr}</small>` : p + (c ? CAKA : '')}</button>`).join('');
+    S.querySelector('.dole').insertAdjacentHTML('beforebegin', `<div class="rez pl-rez" role="group" aria-label="Herný režim">${rez()}</div>`); q('.rezm').insertAdjacentHTML('afterend', `<div class="rezm" role="group" aria-label="Herný režim">${rez(1)}</div>`);
+    S.querySelector('.dole').insertAdjacentHTML('beforeend', '<p class="pl-ide">Hra je otvorená. Iný stroj si vyberieš, keď lietanie skončíš.</p><div class="suh pl-suh"></div><button type="button" data-str="hangar" class="pl-zm">Zmeniť</button><button type="button" class="main pl-go">Letieť</button>');
+    menu.insertAdjacentHTML('beforeend', str('hangar', 'Hangár', `<p class="popis">Vyber si stroj. Od neho závisí aj miesto štartu.</p><div class="rez pl-str" role="group" aria-label="Stroj">${STROJE.map((s) => `<button type="button" data-ps="${s.id}"${s.caka ? ' disabled' : ''}><strong>${s.n}</strong>${s.p}${s.caka ? CAKA : `<small>${esc(s.info[0][1])}</small>`}</button>`).join('')}</div><div class="dole"><i></i><button type="button" class="main pl-go">Letieť</button></div>`)
+      + str('plvyc', 'Výcvik pilota', neskor('Výcvik pripravujeme. Zatiaľ ťa prvým letom prevedie riadok Teraz: povie ti, kedy sa rozbehnúť, kde hľadať stúpavý prúd a ako pristáť.')) + str('pilot', 'Karta pilota', neskor('Kartu pilota pripravujeme. Bude mať vlastnú úroveň, nalietané hodiny a najlepšie lety. Účet a eurá máš spoločné s My Trains.')));
+    // stránka Ovládanie: najprv lietanie, spoločné klávesy ostávajú pod ním
+    q('section[data-s=ovl] header').insertAdjacentHTML('afterend', `<div class="pl-ovl"><h3>Lietanie</h3>${h.touch ? `<ul class="zdr">${DOTYK.map((t) => `<li>${t}</li>`).join('')}</ul>` : KLAVESY.map(([t, k]) => `<div class="klr"><span>${t}</span><kbd>${k}</kbd></div>`).join('')}<h3>Chôdza a vlaky</h3></div>`);
+    this.poz = document.createElement('div'); this.poz.className = 'pl-poz'; menu.before(this.poz); // pozadie menu, kým sa nelieta
+    menu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.ps) { this.vyb = STROJE.find((s) => s.id === b.dataset.ps); h.store.set('plStroj', this.vyb.id); this.kresli(); } else if (b.classList.contains('pl-go')) h.let(this.vyb.id); else if (b.dataset.pr && b.parentNode.classList.contains('rezm')) q('nav [data-str=hrat]').click(); }); this.kresli();
+  }
+  kresli() { const { esc } = this.h; this.el.querySelector('.pl-suh').innerHTML = [['Stroj', this.vyb.n], ...this.vyb.info].map(([a, b]) => `<div>${a}<b>${esc(b)}</b></div>`).join(''); this.el.querySelectorAll('[data-ps]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ps === this.vyb.id))); }
+}
+const VLAK = '<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4M9 14h.01M15 14h.01"/></svg>';
+
+const TIPY = ['Vietor nad svahom stúpa. Drž sa nad náveternou stranou kopca.', 'Krúžiace vtáky prezradia stúpavý prúd.', 'Stužka na štarte ukazuje, kam fúka vietor.', 'Pred pristátím vyrovnaj let a tesne nad zemou spomaľ.', 'V zákrute klesáš rýchlejšie ako v priamom lete.', 'Variometer pípa, keď stúpaš. Čím rýchlejšie, tým častejšie.', 'Mapa a Moje impérium sú spoločné s My Trains.'];
+const TEXTY = [[/^Skladám rušeň/, 'Skladám krídlo…'], [/^Staviam stanicu/, 'Pripravujem letisko…'], [/^Pristavujem vlak/, 'Chystám rogalo na štart…'], [/okolie trate/, 'Dolaďujem krajinu…'], [/^Pripravujem odchod/, 'Pripravujem štart…'], [/^Odchod!/, 'Štart!']];
+/** obrazovka načítania s letovými nápismi a tipmi */
+export function planesNacitanie(nac) {
+  const stav = nac.stav, b = nac.q('.nc b'); if (b) b.textContent = 'My Planes'; nac.stav = function (p, t) { const q = t && TEXTY.find(([r]) => r.test(t)); stav.call(this, p, q ? q[1] : t); };
+  nac.tip = function () { const L = TIPY.filter((t) => t !== this.t); this.t = L[Math.random() * L.length | 0]; const e = this.q('small'); if (e) e.textContent = this.t; }; nac.tip();
+}
