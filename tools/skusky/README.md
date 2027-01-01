@@ -566,6 +566,7 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.
 - Editor počasia My Planes: `planes-pocasie.mjs /tmp/poc`, asi minúta. `LEN=bez3d` vynechá 3D pohľad, `OSM=1` povolí mapu OpenStreetMap, `OSTRE=2` urobí ostré zábery. Stráži výpočet vzduchu, práva, koncept, zverejnenie, históriu a výšky.
 - `vyska-obr.py šírka,dĺžka …` výška terénu v hre (m n. m.) v zadaných bodoch, na osadenie modelov mimo trate. `miesto-obr.py` vypíše aj počet kreslení a trojuholníkov.
+- Stromy na presných miestach (okolie letísk): zoznamy v `tools/stromy-miesta/`, nástroj `tools/stromy-miesta.py`, postup v `tools/stromy-miesta/README.md`.
 - `planes-mapa.mjs [priečinok]`: editor My Planes (/my-planes/editor/): úprava, pridanie, odstránenie a zverejnenie prvkov letiska v spoločnej mape, vietor na dráhach, prepínanie Mapa a Počasie. LEN=server|mapa|pocasie, LETISKO=poprad. Potrebuje assets/letiska.json.
 - `planes-editor-adresy.php`: adresy editora My Planes (/my-planes/editor/, staré /planes/editor a /planes/pocasie, hedlajner.sk aj subdoména) pre správcu, hráča a neprihláseného, bez slučky presmerovania, asi 2 s.
 - `planes-oblaky.mjs [priečinok]`: oblaky v editore My Planes: desať druhov s náhľadom, pridanie každého na mapu, úprava výšky, množstva, hustoty a veľkosti, zoznam oblakov na mape, 3D pohľad. LEN=bez3d, OSTRE=2. Asi minúta.

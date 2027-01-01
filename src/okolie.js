@@ -10,6 +10,7 @@ import { obsad, PARK, PriDomoch } from './parkuju.js';
 import { cislo, miesto } from './plan-aut.js';
 import { STAVBY } from './modely/stavby/index.js';
 import { ram, vysadba, postav } from './pred-stanicou.js';
+import { stromyMiest } from './stromy-miesta.js';
 import { chlad } from './dav-model.js';
 import { veci } from './veci.js';
 import { lampy } from './svetla.js';
@@ -36,6 +37,7 @@ export class Okolie {
         .catch((e) => { o.bad = true; if (plati() && !e.nie && n < ZNOVA.length) setTimeout(() => { if (plati()) skus(n + 1); }, ZNOVA[n] * (0.85 + Math.random() * 0.3)); }); // hosting občas vráti 502, okolie sa po chvíli vyžiada znova; na opakovanie sa pri načítaní nečaká
       jobs.push(skus(0)); }
     for (const m of STAVBY) if (m.okolie && !this.d.has(m.nazov) && Math.hypot(this.net.X(m.p[0]) - x, this.net.Z(m.p[1]) - z) < r) { const o = {}; this.d.set(m.nazov, o); o.d = { nazov: m.nazov, ...m.okolie() }; o.s = { x: this.net.X(m.p[0]), z: this.net.Z(m.p[1]) }; this.prep(o, o.d); if (o.d.stromy) o.d.stromy(this.land, (p) => this.xy(p)); } // plochy okolo stavieb
+    stromyMiest(this, x, z, r); // stromy na presných miestach mimo staníc (okolie letísk)
     return Promise.all(jobs);
   }
   /** okolie prišlo neskoro: hotové štvorce krajiny pri stanici sa prestavajú aj s jeho plochami */
