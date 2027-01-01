@@ -45,6 +45,7 @@ function postroj(c, pret) {
   const m = (sx, sy) => new THREE.Matrix4().makeScale(sx, sy, 1).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).setPosition(0, -1.2, 0); b.geo(new THREE.LatheGeometry(B.map(([x, y]) => new THREE.Vector2(x, y)), 22), c, m(1, 0.92));
   b.box(0, -1.39, 0.35, 0.05, 0.03, pret ? 1.3 : 1.0, 0x17181a); b.box(0, -1.02, 0.12, 0.2, 0.06, 0.55, 0x17181a); for (const z of [-0.14, 0.34]) b.rod([0, -0.28, 0], [0, -1.01, z], 0.009, 0x17181a, 5); for (const k of [-1, 1]) b.box(k * 0.185, -1.2, -0.02, 0.05, 0.1, 0.4, 0x2b2e33); return b.build();
 }
+let pis = null; const pisma = () => pis || (pis = (document.fonts ? Promise.all([document.fonts.load('700 40px BarlowT', 'Aáčľžšť'), document.fonts.load('600 40px BarlowC', 'Aáčľžšť')]) : Promise.resolve()).catch(() => 0));
 const platno = () => { const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
 export class Rogalo3D {
@@ -52,17 +53,20 @@ export class Rogalo3D {
   constructor(i, body = 2048) { this.G = new THREE.Group(); this.w = body; this.T = [platno(), platno()]; const k = { roughness: 0.62, metalness: 0 }; this.mV = new THREE.MeshStandardMaterial({ ...k, map: this.T[0], emissive: 0xffffff, emissiveMap: this.T[0], emissiveIntensity: 0.06 }); this.mS = new THREE.MeshStandardMaterial({ ...k, map: this.T[1], emissive: 0xffffff, emissiveMap: this.T[1], emissiveIntensity: 0.16 }); this.mK = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.35 }); this.mP = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }); this.daj(i); }
   /** prerobí len to, čo sa zmenilo */
   daj({ id, d = {}, dym = '', op = [] }) {
+    this.i = { id, d, dym, op };
     const r = (this.r = najdiRogalo(id)), P = podorys(r), F = farbyRogala(r, d), X = d.x || [], kt = id + X.join();
     if (id !== this.id) { const Y = (this.Y = profil(r, P)); this.zmaz('v', 's'); this.v = new THREE.Mesh(plocha(r, P, Y, 1), this.mV); this.s = new THREE.Mesh(plocha(r, P, Y, 0), this.mS); this.v.castShadow = true; this.v.receiveShadow = true; this.s.receiveShadow = true; this.G.add(this.v, this.s); this.id = id; this.kF = ''; }
     if (kt !== this.kT) { this.kT = kt; this.zmaz('k'); this.k = new THREE.Mesh(kostra(r, P, this.Y, X), this.mK); this.k.castShadow = true; this.G.add(this.k); }
     if (dym + id !== this.kD) { this.kD = dym + id; this.zmaz('dy'); if (dym) { const b = new Builder(), { x, y, z } = HRAZDA; for (const k of [-1, 1]) b.rod([k * (x + 0.02), y + 0.07, z - 0.02], [k * (x + 0.02), y + 0.07, z + 0.3], 0.034, 0xe7e9ea, 14).rod([k * (x + 0.02), y + 0.07, z + 0.3], [k * (x + 0.02), y + 0.07, z + 0.35], 0.036, parseInt(dym.slice(1), 16), 14); this.dy = new THREE.Mesh(b.build(), this.mP); this.G.add(this.dy); } }
-    const st = [op[0], op[4]].map((q) => Math.round((q || 0) / 1000) / 10), kF = JSON.stringify([F, d.k, d.t, st]); if (kF !== this.kF) { this.kF = kF; for (const q of [0, 1]) { const t = this.T[q], w = t.image.width; kresliPlachtu(t.image, r, { F, k: d.k, t: d.t }, q, this.w, 0, st); if (w !== t.image.width || t.vys !== t.image.height) { t.dispose(); t.vys = t.image.height; } t.needsUpdate = true; } }
+    const st = [op[0], op[4]].map((q) => Math.round((q || 0) / 1000) / 10), V = d.v || [], kF = [1, 2].map((s) => JSON.stringify([F, d.k, d.t, st, V.map((v) => (v.t === 'sprej' ? v.b.filter((b) => b.s === s) : v.s && v.s !== s ? 0 : v))])), kS = this.kF || []; if (V.length && !this.pis) { this.pis = 1; pisma().then(() => this.znova()); } if (kF.join() !== kS.toString()) { this.kF = kF; for (const q of [0, 1]) { if (kF[q] === kS[q]) continue; const t = this.T[q], w = t.image.width; kresliPlachtu(t.image, r, { F, k: d.k, t: d.t, v: V, st, znova: () => this.znova() }, q, this.w); if (w !== t.image.width || t.vys !== t.image.height) { t.dispose(); t.vys = t.image.height; } t.needsUpdate = true; } }
     const kP = F.pos + X.includes('pos') + F.pri; if (kP !== this.kP) { this.kP = kP; this.zmaz('p', 'h'); this.p = new THREE.Mesh(postroj(F.pos, X.includes('pos')), this.mP); const b = new Builder(); b.geo(new THREE.SphereGeometry(0.155, 20, 14), F.pri, new THREE.Matrix4().makeScale(0.92, 1, 1.12)); b.geo(new THREE.SphereGeometry(0.15, 18, 8, Math.PI * 1.15, Math.PI * 0.7, 1.25, 0.62), 0x15181c, new THREE.Matrix4().makeScale(1, 1, 1.18)); this.h = new THREE.Mesh(b.build(), this.mP); this.p.castShadow = this.h.castShadow = true; this.G.add(this.p, this.h); this.prilba(this.pk); }
   }
+  /** prekreslí krídlo, keď sa dosťahuje písmo alebo obrázok */
+  znova() { if (this.kon) return; this.kF = ''; this.daj(this.i); if (this.naZmenu) this.naZmenu(); }
   /** kde je prilba: poloha [x, y, z] voči závesu */
   prilba(p = [0, -1.08, -0.6]) { this.pk = p; this.h.position.set(...p); }
   zmaz(...K) { for (const k of K) if (this[k]) { this.G.remove(this[k]); this[k].geometry.dispose(); this[k] = null; } }
-  uprac() { this.zmaz('v', 's', 'k', 'p', 'h', 'dy'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
+  uprac() { this.kon = 1; this.zmaz('v', 's', 'k', 'p', 'h', 'dy'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
 }
 
 /** rogalo hráča za letu: pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára */

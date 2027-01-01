@@ -1,5 +1,7 @@
-// Plachta rogala: pôdorys krídla podľa skutočného rozpätia, plochy a uhla nosa a jej kresba na plátno (farby, vzor, nápis, švy). Bez Three.js, kreslí aj malé obrázky do zoznamu.
+// Plachta rogala: pôdorys krídla podľa skutočného rozpätia, plochy a uhla nosa a jej kresba na plátno (farby, vzor, nápis, švy). Kreslí aj malé obrázky do zoznamu.
 // Súradnice krídla: x do strany, z dozadu (nos má záporné z), 0 = miesto závesu pilota. s = 0 stred až 1 koniec krídla, u = 0 nábežná až 1 odtoková hrana.
+import { vrstva } from '../nalepky.js';
+let pomV = null;
 const med = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export function podorys(r) {
@@ -16,7 +18,7 @@ function obnosene(g, w, H, X, Z, ob, [o, s], spod) {
 const svetlost = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
 
 /** nakreslí vrch (spod = 0) alebo spodok krídla na plátno široké w bodov; F = farby plôch, k = vzor, t = nápis */
-export function kresliPlachtu(c, r, { F, k = '', t = '' }, spod = 0, w = 2048, holo = 0, st = [0, 0]) {
+export function kresliPlachtu(c, r, { F, k = '', t = '', v = [], st = [0, 0], znova }, spod = 0, w = 2048, holo = 0) {
   const P = podorys(r), m = w / (2 * P.h), H = Math.ceil((P.z1 - P.z0) * m); c.width = w; c.height = H; const g = c.getContext('2d'), X = (s, b) => w / 2 + b * s * w / 2, Z = (s, u) => (P.nab(s) + P.hl(s) * u - P.z0) * m;
   /** pás plachty medzi s0 a s1 a medzi hĺbkami u0(s) a u1(s), b = −1 ľavá, 1 pravá polovica */
   const pas = (b, s0, s1, u0, u1, f) => { const U = (q, s) => (typeof q === 'function' ? q(s) : q), N = 40; g.beginPath(); for (let i = 0; i <= N; i++) { const s = s0 + (s1 - s0) * i / N; g[i ? 'lineTo' : 'moveTo'](X(s, b), Z(s, U(u0, s))); } for (let i = N; i >= 0; i--) { const s = s0 + (s1 - s0) * i / N; g.lineTo(X(s, b), Z(s, U(u1, s))); } g.closePath(); g.fillStyle = f; g.fill(); };
@@ -32,6 +34,8 @@ export function kresliPlachtu(c, r, { F, k = '', t = '' }, spod = 0, w = 2048, h
   else if (k === 'sach') { const n = 7, e = 4; for (let i = 0; i < n; i++) for (let j = 0; j < e; j++) if ((i + j) % 2) ob(0.34 + i * 0.4 / n, 0.34 + (i + 1) * 0.4 / n, j / e, (j + 1) / e + 0.005, V); }
   else if (k === 'trikolora') { for (const [a, e, f] of [[0.24, 0.48, '#f6f6f2'], [0.48, 0.72, '#0b4ea2'], [0.72, 1.02, '#d8202c']]) ob(0, 1, a, e, f); }
   ob(0, 1, -0.02, (s) => (spod ? 0.07 : 0.12 + 0.03 * s), F.nab); // vrecko nábežnej hrany
+  // vrstvy hráča idú najprv na vlastné plátno, niektoré písma v ňom vyrezávajú diery
+  if (v.length) { const c2 = pomV || (pomV = document.createElement('canvas')); c2.width = w; c2.height = H; const q = c2.getContext('2d'); for (const l of v) vrstva(q, l, w, H, spod + 1, znova); g.globalCompositeOperation = 'source-atop'; g.drawImage(c2, 0, 0); g.globalCompositeOperation = 'source-over'; }
   if (holo) return c;
   // švy a výstuhy
   g.lineWidth = Math.max(1, w / 1300); for (let i = 0; i <= r.lat; i++) { const s = i / (r.lat + 0.4); for (const b of OB) { if (!i && b < 0) continue; g.strokeStyle = 'rgba(0,0,0,.17)'; g.beginPath(); g.moveTo(X(s, b), Z(s, 0.03)); g.lineTo(X(s, b), Z(s, 1.02)); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(X(s, b) + g.lineWidth * 1.5, Z(s, 0.03)); g.lineTo(X(s, b) + g.lineWidth * 1.5, Z(s, 1.02)); g.stroke(); } }
@@ -43,5 +47,5 @@ export function kresliPlachtu(c, r, { F, k = '', t = '' }, spod = 0, w = 2048, h
 /** farby rogala: pôvodné doplnené o tie, ktoré zvolil hráč */
 export const farbyRogala = (r, d = {}) => ({ ...r.far, ...(d.f || {}) });
 /** malý obrázok rogala zhora do zoznamu (adresa obrázka) */
-export function nahladRogala(r, d = {}, w = 152) { const c = document.createElement('canvas'); kresliPlachtu(c, r, { F: farbyRogala(r, d), k: d.k }, 0, w, 1); return c.toDataURL(); }
+export function nahladRogala(r, d = {}, w = 152) { const c = document.createElement('canvas'); kresliPlachtu(c, r, { F: farbyRogala(r, d), k: d.k, v: d.v }, 0, w, 1); return c.toDataURL(); }
 export { med };

@@ -36,7 +36,7 @@ export const VYL = {
   kar: ['Karbónové výstuhy', 'Krídlo je o dva kilogramy ľahšie a do zákruty sa nakloní rýchlejšie.', 3200, { obrat: 1.12, kg: -2 }],
   kol: ['Kolieska na hrazde', 'Ako na školských rogalách. Menia len vzhľad.', 250, {}],
 };
-export const CENY = { plocha: 150, kresba: 600, napis: 200 };
+export const CENY = { plocha: 150, kresba: 600, napis: 200, text: 200, graf: 300, pruh: 150, sprej: 250, znak: 300, obr: 600 };
 /** akrobatický dym: kúpi sa raz pre všetky stroje pilota, farba sa potom mení zadarmo */
 export const DYM = { cena: 1500, farby: [['#f4f4f0', 'Biela'], ['#e5322d', 'Červená'], ['#2f6fe0', 'Modrá'], ['#f2b21c', 'Žltá'], ['#2fa24f', 'Zelená'], ['#f0731c', 'Oranžová'], ['#8a4fd0', 'Fialová'], ['#f06aa8', 'Ružová']] };
 export const NAPIS_MAX = 14;
@@ -44,7 +44,8 @@ export const NAPIS_MAX = 14;
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
   const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k)) e += VYL[k][2]; return e;
+  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k)) e += VYL[k][2];
+  const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
 /** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
 export const CASTI = [['Plachta', 'Opraviť plachtu'], ['Rúrky a hrazda', 'Vymeniť rúrky'], ['Laná', 'Vymeniť laná'], ['Postroj a karabína', 'Opraviť postroj'], ['Čistota', 'Umyť'], ['Kontrola', 'Urobiť kontrolu']];

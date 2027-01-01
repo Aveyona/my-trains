@@ -21,18 +21,22 @@ window.MYTN_HRA = {
   dym,
   /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */
   let(co, u) { if (this.lety) this.lety.let(co, u); },
+  /** keď je hráč chvíľu v menu, hala hangára sa pripraví vopred */
+  vopred() { if (this.vop) this.vop(); },
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
     this.THREE = e.THREE; let hg = null, ide = false;
     const meno = () => { const v = moje(); return (v && v.d.m) || najdiRogalo(v ? v.id : KLUBOVE).n; }, motor = () => !!(CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.vyb === 'motor'), zmena = (vyber) => pm.rogalo(meno(), motor(), vyber);
+    const vytvor = async () => { const { Hangar } = await casti();
+      if (!hg) { hg = this.hangar = new Hangar({ app: e.app, renderer: e.renderer, cam: e.cam, store: e.store, esc: e.esc, touch: e.touch, cfg: e.cfg, suma: e.suma, svetla: e.svetla, obraz: e.obraz, kupa: () => e.snd.kupa && e.snd.kupa({}), zmena: () => zmena(true),
+          menu: () => { hg.zavri(); e.otvorMenu(); }, lietaj: () => { hg.zavri(); e.otvorMenu(); zmena(true); pm.h.let(pm.vyb.id, pm.letisko.id); },
+          api: async (b) => { const r = await e.posli(CFG.hrac.hangarUrl, b); CFG.hrac.hangar = r.hangar; if (r.profil) e.peniaze(r.profil); return r; } }); } return hg; };
     const hangar = async () => {
       const N = e.nacitanie; if (ide || N.on || !stav.ready) return; if (stav.run) return e.toast('Najprv skonči lietanie, potom si v hangári vyberieš iný stroj.', 'bad'); ide = true;
       try {
-        N.el.classList.add('pl-vr'); N.otvor('Otváram vráta hangára…'); const { Hangar } = await casti();
-        if (!hg) { hg = this.hangar = new Hangar({ app: e.app, renderer: e.renderer, cam: e.cam, store: e.store, esc: e.esc, touch: e.touch, cfg: e.cfg, suma: e.suma, svetla: e.svetla, obraz: e.obraz, kupa: () => e.snd.kupa && e.snd.kupa({}), zmena: () => zmena(true),
-          menu: () => { hg.zavri(); e.otvorMenu(); }, lietaj: () => { hg.zavri(); e.otvorMenu(); zmena(true); pm.h.let(pm.vyb.id, pm.letisko.id); },
-          api: async (b) => { const r = await e.posli(CFG.hrac.hangarUrl, b); CFG.hrac.hangar = r.hangar; if (r.profil) e.peniaze(r.profil); return r; } }); }
+        N.el.classList.add('pl-vr'); N.otvor('Otváram vráta hangára…');
+        await vytvor();
         await hg.priprav((p, t) => N.stav(p, t), () => N.dych()); e.zavriMenu();
       } catch (q) { if (hg) hg.zavri(); e.otvorMenu(); e.toast('Hangár sa nepodarilo otvoriť: ' + e.esc(q.message), 'bad'); } N.zavri(); setTimeout(() => N.el.classList.remove('pl-vr'), 460); ide = false;
     };
@@ -47,6 +51,9 @@ window.MYTN_HRA = {
       },
     });
     if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
+    // príprava haly vopred: nie na dotyku, nie na pozadí, až po 2,5 s bez pohybu a najviac tri kroky za sekundu; pri chybe sa hala pripraví až pri otvorení
+    let tP = performance.now(), tK = 0, koniecV = e.touch ? 1 : 0; for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { tP = performance.now(); }, { passive: true, capture: true });
+    this.vop = () => { const t = performance.now(); if (koniecV || ide || document.hidden || t - tP < 2500 || t - tK < 300) return; tK = t; if (!hg) { koniecV = 1; vytvor().then(() => { koniecV = 0; }, (q) => console.warn('Hangár vopred', q)); return; } try { if (hg.vopred()) koniecV = 1; } catch (q) { koniecV = 1; console.warn('Hangár vopred', q); } };
     zmena(false); return { skonci: 'Skončiť lietanie' };
   },
 };
