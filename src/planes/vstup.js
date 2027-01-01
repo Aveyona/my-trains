@@ -1,6 +1,7 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
+import { vybrana, preEngine, preLet, smerDna } from './predvolby.js';
 import { najdiRogalo, KLUBOVE, letove, treba } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
@@ -8,12 +9,19 @@ let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) =>
 /** vlastné rogalo vybrané v hangári { kod, id, d }, pri požičanom null */
 const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.find((v) => v.kod === G.vyb)) || null; };
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
+/** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };
+let pocV = null; /* počasie vybrané pred štartom, počas letu sa nemení */ const pocasieV = () => (pocV ||= { q: vybrana(store), sm: smerDna(CFG.vetry) });
 window.MYTN_HRA = {
   id: 'planes',
   /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
   vzdialenost: 1.5,
   /** zverejnené počasie z editora, číta ho let */
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
+  /** počasie, ktoré si hráč vybral pred štartom (src/planes/predvolby.js); null = živé počasie ako v My Trains */
+  predvolba() { if (!this.stav || !this.stav.run) pocV = null; return preEngine(pocasieV().q, pocasieV().sm); },
+  /** to isté pre let: vietor, termika a objekty v tvare editora počasia; null = živé počasie aj s objektmi z editora */
+  predvolbaLet: () => preLet(pocasieV().q, pocasieV().sm),
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, model(scene) } alebo null = predvolené */
   rogalo() { const v = moje(), K = window.MYPL_HANGAR; return v && K ? { letove: letove(v), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
@@ -26,7 +34,7 @@ window.MYTN_HRA = {
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
-    this.THREE = e.THREE; let hg = null, ide = false;
+    this.THREE = e.THREE; this.stav = stav; let hg = null, ide = false;
     const meno = () => { const v = moje(); return (v && v.d.m) || najdiRogalo(v ? v.id : KLUBOVE).n; }, motor = () => !!(CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.vyb === 'motor'), zmena = (vyber) => pm.rogalo(meno(), motor(), vyber);
     const vytvor = async () => { const { Hangar } = await casti();
       if (!hg) { hg = this.hangar = new Hangar({ app: e.app, renderer: e.renderer, cam: e.cam, store: e.store, esc: e.esc, touch: e.touch, cfg: e.cfg, suma: e.suma, svetla: e.svetla, obraz: e.obraz, kupa: () => e.snd.kupa && e.snd.kupa({}), zmena: () => zmena(true),
@@ -42,7 +50,7 @@ window.MYTN_HRA = {
     };
     const pm = new PlanesMenu(el, {
       cfg: e.cfg, esc: e.esc, store: e.store, touch: e.touch, hangar, letiska: e.letiska, imperium: e.imperium,
-      lety: () => (stav.ready && L().letiska) || ['liskova'], poplatok: () => stav.ready ? L().choc.poplatok : undefined,
+      lety: () => (stav.ready && L().letiska) || ['liskova'], poplatok: () => stav.ready ? L().choc.poplatok : undefined, vietor: () => { if (!stav.ready || stav.run) return null; pocV = null; return L().choc.vietorStart(); },
       async let(stroj, letisko) {
         if (!e.cfg.hrac) return e.toast('Lietať môžeš po prihlásení.', 'bad');
         if (!stav.ready || stav.run) return;
