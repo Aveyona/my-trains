@@ -214,6 +214,8 @@ function c172(F, lod) {
   return { b: { lak, sklo, mat, kov }, vr, os: [0, 1.27, -1.97], kl, klUhol: 30 * RAD, tien: 4.6 };
 }
 const TVARY = { wt9, c172, sr22, z50, pc12, z37 };
+/** oči pilota v súradniciach modelu (ľavé sedadlo, pri jednomiestnych stred), odhad podľa polohy sedadla */
+const OCI = { wt9: [-0.27, 1.45, 0.32], c172: [-0.26, 1.62, 0.2], sr22: [-0.28, 1.62, 0.1], z50: [0, 1.62, 0.4], pc12: [-0.36, 2.12, -2.3], z37: [0, 2.55, -0.6] };
 /** má lietadlo hotový model? */
 export const maModel = (id) => !!TVARY[id];
 
@@ -228,7 +230,7 @@ export class Lietadlo3D {
   daj({ id, d = {}, op = [] }) {
     const r = najdiLietadlo(id), F = { ...r.far, ...(d.f || {}) }, k = r.id + JSON.stringify(F); this.i = { id, d, op }; if (k === this.k) return; this.k = k; this.r = r; const u = this.vr ? this.vr.rotation.z : 0; this.zmaz();
     const T = (this.T = (TVARY[r.id] || c172)(F, this.lod)), pridaj = (b, m) => { const o = new THREE.Mesh(b.build(), m); o.castShadow = o.receiveShadow = true; this.S.add(o); this.M.push(o); return o; };
-    for (const [n, b] of Object.entries(T.b)) if (!b.empty) { const o = pridaj(b, this.mat[n]); if (n === 'sklo') { o.castShadow = false; o.renderOrder = 1; } } this.vr = pridaj(T.vr, this.mat.lak); this.vr.position.set(...T.os); this.vr.rotation.z = u;
+    for (const [n, b] of Object.entries(T.b)) if (!b.empty) { const o = pridaj(b, this.mat[n]); if (n === 'sklo') { o.castShadow = false; o.renderOrder = 1; this.sk = o; } } this.vr = pridaj(T.vr, this.mat.lak); this.vr.position.set(...T.os); this.vr.rotation.z = u;
     if (T.pod) this.pod = pridaj(T.pod, this.mat.lak); for (const q of T.kl || []) { const o = pridaj(q.b, this.mat.lak); o.geometry.translate(-q.a[0], -q.a[1], -q.a[2]); o.position.set(...q.a); this.K.push({ o, os: new THREE.Vector3(q.e[0] - q.a[0], q.e[1] - q.a[1], q.e[2] - q.a[2]).multiplyScalar(q.k).normalize() }); } this.klapky(this.kp); this.postoj(this.st);
   }
   /** natočí vrtuľu na uhol v radiánoch */
@@ -239,7 +241,7 @@ export class Lietadlo3D {
   postoj(v) { this.st = v; const a = (this.T.sklon || 0) * v, z = this.T.zh || 0; this.S.rotation.x = a; this.S.position.set(0, z * Math.sin(a), z - z * Math.cos(a)); }
   /** zaťahovací podvozok: 1 = vonku, 0 = schovaný (stroje s pevným podvozkom to nechajú tak) */
   podvozok(v) { if (this.pod) this.pod.visible = v > 0.5; }
-  zmaz() { for (const o of this.M) { this.S.remove(o); o.geometry.dispose(); } this.M = []; this.K = []; this.vr = this.pod = null; }
+  zmaz() { for (const o of this.M) { this.S.remove(o); o.geometry.dispose(); } this.M = []; this.K = []; this.vr = this.pod = this.sk = null; }
   uprac() { this.zmaz(); for (const m of Object.values(this.mat)) m.dispose(); }
 }
 
@@ -252,9 +254,11 @@ export class LietadloLet {
     this.mD = new THREE.MeshBasicMaterial({ color: 0x20242a, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }); this.di = new THREE.Mesh(KRUH.g, this.mD); this.L.S.add(this.di);
     this.mT = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); this.tien = new THREE.Mesh(KRUH.t, this.mT); this.tien.renderOrder = 2; scene.add(this.G, this.tien); this.nastav();
   }
-  nastav() { const T = this.L.T, R = this.L.r.vrt || 0.95; this.di.position.set(T.os[0], T.os[1], T.os[2] - 0.02); this.di.scale.setScalar(R); }
+  nastav() { const T = this.L.T, R = this.L.r.vrt || 0.95; /** oči pilota v súradniciach modelu */ this.oci = OCI[this.L.r.id] || [0, 1.5, 0]; this.di.position.set(T.os[0], T.os[1], T.os[2] - 0.02); this.di.scale.setScalar(R); }
+  /** pohľad pilota: sklá sa nekreslia, aby nefarbili výhľad; vnútro kabíny a kapota ostávajú */
+  kabina(b) { this.vnu = !!b; if (this.L.sk) this.L.sk.visible = !b; }
   /** iný stroj alebo farby */
-  zmen(i) { this.L.daj(i); this.nastav(); }
+  zmen(i) { this.L.daj(i); this.nastav(); this.kabina(this.vnu); }
   daj(T, dt, zem) {
     const { G, L } = this; G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.p || 0, T.a || 0, -(T.r || 0)); const ot = T.ot || 0; this.f += dt * ot * 42; L.toc(this.f); L.vr.visible = ot < 0.55; this.di.visible = ot > 0.22; this.mD.opacity = 0.07 + 0.1 * Math.min(1, ot); if (T.kl !== undefined && T.kl !== L.kp) L.klapky(T.kl); if (T.pod !== undefined) L.podvozok(T.pod);
     const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 400; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = L.T.tien + h * 0.01; this.tien.scale.set(s, 1, s); }
