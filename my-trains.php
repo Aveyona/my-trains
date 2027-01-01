@@ -48,6 +48,7 @@ require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
 is_file( MYTN_DIR . 'includes/planes-let.php' ) && require_once MYTN_DIR . 'includes/planes-let.php'; // My Planes: lietanie bez vlastníctva letiska, vyvezenie na Choč
+is_file( MYTN_DIR . 'includes/planes-pocasie-dna.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie-dna.php'; // My Planes: denné a skutočné počasie pre hlásenia v chate
 require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
