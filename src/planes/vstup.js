@@ -1,5 +1,5 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
-import { PlanesMenu, planesNacitanie } from './menu.js';
+import { PlanesMenu, planesNacitanie, planesNacitanieMapy } from './menu.js';
 import { Lety } from './lety.js';
 import { zapniMost } from './most.js';
 import { Sutaz } from './sutaz.js';
@@ -38,6 +38,8 @@ window.MYTN_HRA = {
   /** to isté pre let: vietor, termika a objekty v tvare editora počasia; null = živé počasie aj s objektmi z editora */
   predvolbaLet() { const P = priebeh(pocasieV(), CFG); return P && (P.t === undefined ? P.krok(Date.now()) : P).let; },
   nacitanie: planesNacitanie,
+  /** vzhľad načítania Môjho impéria */
+  nacitanieMapy: planesNacitanieMapy(CFG),
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
   /** vlastný vetroň, lietadlo alebo vrtuľník na let z letiska (docs/engine.md) */
   stroj() { const v = mojeS(), K = window.MYPL_HANGAR; if (!v) return null; const r = najdiRogalo(v.id), M = K && K.LETY && K.LETY[r.druh]; return { druh: r.druh, id: r.id, n: (v.d && v.d.m) || r.n, letove: (() => { const L = letoveS(udaje(r, v.d)), z = ubytok(v.op).klz; if (L.sto) L.sto = +(L.sto * z).toFixed(2); if (L.klz) L.klz = +(L.klz * z).toFixed(1); if (L.kles) L.kles = +(L.kles / z).toFixed(2); return L; })(), ...(M ? { model: (scene) => new M(scene, { id: v.id, d: v.d, op: v.op }) } : {}) }; },

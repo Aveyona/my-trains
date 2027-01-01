@@ -73,3 +73,8 @@
 
 /* rebríčky pilotov na hlavnej obrazovke, kým ešte nikto neletel */
 .mt-hm .naj .naj-nic{margin:10px 0 2px;font-size:14px;line-height:1.35;opacity:.75}
+
+/* načítanie Môjho impéria v My Planes: farby hry, rogalo letí ponad obláčiky namiesto rušňa na koľaji */
+.mt-nm.pl-nm p b{color:#7fe3c4}.mt-nm.pl-nm .nm-k i{background:#7fe3c4}.mt-nm.pl-nm .nm-k{height:64px}.mt-nm.pl-nm .nm-k::before{background:#2c4a47}
+.mt-nm.pl-nm .nm-k::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:26px;opacity:.45;background:radial-gradient(circle at 22px 28px,#dfeee9 15px,transparent 15.5px),radial-gradient(circle at 44px 24px,#f4f1e8 19px,transparent 19.5px),radial-gradient(circle at 68px 29px,#dfeee9 14px,transparent 14.5px),radial-gradient(circle at 128px 30px,#cfe3dd 11px,transparent 11.5px),radial-gradient(circle at 144px 27px,#dfeee9 13px,transparent 13.5px);background-size:230px 26px;background-repeat:repeat-x}
+.mt-nm.pl-nm .nm-k svg{left:calc((100% - 110px)*var(--p));bottom:24px;width:110px;z-index:1}.pl-nm .kr{fill:#f4f1e8}.pl-nm .pa{fill:#2fa98c}.pl-nm .la{fill:none;stroke:#a9bdb8;stroke-width:1}.pl-nm .po{fill:#1f5fa8}.pl-nm .hl{fill:#f2b21c}
