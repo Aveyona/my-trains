@@ -220,9 +220,9 @@ html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!im
 	<?php
 }
 
-/** Kto vidí rozrobenú hru My Planes: správca, ostatní až po zapnutí voľby mytn_planes_zap. */
+/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. */
 function mytn_planes_smie() {
-	return current_user_can( 'manage_options' ) || (bool) get_option( 'mytn_planes_zap' );
+	return '0' !== (string) get_option( 'mytn_planes_zap', '1' ) || current_user_can( 'manage_options' );
 }
 
 /** @param bool $planes vstup My Planes: tá istá hra s letovým menu a vlastnými farbami */
@@ -311,7 +311,7 @@ function mytn_render( $planes = false ) {
 <title><?php echo esc_html( $title ); ?></title>
 <meta name="description" content="<?php echo esc_attr( $desc ); ?>">
 <link rel="canonical" href="<?php echo esc_url( $url ); ?>">
-<?php if ( $planes && ! get_option( 'mytn_planes_zap' ) ) : ?>
+<?php if ( $planes && '0' === (string) get_option( 'mytn_planes_zap', '1' ) ) : ?>
 <meta name="robots" content="noindex">
 <?php endif; ?>
 <meta property="og:type" content="website">
