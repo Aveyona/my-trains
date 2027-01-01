@@ -4,7 +4,7 @@
 if ( isset( $argv[2] ) ) {
 	list( , $plugin, $volba, $je, $engine ) = $argv; $OPT = $volba ? array( 'mypl_doplnok' => 1 ) : array(); $H = array(); define( 'ABSPATH', '/' );
 	function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; }
-	function add_action( $k, $f, $p = 10 ) { global $H; $H[ $k ][] = $f; } function register_activation_hook( $s, $f ) {} function plugin_dir_path( $f ) { return dirname( $f ) . '/'; } function current_user_can() { return true; }
+	function add_action( $k, $f, $p = 10 ) { global $H; $H[ $k ][] = $f; } function register_activation_hook( $s, $f ) {} function plugin_dir_path( $f ) { return dirname( $f ) . '/'; } function current_user_can() { return true; } function is_admin() { return false; }
 	$d = sys_get_temp_dir() . '/mypl-' . getmypid() . '/'; mkdir( $d . 'includes', 0777, true ); file_put_contents( $d . 'includes/planes.php', '<?php $GLOBALS["N"] = ( $GLOBALS["N"] ?? 0 ) + 1; function mytn_my_planes_render() {}' );
 	if ( $je ) { require $plugin; } // WordPress načíta my-planes skôr než my-trains
 	if ( 'nie' !== $engine ) { define( 'MYTN_VERSION', 't' ); define( 'MYTN_DIR', $d ); }

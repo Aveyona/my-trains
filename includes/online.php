@@ -68,6 +68,7 @@ function mytn_hrac_cfg() {
 		'nonce'    => wp_create_nonce( 'wp_rest' ),
 		'nonceUrl' => wp_make_link_relative( admin_url( 'admin-ajax.php?action=rest-nonce' ) ),
 		'sync'     => wp_make_link_relative( rest_url( 'my-trains/v1/sync' ) ),
+		'mena'     => wp_make_link_relative( rest_url( 'my-trains/v1/mena' ) ),
 		'misia'    => wp_make_link_relative( rest_url( 'my-trains/v1/misia' ) ),
 		'farby'    => (object) mytn_farby( get_current_user_id() ),
 		'kartaUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/karta' ) ),
@@ -341,7 +342,48 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => 'is_user_logged_in',
 		'callback'            => 'mytn_sync',
 	) );
+	register_rest_route( 'my-trains/v1', '/mena', array(
+		'methods'             => 'POST',
+		'permission_callback' => 'is_user_logged_in',
+		'callback'            => 'mytn_mena',
+	) );
 } );
+
+/**
+ * Mená hráčov pre Mapu: živé polohy nesie server premávky, ktorý pozná len čísla hráčov.
+ * Telo { ids: [čísla, najviac 200] }, odpoveď { mena: [ { id, meno, ur, rezim, vlak } ] }. Vráti len hráčov, ktorých teraz ukazuje aj /sync:
+ * kto neposiela polohu (nočná misia, vypnuté ukazovanie) alebo má tajné auto, v odpovedi nie je.
+ */
+function mytn_mena( WP_REST_Request $q ) {
+	global $wpdb;
+	$in  = json_decode( $q->get_body(), true );
+	$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', is_array( $in['ids'] ?? null ) ? $in['ids'] : array() ), function ( $i ) {
+		return $i > 0;
+	} ) ) ), 0, 200 );
+	if ( ! $ids ) {
+		return new WP_REST_Response( array( 'mena' => array() ) );
+	}
+	$now = (int) round( microtime( true ) * 1000 );
+	$kde = implode( ',', $ids ); // samé celé čísla
+	$o   = array();
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data FROM {$wpdb->prefix}mytn_hraci WHERE user_id IN ($kde) AND cas > %d", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+		$d                       = json_decode( $r->data, true );
+		$o[ (int) $r->user_id ] = array( 'rezim' => $r->rezim, 'vlak' => is_array( $d ) ? mytn_text_von( $d['vlak'] ?? '', 40 ) : '' );
+	}
+	update_meta_cache( 'user', $ids );
+	foreach ( $ids as $i ) {
+		$a = json_decode( (string) get_user_meta( $i, 'mytn_auto', true ), true );
+		if ( is_array( $a ) && empty( $a['taj'] ) && (int) ( $a['cas'] ?? 0 ) > $now - MYTN_AUTO_MS * 2 ) { // hra s novým serverom premávky sa webu ozýva raz za 10 s
+			$o[ $i ] = array( 'rezim' => (string) $a['t'], 'vlak' => (string) ( $a['n'] ?? '' ) );
+		}
+	}
+	$ur  = $o ? mytn_profily( array_keys( $o ) ) : array();
+	$von = array();
+	foreach ( $o as $i => $h ) {
+		$von[] = array( 'id' => $i, 'meno' => mytn_meno( $i ), 'ur' => $ur[ $i ] ?? 1 ) + $h;
+	}
+	return new WP_REST_Response( array( 'mena' => $von ) );
+}
 
 /** Ako dlho web počítal odpoveď: hra to odčíta a vedľa FPS ukáže čistý čas cesty na server a späť (ping). */
 add_filter( 'rest_post_dispatch', function ( $r, $s, $q ) {
@@ -499,7 +541,7 @@ function mytn_sync( WP_REST_Request $q ) {
 	$spr = array_merge( $spr, mytn_odt_oznamy( $uid ) );
 
 	$hr = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 200", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT user_id, rezim, data, cas FROM $th WHERE cas > %d ORDER BY cas DESC LIMIT 1000", $now - MYTN_ZIVY * 1000 ) ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( $r->data, true );
 		if ( $d ) {
 			$d['nec'] = (int) round( ( $now - (int) ( $d['sod'] ?? $now ) ) / 1000 );

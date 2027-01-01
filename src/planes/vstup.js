@@ -37,7 +37,7 @@ window.MYTN_HRA = {
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
   /** vlastné motorové rogalo na let z letiska: { letove: { vz, vl, sto } } alebo null = požičané z letiska */
   trojkolka() { const v = mojeM(), K = window.MYPL_HANGAR; return v ? { letove: letoveM(v), ...(K && K.TrikeLet ? { model: (scene) => new K.TrikeLet(scene, { id: v.id, d: v.d, op: v.op }) } : {}) } : null; },
-  rogalo() { const v = mojeZ(), K = window.MYPL_HANGAR; if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
+  rogalo() { const v = mojeZ(), K = window.MYPL_HANGAR, pk = mojeP(); if (pk) return K && K.padak ? K.padak({ id: pk.id, d: pk.d, op: pk.op }) : null; /* vlastný padákový klzák z Hangára */ if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
   /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */
