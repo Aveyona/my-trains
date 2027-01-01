@@ -28,4 +28,11 @@ delete_transient( 'mypl_lety_reb' ); $R = mypl_lety_rebricek( 1 ); je( 'desať n
 require_once MYTN_DIR . 'includes/planes-hangar.php'; update_user_meta( 1, 'mypl_hangar', json_encode( array( 'n' => 1, 'vyb' => 'r1', 'dym' => '', 'r' => array( 'r1' => array( 'id' => 'alpha', 'cena' => 5000, 'cas' => 1, 'd' => array() ) ) ) ) ); $op = fn() => mypl_hangar_stav( 1 )['moje'][0]['op'];
 $r = $let( 600, array() ); je( 'opotrebenie po lete príde aj do hry', $r['hangar']['moje'][0]['op'] ?? $r, array( 50, 70, 60, 40, 650, 334 ) ); $let( 60, array( 'pristal' => 0, 'naraz' => 1, 'm' => 900 ), $L ); je( 'náraz', $op(), array( 955, 2073, 766, 444, 1500, 367 ) );
 $let( 10, array( 'naraz' => 1 ) ); $let( 600, array(), null, 'motor' ); je( 'krátky poskok ani motorové rogalo nič nezmenia', $op(), array( 955, 2073, 766, 444, 1500, 367 ) );
+// poistka: let z Veľkého Choča len po zaplatenom vyvezení naň (miesto a čas platby ukladá mytn_choc_vyvoz)
+$V = array( 19.3434, 49.1509 ); $u = get_current_user_id(); $zap = fn( $r ) => is_wp_error( $r ) ? 'nie' : ( isset( $r['pilot'] ) ? 'ano' : json_encode( $r ) );
+delete_user_meta( $u, 'mytn_choc_vyvoz' ); delete_user_meta( $u, 'mytn_vyvoz_miesto' ); je( 'Veľký Choč bez platby sa nezapíše', $zap( $let( 600, array(), $V ) ), 'nie' ); je( 'iné miesto bez platby áno', $zap( $let( 600, array() ) ), 'ano' );
+update_user_meta( $u, 'mytn_choc_vyvoz', time() - 500 ); je( 'platba spred verzie s miestom sa uzná', $zap( $let( 600, array(), $V ) ), 'ano' );
+update_user_meta( $u, 'mytn_vyvoz_miesto', 'choc' ); je( 'platba za Predný Choč nestačí', $zap( $let( 600, array(), $V ) ), 'nie' );
+update_user_meta( $u, 'mytn_vyvoz_miesto', 'velky' ); je( 'zaplatený Veľký Choč sa zapíše', $zap( $let( 600, array(), $V ) ), 'ano' ); update_user_meta( $u, 'mytn_choc_vyvoz', time() ); je( 'aj keď platba prišla až počas letu', $zap( $let( 600, array(), $V ) ), 'ano' );
+update_user_meta( $u, 'mytn_choc_vyvoz', time() - 8 * 3600 ); je( 'stará platba nie', $zap( $let( 600, array(), $V ) ), 'nie' );
 echo $zle ? "$zle chýb\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
