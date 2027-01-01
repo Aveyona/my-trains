@@ -1,4 +1,5 @@
-// Vrchol Veľkého Choča (1 611 m): turistický smerovník, rozhľadová ružica a schránka na vrcholovú knihu, pri chodníku stĺpiky so značkami. Terén ani porast nemení.
+// Vrchol Veľkého Choča (1 611 m): turistický smerovník, rozhľadová ružica a schránka na vrcholovú knihu, pri chodníku stĺpiky so značkami, vápencové skaly a sutina. Terén ani porast nemení.
+// Každá vec stojí na zemi, ktorú hráč vidí (naZemi, src/world.js): terén je na Mobile menej podrobný než na PC a pevná výška veci zapúšťala do svahu.
 // Poloha smerovníka pri vrchole a farby chodníkov (zelený na Strednú Poľanu, červený na Vyšný Kubín a Jasenovú) sú z OpenStreetMap, podoba tabuliek je podľa bežných značiek, nie podľa konkrétnej fotografie.
 // Voľný kruh 60 m okolo stredu (49.15086, 19.34338) patrí štartu rogala: veci sú do 5 m od stredu a 14 m na západ nestojí nič.
 import * as THREE from 'three';
@@ -25,14 +26,33 @@ function tabulky(yh) {
 const PRE = { os: [1, 0], podlazia: 1, zem: 0, holy: 1, stred: [0, 0], dosah: 20, obrys: [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], casti: [] }, bod = (la, lo) => [Math.round(lo * 1e7), Math.round(la * 1e7)];
 /** drevený stĺpik s pásovou značkou: biela, farba, biela */
 const znacka = (b, x, z, y, f) => { for (const [d, c] of [[0.05, 0xf4f4f0], [0, parseInt(PAS[f].slice(1), 16)], [-0.05, 0xf4f4f0]]) b.rod([x, y + d - 0.024, z], [x, y + d + 0.024, z], 0.058, c, 10); };
-const stlpik = (la, lo, nm, f) => ({ ...PRE, nazov: 'Stĺpik so značkou, Veľký Choč', druh: 'turistická značka', p: bod(la, lo), nm, postav: (n, textMat) => { const S = stavebnica({ F: 0 }, textMat); S.b.rod([0, -1, 0], [0, 1.35, 0], 0.055, DREVO, 10); znacka(S.b, 0, 0, 1.15, f); return spolu(S); } });
+const stlpik = (la, lo, nm, f) => ({ ...PRE, nazov: 'Stĺpik so značkou, Veľký Choč', druh: 'turistická značka', naZemi: 1, p: bod(la, lo), nm, postav: (n, textMat) => { const S = stavebnica({ F: 0 }, textMat); S.b.rod([0, -1.6, 0], [0, 1.35, 0], 0.055, DREVO, 10); znacka(S.b, 0, 0, 1.15, f); return spolu(S); } });
+/** vápencová skala: nepravidelný balvan z 20 plôch, spodok je pod zemou, aby na svahu nevisel */
+function balvan(b, x, z, r, s) {
+  const g = new THREE.IcosahedronGeometry(1, 0), P = g.attributes.position, n = (k) => { const v = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < P.count; i++) { const X = P.getX(i), Y = P.getY(i), Z = P.getZ(i), k = Math.round(X * 7 + Y * 13 + Z * 29), d = 0.72 + 0.5 * n(k); P.setXYZ(i, X * d * r * (0.8 + 0.5 * n(1)), (Y * d * (0.55 + 0.4 * n(2)) - 0.25) * r, Z * d * r * (0.8 + 0.5 * n(3))); }
+  g.computeVertexNormals(); b.geo(g, [0xb9b6ab, 0xa7a398, 0x97948a, 0xc4c1b6][Math.floor(n(4) * 4)], new THREE.Matrix4().makeRotationY(n(5) * 6.28).setPosition(x, 0, z));
+}
+// Stred voľného kruhu štartu; skaly sú rozmiestnené okolo neho. Vrchol Veľkého Choča je vápencový: na plošine nízke kamene v tráve, na hranách a svahoch bralá a balvany.
+const SLA = 49.15086, SLO = 19.34338, KLO = 111320 * Math.cos(SLA * Math.PI / 180), rnd = (k) => { const v = Math.sin(k * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+/** skupina skál: v = na východ, j = na juh od stredu (m), r = veľkosť najväčšej, n = počet */
+const skaly = (v, j, r, n, k) => ({ ...PRE, nazov: 'Skaly, Veľký Choč', druh: 'skala', naZemi: 1, p: bod(SLA - j / 111250, SLO + v / KLO), nm: 1606 - Math.hypot(v, j) * 0.3, dosah: 12, postav: (nz, textMat) => { const S = stavebnica({ F: 0 }, textMat); for (let i = 0; i < n; i++) { const a = rnd(k + i * 3.1) * 6.28, d = i ? (0.5 + rnd(k + i * 5.7)) * r * 1.5 : 0; balvan(S.b, Math.cos(a) * d, Math.sin(a) * d, i ? r * (0.3 + 0.5 * rnd(k + i * 9.3)) : r, k + i); } return spolu(S); } });
+const SKALY = [];
+for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + rnd(i) * 0.3, d = 9 + rnd(i + 40) * 19; SKALY.push(skaly(Math.sin(a) * d, -Math.cos(a) * d, 0.16 + rnd(i + 80) * 0.14, 2 + Math.floor(rnd(i + 20) * 3), i * 17 + 1)); } // na plošine len nízke kamene: rozbeh rogala nesmú zastaviť
+const BRALA = false; // ROZROBENÉ: veľké bralá na hranách a sutina ešte nie sú overené na svahu (či nevisia) ani podľa fotografií, preto sú vypnuté
+for (let i = 0; BRALA && i < 34; i++) { const a = i / 34 * 6.283 + rnd(i + 7) * 0.25, sev = Math.max(0, Math.cos(a)), d = 34 + rnd(i + 50) * (40 + sev * 45); SKALY.push(skaly(Math.sin(a) * d, -Math.cos(a) * d, 0.5 + rnd(i + 90) * (0.7 + sev * 1.3), 3 + Math.floor(rnd(i + 30) * 4), i * 31 + 500)); } // hrany a svahy, na sever a západ sú bralá väčšie
+/** sutina a vyšliapaná zem okolo skál a smerovníka */
+const flak = (v, j, r, k, farba) => ({ pts: Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283, q = r * (0.65 + 0.6 * rnd(k + i)); return [v + Math.cos(a) * q, j + Math.sin(a) * q]; }), farba, maska: '#000000' });
+const drobnost = (nazov, druh, v, j, stav) => ({ ...PRE, nazov, druh, naZemi: 1, p: bod(49.15083 - j / 111250, 19.34341 + v / KLO), nm: 1605.66, postav: (n, textMat) => { const S = stavebnica({ F: 0 }, textMat); return stav(S.b, S); } });
 export const VELKY_CHOC = [
-  { ...PRE, nazov: 'Vrchol Veľký Choč', druh: 'turistický smerovník', p: bod(49.15083, 19.34341), nm: 1605.66, postav: (n, textMat) => {
-    const S = stavebnica({ F: 0 }, textMat), b = S.b, Y = 2.35; b.rod([0, -1.2, 0], [0, Y, 0], 0.045, KOV, 12).rod([0, Y, 0], [0, Y + 0.05, 0], 0.055, 0x3c4143, 12);
-    for (const [x, z, r] of [[0.16, 0.1, 0.2], [-0.18, 0.06, 0.17], [0.02, -0.2, 0.19], [-0.05, 0.24, 0.15]]) b.geo(new THREE.IcosahedronGeometry(r, 0), 0xa9a498, new THREE.Matrix4().setPosition(x, 0.04, z)); // kamene okolo päty
-    b.rod([1.15, -1, 0.75], [1.15, 0.86, 0.75], 0.11, 0x9c978b, 12).rod([1.15, 0.86, 0.75], [1.15, 0.9, 0.75], 0.42, 0xb9bdbb, 28).rod([1.15, 0.9, 0.75], [1.15, 0.906, 0.75], 0.37, 0x6d7574, 28); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 4 ? 0.3 : 0.36; b.rod([1.15 + Math.cos(a) * 0.06, 0.91, 0.75 + Math.sin(a) * 0.06], [1.15 + Math.cos(a) * r, 0.91, 0.75 + Math.sin(a) * r], i % 4 ? 0.004 : 0.008, 0xe4e6e2, 4); } // rozhľadová ružica: lúče k vrchom, dlhšie na svetové strany
-    b.rod([-0.95, -1, 0.55], [-0.95, 0.8, 0.55], 0.05, DREVO, 8).box(-0.95, 0.98, 0.55, 0.36, 0.26, 0.24, 0x5d6a6e).box(-0.95, 1.12, 0.55, 0.42, 0.03, 0.3, 0x434c4f).box(-0.95, 0.98, 0.675, 0.05, 0.05, 0.02, 0xd8dbd8); // schránka na vrcholovú knihu
+  { ...PRE, nazov: 'Vrchol Veľký Choč', druh: 'turistický smerovník', naZemi: 1, p: bod(49.15083, 19.34341), nm: 1605.66, dosah: 70,
+    povrch: !BRALA ? [] : [flak(0, 0, 2.6, 1, '#8f8a78'), ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283 + rnd(i + 3), d = 30 + rnd(i + 60) * 45; return flak(Math.sin(a) * d, -Math.cos(a) * d, 3 + rnd(i + 70) * 5, i * 11 + 5, i % 3 ? '#9c998d' : '#8a8779'); })],
+    postav: (n, textMat) => {
+    const S = stavebnica({ F: 0 }, textMat), b = S.b, Y = 2.35; b.rod([0, -1.6, 0], [0, Y, 0], 0.045, KOV, 12).rod([0, Y, 0], [0, Y + 0.05, 0], 0.055, 0x3c4143, 12);
+    for (const [x, z, r] of [[0.16, 0.1, 0.2], [-0.18, 0.06, 0.17], [0.02, -0.2, 0.19], [-0.05, 0.24, 0.15]]) b.geo(new THREE.IcosahedronGeometry(r, 0), 0xa9a498, new THREE.Matrix4().setPosition(x, 0.0, z)); // kamene okolo päty
     return spolu(S, [tabulky(Y)]);
   } },
-  stlpik(49.1509, 19.3423, 1592.9, 'zelena'), stlpik(49.1503, 19.344, 1592, 'cervena'),
+  drobnost('Rozhľadová ružica, Veľký Choč', 'rozhľadová ružica', 1.15, 0.75, (b, S) => { b.rod([0, -1.6, 0], [0, 0.86, 0], 0.11, 0x9c978b, 12).rod([0, 0.86, 0], [0, 0.9, 0], 0.42, 0xb9bdbb, 28).rod([0, 0.9, 0], [0, 0.906, 0], 0.37, 0x6d7574, 28); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i % 4 ? 0.3 : 0.36; b.rod([Math.cos(a) * 0.06, 0.91, Math.sin(a) * 0.06], [Math.cos(a) * r, 0.91, Math.sin(a) * r], i % 4 ? 0.004 : 0.008, 0xe4e6e2, 4); } return spolu(S); }), // lúče k vrchom, dlhšie na svetové strany
+  drobnost('Vrcholová kniha, Veľký Choč', 'schránka na vrcholovú knihu', -0.95, 0.55, (b, S) => { b.rod([0, -1.6, 0], [0, 0.8, 0], 0.05, DREVO, 8).box(0, 0.98, 0, 0.36, 0.26, 0.24, 0x5d6a6e).box(0, 1.12, 0, 0.42, 0.03, 0.3, 0x434c4f).box(0, 0.98, 0.125, 0.05, 0.05, 0.02, 0xd8dbd8); return spolu(S); }),
+  stlpik(49.1509, 19.3423, 1592.9, 'zelena'), stlpik(49.1503, 19.344, 1592, 'cervena'), ...SKALY,
 ];

@@ -23,6 +23,7 @@ const MENO_TR = 'Marcel Bukovy, tréner'; // skutočný tréner, s menom v hre s
 const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52], [5, 13, 3.0, 105], [-18, 2, 2.4, 116], [17, 19, 3.5, 127]], TRENER = [-3.5, -9, 3.4, 63], PARA = [[-13, 9, 2.9, 74], [15, 7, 3.4, 85], [-7, 21, 3.1, 96]];
 
 /** vlastné rogalo hráča z hry My Planes: h.rogalo() vráti { letove, model(scene) } alebo nič, vtedy platí základné krídlo. letove sú vlastnosti podľa KRIDLO v lietanie.js, model má rozhranie ako ZavesModel. */
+const HORE = new THREE.Vector3(0, 1, 0);
 const moje = (h) => (h.rogalo && h.rogalo()) || null, mojModel = (h) => { const q = moje(h); return q && q.model ? q.model(h.scene) : new ZavesModel(h.scene, 0); };
 
 /** trieda letu: stroj môže priniesť vlastnú nadstavbu na LetZ (padákový klzák, src/padak-let.js) ako q.let = (LetZ) => trieda */
@@ -134,6 +135,8 @@ export class Choc {
     const ok = proti(w, smerStartu(M, w)) * 0.4 > CHRBAT, text = odkial(w); return (this.vS[M.id] = { t: n, w, text, ok, dovod: ok ? '' : `${M.kde[0].toUpperCase() + M.kde.slice(1)} je teraz ${text}, teda do chrbta. Štartuje sa ${naStranu(M.smer)} a rogalo sa neodlepí.` });
   }
   y(x, z) { return this.h.land.y(x, z); }
+  /** odložený stroj leží na svahu: nakloní sa podľa zeme pod sebou, inak by mal polovicu krídla v kopci */
+  poloz(m, x, z, a, sk) { const e = 1.5, n = (this.nz ||= new THREE.Vector3()).set(this.y(x - e, z) - this.y(x + e, z), 2 * e, this.y(x, z - e) - this.y(x, z + e)).normalize(); m.odlozene(x, this.y(x, z), z, a, sk); m.G.quaternion.premultiply((this.nq ||= new THREE.Quaternion()).setFromUnitVectors(HORE, n)); }
   // ------------------------------------------------------------ čistina
   /** lavičky s výhľadom na dolinu sú tu celý rok */
   postav() {
@@ -152,7 +155,7 @@ export class Choc {
   osoba([u, v, a, id], o = {}) { if (this.M.zrk < 0) { v = -v; a = Math.PI - a; } const x = this.sx + u, z = this.sz + v, G = sprievodca(HV, { ...civil(id), prazdne: 1, ...o }); G.traverse((q) => { if (q.isMesh) q.castShadow = true; }); G.position.set(x, this.y(x, z), z); G.rotation.y = a; this.h.scene.add(G); return { G, id, u, v }; }
   /** rogalisti, tréner klubu a traja paraglajdisti */
   prides() {
-    const { scene } = this.h, { zrk, smer, trener } = this.M; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + (q[1] + 1.5) * zrk; m.odlozene(x, this.y(x, z), z, smer + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), p: [] }; if (!trener) return; Object.assign(this.L, { t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const m = rozlozeny(i, this.sx + q[0], this.sz + q[1] - 2.6, 0.1 * (i - 1), (x, z) => this.y(x, z)); m.receiveShadow = true; scene.add(m); return { o: this.osoba(q), m }; }) }); const n = menovka(MENO_TR, 30); n.position.y = 1.98; this.L.t.G.add(n); this.L.meno = n;
+    const { scene } = this.h, { zrk, smer, trener } = this.M; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + (q[1] + 1.5) * zrk; this.poloz(m, x, z, smer + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), p: [] }; if (!trener) return; Object.assign(this.L, { t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const m = rozlozeny(i, this.sx + q[0], this.sz + q[1] - 2.6, 0.1 * (i - 1), (x, z) => this.y(x, z)); m.receiveShadow = true; scene.add(m); return { o: this.osoba(q), m }; }) }); const n = menovka(MENO_TR, 30); n.position.y = 1.98; this.L.t.G.add(n); this.L.meno = n;
   }
   odides() { const L = this.L, { scene } = this.h; if (!L) return; this.L = null; if (L.meno) { L.meno.removeFromParent(); L.meno.material.map.dispose(); L.meno.material.dispose(); } const pre = (o) => { scene.remove(o.G); o.G.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }; if (L.t) pre(L.t); for (const q of L.r) { pre(q.o); q.m.uprac(); } for (const q of L.p) { pre(q.o); scene.remove(q.m); q.m.geometry.dispose(); } }
   // ------------------------------------------------------------ hráč
@@ -184,7 +187,7 @@ export class Choc {
   krok(dt) {
     if (!this.miesta()) return; const { center, land, cas, scene } = this.h; if ((this.t -= dt) <= 0) {
       this.najblizsie(); if (!this.miesta()) return; this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.tam && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L && this.M.ludia) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
-      const uz = je && D < 900 && !this.l.J && this.smie(); if (uz) { this.stoj ||= mojModel(this.h); const y = this.y(this.mx, this.mz); this.stoj.odlozene(this.mx, y, this.mz, this.smerS(), this.M.smer === null ? 0.15 : 0.42); } else if (this.stoj) { this.stoj.uprac(); this.stoj = null; } /* nabudúce môže mať hráč iné rogalo z hangára */
+      const uz = je && D < 900 && !this.l.J && this.smie(); if (uz) { this.stoj ||= mojModel(this.h); this.poloz(this.stoj, this.mx, this.mz, this.smerS(), this.M.smer === null ? 0.15 : 0.42); } else if (this.stoj) { this.stoj.uprac(); this.stoj = null; } /* nabudúce môže mať hráč iné rogalo z hangára */
     }
     const T = cas(); if (this.L) { const t = T % 1e5; for (const q of [...(this.L.t ? [this.L.t] : []), ...this.L.r.map((k) => k.o), ...this.L.p.map((k) => k.o)]) if (q.G.visible) q.G.userData.hyb(0, 0, t + q.id); } if (this.st && this.D < 400) this.vlaj(T % 1e5); this.lietaj(T, dt);
   }
