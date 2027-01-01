@@ -554,3 +554,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Silvestrovské ohňostroje: `ohnostroj.mjs /tmp/ohen [cas|mondi|mesto|vykon]`, asi 2 minúty. `cas` stráži začiatok, koniec a tmu od 23:50 do 0:10, ostatné robia zábery a merajú výkon. V hre sa dá skúsiť len u seba z konzoly: `MYTN.ohen.skus(-12)`.
 - `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.
 - Editor počasia My Planes: `planes-pocasie.mjs /tmp/poc`, asi minúta. `LEN=bez3d` vynechá 3D pohľad, `OSM=1` povolí mapu OpenStreetMap, `OSTRE=2` urobí ostré zábery. Stráži výpočet vzduchu, práva, koncept, zverejnenie, históriu a výšky.
+- `planes-mapa.mjs [priečinok]`: editor My Planes (/planes/editor/): úprava, pridanie, odstránenie a zverejnenie prvkov letiska v spoločnej mape, vietor na dráhach, prepínanie Mapa a Počasie. LEN=server|mapa|pocasie, LETISKO=poprad. Potrebuje assets/letiska.json.
