@@ -137,16 +137,24 @@ add_filter( 'my_users_tools', function ( $tools ) {
 	return $tools;
 }, 110 );
 
-/** Miestnosti My Chatu dostupné z vlaku (Nahlásenie poruchy a Vlaky), null bez doplnku My Chat. */
-function mytn_chat_cfg() {
+/**
+ * Miestnosti My Chatu dostupné z hry, null bez doplnku My Chat. Z vlaku skupina Vlaky (Nahlásenie poruchy, Vlaky, Stanica, Misie),
+ * z My Planes skupina Lietadlá (Nahlásenie poruchy, Lietadlá, Letisko, Misie). Kým letové miestnosti nie sú, ostávajú aj tam vlakové.
+ */
+function mytn_chat_cfg( $planes = false ) {
 	if ( ! function_exists( 'myc_api_room' ) ) {
 		return null;
 	}
 	$out = array();
-	foreach ( array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ) as $slug => $k ) {
-		$r = myc_api_room( $slug );
-		if ( $r && (int) $r['active'] ) {
-			$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
+	foreach ( array_filter( array(
+		$planes ? array( 'lietadla-porucha' => 'porucha', 'lietadla' => 'lietadla', 'lietadla-letisko' => 'letisko', 'lietadla-misie' => 'misie' ) : null,
+		array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ),
+	) ) as $M ) {
+		foreach ( $out ? array() : $M as $slug => $k ) {
+			$r = myc_api_room( $slug );
+			if ( $r && (int) $r['active'] ) {
+				$out[] = array( 'id' => (int) $r['id'], 'k' => $k, 'n' => (string) $r['name'] );
+			}
 		}
 	}
 	return $out ? array( 'rest' => (string) wp_make_link_relative( rest_url( 'my-chat/v1/' ) ), 'miestnosti' => $out, 'sklad' => is_user_logged_in() && function_exists( 'mys_rest_start' ) ? (string) wp_make_link_relative( rest_url( 'my-storage/v1/' ) ) : '' ) : null; // sklad = prílohy správ (snímka chyby zo servisného vlaku)
@@ -294,7 +302,7 @@ function mytn_render( $planes = false ) {
 		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),
 		'server'  => mytn_server_cfg(),
 		'mapy'    => mytn_mapy_url(),
-		'chat'    => mytn_chat_cfg(),
+		'chat'    => mytn_chat_cfg( $planes ),
 		'push'    => mytn_push_cfg(),
 		'loginUrl' => mytn_login_url(),
 		'ucet'    => mytn_ucet_cfg(),
