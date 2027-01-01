@@ -1,6 +1,7 @@
 // Hlavné menu hry My Planes. Vychádza z menu My Trains (src/menu.js): spoločné stránky ostávajú, vlakové prvky sa skryjú a pribudnú letové.
 // Vlakové prvky sa nemažú, lebo ich src/main.js ďalej číta a prepisuje. Farby a skrývanie sú v src/planes/planes.css.
 import { ikona } from '../menu-ikony.js';
+import { ODZNAKY, cas, dlzka } from './lety.js';
 import { dotyk } from '../telefon.js';
 import { PlanesVycvik, vysledokTestu } from './vycvik.js';
 
@@ -48,11 +49,12 @@ export class PlanesMenu {
   async nacitaj() { const { h } = this; if (!h.letiska || !h.cfg.hrac) return; try { this.ceny = await h.letiska(); } catch { /* bez cien sa lietať dá */ } this.kresli(); }
   /** poplatok za vyvezenie na Predný Choč, majiteľ letiska Lisková neplatí; strhne ho server pri vyvezení */
   get vyvoz() { if ((this.ceny.find((q) => q.id === 'liskova') || {}).ja) return 0; const p = this.h.poplatok && this.h.poplatok(); return p ?? this.h.cfg.poplatok ?? 50; }
-  /** karta pilota: čo sa už vie; úroveň, hodiny a odznaky pribudnú, keď sa lety začnú zapisovať na server */
+  /** karta pilota; úroveň, rekordy, odznaky a rebríček sú zo zapísaných letov (includes/planes-lety.php) */
   karta() {
     const { h, el } = this, { esc, cfg } = h, H = cfg.hrac, E = el.querySelector('.pl-karta'); if (!E) return; if (!H) { E.innerHTML = neskor(`Karta pilota je pre prihlásených hráčov.${cfg.loginUrl ? ` <a href="${esc(cfg.loginUrl)}">Prihlásiť sa</a>` : ''}`); return; }
-    const t = vysledokTestu(h.store), eur = H.eur ?? (H.profil && H.profil.peniaze) ?? 0, L = LETISKA.filter((l) => (this.ceny.find((q) => q.id === l.id) || {}).ja).map((l) => l.n), G = H.hangar, riad = [['Pilot', H.meno], ['Eurá', Number(eur).toLocaleString('sk') + ' €', 'Spoločné s My Trains'], ['Cvičný test', t === null ? 'Ešte nie' : `${t} z 10`], ['Vlastné letiská', L.length ? L.join(', ') : 'Žiadne'], ...(G ? [['Vlastné rogalá', String(G.moje.length)]] : []), ['Obľúbený štart', this.vyb.choc ? 'Predný Choč' : 'Letisko ' + this.letisko.n]];
-    E.innerHTML = `<div class="pl-ud">${riad.map(([a, b, c]) => `<div>${a}<b>${esc(b)}</b>${c ? `<small>${c}</small>` : ''}</div>`).join('')}</div><h3>Pripravujeme</h3><p class="popis">Úroveň pilota, nalietané hodiny, najdlhší a najvyšší let, odznaky, denné výzvy a rebríček pilotov.</p><div class="dole"><i></i><button type="button" data-str="plvyc">Výcvik pilota</button></div>`;
+    const t = vysledokTestu(h.store), eur = H.eur ?? (H.profil && H.profil.peniaze) ?? 0, L = LETISKA.filter((l) => (this.ceny.find((q) => q.id === l.id) || {}).ja).map((l) => l.n), G = H.hangar, P = H.pilot, c = (n) => Number(n).toLocaleString('sk'), riad = [['Pilot', H.meno], ...(P ? [['Nalietané', P.s ? cas(P.s) : '0 min', `Počet letov ${c(P.n)}, spolu ${dlzka(P.m)}`], ['Riadne pristátia', c(P.p)], ['Najdlhší let', P.naj_m ? dlzka(P.naj_m) : 'Zatiaľ nič', P.naj_s ? 'Najdlhšie vo vzduchu ' + cas(P.naj_s) : ''], ['Najvyššie', P.naj_nm ? c(P.naj_nm) + ' m n. m.' : 'Zatiaľ nič']] : []), ['Eurá', Number(eur).toLocaleString('sk') + ' €', 'Spoločné s My Trains'], ['Cvičný test', t === null ? 'Ešte nie' : `${t} z 10`], ['Vlastné letiská', L.length ? L.join(', ') : 'Žiadne'], ...(G ? [['Vlastné rogalá', String(G.moje.length)]] : []), ['Obľúbený štart', this.vyb.choc ? 'Predný Choč' : 'Letisko ' + this.letisko.n]];
+    const reb = (k, t) => { const L = (H.piloti || {})[k] || []; return `<div><h3>${t}</h3>${L.length ? `<ol class="pl-reb">${L.map((r) => `<li${r.ja ? ' class="ja"' : ''}><span>${r.por}.</span><b>${esc(r.meno)}</b><span>${cas(r.s)}</span><span>${c(r.xp)}</span></li>`).join('')}</ol>` : '<p class="popis">Zatiaľ nikto neletel.</p>'}</div>`; };
+    E.innerHTML = `${P ? `<div class="pl-ur"><b>Úroveň ${P.uroven}</b><i><u style="width:${Math.round(100 * (P.xp - P.od) / (P.do - P.od))}%"></u></i><span>${c(P.xp)} z ${c(P.do)} skúseností</span></div>` : ''}<div class="pl-ud">${riad.map(([a, b, c]) => `<div>${a}<b>${esc(b)}</b>${c ? `<small>${c}</small>` : ''}</div>`).join('')}</div>${P ? `<h3>Odznaky</h3><div class="pl-odz">${Object.entries(ODZNAKY).map(([k, [t, p]]) => `<div${P.odznaky.includes(k) ? ' class="ma"' : ''}><b>${t}</b>${p}</div>`).join('')}</div><div class="pl-rebs">${reb('tyzden', 'Piloti tohto týždňa')}${reb('celkom', 'Najlepší piloti')}</div><h3>Pripravujeme</h3><p class="popis">Denné výzvy a pilotnú skúšku.</p>` : '<h3>Pripravujeme</h3><p class="popis">Úroveň pilota, nalietané hodiny, rekordy, odznaky a rebríček pilotov.</p>'}<div class="dole"><i></i><button type="button" data-str="plvyc">Výcvik pilota</button></div>`;
   }
   get lety() { return this.h.lety ? this.h.lety() : []; }
   kresli() {

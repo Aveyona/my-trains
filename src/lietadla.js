@@ -7,10 +7,9 @@ import { POC } from './rocne.js';
 import { LETISKA, HELIPORTY, BODY, VRCHY } from './lietadla-udaje.js';
 import { LAK, tvar, farbySpol, druhTypu, rotor, napis, menovka, napisCessny } from './lietadla-modely.js';
 import { polohaChmelko, polohaMilan } from './letisko-lety.js';
+import { Snimky as SnimkyZ, ZDROJ, ONESK } from './lietadla-snimky.js';
 
-/** presný text zdroja skutočných polôh, musí byť všade, kde sa ukazujú */
-export const ZDROJ = 'FlyItalyADSB, CC BY-SA 4.0, upravené';
-export const ONESK = 100; // s: o toľko je obloha pozadu, aby každý hráč už mal snímku pred aj po kreslenej chvíli
+export { ZDROJ, ONESK };
 const PYTAJ = 30, SLOT = 2700, RADY = 2, KROKOV = 96, STUPA = 0.085, KLESA = 0.06, STOPA = 9, MAXS = 40; // PYTAJ s; SLOT s na jeden let malého; RADY letov na letisko; STUPA a KLESA = najväčší sklon letu
 const OSH = -1.856; /* smer státia pri hangári */ const RD = Math.PI / 180, med = (x, a, b) => Math.max(a, Math.min(b, x)), hl = (a, b, x) => { const k = med((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const KM = 111.2e3, km = (a, b) => Math.hypot((a[0] - b[0]) * KM, (a[1] - b[1]) * KM * 0.661); // m, stačí na dĺžku trasy malého lietadla
@@ -95,25 +94,8 @@ function bodTrasy(L, s) {
   return [kub((i) => P[i][0]), kub((i) => P[i][1]), Math.max(Math.min(L.Y[0], Y[a], Y[b]), kub((i) => Y[i]))];
 }
 
-// ---- skutočné lietadlá zo snímok servera
-export class Snimky {
-  constructor() { this.M = new Map(); this.t = 0; }
-  /** S = [[čas, [[id, let, typ, šírka, dĺžka, výška m, km/h, smer, stúpanie m/s, vek polohy s, registrácia], …]], …] */
-  pridaj(S) {
-    for (const [t, ac] of S) { if (t <= this.t) continue; this.t = t; for (const a of ac) {
-      let o = this.M.get(a[0]); if (!o) { const d = druhTypu(a[2], a[5], a[6]); this.M.set(a[0], o = { id: a[0], let: a[1], typ: a[2], reg: a[10], d, h: zRetazca(a[0]) >>> 0, p: [] }); } if (a[1]) o.let = a[1];
-      const T = t - (a[9] || 0), l = o.p[o.p.length - 1]; if (l && T - l.t < 4) continue; /* tá istá poloha druhý raz */ const w = (a[6] || 0) / 3.6; o.p.push({ t: T, la: a[3], lo: a[4], y: a[5], s: w * Math.cos(a[7] * RD) / KM, j: w * Math.sin(a[7] * RD) / (KM * Math.cos(a[3] * RD)), v: a[8] || 0, km: a[6], sm: a[7] });
-    } }
-    for (const [k, o] of this.M) { while (o.p.length > 12) o.p.shift(); if (o.p[o.p.length - 1].t < this.t - 420) this.M.delete(k); }
-  }
-  /** poloha v čase t; medzi snímkami hladká krivka podľa smeru a rýchlosti, mimo nich najviac dve minúty rovno */
-  poloha(o, t) {
-    const p = o.p, n = p.length, a = p[0], z = p[n - 1], rov = (q) => { const d = t - q.t; return [q.la + q.s * d, q.lo + q.j * d, Math.max(0, q.y + q.v * med(d, -60, 60))]; };
-    if (t <= a.t) return a.t - t > 240 ? null : rov(a); if (t >= z.t) return t - z.t > 120 ? null : rov(z);
-    let i = n - 2; while (i > 0 && p[i].t > t) i--; const A = p[i], B = p[i + 1], h = B.t - A.t; if (h > 200) return t - A.t < 60 ? rov(A) : B.t - t < 60 ? rov(B) : null;
-    const f = (t - A.t) / h, f2 = f * f, f3 = f2 * f, k = (x, u, y, w) => (2 * f3 - 3 * f2 + 1) * x + (f3 - 2 * f2 + f) * h * u + (3 * f2 - 2 * f3) * y + (f3 - f2) * h * w; return [k(A.la, A.s, B.la, B.s), k(A.lo, A.j, B.lo, B.j), Math.max(0, k(A.y, A.v, B.y, B.v))];
-  }
-}
+// ---- skutočné lietadlá zo snímok servera: výpočet je v src/lietadla-snimky.js, spoločný s leteckou mapou
+export class Snimky extends SnimkyZ { constructor() { super(druhTypu); } }
 
 const RED = [1, 0.12, 0.07], ZEL = [0.1, 1, 0.3], BIE = [1, 0.97, 0.9], VRTULA = new THREE.MeshBasicMaterial({ color: 0x2a2d30, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }), KRUH = new THREE.CircleGeometry(1, 24); KRUH.userData.hned = 1;
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
@@ -137,9 +119,7 @@ export class Lietadla {
   /** Skutočné lietadlá pre mapu, bez 3D scény aj bez krok(dt): poloha je tá istá ako na oblohe (spoločný čas mínus ONESK), čo zdroj nemá, je null.
    *  [{ id, let, reg, typ, lat, lon, vyska m n. m., rychlost km/h, kurz °, stupa m/s, vrtulnik, z, kam, cas = kedy prišla poloha v ms, zem }]; údaje si pri volaní samo obnovuje, po výpadku zdroja do 4 minút nevráti nič */
   skutocne() {
-    if (Date.now() - (this.tS || 0) > PYTAJ * 1000 * 2 ** this.chyb) this.stiahni(); const t = this.h.cas(), tr = t - ONESK, L = []; if (!this.cerstve()) return L;
-    for (const o of this.sn.M.values()) { const q = this.sn.poloha(o, tr); if (!q) continue; let a = o.p[0]; for (const p of o.p) if (Math.abs(p.t - tr) < Math.abs(a.t - tr)) a = p; L.push({ id: o.id, let: o.let || null, reg: o.reg || null, typ: o.typ || null, lat: q[0], lon: q[1], vyska: Math.round(q[2]), vrtulnik: /^v/.test(o.d || ''), rychlost: a.km, kurz: a.sm, stupa: a.v, z: null, kam: null, cas: Math.round(a.t * 1000), zem: false }); }
-    return L;
+    if (Date.now() - (this.tS || 0) > PYTAJ * 1000 * 2 ** this.chyb) this.stiahni(); return this.cerstve() ? this.sn.zoznam(this.h.cas() - ONESK) : [];
   }
   cerstve() { return !!this.sn.t && this.h.cas() - this.sn.t < 240; }
   /** ide zdroj skutočných lietadiel? a text, ktorý musí byť pri nich uvedený */
