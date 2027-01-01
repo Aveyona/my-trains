@@ -1,8 +1,8 @@
 // Hlavné menu hry My Planes. Vychádza z menu My Trains (src/menu.js): spoločné stránky ostávajú, vlakové prvky sa skryjú a pribudnú letové.
 // Vlakové prvky sa nemažú, lebo ich src/main.js ďalej číta a prepisuje. Farby a skrývanie sú v src/planes/planes.css.
 import { ikona } from '../menu-ikony.js';
-import { ODZNAKY, cas, dlzka } from './lety.js';
 import { dotyk } from '../telefon.js';
+import { ODZNAKY, cas, dlzka } from './lety.js';
 import { PlanesVycvik, vysledokTestu } from './vycvik.js';
 
 /** stroje v hangári; kam = funkcia, ktorá ho pripraví (pozri h.let v main.js) */
