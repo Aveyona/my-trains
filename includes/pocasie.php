@@ -29,7 +29,7 @@ function mytn_pocasie( WP_REST_Request $q ) {
 			return new WP_Error( 'pocasie', 'Počasie teraz nie je dostupné.', array( 'status' => 503 ) );
 		}
 		set_transient( $dn, $po + 1, 2 * DAY_IN_SECONDS );
-		$r = wp_remote_get( "https://api.open-meteo.com/v1/forecast?latitude=$y&longitude=$x&elevation=$v&timezone=Europe%2FBerlin&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility,snow_depth", array( 'timeout' => 8 ) );
+		$r = wp_remote_get( "https://api.open-meteo.com/v1/forecast?latitude=$y&longitude=$x&elevation=$v&timezone=Europe%2FBerlin&current=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility,snow_depth,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cape,freezing_level_height,dew_point_2m,showers,wind_gusts_10m", array( 'timeout' => 8 ) );
 		$j = is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
 		$c = is_array( $j ) && is_array( $j['current'] ?? null ) ? $j['current'] : null;
 		$n = function ( $m, $z = 0 ) use ( $c ) {
@@ -44,6 +44,15 @@ function mytn_pocasie( WP_REST_Request $q ) {
 			'smer' => $n( 'wind_direction_10m' ),
 			'vid'  => $n( 'visibility', 30000 ),
 			'sn'   => $n( 'snow_depth' ),
+			// druhy oblakov a búrky (src/oblaky-zive.js): oblačnosť v troch patrách, energia pre búrky, rosný bod pre spodok oblakov
+			'ol'   => $n( 'cloud_cover_low', -1 ),
+			'om'   => $n( 'cloud_cover_mid', -1 ),
+			'oh'   => $n( 'cloud_cover_high', -1 ),
+			'cape' => $n( 'cape' ),
+			'nula' => $n( 'freezing_level_height', 3000 ),
+			'rb'   => $n( 'dew_point_2m', -99 ),
+			'pre'  => $n( 'showers' ),
+			'nar'  => $n( 'wind_gusts_10m' ),
 			'h'    => $v,
 		) : 'chyba';
 		set_transient( $k, $d, is_array( $d ) ? 30 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );

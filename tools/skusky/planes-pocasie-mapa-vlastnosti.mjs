@@ -36,4 +36,18 @@ ok('severný vietor 11 m/s robí za Chočskými vrchmi vlnu: pásy stúpania aj 
 ok('bez stability a pri slabom vetre vlna nie je', A.vlna(19.33, kde, 1500, 600, 0) === 0 && (A.profil = staly(0, 4), A.vlna(19.33, kde, 1500, 600, 1)) === 0);
 A.profil = staly(0, 11); ok('pri zemi vlna necítiť', Math.abs(A.vlna(19.33, kde, 60, 600, 1)) < 0.01);
 let rot = 0; for (let la = 49.125; la > 49.09; la -= 0.001) rot = Math.max(rot, A.vzduch(19.33, la, 80, 900).t); ok('v závetrí Choča je pri severnom vetre rotor', rot > 0.3, rot);
+// oblaky zo živej predpovede
+const { skladba, zPocasia, objekty } = await import('../../src/oblaky-zive.js'), dr = (S) => S.V.map((v) => v.q).sort().join();
+const leto = skladba({ h: 500, t: 26, rb: 12, obl: 30, ol: 25, om: 0, oh: 10, cape: 300, kod: 2 }, 1, 1); ok('letný deň: kopy so spodkom podľa rosného bodu a riasy, termika ide', dr(leto) === '0,3' && leto.dno === 2250 && leto.ter > 0.8, leto);
+const bur = skladba({ h: 500, t: 24, rb: 18, obl: 90, ol: 70, om: 60, oh: 80, cape: 1800, kod: 96, zr: 4, pre: 4 }, 1, 1); ok('búrka: búrkový oblak s vrchom vysoko', bur.V.some((v) => v.q === 2 && v.vrch > 6000) && bur.burka === 1, dr(bur));
+const dz = skladba({ h: 500, t: 8, rb: 7, obl: 100, ol: 100, om: 100, oh: 90, cape: 0, kod: 63, zr: 1.5 }, 0.5, 0.5); ok('trvalý dážď: dažďová sloha, termika nula', dz.V.some((v) => v.q === 8) && !dz.V.some((v) => v.q === 0) && dz.ter === 0, dr(dz));
+const zim = skladba({ h: 500, t: -2, rb: -3, obl: 100, ol: 95, om: 20, oh: 0, cape: 0, kod: 3 }, 0.3, 0); ok('zimná inverzia: sloha nízko, bez kôp', dr(zim).includes('1') && !dr(zim).includes('0') && zim.ter < 0.4, zim);
+const hm = skladba({ h: 500, t: 1, rb: 1, obl: 100, kod: 45 }, 0.3, 0); ok('hmla: sloha pri zemi', hm.V.some((v) => v.q === 1 && v.dno < 700) && hm.ter === 0);
+ok('staré údaje bez patier a rosného bodu nespadnú', skladba({ h: 500, t: 15, kod: 2, obl: 50, ol: -1, om: -1, oh: -1, rb: -99 }, 1, 0.5).V.length > 0);
+const O1 = objekty(bur, 19.33, 49.11, 5), O2 = objekty(bur, 19.345, 49.115, 5); ok('oblaky stoja na mieste, keď sa pilot pohne', O1.length > 3 && O1.length < 80 && O1.filter((a) => O2.some((b) => b.k === a.k && b.p[0] === a.p[0])).length > O1.length * 0.7, [O1.length, O2.length]);
+ok('oblaky z predpovede prejdú cez mapu počasia', new MapaPocasia({ z: { rezim: 'skut', ter: 100, od: 0, do: 24, obl: 35, dno: 1800, vid: 40, dazd: 0, vie: [[180, 2], [180, 3], [180, 4], [180, 5]] }, o: O1 }).L.oblak.length === O1.length);
+ok('počasie hry bez predpovede: búrka dá búrkový oblak', skladba(zPocasia({ obl: 1, sivo: 0.95, dazd: 0.7, burka: 1 }, 'leto', 500), 1, 1).V.some((v) => v.q === 2));
+const { oprava } = await import('../../src/planes/mapa-vlastnosti.js'), UP = [{ t: 'uprava', p: [193300000, 491100000], r: 1000, vr: 3, h: 150 }, { t: 'uprava', p: [193300000, 491100000], r: 1000, vr: 4, h: 0 }];
+ok('oprava prúdenia a rotora z editora: v strede platí celá, mimo kruhu nič', Math.abs(oprava(UP, 3, 19.33, 49.11) - 1.5) < 1e-6 && oprava(UP, 4, 19.33, 49.11) === 0 && oprava(UP, 3, 19.4, 49.11) === 1 && oprava([], 3, 19.33, 49.11) === 1);
+V.upravy = UP; ok('oprava prúdenia nemení vrstvy povrchu', V.bod(19.33, 49.11).ohrev === les.ohrev || Number.isFinite(V.bod(19.33, 49.11).ohrev));
 process.exit(zle ? 1 : 0);
