@@ -18,6 +18,7 @@ import { LetVetron } from './let-vetron.js';
 import { LetLietadlo, LetVrtulnik } from './let-lietadlo.js';
 import { LietadloLet } from './planes/lietadlo3d.js';
 import { VetronLet } from './planes/vetron3d.js';
+import { VrtulnikLet } from './planes/vrtulnik3d.js';
 import { eura } from './startoviska.js';
 import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
@@ -101,7 +102,7 @@ export class LetiskoLiskova {
   /** kláves stieračov alebo tlačidlo v paneli: zapne a vypne dym */
   dymPrepni() { const J = this.J; if (!J || J.caka || !this.dymFarba()) return; J.dym = J.dym ? 0 : 1; this.h.toast(J.dym ? (J.let ? 'Dym je zapnutý.' : 'Dym je zapnutý, začne po odlepení.') : 'Dym je vypnutý.'); J.panel(); const o = this.h.online(); if (o) o.skor(); }
   /** model stroja podľa druhu a id z hangára, pre cudzie lietadlá online aj pre skúšky; neznámy druh = motorové rogalo */
-  modelStroja(druh, id, lod = 1) { const s = this.h.scene; try { if (druh === 'lietadlo') return new LietadloLet(s, { id, lod }); if (druh === 'vetron') return new VetronLet(s, { id, lod }); } catch (e) { /* neznámy stroj */ } return druh === 'zaves' ? new ZavesModel(s, 0) : new RogaloModel(s); }
+  modelStroja(druh, id, lod = 1) { const s = this.h.scene; try { if (druh === 'lietadlo') return new LietadloLet(s, { id, lod }); if (druh === 'vetron') return new VetronLet(s, { id, lod }); if (druh === 'vrtulnik') return new VrtulnikLet(s, { id, lod }); } catch (e) { /* neznámy stroj */ } return druh === 'zaves' ? new ZavesModel(s, 0) : new RogaloModel(s); }
   /** čím hráč z letiska poletí: lietadlo alebo vrtuľník z hangára, inak motorové rogalo */
   mojStroj() { const S = stroj('lietadlo') || stroj('vrtulnik'); return (S && S.n) || 'Motorové rogalo'; }
   vgPrepni() { const J = this.J; if (J && J.vgPrepni) J.vgPrepni(); }

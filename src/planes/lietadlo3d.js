@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from '../build.js';
 import { najdiLietadlo } from './lietadla.js';
-import { Doska, sestica } from './pristroje3d.js';
+import { Doska, sestica, sklo } from './pristroje3d.js';
 
 const _f = new THREE.Color(), RAD = Math.PI / 180, GUMA = 0x17181a, TMAVA = 0x24272b, HLINIK = 0xb4b9be;
 const krat = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], mimo = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -218,6 +218,8 @@ const TVARY = { wt9, c172, sr22, z50, pc12, z37 };
 /** oči pilota v súradniciach modelu (ľavé sedadlo, pri jednomiestnych stred), odhad podľa polohy sedadla */
 /** stred šestice prístrojov na prístrojovej doske pred pilotom */
 const DOSKA = { wt9: [-0.27, 1.16, -0.59], c172: [-0.26, 1.39, -0.77], sr22: [-0.28, 1.24, -0.79], z50: [0, 1.23, -0.39], pc12: [-0.36, 1.77, -2.95], z37: [0, 2.02, -1.39] };
+/** typy s letovou obrazovkou namiesto šestice ručičkových prístrojov */
+const SKLO = { sr22: 1, pc12: 1 };
 const OCI = { wt9: [-0.27, 1.45, 0.32], c172: [-0.26, 1.62, 0.2], sr22: [-0.28, 1.62, 0.1], z50: [0, 1.62, 0.4], pc12: [-0.36, 2.12, -2.3], z37: [0, 2.55, -0.6] };
 /** má lietadlo hotový model? */
 export const maModel = (id) => !!TVARY[id];
@@ -259,7 +261,7 @@ export class LietadloLet {
   }
   nastav() { const T = this.L.T, R = this.L.r.vrt || 0.95; /** oči pilota v súradniciach modelu */ this.oci = OCI[this.L.r.id] || [0, 1.5, 0]; this.di.position.set(T.os[0], T.os[1], T.os[2] - 0.02); this.di.scale.setScalar(R); }
   /** pohľad pilota: sklá sa nekreslia, aby nefarbili výhľad; vnútro kabíny a kapota ostávajú */
-  kabina(b) { this.vnu = !!b; if (this.L.sk) this.L.sk.visible = !b; if (b && !this.dos) { const r = this.L.r; this.dos = new Doska(sestica(r)); this.dos.G.position.set(...(DOSKA[r.id] || [0, 1.2, -0.6])); this.L.S.add(this.dos.G); } if (this.dos) this.dos.G.visible = !!b; }
+  kabina(b) { this.vnu = !!b; if (this.L.sk) this.L.sk.visible = !b; if (b && !this.dos) { const r = this.L.r; this.dos = new Doska(SKLO[r.id] ? sklo(r) : sestica(r)); this.dos.G.position.set(...(DOSKA[r.id] || [0, 1.2, -0.6])); this.L.S.add(this.dos.G); } if (this.dos) this.dos.G.visible = !!b; }
   /** iný stroj alebo farby */
   zmen(i) { const id = this.L.r.id; this.L.daj(i); if (this.dos && id !== this.L.r.id) { this.L.S.remove(this.dos.G); this.dos.uprac(); this.dos = null; } this.nastav(); this.kabina(this.vnu); }
   daj(T, dt, zem) {
