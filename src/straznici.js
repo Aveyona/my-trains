@@ -53,7 +53,7 @@ export class Straznici {
       if (s.st === 'hliadka') {
         if (s.pod > 0.25) { s.st = 'pozor'; s.t = 2.6; this.nova = [s, 'videli']; continue; }
         const c = s.T[s.n]; if (s.co) { if (this.k_(s, c.x, c.z, CHOD, dt) < 0.3) { s.v = 0; this.otoc(s, c.a, dt * 3); } } else if (s.t > 0) { s.t -= dt; if (c.a !== undefined) this.otoc(s, c.a + Math.sin(s.t * 0.9) * 0.35, dt * 3); if (s.t <= 0) s.n = (s.n + 1) % s.T.length; } else if (this.k_(s, c.x, c.z, CHOD, dt) < 0.25) { s.t = c.t || 0.01; s.obch = 0; } else if ((s.bl = s.v ? 0 : (s.bl || 0) + dt) > 3) { s.bl = 0; s.n = (s.n + 1) % s.T.length; }
-      } else if (s.st === 'pozor') { this.otoc(s, Math.atan2(-(s.ex - s.x), -(s.ez - s.z)), dt * 3.5); if ((s.t -= dt) <= 0) { if (s.pod > 0.42) { s.st = 'hlada'; s.t = 8; } else { s.st = 'hliadka'; s.t = 0; } } } else {
+      } else if (s.st === 'pozor') { this.otoc(s, Math.atan2(-(s.ex - s.x), -(s.ez - s.z)), dt * 3.5); if ((s.t -= dt) <= 0) { if (s.pod > 0.42) { s.st = 'hlada'; s.t = 8; this.nova = [s, 'idem']; } else { s.st = 'hliadka'; s.t = 0; } } } else {
         if (this.k_(s, s.ex, s.ez, HLADA, dt) < 0.6 || !s.v) { s.v = 0; s.a += Math.sin(s.t * 1.4) * dt * 1.3; } if ((s.t -= dt) <= 0) { s.st = 'hliadka'; s.t = 0; s.pod = Math.min(s.pod, 0.2); this.nova = [s, s.vedla ? 'nenasiel' : 'nic']; s.vedla = 0; }
       }
     } return chyt;
