@@ -195,6 +195,7 @@ require_once MYTN_DIR . 'includes/tester.php';
 require_once MYTN_DIR . 'includes/hermes-ai.php'; // spoločný mesačný strop na AI
 require_once MYTN_DIR . 'includes/hermes-stav.php';
 require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestnosti Stanica a Misie
+require_once MYTN_DIR . 'includes/hermes-letisko.php'; // Hermes pre pilotov, miestnosti Letisko a Misie v skupine Lietadlá
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/editor-misie.php';
 require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov
