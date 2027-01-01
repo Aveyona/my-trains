@@ -26,7 +26,7 @@ ok('odtlačené včas v bežnej rýchlosti: mäkko', D({ f: -1, H0: 1.2, vzem: 5
 ok('odtlačené včas, ale rýchlo: dobeh', D({ f: -1, H0: 1.2, vzem: 9, vz: -0.8 }).druh === 'dobeh');
 ok('odtlačené privysoko: tvrdo', ['tvrde', 'pad'].includes(D({ f: -1, H0: 8, vzem: 5, vz: -1.5 }).druh) && D({ f: -1, H0: 8, vzem: 5, vz: -1.5 }).preco === 'skoro', D({ f: -1, H0: 8, vzem: 5, vz: -1.5 }));
 ok('bez odtlačenia pomaly: dobeh', D({ f: 0, vzem: 4, vz: -1 }).druh === 'dobeh'); ok('bez odtlačenia rýchlo: tvrdo na nos', D({ f: 0, vzem: 8, vz: -1 }).druh === 'tvrde' && D({ f: 0, vzem: 8, vz: -1 }).preco === 'neskoro');
-ok('bez odtlačenia veľmi rýchlo: pád', D({ f: 1, vzem: 15, vz: -2 }).druh === 'pad' && D({ f: 1, vzem: 15, vz: -2 }).sila > 0.6, D({ f: 1, vzem: 15, vz: -2 }));
+ok('bez odtlačenia veľmi rýchlo: pád', D({ f: 1, vzem: 15, vz: -2 }).druh === 'pad' && D({ f: 1, vzem: 15, vz: -2 }).sila > 0.4 && D({ f: 1, vzem: 22, vz: -2 }).sila > 0.8 && D({ f: 0, vzem: 11, vz: -0.8 }).sila < 0.4 /* bežná rýchlosť bez odtlačenia: zranenie, nie smrť */, D({ f: 1, vzem: 15, vz: -2 }));
 ok('kolieska bez odtlačenia: na brucho', D({ f: 0, vzem: 9, vz: -1, kolieska: true }).druh === 'brucho'); ok('kolieska veľmi rýchlo: tvrdo', D({ f: 1, vzem: 20, vz: -1, kolieska: true }).druh !== 'brucho');
 ok('prepadnutie zvislo: pád', D({ f: -1, H0: 1, vzem: 3, vz: -6 }).druh === 'pad' && D({ f: -1, H0: 1, vzem: 3, vz: -6 }).uhol > 1, D({ f: -1, H0: 1, vzem: 3, vz: -6 }));
 ok('proti silnému vetru takmer na mieste: mäkko aj bez odtlačenia', D({ f: 0, vzem: 1, vz: -0.9 }).druh === 'makke'); { const T = { v: 7, vz: -1, x: 1 }, k = JSON.stringify(T); dosadnutie(T, { f: -1, H0: 1 }); ok('dosadnutie nemení T', JSON.stringify(T) === k); }
