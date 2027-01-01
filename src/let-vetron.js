@@ -4,6 +4,7 @@ import { LetV } from './aerovlek.js';
 import { ZavesModel } from './zaves-model.js';
 import { LetZvuk } from './let-zvuk.js';
 import { stroj } from './rogalo-let.js';
+import { LietadloLet } from './planes/lietadlo3d.js';
 
 export { stroj };
 const BRZDY = ['Brzdy sú zasunuté.', 'Brzdy sú vysunuté napoly, vetroň klesá rýchlejšie.', 'Brzdy sú vysunuté naplno, vetroň klesá strmo. Pred dosadnutím ich nezasúvaj.'];
@@ -19,6 +20,8 @@ export class LetVetron extends LetV {
   model() { const S = (this.S = stroj('vetron')), L = (this.Lv = (S && S.letove) || {}); this.br = 0; this.kridlo = kridloVetrona(L); this.kol = 1; this.skolske = false; return S && S.model ? S.model(this.h.scene) : new ZavesModel(this.h.scene, 0); }
   /** za vetroňom musí ťahač letieť rýchlejšie ako jeho pádová rýchlosť, vlek ide do 600 m */
   vlek() { const v = (this.Lv.pad || 65) / 3.6; return { lano: 55, v: Math.max(24, v * 1.4), stupa: 3.5, hore: 600, odlep: v * 1.08 }; }
+  /** vetrone ťahá Zlín Z-37A Čmelák */
+  tahac() { try { return new LietadloLet(this.h.scene, { id: 'z37', lod: 1 }); } catch (e) { return super.tahac(); } }
   zvukZap() { this.Z = new LetZvuk(this.h.snd, { vario: 1 }); }
   /** vzdušné brzdy: zasunuté, napoly, naplno (kláves ako napínanie plachty) */
   vgPrepni() { if (this.caka || this.vlecie) return; this.br = ((this.br || 0) + 0.5) % 1.5; this.kridlo = kridloVetrona(this.Lv, this.br); this.T.br = this.br; this.h.toast(BRZDY[this.br * 2]); this.panel(); }
