@@ -3,6 +3,7 @@
 
 Použitie: python3 tools/parcely.py <sk.parquet>   (https://source.coop/ftw/harmonized-field-data/sk, najnovší ročník; treba duckdb, shapely, pyproj, numpy)
 Výstup: assets/parcely/x_y.json, dlaždice 11 ako assets/polia. Po zmene zvýšiť VER v src/parcely.js.
+Potom spustiť python3 tools/parcely-opravy.py zapis (ručné opravy podľa snímok, tools/parcely-opravy/).
 {"o": [lon, lat v 1e-5 stupňa], "p": [[id, plodina, smer riadkov v stupňoch, [obrys ako rozdiely], [diera]...]...], "c": [obrys časti dlaždice za hranicou štátu]}
 Do dlaždice patria len obrábané polia. Lúky, pasienky, úhory a biopásy ostávajú trávou.
 """
