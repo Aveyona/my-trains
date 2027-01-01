@@ -307,7 +307,7 @@ export class World {
     const MZ = this.medzera, RN = (MZ ? bezMedzery(d.runs, MZ) : d.runs).filter((r) => !uzka(this.net.edges[r.e])), RU = d.runs.filter((r) => uzka(this.net.edges[r.e]));
     if (RU.length) yield* voP('kolaje', function* () { yield* uzkeKolaje(this, RU, G, ox, oz, add); });
     if (RN.length) yield* voP('kolaje', function* () {
-      add(this.sweep(RN, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
+      add(this.sweep(RN, this.lahky ? [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]] : [[-3.15, GROUND_Y - 0.06, -2.7, -0.55], [-2.7, -0.55, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 2.7, -0.55], [2.7, -0.55, 3.15, GROUND_Y - 0.06]] /* PC: strmší bok lôžka a pod ním plochá päta násypu, na Mobile pôvodný jednoduchý tvar */, ox, oz, true), this.m.ballast, false);
       yield; const R = 0.7535, top = [], side = [];
       for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); if (TYCE.hrube) side.push([s - 0.036, -0.17, s - 0.036, 0], [s + 0.036, 0, s + 0.036, -0.17]); /* Mobil: koľajnica bez profilu */ else side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
       add(this.sweep(RN, top, ox, oz), this.m.top, false); yield; add(this.sweep(RN, side, ox, oz), this.m.side, false);
