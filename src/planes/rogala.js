@@ -57,7 +57,20 @@ export const VYL = {
   pla: ['Pevnejšia plachta', 'Vo vysokej rýchlosti drží tvar, preto smieš letieť asi o 8 % rýchlejšie.', 2600, { vne: 1.08 }],
   kar: ['Karbónové výstuhy', 'Krídlo je o dva kilogramy ľahšie a do zákruty sa nakloní rýchlejšie.', 3200, { obrat: 1.12, kg: -2 }],
   kol: ['Kolieska na hrazde', 'Ako na školskom rogale. Keď pristaneš na brucho, rogalo sa dokotúľa.', 250, {}],
+  /* ďalšie druhy strojov: piaty údaj je druh, účinky sú odhad */
+  mkry: ['Kryty kolies', 'Kvapkové kryty na všetkých troch kolesách kladú menší odpor. Cestovná rýchlosť je asi o 4 % vyššia.', 1200, { let: 1.04 }, 'motor'],
+  mvrt: ['Trojlistá karbónová vrtuľa', 'Ľahšia a účinnejšia vrtuľa. Stúpaš asi o 8 % rýchlejšie.', 2400, { sto: 1.08 }, 'motor'],
+  ppos: ['Kokónový postroj', 'Uzavretý postroj, v ktorom pilot leží. Kladie menší odpor a doletíš asi o 5 % ďalej.', 1500, { klz: 1.05 }, 'padak'],
+  psnu: ['Tenšie šnúry', 'Neopláštené šnúry kladú menší odpor. Doletíš asi o 3 % ďalej.', 900, { klz: 1.03 }, 'padak'],
+  vwin: ['Winglety', 'Zahnuté konce krídla zmenšujú vír za krídlom. Doletíš asi o 3 % ďalej.', 6000, { klz: 1.03 }, 'vetron'],
+  vtes: ['Utesnené štrbiny a leštený povrch', 'Pásky na štrbinách kormidiel a vyleštené krídlo. Doletíš asi o 2 % ďalej.', 2500, { klz: 1.02 }, 'vetron'],
+  lkry: ['Aerodynamické kryty', 'Kryty kolies a podvozkových nôh kladú menší odpor. Cestovná rýchlosť je asi o 3 % vyššia.', 4000, { let: 1.03 }, 'lietadlo'],
+  lvrt: ['Kompozitová vrtuľa', 'Ľahšia vrtuľa s lepším profilom listov. Stúpaš asi o 6 % rýchlejšie.', 12000, { sto: 1.06 }, 'lietadlo'],
+  hlis: ['Vyvážené listy rotora', 'Presne vyvážený a nastavený rotor sa menej chveje. Cestovná rýchlosť je asi o 3 % vyššia.', 15000, { let: 1.03 }, 'vrtulnik'],
+  hfil: ['Ľahšia výbava kabíny', 'Ľahšie sedadlá a obloženie. Stroj je o dvadsať kilogramov ľahší a stúpa asi o 4 % rýchlejšie.', 9000, { sto: 1.04, kg: -20 }, 'vrtulnik'],
 };
+/** vylepšenia, ktoré patria na daný stroj */
+export const vylPre = (r) => Object.keys(VYL).filter((k) => (VYL[k][4] || '') === ((r && r.druh) || ''));
 /** školské rogalo má kolieska na hrazde od výroby, ostatné ako vylepšenie */
 export const maKolieska = (id, d) => id === 'alpha' || ((d && d.x) || []).includes('kol');
 export const CENY = { plocha: 150, kresba: 600, napis: 200, text: 200, graf: 300, pruh: 150, sprej: 250, znak: 300, obr: 600 };
@@ -68,7 +81,7 @@ export const NAPIS_MAX = 14;
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
   const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const k in r.far) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (r.druh && r.druh !== 'motor') return e; /* vzory, nápisy a vrstvy sú len na krídle rogala */ if (nove.k && nove.k !== stare.k) e += CENY.kresba; /* plochy: každý druh stroja má svoje, sú to kľúče pôvodných farieb */ if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
+  for (const k of nove.x || []) if (vylPre(r).includes(k) && !(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2]; if (r.druh && r.druh !== 'motor') return e; /* vzory, nápisy a vrstvy sú len na krídle rogala */ if (nove.k && nove.k !== stare.k) e += CENY.kresba; /* plochy: každý druh stroja má svoje, sú to kľúče pôvodných farieb */ if (nove.t && nove.t !== stare.t) e += CENY.napis;
   const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
 /** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
@@ -81,7 +94,7 @@ export const treba = (op) => { const o = op || [], T = []; if (najviac(o) >= 60)
 /** ako stav zhoršuje let: násobky kĺzavosti a obratnosti. Do 20 % opotrebenia nijako, zničená plachta a laná uberú 12 % a špina 3 % kĺzavosti, zničené rúrky 10 % obratnosti. Lietať sa dá vždy. */
 export const ubytok = (op) => { const o = op || [], k = (i) => Math.max(0, ((o[i] || 0) - 2000) / 8000); return { klz: 1 - 0.12 * Math.max(k(0), k(2)) - 0.03 * k(CISTOTA), obrat: 1 - 0.1 * k(1) }; };
 /** údaje rogala aj s vylepšeniami */
-export function udaje(r, d = {}) { const o = { ...r }; for (const k of r.druh ? [] : d.x || []) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
+export function udaje(r, d = {}) { const o = { ...r }; for (const k of (d.x || []).filter((q) => vylPre(r).includes(q))) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat', 'let', 'sto']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
 /** pre let (krokKridla v src/lietanie.js): rýchlosti v m/s (vt bez zásahu, vmin odtlačená hrazda, vmax pritiahnutá), kles najmenšie klesanie v m/s, klz kĺzavosť, obrat násobok rýchlosti nakláňania, vg: 1 = plachta sa dá v lete napnúť.
  *  klesanie() v lete dopočíta krivosť z klz a kles; kles sa preto upraví tak, aby kĺzavosť naozaj vyšla a pri vmax krídlo neklesalo rýchlejšie ako 6 m/s. */
 export function letove(moje) {
@@ -89,6 +102,6 @@ export function letove(moje) {
   return { vt, vmin: q(u.pad), vmax, kles: +Math.max(k((6 - u.kles) / (vmax - v0) ** 2), Math.min(u.kles, k(0.0045))).toFixed(3), klz: +K.toFixed(2), obrat: +(u.obrat * z.obrat).toFixed(2), ...(r.vg ? { vg: 1 } : {}) };
 }
 /** motorové rogalo pre let z letiska (src/rogalo-let.js): vz = rýchlosť odlepenia, vl = cestovná, sto = stúpanie na plný plyn, všetko v m/s; opotrebenie uberá zo stúpania */
-export function letoveM(moje) { const r = moje && najdiRogalo(moje.id); if (!r || r.druh !== 'motor') return null; const z = ubytok(moje.op); return { vz: +(r.pad * 1.1 / 3.6).toFixed(2), vl: +(r.let / 3.6).toFixed(2), sto: +(r.sto * z.klz).toFixed(2) }; }
+export function letoveM(moje) { const r = moje && najdiRogalo(moje.id); if (!r || r.druh !== 'motor') return null; const z = ubytok(moje.op), u = udaje(r, moje.d); return { vz: +(u.pad * 1.1 / 3.6).toFixed(2), vl: +(u.let / 3.6).toFixed(2), sto: +(u.sto * z.klz).toFixed(2) }; }
 /** ceny, ktoré zmenil správca v administrácii (My Planes, Ceny); server ich posiela v údajoch hangára: { r: { id: € }, vyl, vzhlad, dym } */
 export function nastavCeny(c) { if (!c) return; for (const r of ROGALA) if (c.r && c.r[r.id] >= 0) r.cena = c.r[r.id]; for (const k in VYL) if (c.vyl && c.vyl[k] >= 0) VYL[k][2] = c.vyl[k]; for (const k in CENY) if (c.vzhlad && c.vzhlad[k] >= 0) CENY[k] = c.vzhlad[k]; if (c.dym >= 0) DYM.cena = c.dym; }
