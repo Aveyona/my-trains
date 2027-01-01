@@ -18,7 +18,12 @@ const MYPL_POC_DRUHY = array(
 );
 
 function mypl_poc_editor_url() {
-	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'planes/pocasie/';
+	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'planes/editor/pocasie/';
+}
+
+/** Stránka editora My Planes (/planes/editor/), obdoba mytrains…/editor/: Map editor enginu nad tými istými údajmi mapy, začína sa pri letiskách. Počasie je jej druhá časť. */
+function mypl_mapa_editor_url() {
+	return ! mypl_poc_engine() ? '' : preg_replace( '#pocasie/$#', '', mypl_poc_editor_url() );
 }
 
 /** Dočasný názov, kým ho používa menu My Planes. */
@@ -206,9 +211,14 @@ add_action( 'rest_api_init', function () {
 } );
 
 add_action( 'admin_menu', function () {
-	$h = add_submenu_page( 'my-trains', 'My Planes: Editor počasia', 'Editor počasia', 'manage_options', 'my-planes-pocasie', '__return_null' );
+	$h = add_submenu_page( 'my-trains', 'My Planes: Editor počasia', 'My Planes: Počasie', 'manage_options', 'my-planes-pocasie', '__return_null' );
 	add_action( 'load-' . $h, function () { // editor je samostatná stránka mimo administrácie
 		wp_redirect( mypl_poc_editor_url() ); // phpcs:ignore WordPress.Security.SafeRedirect
+		exit;
+	} );
+	$h = add_submenu_page( 'my-trains', 'My Planes: Editor', 'My Planes: Editor', 'manage_options', 'my-planes-mapa', '__return_null' );
+	add_action( 'load-' . $h, function () {
+		wp_redirect( mypl_mapa_editor_url() ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	} );
 }, 20 );
@@ -219,17 +229,45 @@ add_action( 'wp_loaded', function () {
 	}
 	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
-	if ( '/planes/pocasie' !== untrailingslashit( $path ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
+	$path = untrailingslashit( $path );
+	$mapa = '/planes/editor' === $path;
+	if ( ! in_array( $path, array( '/planes/editor', '/planes/editor/pocasie', '/planes/pocasie' ), true ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
 		return;
 	}
 	if ( ! current_user_can( 'manage_options' ) ) {
 		if ( is_user_logged_in() ) {
 			return; // hráč dostane obyčajnú stránku Nenájdené
 		}
-		wp_redirect( mytn_login_url( mypl_poc_editor_url() ) ); // phpcs:ignore WordPress.Security.SafeRedirect
+		wp_redirect( mytn_login_url( $mapa ? mypl_mapa_editor_url() : mypl_poc_editor_url() ) ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	}
-	mypl_poc_editor_render();
+	if ( '/planes/pocasie' === $path ) { // prvá adresa editora počasia
+		wp_redirect( mypl_poc_editor_url() ); // phpcs:ignore WordPress.Security.SafeRedirect
+		exit;
+	}
+	if ( $mapa ) {
+		if ( ! function_exists( 'mytn_editor_render' ) ) {
+			return;
+		}
+		add_filter( 'mytn_editor_cfg', function ( $c ) {
+			$c['priebeh'] = ''; // misie vlakov sem nepatria
+			$c['hra'] = array(
+				'nazov'  => 'Editor My Planes',
+				'autor'  => 'My Planes',
+				'tema'   => 'poc',
+				'farba'  => '#041a1e',
+				'css'    => mytn_asset( 'planes-pocasie.css' ),
+				'tab'    => 'letiska',
+				'start'  => array( 20.2411, 49.0735, 3600 ), // Poprad-Tatry
+				'dosah'  => 12000,
+				'odkazy' => array( array( 'n' => 'Mapa', 'url' => '' ), array( 'n' => 'Počasie', 'url' => wp_make_link_relative( mypl_poc_editor_url() ) ) ),
+			);
+			return $c;
+		} );
+		mytn_editor_render();
+	} else {
+		mypl_poc_editor_render();
+	}
 	exit;
 }, 0 );
 
@@ -251,6 +289,8 @@ function mypl_poc_editor_render() {
 		'trackVer' => '?ver=' . ( is_file( MYTN_DIR . 'assets/siet/index.json' ) ? filemtime( MYTN_DIR . 'assets/siet/index.json' ) : 0 ),
 		'okolia'   => mytn_okolia(),
 		'mapa'     => mytn_mapa_cfg(),
+		'mapaApi'  => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ), // koncept spoločnej mapy, na čítanie
+		'mapaUrl'  => wp_make_link_relative( mypl_mapa_editor_url() ),
 		'prud'     => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ),
 		'vietor'   => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ),
 		'zem'      => json_decode( (string) file_get_contents( MYTN_DIR . 'data/vietor-zem.json' ), true ),
@@ -272,7 +312,7 @@ function mypl_poc_editor_render() {
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'planes-pocasie.css' ) ); ?>">
 </head>
 <body>
-<div id="mytn-editor" class="poc"><div class="e-load"><b>Editor počasia</b><span>Načítavam mapu…</span></div><noscript>Editor potrebuje zapnutý JavaScript.</noscript></div>
+<div id="mytn-editor" class="poc"><div class="e-load"><b>Editor My Planes</b><span>Načítavam mapu…</span></div><noscript>Editor potrebuje zapnutý JavaScript.</noscript></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 <script src="<?php echo esc_url( mytn_asset( 'planes-pocasie.js' ) ); ?>"></script>
 </body>

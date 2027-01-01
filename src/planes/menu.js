@@ -30,7 +30,7 @@ export class PlanesMenu {
     // ponuka: letové položky na miestach vlakových
     const tl = (k, ik, t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.str = k; b.innerHTML = t + ikona(ik); return b; }; skry('nav [data-str=vycvik],nav [data-str=depo],nav [data-str=karta],nav .nvt,nav [data-m=inst]'); q('nav [data-str=hrat]').before(tl('plvyc', 'vycvik', 'Výcvik')); q('nav [data-str=depo]').after(tl('hangar', 'depo', 'Hangár')); q('nav [data-str=karta]').after(tl('pilot', 'karta', 'Karta pilota'));
     if (cfg.trainsUrl) { const a = document.createElement('button'); a.type = 'button'; a.className = 'vl'; a.onclick = () => { location.href = cfg.trainsUrl; }; a.innerHTML = '<span>Prejsť do </span>My Trains' + VLAK; nav.append(a); }
-    if (cfg.pocasieUrl) q('.foot .preh').insertAdjacentHTML('beforebegin', `<a href="${esc(cfg.pocasieUrl)}">Editor počasia</a> · `); // len správca
+    if (cfg.pocasieUrl) q('.foot .preh').insertAdjacentHTML('beforebegin', `<a href="${esc(cfg.pocasieUrl)}">Editor</a> · `); // len správca
     // stránka Hrať: vlastné režimy a riadok s výberom stroja, pôvodné ostanú skryté
     const S = q('section[data-s=hrat]'); skry('section[data-s=hrat]>:not(header):not(.dole):not([data-m=ide])'); skry('section[data-s=hrat] .dole>:not([data-m=leave])'); skry('.rezm,.sut');
     const rez = (b) => REZIMY.map(([k, t, p, kr, c = h.uvod], i) => `<button type="button" data-pr="${k}" aria-pressed="${!i}"${c ? ' disabled' : ''}><strong>${t}</strong>${b ? `<small>${c ? 'Pripravujeme' : kr}</small>` : p + (c ? CAKA : '')}</button>`).join('');

@@ -24,6 +24,7 @@ $SMIE = false; over( 'kto do My Planes nesmie, nekúpi', 'Toto letisko zatiaľ n
 $r = $P( $k ); over( 'kúpa Nitry', array( true, 2000000 - $c, (int) floor( $c * .8 ) ), array( $L( $r, 'lzni' )['ja'], $ma(), $L( $r, 'lzni' )['vykup'] ) );
 over( 'druhýkrát nie, druhý hráč áno', array( 'Toto letisko je už tvoje.', 2 ), array( $P( $k ), $L( $P( $k, 2 ), 'lzni' )['v'] ) );
 $wpdb->query( 'UPDATE wp_mytn_letiska SET cas = cas - 3 * 86400' ); $e = $ma(); mytn_let_vyplat( time() ); over( 'nezarába a nič nestojí', $e, $ma() );
+over( 'My Trains: kúpené letisko má kartu', array( 'Letisko Nitra', (int) floor( $c * .8 ) ), ( fn( $q ) => array( $q['n'], $q['vykup'] ) )( $P( array( 'akcia' => 'stav' ) )['mp'][0] ) );
 over( 'My Trains: zoznam štyroch letísk sa nezmenil', 4, count( $P( array( 'akcia' => 'stav' ) )['p'] ) );
 over( 'Moje impérium, karta hráča', array( 'Letisko Nitra', 'Letisko Nitra' ), array( $nz = current( array_filter( mytn_biznis( 1 )['maj'], fn( $q ) => 'letisko' === $q['k'] ) )['n'] ?? json_encode( mytn_biznis( 1 )['maj'], 256 ), mytn_karta_majetok( 1 )['letiska'][0][0] ) );
 $O = $F['mytn_obchod_druhy']( array() )['letisko'];
