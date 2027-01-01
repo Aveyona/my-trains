@@ -33,6 +33,8 @@ window.MYTN_HRA = {
   let(co, u) { if (this.lety) this.lety.let(co, u); },
   /** keď je hráč chvíľu v menu, hala hangára sa pripraví vopred */
   vopred() { if (this.vop) this.vop(); },
+  /** let vie dym zapnúť; kým nie, obchod ho neponúka (na serveri MYPL_HG_DYM_VLETE) */
+  dymVlete: false,
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
