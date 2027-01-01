@@ -21,7 +21,7 @@ export class Let {
     if (!document.getElementById('mt-rog-css')) { const c = document.createElement('style'); c.id = 'mt-rog-css'; c.textContent = CSS; document.head.append(c); }
     const e = (this.hud = document.createElement('div')); e.className = 'mt-rog'; e.innerHTML = '<div class="r"><span><b></b><small>km/h</small></span><span><b></b><small>m nad zemou</small></span><span><b></b><small>m/s zvislo</small></span><span><b></b><small>m n. m.</small></span></div><div class="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg><span></span></div>'; this.h.ui.append(e); { const H = window.MYTN_HRA, M = H && H.trojkolka && H.trojkolka(); this.L = { vz: V_VZLET, vl: V_LET, sto: 4, ...((M && M.letove) || {}) }; } /* vlastné motorové rogalo z hangára má svoje rýchlosti */ this.mo = this.model(); this.po = new LetPocit({ kyv: () => (this.h.kyv ? this.h.kyv() : 1), up: (x, y, z) => this.l.stup.vz(x, y, z), motor: this.mo.trieda === 'motor' }); this.kok = new Kokpit(this.mo, { lahke: this.h.lahke && this.h.lahke() }); this.zvukZap();
   }
-  model() { return new RogaloModel(this.h.scene); }
+  model() { const H = window.MYTN_HRA, M = H && H.trojkolka && H.trojkolka(); return M && M.model ? M.model(this.h.scene) : new RogaloModel(this.h.scene); }
   uprac() { this.uz = 1; this.ohlas(); this.hud.remove(); this.kok.uprac(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
   dnu() { return !this.tret; }
   vidno() { return false; }

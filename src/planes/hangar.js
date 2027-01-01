@@ -2,7 +2,7 @@
 // Panel používa vzhľad depa (.mt-depo, .dp-*), vlastné pravidlá sú v planes.css (.pl-hg). Nákup a ukladanie má na starosti includes/planes-hangar.php.
 import * as THREE from 'three';
 import { RogaloModel } from '../rogalo-model.js';
-import { ROGALA, najdiRogalo, jeMotor, maKolieska, KLUBOVE, PLOCHY, VZORY, KRESBY, VYL, CENY, DYM, NAPIS_MAX, cenaUprav, udaje, CASTI, CISTOTA, najviac, treba, ubytok } from './rogala.js';
+import { ROGALA, najdiRogalo, jeMotor, maKolieska, KLUBOVE, PLOCHY, VZORY, KRESBY, VYL, CENY, DYM, NAPIS_MAX, nastavCeny, cenaUprav, udaje, CASTI, CISTOTA, najviac, treba, ubytok } from './rogala.js';
 import { HIST, VYROBCA } from './rogala-historia.js';
 import { znackaObr } from '../vlastne-znacky.js';
 import { nahladRogala, farbyRogala, podorys } from './plachta.js';
@@ -27,7 +27,7 @@ const MOTOR = { n: 'Motorové rogalo', p: 'S motorom a kolesami. Požičia ti ho
 export class Hangar {
   /** h = { app, renderer, cam, store, esc, touch, cfg, suma(eur), api(telo), obraz(x), menu(), lietaj(), svetla(cam), kupa() } */
   constructor(h) { Object.assign(this, { h, otv: false, karta: 'moje', zal: 'udaje', co: null, up: null, y: [...UHLY.sikmo], c: [...UHLY.sikmo], y3: [0, 0, 0], c3: [0, 0, 0], N: new Map(), prog: [], f: { kat: '', rad: 'cena', op: 0, ...h.store.get('hangarRad', {}) } }); this.po = new Pohyb(this); this.html(); }
-  get G() { const r = this.h.cfg.hrac; return (r && r.hangar) || { moje: [], vyb: 'klub', dym: '' }; }
+  get G() { const r = this.h.cfg.hrac, g = (r && r.hangar) || { moje: [], vyb: 'klub', dym: '' }; if (g.ceny && g.ceny !== this.cK) { this.cK = g.ceny; nastavCeny(g.ceny); } /* ceny z administrácie */ return g; }
   get penaze() { const p = this.h.cfg.hrac && this.h.cfg.hrac.profil; return p ? p.peniaze : 0; }
   moje(kod) { return this.G.moje.find((v) => v.kod === kod); }
   /** rogalo, s ktorým hráč poletí: { kod, id, d }, pri motorovom je id prázdne */

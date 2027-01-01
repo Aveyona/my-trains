@@ -36,7 +36,7 @@ window.MYTN_HRA = {
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
   /** vlastné motorové rogalo na let z letiska: { letove: { vz, vl, sto } } alebo null = požičané z letiska */
-  trojkolka() { const v = mojeM(); return v ? { letove: letoveM(v) } : null; },
+  trojkolka() { const v = mojeM(), K = window.MYPL_HANGAR; return v ? { letove: letoveM(v), ...(K && K.TrikeLet ? { model: (scene) => new K.TrikeLet(scene, { id: v.id, d: v.d, op: v.op }) } : {}) } : null; },
   rogalo() { const v = mojeZ(), K = window.MYPL_HANGAR; if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
@@ -68,7 +68,7 @@ window.MYTN_HRA = {
       lety: () => { if (stav.ready) zL = L().letiska || zL; return zL; }, poplatok: () => stav.ready ? L().choc.poplatok : undefined, starty: () => { if (stav.ready && L().choc.miesta_) zS = L().choc.miesta_; return zS; }, vietor: (id) => { if (!stav.ready || stav.run) return null; pocV = null; return L().choc.vietorStart(id); },
       async let(stroj, letisko, start) {
         if (stav.run) return; for (let i = 0; i < 300 && !stav.ready; i++) { if (!i) e.toast('Krajina sa ešte načítava, o chvíľu letíš…'); await new Promise((r) => setTimeout(r, 100)); } if (!stav.ready || stav.run) return;
-        if (stroj === 'zaves') try { await casti(); } catch (q) { if (mojeZ()) return e.toast(q.message, 'bad'); }
+        if (stroj === 'zaves' || mojeM()) try { await casti(); } catch (q) { if (stroj === 'zaves' && mojeZ()) return e.toast(q.message, 'bad'); }
         e.zavriMenu(); await (start !== 'letisko' ? L().choc.letiet(start) : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });
