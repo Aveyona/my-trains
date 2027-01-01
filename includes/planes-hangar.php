@@ -5,7 +5,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ), 'skypper' => array( 'Skypper', 24000, 'motor' ), 'gt450' => array( 'Quik GT450', 35000, 'motor' ), 'quikr' => array( 'QuikR', 48000, 'motor' ), 'pulsr' => array( 'PulsR', 65000, 'motor' ), 'quantum' => array( 'Quantum 912', 30000, 'motor' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
+const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ), 'skypper' => array( 'Skypper', 24000, 'motor' ), 'gt450' => array( 'Quik GT450', 35000, 'motor' ), 'quikr' => array( 'QuikR', 48000, 'motor' ), 'pulsr' => array( 'PulsR', 65000, 'motor' ), 'quantum' => array( 'Quantum 912', 30000, 'motor' ),
+	'alpha7' => array( 'Alpha 7', 3000, 'padak' ), 'ion7' => array( 'Ion 7', 4500, 'padak' ), 'delta4' => array( 'Delta 4', 6500, 'padak' ), 'zeno2' => array( 'Zeno 2', 9000, 'padak' ), 'enzo3' => array( 'Enzo 3', 12000, 'padak' ), 'randonneuse' => array( 'Randonneuse', 2500, 'padak' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
 /** pôvodné farby plôch, aby sa za ne pri návrate neplatilo inak ako v hre */
 const MYPL_HG_FARBY = array(
 	'alpha'     => array( 'nab' => '#d8362a', 'str' => '#f3f2ea', 'kon' => '#f2b21c', 'spo' => '#f3f2ea', 'prk' => '#1f5fa8', 'pos' => '#1f5fa8', 'pri' => '#f0f0ea' ),
@@ -20,6 +21,12 @@ const MYPL_HG_FARBY = array(
 	'quikr' => array( 'nab' => '#23262b', 'str' => '#e9ebec', 'kon' => '#c3202f', 'spo' => '#23262b', 'prk' => '#c3202f', 'pos' => '#c3202f', 'pri' => '#23262b' ),
 	'pulsr' => array( 'nab' => '#e0661a', 'str' => '#eef0f1', 'kon' => '#8f969c', 'spo' => '#e9ebec', 'prk' => '#23262b', 'pos' => '#d9dcdf', 'pri' => '#e0661a' ),
 	'quantum' => array( 'nab' => '#f4f4ef', 'str' => '#f4f4ef', 'kon' => '#1f3f77', 'spo' => '#eef1f2', 'prk' => '#f2b21c', 'pos' => '#f4f4ef', 'pri' => '#1f3f77' ),
+	'alpha7' => array( 'hlavna' => '#e8541e', 'pas' => '#f4f4ef', 'konce' => '#1f3f7a', 'pos' => '#1f3f7a', 'pri' => '#f0f0ea' ),
+	'ion7' => array( 'hlavna' => '#1f8fc8', 'pas' => '#f4f4ef', 'konce' => '#f2b21c', 'pos' => '#23262b', 'pri' => '#f2b21c' ),
+	'delta4' => array( 'hlavna' => '#2f9a5a', 'pas' => '#f4f4ee', 'konce' => '#12352b', 'pos' => '#12352b', 'pri' => '#b8d433' ),
+	'zeno2' => array( 'hlavna' => '#f4f4ef', 'pas' => '#d23a2a', 'konce' => '#23262b', 'pos' => '#23262b', 'pri' => '#d23a2a' ),
+	'enzo3' => array( 'hlavna' => '#23262b', 'pas' => '#e8b21e', 'konce' => '#c3202f', 'pos' => '#23262b', 'pri' => '#c3202f' ),
+	'randonneuse' => array( 'hlavna' => '#f0427a', 'pas' => '#fbf6e6', 'konce' => '#5b2a8c', 'pos' => '#5b2a8c', 'pri' => '#f7a21b' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
@@ -70,10 +77,10 @@ function mypl_hangar_casti( $r ) {
  * Opotrebenie vybraného rogala po lete, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
  * Vráti nový hangár pre hru, alebo prázdne pole, keď hráč letel na požičanom stroji.
  */
-function mypl_hangar_let( $uid, $s, $pristal, $naraz, $stroj = 'zaves' ) {
+function mypl_hangar_let( $uid, $s, $pristal, $naraz, $sk = null, $stroj = 'zaves' ) { // $sk = škody po havárii, dopĺňa vlákno nehôd
 	$D = mypl_hangar_data( $uid );
 	$k = $D['vyb'];
-	if ( ! isset( $D['r'][ $k ] ) || ( MYPL_HG_ROGALA[ $D['r'][ $k ]['id'] ][2] ?? 'zaves' ) !== $stroj ) { // letel na inom druhu stroja, než má vybraný
+	if ( ! isset( $D['r'][ $k ] ) || str_replace( 'padak', 'zaves', MYPL_HG_ROGALA[ $D['r'][ $k ]['id'] ][2] ?? 'zaves' ) !== $stroj ) { // letel na inom druhu stroja, než má vybraný
 		return array();
 	}
 	$op = mypl_hangar_op( $D['r'][ $k ] );
@@ -132,6 +139,9 @@ function mypl_hangar_clean( $in, $id ) {
 		if ( mytn_farba_ok( $f ) && strtolower( $f ) !== $v ) {
 			$o['f'][ $k ] = strtolower( $f );
 		}
+	}
+	if ( ! in_array( MYPL_HG_ROGALA[ $id ][2] ?? '', array( '', 'motor' ), true ) ) { // vzory, nápisy a vrstvy sú len na krídle rogala
+		$in = array( 'm' => $in['m'] ?? '' );
 	}
 	if ( in_array( $in['k'] ?? '', MYPL_HG_KRESBY, true ) ) {
 		$o['k'] = $in['k'];

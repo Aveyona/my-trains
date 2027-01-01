@@ -2,6 +2,7 @@
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
 import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
+import './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
@@ -9,7 +10,7 @@ let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) =>
 /** vlastné rogalo vybrané v hangári { kod, id, d }, pri požičanom null */
 const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.find((v) => v.kod === G.vyb)) || null; };
 /** vybrané vlastné závesné rogalo, alebo vlastné motorové; s iným druhom stroja sa letí na požičanom */
-const mojeZ = () => { const v = moje(); return v && !jeMotor(v.id) ? v : null; }, mojeM = () => { const v = moje(); return v && jeMotor(v.id) ? v : null; };
+const mojeZ = () => { const v = moje(); return v && !najdiRogalo(v.id).druh ? v : null; }, mojeP = () => { const v = moje(); return v && najdiRogalo(v.id).druh === 'padak' ? v : null; }, mojeM = () => { const v = moje(); return v && jeMotor(v.id) ? v : null; };
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 /** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };

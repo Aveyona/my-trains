@@ -67,8 +67,8 @@ export const NAPIS_MAX = 14;
 
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
-  const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
+  const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const k in r.far) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
+  if (r.druh && r.druh !== 'motor') return e; /* vzory, nápisy a vrstvy sú len na krídle rogala */ if (nove.k && nove.k !== stare.k) e += CENY.kresba; /* plochy: každý druh stroja má svoje, sú to kľúče pôvodných farieb */ if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
   const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
 /** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
