@@ -2,7 +2,7 @@
 (function () {
 	'use strict';
 	var Q = new URL(document.currentScript.src, location.href).searchParams;
-	var STANICA = +Q.get('s'), MISIE = +Q.get('m'), HRA = Q.get('hra') || '', CAKA = 'Čaká na potvrdenie správcu:';
+	var STANICA = +Q.get('s'), MISIE = +Q.get('m'), LIET = (Q.get('l') || '').split('.').map(Number).filter(Boolean), HRA = Q.get('hra') || '', CAKA = 'Čaká na potvrdenie správcu:';
 	var A = function () { return window.MYC_API; };
 	var css = '.mytn-h{display:grid;gap:6px;min-width:min(270px,100%)}.mytn-h>div{padding:8px 11px;border-radius:9px;background:rgba(127,127,127,.13);white-space:pre-wrap;overflow-wrap:anywhere}.mytn-h b{display:block;font-weight:700}.mytn-h .tl{display:flex;flex-wrap:wrap;gap:7px;padding:0;background:none}.mytn-h .tl button,.mytn-h .tl a{min-height:38px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 14px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.mytn-h .tl .h{background:#1f7a3a;border-color:#1f7a3a;color:#fff}.mytn-h .tl [disabled]{opacity:.5;cursor:default}';
 	var styl = function () {
@@ -28,8 +28,8 @@
 		return b;
 	};
 	var karta = function (m) {
-		if (!m.bot || !m.text || (m.room !== STANICA && m.room !== MISIE)) { return null; }
-		var caka = m.text.indexOf(CAKA) === 0, misie = m.room === MISIE && /^Misie na /.test(m.text);
+		if (!m.bot || !m.text || (m.room !== STANICA && m.room !== MISIE && LIET.indexOf(m.room) < 0)) { return null; }
+		var caka = m.text.indexOf(CAKA) === 0, misie = MISIE && m.room === MISIE && /^Misie na /.test(m.text);
 		if (!caka && !misie && m.text.indexOf('\n') < 0) { return null; } // jedna veta ostane bežnou správou
 		styl();
 		var box = A().el('div', 'mytn-h'), me = A().me() || {}, tl = A().el('div', 'tl');
