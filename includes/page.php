@@ -48,14 +48,6 @@ add_action( 'wp_loaded', function () {
 			mytn_render();
 			exit;
 		}
-		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
-			if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // rovnaká adresa ako My Trains, preto majú obe hry v prehliadači jedny nastavenia
-				wp_redirect( 'https://' . mytn_hosts()[0] . '/planes/', 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
-				exit;
-			}
-			mytn_render( true );
-			exit;
-		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/trains/grafikony' === untrailingslashit( $path ) ) {
 			mytn_grafikony_render();
 			exit;
@@ -80,10 +72,6 @@ add_action( 'wp_loaded', function () {
 	}
 	if ( mytn_hosts()[0] !== $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // alias vedie na hlavnú adresu hry
 		wp_redirect( 'https://' . mytn_hosts()[0] . $path, 301 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
-		exit;
-	}
-	if ( '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
-		mytn_render( true );
 		exit;
 	}
 	if ( '/grafikony' === untrailingslashit( $path ) ) {
@@ -253,7 +241,7 @@ function mytn_render( $planes = false ) {
 	if ( $planes ) {
 		$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
 		$desc  = 'Lietaj na rogale nad skutočnou krajinou Slovenska. 3D hra priamo v prehliadači, aj na mobile.';
-		$url   = 'https://' . mytn_base_host() . '/planes/';
+		$url   = 'https://' . mytn_base_host() . '/my-planes/';
 	}
 	$cfg   = array(
 		'version' => MYTN_VERSION,

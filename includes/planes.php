@@ -1,5 +1,8 @@
 <?php
-/** Stránka hedlajner.sk/my-planes: zatiaľ len hlavné menu hry My Planes, lietať sa odtiaľ nedá (src/planes/uvod.js). */
+/**
+ * Adresa /my-planes. Kto smie hru vidieť (mytn_planes_smie), toho hedlajner.sk/my-planes prenesie na subdoménu My Trains, kde hra beží:
+ * tam majú obe hry v prehliadači jedny nastavenia. Ostatní dostanú len hlavné menu bez hry (src/planes/uvod.js). Stará adresa /planes len presmeruje.
+ */
 defined( 'ABSPATH' ) || exit;
 
 /** Je vo WordPresse stránka s týmto názvom, aj keď len ako koncept? Tá má vždy prednosť. */
@@ -14,10 +17,24 @@ add_action( 'wp_loaded', function () {
 	}
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
 	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
-	if ( '/my-planes' !== untrailingslashit( $path ) || preg_replace( '/^www\./', '', $host ) !== mytn_base_host() || mytn_my_planes_obsadene() ) {
+	$path = untrailingslashit( $path );
+	$web  = preg_replace( '/^www\./', '', $host ) === mytn_base_host();
+	if ( ! in_array( $path, array( '/my-planes', '/planes' ), true ) || ( ! $web && ! in_array( $host, mytn_hosts(), true ) ) || ( $web && mytn_my_planes_obsadene() ) ) {
 		return;
 	}
-	mytn_my_planes_render();
+	$sub  = mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ? mytn_hosts()[0] : '';
+	$smie = mytn_planes_smie();
+	$ciel = $sub && ( $smie || ! $web ) ? $sub : $host; // neprihlásený ostane na adrese, na ktorej je, inak by sa presmerovania mohli točiť dookola
+	if ( '/planes' === $path || $ciel !== $host ) {
+		nocache_headers();
+		wp_redirect( 'https://' . $ciel . '/my-planes/', 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná adresa
+		exit;
+	}
+	if ( $smie ) {
+		mytn_render( true );
+	} else {
+		mytn_my_planes_render( 'https://' . $host . '/my-planes/' );
+	}
 	exit;
 }, 1 );
 
@@ -73,7 +90,8 @@ function mytn_planes_mapa_cfg() {
 	);
 }
 
-function mytn_my_planes_render() {
+/** @param string $sem adresa, na ktorú sa hráč vráti po prihlásení */
+function mytn_my_planes_render( $sem ) {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // je na nej meno prihláseného hráča
 	}
@@ -99,8 +117,8 @@ function mytn_my_planes_render() {
 		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
 		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
-		'loginUrl'   => $uid ? '' : mytn_login_url( $url ),
-		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $url ) ) ) + (array) mytn_ucet_cfg() : null,
+		'loginUrl'   => $uid ? '' : mytn_login_url( $sem ),
+		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $sem ) ) ) + (array) mytn_ucet_cfg() : null,
 	);
 	if ( function_exists( 'mypl_lety_cfg' ) ) {
 		$cfg['hrac'] = mypl_lety_cfg( $cfg['hrac'] ); // karta pilota a rebríček

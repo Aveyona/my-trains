@@ -1021,7 +1021,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 
 /* ---- My Planes: letové menu (src/planes/menu.js). Tento súbor sa pri zostavení pripojí za prefarbený trains.css do assets/planes.css. ---- */
 #mytn-app .pl-skry{display:none!important}
-.pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}.pl-poz:has(+.mt-pl:not([hidden]) [data-m=back][hidden]){display:block}
+.pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}
 #mytn-app .mt-pl .rez button:disabled{opacity:1;color:#b9c4bf;border-style:dashed}#mytn-app .mt-pl .rez button:disabled:hover{border-color:var(--cr);background:var(--pn)}.mt-pl .rez em{margin-top:auto;font-style:normal;font-size:14px;color:var(--zl)}
 .mt-pl .pl-str{grid-template-columns:repeat(3,minmax(0,1fr))}.mt-pl .pl-str small{margin-top:auto;font-size:14px;color:var(--ti)}
 #mytn-app .mt-pl .mt-ide{display:none}.mt-pl .pl-ide{display:none;flex:1;margin:0}.mt-pl .dole:has([data-m=leave]:not([hidden])) .pl-ide{display:block;order:-1}.mt-pl .dole:has([data-m=leave]:not([hidden])) :is(.pl-go,.pl-suh,.pl-zm){display:none}
