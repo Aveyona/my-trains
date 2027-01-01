@@ -3,7 +3,7 @@
 // Databáza je napodobnená v SQLite v pamäti. php tools/skusky/vlastne-znacky.php
 define( 'ABSPATH', '/tmp/nic/' ); define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' ); define( 'MYTN_MAX_VOZNOV', 24 ); define( 'DAY_IN_SECONDS', 86400 );
 $ja = 1; $spravca = array( 9 ); $meta = array(); $tr = array();
-function add_action() {} function user_can( $u ) { return in_array( $u, $GLOBALS['spravca'], true ); } function get_current_user_id() { return $GLOBALS['ja']; }
+function add_action() {} function do_action() {} function user_can( $u ) { return in_array( $u, $GLOBALS['spravca'], true ); } function get_current_user_id() { return $GLOBALS['ja']; }
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function wp_slash( $v ) { return $v; } function sanitize_text_field( $t ) { return trim( strip_tags( $t ) ); }
 function get_user_meta( $u, $k ) { return $GLOBALS['meta'][ $u ][ $k ] ?? ''; } function update_user_meta( $u, $k, $v ) { $GLOBALS['meta'][ $u ][ $k ] = $v; }
 function get_transient( $k ) { return $GLOBALS['tr'][ $k ] ?? false; } function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; }
