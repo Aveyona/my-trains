@@ -15,7 +15,7 @@ export const STROJE = [
   { id: 'motor', n: 'Motorové rogalo', p: 'S motorom a kolesami. Vzlietneš z letiska, ktoré si zvolíš, a výšku držíš plynom.', info: [['Štart', 'Z letiska']] },
   { id: 'padak', n: 'Padákový klzák', p: 'Najpomalší a najľahší. Štartuje sa z kopca s naplneným padákom nad hlavou.', caka: 1 },
 ];
-const REZIMY = [['volne', 'Voľné lietanie', 'Vyberieš si stroj a letíš, kam ťa vietor pustí. Ostatných pilotov vidíš vo vzduchu.', 'Letíš, kam chceš'], ['spolu', 'Lietať online', 'Spoločné lety s priateľmi v rovnakom vetre.', 'Spoločné lety', 1], ['ulohy', 'Letové úlohy', 'Presné pristátie, dolet, výška a misie z letísk.', 'Pristátie, dolet, misie', 1], ['odlozene', 'Odložené stroje', 'Pokračuješ pri stroji presne tam, kde si pristál.', 'Kde si pristál', 1]];
+const REZIMY = [['volne', 'Voľné lietanie', 'Vyberieš si stroj a letíš, kam ťa vietor pustí. Hráš sám, aj bez prihlásenia.', 'Letíš, kam chceš'], ['spolu', 'Lietať online', 'Spoločné lety s priateľmi v rovnakom vetre, ostatných pilotov vidíš vo vzduchu.', 'Spoločné lety', 1], ['ulohy', 'Letové úlohy', 'Presné pristátie, dolet, výška a misie z letísk.', 'Pristátie, dolet, misie', 1], ['odlozene', 'Odložené stroje', 'Pokračuješ pri stroji presne tam, kde si pristál.', 'Kde si pristál', 1]];
 const CAKA = '<em>Pripravujeme</em>', KLAVESY = [['Rozbeh, zrýchliť alebo plyn', 'W'], ['Spomaliť, pristáť', 'S'], ['Zatáčať', 'A a D'], ['Nasadnúť a vystúpiť', 'E'], ['Pohľad zvonku alebo z rogala', 'C']];
 const DOTYK = ['Kruh vľavo hore: rozbeh, zrýchliť alebo plyn.', 'Kruh dole: spomaliť a pristáť.', 'Kruh do strán: zatáčať.', 'Ťahaním po obrazovke sa rozhliadneš.'];
 export const str = (k, t, telo) => `<section data-s="${k}" class="pl"><header><button type="button" class="spat" data-spat="">‹ Menu</button><h2>${t}</h2></header>${telo}</section>`;
@@ -49,7 +49,7 @@ export class PlanesMenu {
   /** ceny a vlastníctvo letísk; po kúpe v časti Moje impérium sa načítajú pri ďalšom otvorení stránky Hrať */
   async nacitaj() { const { h } = this; if (!h.letiska || !h.cfg.hrac) return; try { this.ceny = await h.letiska(); } catch { /* bez cien sa lietať dá */ } this.kresli(); }
   /** poplatok za vyvezenie na Predný Choč, majiteľ letiska Lisková neplatí; strhne ho server pri vyvezení */
-  get vyvoz() { if ((this.ceny.find((q) => q.id === 'liskova') || {}).ja) return 0; const p = this.h.poplatok && this.h.poplatok(); return p ?? this.h.cfg.poplatok ?? 50; }
+  get vyvoz() { if (!this.h.cfg.hrac) return 0; /* bez prihlásenia sa lieta zadarmo ako Voľná jazda vo vlakoch */ if ((this.ceny.find((q) => q.id === 'liskova') || {}).ja) return 0; const p = this.h.poplatok && this.h.poplatok(); return p ?? this.h.cfg.poplatok ?? 50; }
   /** karta pilota; úroveň, rekordy, odznaky a rebríček sú zo zapísaných letov (includes/planes-lety.php) */
   karta() {
     const { h, el } = this, { esc, cfg } = h, H = cfg.hrac, E = el.querySelector('.pl-karta'); if (!E) return; if (!H) { E.innerHTML = neskor(`Karta pilota je pre prihlásených hráčov.${cfg.loginUrl ? ` <a href="${esc(cfg.loginUrl)}">Prihlásiť sa</a>` : ''}`); return; }
@@ -61,7 +61,7 @@ export class PlanesMenu {
   suhrn() {
     const { h, el, vyb, letisko: L, vyvoz: V } = this, v = vyb.choc && h.vietor ? h.vietor() : null, W = el.querySelector('.pl-var'), R = [['Stroj', vyb.choc && this.zav || vyb.n], ...(vyb.choc ? [...vyb.info, ['Vyvezenie', V ? V.toLocaleString('sk') + ' €' : 'Zadarmo']] : [['Štart', 'Letisko ' + L.n]]), ['Počasie', vybrana(h.store).n], ...(v ? [['Vietor na štarte', v.w ? v.text.replace(/^vietor /, '') : 'Zisťuje sa']] : [])];
     el.querySelector('.pl-suh').innerHTML = R.map(([a, b]) => `<div>${a}<b>${h.esc(b)}</b></div>`).join(''); W.textContent = v && !v.ok ? v.dovod : ''; W.hidden = !v; // miesto na upozornenie ostáva voľné, aby tlačidlá počasia pri voľbe neposkočili
-   
+
     clearTimeout(this.tV); if (v && !v.w) this.tV = setTimeout(() => this.suhrn(), 3000); // predpoveď sa ešte sťahuje
   }
   get lety() { return this.h.lety ? this.h.lety() : []; }
@@ -70,7 +70,7 @@ export class PlanesMenu {
     const P = vybrana(h.store); el.querySelectorAll('[data-pp]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pp === P.id))); el.querySelector('.pl-pp').textContent = `${P.p} ${riadky(P, cfg.vetry).map(([a, b]) => `${a}: ${b}`).join(' · ')}`; this.suhrn(); clearTimeout(this.tV); if (vyb.choc && h.vietor) this.tV = setTimeout(() => this.suhrn(), 1200); // hra prepočíta vietor najviac raz za sekundu
     el.querySelectorAll('[data-ps]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ps === vyb.id)));
     el.querySelectorAll('[data-pl]').forEach((b) => { const id = b.dataset.pl; b.setAttribute('aria-pressed', String(vyb.choc ? id === 'choc' : id === L.id)); b.querySelector('em').textContent = [id === 'choc' && (V ? `Vyvezenie ${eur(V)}` : 'Vyvezenie zadarmo'), c(id).ja && 'Tvoje letisko', !h.uvod && !da(id) && 'Let pripravujeme'].filter(Boolean).join(' · '); });
-    el.querySelector('.pl-kup').innerHTML = vyb.choc ? (V ? `Vyvezenie na Predný Choč stojí ${eur(V)}. Majiteľ letiska Lisková ho má zadarmo. ${kup('liskova', h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}` : 'Letisko Lisková je tvoje, vyvezenie na Predný Choč máš zadarmo.') : D.ja ? `Letisko ${L.n} je tvoje. ${kup(L.id, 'Otvoriť Moje impérium')}` : `Letisko ${L.n} vlastniť nemusíš.${D.caka ? ' Predávať sa začne neskôr.' : ` ${D.cena ? `Kúpiť sa dá za ${eur(D.cena)}` : 'Kúpiť sa dá'} v časti Moje impérium. ${kup(L.id, h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}`}`;
+    el.querySelector('.pl-kup').innerHTML = !cfg.hrac ? `Bez prihlásenia lietaš zadarmo na požičanom stroji. Nalietané hodiny, odznaky a vlastné stroje sa ukladajú len k účtu.${cfg.loginUrl ? ` <a href="${esc(cfg.loginUrl)}">Prihlásiť sa</a>` : ''}` : vyb.choc ? (V ? `Vyvezenie na Predný Choč stojí ${eur(V)}. Majiteľ letiska Lisková ho má zadarmo. ${kup('liskova', h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}` : 'Letisko Lisková je tvoje, vyvezenie na Predný Choč máš zadarmo.') : D.ja ? `Letisko ${L.n} je tvoje. ${kup(L.id, 'Otvoriť Moje impérium')}` : `Letisko ${L.n} vlastniť nemusíš.${D.caka ? ' Predávať sa začne neskôr.' : ` ${D.cena ? `Kúpiť sa dá za ${eur(D.cena)}` : 'Kúpiť sa dá'} v časti Moje impérium. ${kup(L.id, h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}`}`;
     this.karta();
     if (!h.uvod) el.querySelectorAll('.pl-go').forEach((b) => { b.disabled = !vyb.choc && !da(L.id); b.textContent = b.disabled ? 'Pripravujeme' : 'Letieť'; });
   }
