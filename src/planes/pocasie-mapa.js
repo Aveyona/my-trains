@@ -1,16 +1,17 @@
 // Počasie My Planes, ktoré správca nastavil v editore počasia: základ pre celé Slovensko a objekty na mape (stupáky, oblaky, vietor, zrážky).
 // Samostatný modul bez väzby na mapu aj na Three.js: číta ho editor a rovnako ho má čítať let. Údaje dáva includes/planes-pocasie.php, rozsahy hodnôt musia byť rovnaké ako tam.
 // Použitie v lete: const M = new MapaPocasia(d); M.up(lon, lat, m, zem, hod, cas) m/s hore; M.profil(lon, lat, hod, zaklad) pre triedu Vzduch; M.stav(lon, lat, hod) oblačnosť, dohľad, dážď, turbulencia.
+import { OBLAKY_DRUHY, POCET_DRUHOV, druhOblaku } from './oblaky-druhy.js';
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hl = (a, b, x) => { const k = med((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export const ZAKLAD = { ter: [0, 200], od: [0, 24], do: [0, 24], obl: [0, 100], dno: [300, 4000], vid: [0.1, 60], dazd: [0, 100] };
 export const HLADINY = [300, 1000, 2000, 3500]; // m n. m., pre každú smer a rýchlosť vetra
 export const DRUHY = {
   stup: { r: [40, 800], w: [-6, 8], h: [400, 4500], cyk: [0, 60], kopa: [0, 1] },
-  oblak: { q: [0, 3], r: [200, 30000], dno: [200, 9000], vrch: [300, 12000], kr: [5, 100] },
+  oblak: { q: [0, POCET_DRUHOV - 1], r: [200, 30000], dno: [200, 12000], vrch: [300, 14000], kr: [5, 100], mn: [0, 100] }, // q = druh zo src/planes/oblaky-druhy.js, kr = hustota, mn = množstvo v oblasti
   vietor: { r: [300, 60000], sm: [0, 359], v: [0, 30], turb: [0, 100] },
   zrazky: { r: [300, 60000], dazd: [0, 100], vid: [0.1, 60] },
 };
-export const OBLAKY = ['Kopovitý oblak', 'Súvislá vrstva', 'Búrkový oblak', 'Vysoká riasa'];
+export const OBLAKY = Array.from({ length: POCET_DRUHOV }, (_, q) => druhOblaku(q).n);
 export const prazdne = () => ({ z: { rezim: 'skut', ter: 100, od: 10, do: 18, obl: 35, dno: 1800, vid: 40, dazd: 0, vie: [[180, 2], [180, 5], [190, 7], [200, 10]] }, o: [] });
 /** metre od bodu objektu [východ, sever] */
 export const metre = (u, lon, lat) => [(lon - u.p[0] / 1e7) * 111320 * Math.cos(lat * Math.PI / 180), (lat - u.p[1] / 1e7) * 111320];

@@ -172,6 +172,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `dazd-tunel.mjs`: dážď a sneh pred tunelom, v tuneli a pod strechou nástupišťa, koľko bodov obrazu zmení. `node tools/skusky/dazd-tunel.mjs /tmp/obr "Čremošné,Bratislava hlavná stanica" dazd` (alebo `sneh`), `LEN=1` bez tunela, asi 4 minúty na stanicu.
 - `ping.mjs`: ping vedľa FPS, výpadok spojenia, mobil a hra bez prihlásenia. `node tools/skusky/ping.mjs /tmp/obr`, asi 4 minúty.
 - `planes-dazd-dohlad.mjs`: dážď a dohľad z editora My Planes v obraze, a že v My Trains sa počasie nezmenilo. Bez prehliadača, sekunda.
+- `ultra-prepinace.mjs`: prepínače vylepšení PC Ultra v karte Grafika, ich účinok, uloženie a obrázky karty na PC aj mobile. `node tools/skusky/ultra-prepinace.mjs /tmp/obr`, `HRA=planes` to isté v My Planes, asi minúta.
 - `ultra-obr.mjs`: obrázky z rovnakých miest na porovnanie grafiky (kabína, trať, štrk, stanica, dedina, ulica, noc, dážď) a počet kreslení. Hlavička súboru popisuje premenné VON, STUPEN, ZABERY a KOREN. Asi 4 minúty na stanicu.
 - `tunely.py`: čo zasahuje do prierezu železničných tunelov (kopec, stromy, domy, ploty, mosty) a kde klenba trčí zo zeme. Bez miest prejde všetky tunely na mape (asi 15 minút), so súradnicami `šírka,dĺžka` trvá pár sekúnd na miesto.
 - `oko.mjs priečinok stred=lat,lon meno=lat,lon,výška,lat,lon,výška`: pohľad z ľubovoľnej výšky aj spod mosta, viac záberov z jedného načítania, počty trojuholníkov, porovnanie cez `KOREN`.
@@ -561,6 +562,6 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.
 - Editor počasia My Planes: `planes-pocasie.mjs /tmp/poc`, asi minúta. `LEN=bez3d` vynechá 3D pohľad, `OSM=1` povolí mapu OpenStreetMap, `OSTRE=2` urobí ostré zábery. Stráži výpočet vzduchu, práva, koncept, zverejnenie, históriu a výšky.
 - `vyska-obr.py šírka,dĺžka …` výška terénu v hre (m n. m.) v zadaných bodoch, na osadenie modelov mimo trate. `miesto-obr.py` vypíše aj počet kreslení a trojuholníkov.
-- `planes-mapa.mjs [priečinok]`: editor My Planes (/planes/editor/): úprava, pridanie, odstránenie a zverejnenie prvkov letiska v spoločnej mape, vietor na dráhach, prepínanie Mapa a Počasie. LEN=server|mapa|pocasie, LETISKO=poprad. Potrebuje assets/letiska.json.
-- `planes-editor-adresy.php`: adresy editora My Planes (/planes/editor, /my-planes/editor, hedlajner.sk aj subdoména) pre správcu, hráča a neprihláseného, bez slučky presmerovania, asi 2 s.
+- `planes-mapa.mjs [priečinok]`: editor My Planes (/my-planes/editor/): úprava, pridanie, odstránenie a zverejnenie prvkov letiska v spoločnej mape, vietor na dráhach, prepínanie Mapa a Počasie. LEN=server|mapa|pocasie, LETISKO=poprad. Potrebuje assets/letiska.json.
+- `planes-editor-adresy.php`: adresy editora My Planes (/my-planes/editor/, staré /planes/editor a /planes/pocasie, hedlajner.sk aj subdoména) pre správcu, hráča a neprihláseného, bez slučky presmerovania, asi 2 s.
 - `editor-plynulost.mjs [ruzomberok|poprad|bratislava]`: plynulosť Map editora pri posune mapy, čas procesora na snímku. `PROFIL=1` vypíše najdrahšie funkcie, `D=1800` pohľad z výšky, `SUBOR=` porovná s inou verziou editora.

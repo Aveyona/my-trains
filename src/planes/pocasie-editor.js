@@ -193,7 +193,7 @@ function start(sr, siet, stavS) {
   box.addEventListener('input', (e) => {
     const f = e.target.dataset.f; if (e.target.dataset.n !== undefined) { const u = obj(vyb), t = e.target.value.trim().slice(0, 40); if (t) u.n = t; else delete u.n; kresli(); return; } if (!f) return; const [kde, k] = f.split(':'), t = kde === 'u' ? obj(vyb).t : nastroj === 'kles' ? 'stup' : nastroj, kam = kde === 'u' ? obj(vyb) : kde === 'v' ? vz[nastroj] : kde === 'z' ? D.z : D.z.vie[+kde[1]];
     const p = kde[0] === 's' ? null : (kde === 'z' ? [...ZTER, ...ZAKL] : POLIA[t]).find((q) => q[0] === k), m = !p ? null : kde === 'z' ? ZAKLAD[k] : DRUHY[t][k] || [0, 24], v = p && p[4] ? zP(+e.target.value, m, 1, p[3]) : +e.target.value; kam[k] = v;
-    if (t === 'oblak' && kde !== 'z') { if (k === 'dno' && kam.vrch <= v) { kam.vrch = Math.min(12000, v + 100); dopln(kde, 'vrch', kam.vrch); } if (k === 'vrch' && kam.dno >= v) { kam.dno = Math.max(200, v - 100); dopln(kde, 'dno', kam.dno); } }
+    if (t === 'oblak' && kde !== 'z') { if (k === 'dno' && kam.vrch <= v) { kam.vrch = Math.min(14000, v + 100); dopln(kde, 'vrch', kam.vrch); } if (k === 'vrch' && kam.dno >= v) { kam.dno = Math.max(200, v - 100); dopln(kde, 'dno', kam.dno); } }
     e.target.previousElementSibling.textContent = p ? p[2](v) : k === '0' ? smerT(v) + ' ' + v + '°' : cis(v) + ' m/s'; if (kde === 'v') { store.set('vzor', vz); kresli(); } else { zmena(); rez(); }
   });
   const dopln = (kde, k, v) => { const i = box.querySelector(`[data-f="${kde}:${k}"]`); if (i) { i.value = v; i.previousElementSibling.textContent = tis(v) + ' m n. m.'; } };
