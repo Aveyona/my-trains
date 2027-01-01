@@ -1,6 +1,6 @@
 # Vietor a prúdenie vzduchu nad Slovenskom
 
-Podklady pre lietanie v My Trains a pre My Planes. **Do letu ešte nie sú zapojené**, let v `src/lietanie.js` má zatiaľ vlastný pevný južný vietor.
+Podklady pre lietanie v My Trains a pre My Planes. Let ich číta cez `src/vietor-let.js`.
 
 ## Čo je hotové
 - `src/vzduch.js`, bez väzby na vlaky a Three.js:
@@ -8,6 +8,7 @@ Podklady pre lietanie v My Trains a pre My Planes. **Do letu ešte nie sú zapoj
   - `Predpoved`: načíta skutočný vietor zo servera, `profil(lon, lat)` sa vloží do `Vzduch.profil`. Bez predpovede stačí `juzny(8)`.
   - Pozor na smer: v `lietanie.js` je druhá zložka vetra na JUH, tu na SEVER, treba otočiť znamienko.
 - `includes/vietor.php`, adresa `/wp-json/my-trains/v1/vietor`: raz za hodinu stiahne predpoveď SHMÚ pre celé Slovensko (dva súbory, spolu asi 320 kB), všetci hráči dostanú tú istú odpoveď (asi 20 kB po zbalení). Vietor 10 m nad zemou a na hladinách asi 650, 1 350 a 2 900 m n. m., k tomu CAPE pre termiku.
+- `src/planes/pocasie-let.js`: zverejnené počasie z editora My Planes pre let, len keď `window.MYTN_HRA.id` je `planes`. Vietor a turbulenciu z neho berie `src/vietor-let.js`, prúdy a oblaky `src/stupaky.js`. Skúška: `node tools/skusky/planes-pocasie-let.mjs`.
 - `teren.py`: vplyv kopcov na vietor, výstup `assets/vietor/` (celé Slovensko po 300 m 7,0 MB, okolie Choča po 60 m 0,9 MB, hráč sťahuje len okolie) a `data/vietor-zem.json`.
 - `porovnanie.py`: porovnanie s veternou mapou, `skuska.mjs` a `skuska-server.php`: skúšky bez prehliadača a WordPressu.
 
@@ -28,5 +29,4 @@ Podklady pre lietanie v My Trains a pre My Planes. **Do letu ešte nie sú zapoj
 - **DWD**: pôvodný priečinok s ICON-D2 už na serveri nie je, ďalej sme nehľadali.
 
 ## Ďalej
-1. Zapojiť do letu (`src/lietanie.js`, `choc.js`): `Predpoved` a `Vzduch`, prípadne pevný južný vietor ostane na Choči a skutočný bude inde.
 2. Uviesť SHMÚ v Zdrojoch údajov v menu.

@@ -167,6 +167,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `kamera-tunel.mjs`: vlak prejde tunelom, meria sa poloha vonkajšej kamery (v klenbe, nad terénom, bez skokov). `node tools/skusky/kamera-tunel.mjs /tmp/obr Čremošné vonku` (alebo `trat`, `spredu`), do dvoch minút, ďalší údaj sú metre od portálu pre obrázky.
 - `dazd-tunel.mjs`: dážď a sneh pred tunelom, v tuneli a pod strechou nástupišťa, koľko bodov obrazu zmení. `node tools/skusky/dazd-tunel.mjs /tmp/obr "Čremošné,Bratislava hlavná stanica" dazd` (alebo `sneh`), `LEN=1` bez tunela, asi 4 minúty na stanicu.
 - `ping.mjs`: ping vedľa FPS, výpadok spojenia, mobil a hra bez prihlásenia. `node tools/skusky/ping.mjs /tmp/obr`, asi 4 minúty.
+- `planes-dazd-dohlad.mjs`: dážď a dohľad z editora My Planes v obraze, a že v My Trains sa počasie nezmenilo. Bez prehliadača, sekunda.
 - `ultra-obr.mjs`: obrázky z rovnakých miest na porovnanie grafiky (kabína, trať, štrk, stanica, dedina, ulica, noc, dážď) a počet kreslení. Hlavička súboru popisuje premenné VON, STUPEN, ZABERY a KOREN. Asi 4 minúty na stanicu.
 - `tunely.py`: čo zasahuje do prierezu železničných tunelov (kopec, stromy, domy, ploty, mosty) a kde klenba trčí zo zeme. Bez miest prejde všetky tunely na mape (asi 15 minút), so súradnicami `šírka,dĺžka` trvá pár sekúnd na miesto.
 - `oko.mjs priečinok stred=lat,lon meno=lat,lon,výška,lat,lon,výška`: pohľad z ľubovoľnej výšky aj spod mosta, viac záberov z jedného načítania, počty trojuholníkov, porovnanie cez `KOREN`.
@@ -553,3 +554,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Prechod zo staršej verzie, či nechýba misia: `misie-prechod.py`, asi 20 sekúnd. Nové misie patria do nového súboru so svojím číslom v `MYTN_MISIE_SADY`, do súboru, ktorý už je na webe, sa nepridávajú.
 - Silvestrovské ohňostroje: `ohnostroj.mjs /tmp/ohen [cas|mondi|mesto|vykon]`, asi 2 minúty. `cas` stráži začiatok, koniec a tmu od 23:50 do 0:10, ostatné robia zábery a merajú výkon. V hre sa dá skúsiť len u seba z konzoly: `MYTN.ohen.skus(-12)`.
 - `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.
+- Editor počasia My Planes: `planes-pocasie.mjs /tmp/poc`, asi minúta. `LEN=bez3d` vynechá 3D pohľad, `OSM=1` povolí mapu OpenStreetMap, `OSTRE=2` urobí ostré zábery. Stráži výpočet vzduchu, práva, koncept, zverejnenie, históriu a výšky.
