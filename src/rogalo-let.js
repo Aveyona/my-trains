@@ -108,7 +108,7 @@ export class Let {
   panel() {
     this.hud.classList.toggle('kok', !this.tret && !this.h.touch); /* čísla sú na prístrojoch, na telefóne ostanú aj tu */
     const T = this.T, B = this.hud.querySelectorAll('b'), s = this.hud.querySelector('.s'), C = this.ciel(), D = Math.hypot(C.x - T.x, C.z - T.z), da = (e, t) => { if (e.textContent !== t) e.textContent = t; }; da(B[0], '' + Math.round(T.v * 3.6)); da(B[1], '' + Math.max(0, Math.round(this.ag))); da(B[2], this.let ? vario(this.vz) : '0,0'); da(B[3], '' + Math.round(T.y + this.h.net.raw.h0)); s.firstChild.style.transform = `rotate(${-uhol(this.k(C.x, C.z) - this.h.look.yaw)}rad)`; da(s.lastChild, `${C.n} ${km(D)}${this.let && this.vt ? ', ' + odkial(this.vt) : ''}`);
-    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ra]));
-    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), dom, ra] });
+    if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ...this.l.dymTlacidlo(), ra]));
+    const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), ...this.l.dymTlacidlo(), dom, ra] });
   }
 }
