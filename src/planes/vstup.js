@@ -11,7 +11,7 @@ const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 /** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };
-let pocV = null; /* počasie vybrané pred štartom, počas letu sa nemení */ const pocasieV = () => (pocV ||= { q: vybrana(store), sm: smerDna(CFG.vetry) }), smer = () => (naChoci ? undefined : pocasieV().sm); /* z Choča sa dá rozbehnúť len proti južnému vetru */ let naChoci = false;
+let pocV = null; /* počasie vybrané pred štartom, počas letu sa nemení */ const pocasieV = () => (pocV ||= { q: vybrana(store), sm: smerDna(CFG.vetry) });
 window.MYTN_HRA = {
   id: 'planes',
   /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
@@ -19,11 +19,9 @@ window.MYTN_HRA = {
   /** zverejnené počasie z editora, číta ho let */
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
   /** počasie, ktoré si hráč vybral pred štartom (src/planes/predvolby.js); null = živé počasie ako v My Trains */
-  predvolba() { if (!this.stav || !this.stav.run) pocV = null; return preEngine(pocasieV().q, smer()); },
+  predvolba() { if (!this.stav || !this.stav.run) pocV = null; return preEngine(pocasieV().q, pocasieV().sm); },
   /** to isté pre let: vietor, termika a objekty v tvare editora počasia; null = živé počasie aj s objektmi z editora */
-  predvolbaLet: () => preLet(pocasieV().q, smer()),
-  /** engine hlási, či je hráč na Prednom Choči (alebo odtiaľ letí) */
-  choc(v) { naChoci = !!v; },
+  predvolbaLet: () => preLet(pocasieV().q, pocasieV().sm),
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, model(scene) } alebo null = predvolené */
   /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */

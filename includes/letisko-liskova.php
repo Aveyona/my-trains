@@ -85,7 +85,7 @@ function mytn_lis_dnes( $uid ) {
 function mytn_lis_stav( $uid ) {
 	$r = mytn_lis_moje( $uid );
 	$d = $r ? mytn_lis_dnes( $uid ) : array();
-	return array( 'ma' => (bool) $r, 'zatv' => mytn_lis_zatvorene( $r ), 'dot' => mytn_let_nast()[ 'dot_' . MYTN_LIS ], 'm' => array_map( fn( $id, $q ) => array( 'id' => $id, 'n' => $q['n'], 't' => $q['t'], 'eur' => $q['eur'], 'xp' => $q['xp'], 'min' => $q['min'], 'dnes' => in_array( $id, $d, true ) ), array_keys( MYTN_LIS_MISIE ), MYTN_LIS_MISIE ) );
+	return array( 'ma' => (bool) $r, 'vyvoz' => defined( 'MYTN_CHOC_POPLATOK' ) ? MYTN_CHOC_POPLATOK : 0, 'vlek' => defined( 'MYTN_VLEK_POPLATOK' ) ? MYTN_VLEK_POPLATOK : 0, 'moje' => defined( 'MYTN_VLEKY' ) ? array_values( array_filter( MYTN_VLEKY, fn( $l ) => (bool) mytn_let_riadok( $l, $uid ) ) ) : array(), 'eur' => (int) mytn_profil( $uid )['peniaze'], 'zatv' => mytn_lis_zatvorene( $r ), 'dot' => mytn_let_nast()[ 'dot_' . MYTN_LIS ], 'm' => array_map( fn( $id, $q ) => array( 'id' => $id, 'n' => $q['n'], 't' => $q['t'], 'eur' => $q['eur'], 'xp' => $q['xp'], 'min' => $q['min'], 'dnes' => in_array( $id, $d, true ) ), array_keys( MYTN_LIS_MISIE ), MYTN_LIS_MISIE ) );
 }
 
 /** Kroky rozohranej misie pre hru; bod neznámeho stromu ide v poli vec, aby ho hra vedela nakresliť. */
