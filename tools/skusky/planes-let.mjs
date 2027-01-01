@@ -80,6 +80,7 @@ if (!CAST || CAST === 'vietor') { // štart z Choča pri rôznom vetre: odlepí 
     await g.evaluate((j) => { const c = MYTN.letisko.choc; MYTN.letisko.vetry.vo = () => [0, j]; c.vS = null; c.sadni(); J().vetry = () => ({ w: [0, j], up: 0 }); }, j); await krok(10); const n0 = volania.filter((q) => q.akcia === 'vyvoz').length; let q, k = 0; for (; k < 16; k++) { await krok(10, 1); q = await stav(); if (q.let) break; } await krok(60); const q2 = await stav(); await g.waitForTimeout(200); const pl = volania.filter((q) => q.akcia === 'vyvoz').length - n0; ok(`vietor: ${n}, ${ide ? 'letí' : 'neodlepí sa a neplatí'}`, ide ? q.let === 1 && pl === 1 && !!J2(q2) : !q.let && !pl, [q, q2, pl, await toast()]);
     await g.evaluate(() => { if (J()) { J().let = 0; T().v = 0; MYTN.letisko.koniec(); } window.NL = 0; MYTN.letisko.choc.naStart().then(() => { window.NL = 1; }); }); await cakaj(() => window.NL && MYTN.letisko.choc.blizko, 100);
   }
+  { const q = volania.filter((q) => q.akcia === 'vyvoz').pop(); ok('vietor: s platbou ide poloha štartu', !!q && Math.abs(q.lo - 19.3295) < 0.004 && Math.abs(q.la - 49.1179) < 0.004 && q.m === 'choc', q); }
 }
 if (!CAST || CAST === 'stromy') { // po štarte bez ovládania 45 s: hra vietor nepozná, bezvetrie alebo slabý vietor do chrbta; rogalo nesmie zachytiť stromy pod štartom (LET=choc,kopec,velky, ROG=)
   EUR = 1e6; const ROGY = (process.env.ROG || 'klub,alpha,magic').split(','); for (const id of (process.env.LET || 'choc,kopec,velky').split(',')) {
@@ -100,7 +101,6 @@ if (!CAST || CAST === 'rozbeh') { // štart krok za krokom: zdvihnutie, vyrovnan
   r = await skus(8, ''); ok('rozbeh: bočný vietor 8 m/s bez vyrovnania, krídlo zachytí o zem, neletí a neplatí', !r.let && !r.pl && /zachytilo o zem/.test(r.toast), r);
   r = await skus(8, 'vyrovna'); ok('rozbeh: s vyrovnávaním v tom istom vetre odletí', r.let === 1 && r.pl === 1, r);
   r = await skus(0, 'pusti'); ok('rozbeh: kto prestane bežať s nesúcim krídlom, spadne a neplatí', !r.let && !r.pl && /Prestal si bežať/.test(r.toast) && r.v === 0, r);
-  { const q = volania.filter((q) => q.akcia === 'vyvoz').pop(); ok('vietor: s platbou ide poloha štartu', !!q && Math.abs(q.lo - 19.3295) < 0.004 && Math.abs(q.la - 49.1179) < 0.004 && q.m === 'choc', q); }
 }
 if (!CAST || CAST === 'dym') { // dym druhého hráča vidno len v online lete
   await g.evaluate(() => { window.SAM = MYTN_HRA.sam; MYTN_HRA.sam = () => false; });
