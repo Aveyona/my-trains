@@ -22,7 +22,6 @@ let mapaS = null, mapaOn = false; const mapa = async (on) => {
   const P = q('.pl-mapa'); if (!window.MYPL_MAPA) P.textContent = 'Načítavam mapu…';
   try { await (mapaS = mapaS || new Promise((ok, zle) => { const s = document.createElement('script'); s.src = CFG.mapaJs; s.onload = ok; s.onerror = () => zle(new Error('stiahnutie')); document.head.append(s); })); if (!mapaOn) return; P.textContent = ''; await window.MYPL_MAPA.otvor(P, { cfg: CFG, esc, store, touch }); } catch (e) { console.error('Mapa', e); mapaS = null; mapaOn = false; P.textContent = 'Mapu sa nepodarilo načítať. Otvor ju znova o chvíľu.'; }
 };
-q('section[data-s=plvyc] .popis').textContent = 'Výcvik pripravujeme. Naučí ťa rozbehnúť sa, nájsť stúpavý prúd a pristáť.';
 for (const s of ['vlak', 'pauza', 'inst']) q(`section[data-s=${s}]`).remove();
 
 /** '' = úvod: na počítači vidno aj Hrať, na mobile len ponuku */

@@ -51,6 +51,7 @@ function mytn_my_planes_render() {
 		'hra'        => 'planes',
 		'trainsUrl'  => mytn_url(),
 		'pocasieUrl' => mytn_planes_pocasie_url(),
+		'novinky'    => array( 'url' => mytn_novinky_url(), 'c' => array() ), // len odkaz na denník zmien
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
 		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
