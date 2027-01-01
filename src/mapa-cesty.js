@@ -50,6 +50,6 @@ export const CESTY = {
   /** karta auta: bez trasy, nastupovania a pohľadu v 3D */
   autoH(d, e, t) {
     let n = -1, m = 1e9; this.st.forEach((s, i) => { const v = Math.hypot((s.lon / 1e7 - d.x) * 73.5, (s.lat / 1e7 - d.y) * 111.3); if (v < m) { m = v; n = i; } });
-    return `<div class="mh-hl"><h3 class="h">${e(this.menoA(d))}</h3><span>${d.t === 'taxi' ? 'taxíkom' : 'autom'}${d.n ? ', ' + e(d.n) : ''}</span><b class="ok">${this.rychA(d)}</b>${n >= 0 ? this.pocVeta(this.pocKde(d.x, d.y, this.vyskaH(n), 1), t) : ''}</div><p>${n < 0 ? '' : m < 0.6 ? `Je pri stanici ${e(this.meno(n))}` : `Najbližšia stanica je ${e(this.meno(n))}, vzdušnou čiarou ${m < 10 ? m.toFixed(1).replace('.', ',') : Math.round(m)} km`}${d.ciel >= 0 && this.st[d.ciel] ? ', cieľ ' + e(this.meno(d.ciel)) : ''}.</p>`;
+    return `<div class="mh-hl"><h3 class="h">${e(this.menoA(d))}</h3><span>${d.t === 'rogalo' ? 'letí' : d.t === 'taxi' ? 'taxíkom' : 'autom'}${d.n ? ', ' + e(d.n) : ''}</span><b class="ok">${this.rychA(d)}</b>${n >= 0 ? this.pocVeta(this.pocKde(d.x, d.y, this.vyskaH(n), 1), t) : ''}</div><p>${n < 0 ? '' : m < 0.6 ? `Je pri stanici ${e(this.meno(n))}` : `Najbližšia stanica je ${e(this.meno(n))}, vzdušnou čiarou ${m < 10 ? m.toFixed(1).replace('.', ',') : Math.round(m)} km`}${d.ciel >= 0 && this.st[d.ciel] ? ', cieľ ' + e(this.meno(d.ciel)) : ''}.</p>`;
   },
 };
