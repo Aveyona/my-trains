@@ -28,7 +28,7 @@ export const DRUHY = {
 export const druhStroja = (r) => (r && DRUHY[r.druh]) || null;
 /** výrobcovia majú v každom súbore vlastné skratky, preto dostanú predponu druhu */
 for (const [L, Hi, Vy, p] of [[PADAKY, HIST_P, VYROBCA_P, ''], [VETRONE, HIST_V, VYROBCA_V, 'v_'], [LIETADLA, HIST_L, VYROBCA_L, 'l_'], [VRTULNIKY, HIST_H, VYROBCA_H, 'h_']]) {
-  for (const r of L) if (!ROGALA.includes(r)) { r.vyr = p + r.vyr; r.odhad ||= []; ROGALA.push(r); }
+  for (const r of L) if (!ROGALA.includes(r)) { r.vyr = p + r.vyr; r.odhad ||= []; if (!r.spec && ['Špeciálne', 'Historický'].includes(r.kat)) r.spec = 'Historický stroj'; ROGALA.push(r); }
   Object.assign(HIST, Hi); for (const k in Vy) VYROBCA[p + k] = { kde: Vy[k].web || '', t: [], ...Vy[k] };
 }
 /** letové údaje vetroňa, lietadla a vrtuľníka pre MYTN_HRA.stroj() (docs/engine.md), jednotky ako v zázname */
