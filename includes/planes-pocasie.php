@@ -230,19 +230,21 @@ add_action( 'wp_loaded', function () {
 	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
 	$path = untrailingslashit( $path );
-	$mapa = '/planes/editor' === $path;
-	if ( ! in_array( $path, array( '/planes/editor', '/planes/editor/pocasie', '/planes/pocasie' ), true ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
+	$mapa = in_array( $path, array( '/planes/editor', '/my-planes/editor' ), true );
+	if ( ! $mapa && ! in_array( $path, array( '/planes/editor/pocasie', '/my-planes/editor/pocasie', '/planes/pocasie' ), true ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
 		return;
 	}
+	$kam = $mapa ? mypl_mapa_editor_url() : mypl_poc_editor_url();
 	if ( ! current_user_can( 'manage_options' ) ) {
 		if ( is_user_logged_in() ) {
 			return; // hráč dostane obyčajnú stránku Nenájdené
 		}
-		wp_redirect( mytn_login_url( $mapa ? mypl_mapa_editor_url() : mypl_poc_editor_url() ) ); // phpcs:ignore WordPress.Security.SafeRedirect
+		wp_redirect( mytn_login_url( $kam ) ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	}
-	if ( '/planes/pocasie' === $path ) { // prvá adresa editora počasia
-		wp_redirect( mypl_poc_editor_url() ); // phpcs:ignore WordPress.Security.SafeRedirect
+	$hra = (string) get_option( 'mytn_subdomain_ok' );
+	if ( 0 !== strpos( $path, '/planes/editor' ) || ( $hra && $hra === mytn_hosts()[0] && $hra !== $host ) ) { // vedľajšie adresy a adresy na hedlajner.sk vedú na hlavnú adresu editora
+		wp_redirect( $kam ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	}
 	if ( $mapa ) {

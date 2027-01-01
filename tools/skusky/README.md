@@ -560,4 +560,5 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `spolu-otazka.mjs` (hneď) a `spolu-otazka.py` (skutočný WordPress, pol minúty): otázka misie pre dvoch ide v jednej požiadavke so synchronizáciou.
 - Editor počasia My Planes: `planes-pocasie.mjs /tmp/poc`, asi minúta. `LEN=bez3d` vynechá 3D pohľad, `OSM=1` povolí mapu OpenStreetMap, `OSTRE=2` urobí ostré zábery. Stráži výpočet vzduchu, práva, koncept, zverejnenie, históriu a výšky.
 - `planes-mapa.mjs [priečinok]`: editor My Planes (/planes/editor/): úprava, pridanie, odstránenie a zverejnenie prvkov letiska v spoločnej mape, vietor na dráhach, prepínanie Mapa a Počasie. LEN=server|mapa|pocasie, LETISKO=poprad. Potrebuje assets/letiska.json.
+- `planes-editor-adresy.php`: adresy editora My Planes (/planes/editor, /my-planes/editor, hedlajner.sk aj subdoména) pre správcu, hráča a neprihláseného, bez slučky presmerovania, asi 2 s.
 - `editor-plynulost.mjs [ruzomberok|poprad|bratislava]`: plynulosť Map editora pri posune mapy, čas procesora na snímku. `PROFIL=1` vypíše najdrahšie funkcie, `D=1800` pohľad z výšky, `SUBOR=` porovná s inou verziou editora.
