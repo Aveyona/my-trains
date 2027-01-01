@@ -1,0 +1,52 @@
+# My Trains ako engine pre ďalšiu hru, rozhranie verzia 1
+
+Iná hra (napríklad My Planes) môže použiť svet, let, účty a eurá z My Trains. Prihlási sa skôr, než sa načíta `assets/trains.js`. Bez prihlásenej hry beží My Trains ako vždy.
+
+```js
+window.MYTN_HRA = {
+  id: 'planes',
+  nacitanie(nac) {},
+  menu(el, e) { if (e.verzia !== 1) return null; return { skonci: 'Skončiť lietanie' }; },
+};
+```
+
+- `nacitanie(nac)`: úprava načítacej obrazovky (trieda `Nacitanie` v `src/nacitanie.js`).
+- `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
+
+- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+
+Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
+
+## Čo hra dostane v `e`
+
+| Názov | Čo to je |
+|---|---|
+| `verzia` | číslo rozhrania |
+| `cfg` | údaje stránky a hráča (`window.MYTN_CONFIG`) |
+| `esc(text)` | text bezpečný do HTML |
+| `store.get(kľúč, predvolené)`, `store.set(kľúč, hodnota)` | nastavenia v prehliadači |
+| `touch` | dotykové zariadenie |
+| `toast(text, druh)` | hláška na obrazovke, druh `bad` je chyba |
+| `THREE` | Three.js, ktoré používa engine |
+| `stav` | stav hry: `ready` = načítaná, `run` = práve sa hrá |
+| `letisko` | `letisko.letiet()` letisko Lisková, `letisko.letiska` zoznam letísk, z ktorých sa dá letieť cez `letisko.letiet(id)` (kým chýba, platí len Lisková bez `id`), `letisko.choc.letiet()` Predný Choč |
+| `otvorMenu()`, `zavriMenu()` | hlavné menu |
+| `letiska()` | prísľub so zoznamom letísk pre prihláseného hráča: `id`, `n` názov, `cena`, `ja` = je jeho, `caka` = dni do začiatku predaja |
+| `imperium(druh, id)` | otvorí Moje impérium na mape pri danom mieste, napríklad `('letisko', 'kosice')`, len pre prihláseného |
+| `app`, `renderer`, `cam` | prvok hry, vykresľovač Three.js a kamera |
+| `svetla(kamera)` | nastaví svetlá a tiene pre vlastnú scénu |
+| `nacitanie` | načítacia obrazovka: `otvor(text)`, `stav(podiel, text)`, `dych()` prísľub po prekreslení, `zavri()`, `on` |
+| `posli(url, telo)` | požiadavka na server za prihláseného hráča, chyba má text pre hráča |
+| `peniaze(profil)` | prepíše profil hráča a kartu s eurami v menu |
+| `suma(eur)` | eurá ako text |
+| `snd` | zvuky, platí až po načítaní hry |
+| `obraz({ krok(dt), kresli() })`, `obraz(null)` | hra preberie celý obraz, engine dovtedy nič nekreslí, neposúva a nečíta klávesy; `null` ho vráti |
+
+## Pravidlá
+
+- Hra skontroluje `e.verzia`. Keď ju nepozná, menu neupraví.
+- `e.letisko` čítaj až vtedy, keď platí `e.stav.ready`. Skôr skončí chybou.
+- Hra volá engine, engine o konkrétnej hre nič nevie.
+- Three.js nebaľ do súboru, ktorý beží v hre, použi `e.THREE`.
+- PHP: funkcie `mytn_*` volaj len cez `function_exists()`, vlastné funkcie, tabuľky a voľby nech majú vlastnú predponu.
+- Nová vec sa do `e` len pridá a zapíše sem. Číslo rozhrania sa zvýši, keď sa niečo zmení alebo odoberie.

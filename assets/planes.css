@@ -1027,6 +1027,8 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-pl:has([data-m=leave]:not([hidden])) [data-s=hangar] .pl-go{display:none}
 /* úroveň a skúsenosti na karte hráča sú rušňovodičove, pilot ich ešte nemá */
 .mt-pl .mt-prof :is(span:nth-of-type(1),i,small,button){display:none!important}#mytn-app .mt-pl .mt-prof span:nth-of-type(2),#mytn-app .mt-pl .mt-prof [data-vycvik]{display:none}
+#mytn-app .mt-pl .mt-prof .pl-pri{flex:none;display:flex;align-items:center;min-height:44px;margin:-4px 0;padding:0 14px;border-radius:6px;background:var(--zl);color:#04211d;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}#mytn-app .mt-pl .mt-prof:has(.pl-pri){display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media (max-height:520px){#mytn-app .mt-pl .mt-prof:has(.pl-pri){gap:6px;padding:8px}#mytn-app .mt-pl .mt-prof .pl-pri{padding:0 10px;font-size:15px}}
 .mt-pl .pl-ovl{margin:0 0 18px}.mt-pl .pl-ovl h3{margin:14px 0 4px;font-size:17px;color:var(--zl)}
 #mytn-nac svg circle{display:none}
 @media (min-width:901px) and (min-height:501px){#mytn-app .mt-pl .pl-sp{display:none}}
@@ -1038,6 +1040,10 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* stránka /my-planes: menu bez hry */
 .pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
 .pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
+/* výber letiska na stránke Hrať */
+.mt-pl .pl-lv h3{margin:12px 0 6px;font-size:17px;color:var(--zl)}.mt-pl .pl-let{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}#mytn-app .mt-pl .pl-let button{min-height:0;padding-top:10px;padding-bottom:10px}.mt-pl .pl-let em:empty{display:none}.mt-pl .pl-kup{margin:8px 0 10px;font-size:15px;line-height:1.35;color:#f4f1e8;text-shadow:0 1px 4px #000}#mytn-app .mt-pl .pl-kup :is(a,.od){color:var(--zl);font-size:15px;white-space:nowrap}
+.mt-pl section:has([data-m=leave]:not([hidden])) .pl-lv{display:none}
+@media (max-width:900px),(max-height:500px){.mt-pl .pl-let{grid-template-columns:1fr 1fr}#mytn-app .mt-pl .pl-let button{padding:10px}.mt-pl:not([data-str=""]) section[data-s=hrat].on{display:flex;flex-direction:column}.mt-pl section[data-s=hrat]>*{flex:none}.mt-pl section[data-s=hrat]>.pl-rez{order:1;margin-top:8px}.mt-pl section[data-s=hrat]>.dole{order:2}#mytn-app .mt-pl .pl-kup :is(a,.od){display:inline-block;padding:11px 0}}
 /* Hangár (src/planes/hangar.js), panel má vzhľad depa */
 .pl-hg .dp-pl{touch-action:none}.pl-ob{flex:none;width:76px;height:auto;max-height:44px;object-fit:contain}.pl-hg .dp-vz .pl-ob{width:100%;max-height:48px}.pl-hg .pl-od{font-style:normal;font-size:12px;color:var(--ti);border:1px solid var(--cr);border-radius:3px;padding:0 4px;margin-left:4px}.pl-hg .pl-zl{color:var(--zl);font-weight:600}
 .pl-hg .pl-stup{display:flex;align-items:center;gap:5px;margin:8px 0;color:var(--ti)}.pl-stup span{margin-right:8px}.pl-stup i{width:26px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}.pl-hg .pl-stup i.ma{background:var(--zl)}
