@@ -21,6 +21,11 @@ add_action( 'wp_loaded', function () {
 	exit;
 }, 1 );
 
+/** Adresa editora počasia pre správcu, ostatným a bez editora prázdna. */
+function mytn_planes_pocasie_url() {
+	return current_user_can( 'manage_options' ) && function_exists( 'mytn_poc_editor_url' ) ? (string) mytn_poc_editor_url() : '';
+}
+
 function mytn_my_planes_render() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // je na nej meno prihláseného hráča
@@ -36,6 +41,7 @@ function mytn_my_planes_render() {
 		'version'    => MYTN_VERSION,
 		'hra'        => 'planes',
 		'trainsUrl'  => mytn_url(),
+		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,

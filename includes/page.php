@@ -255,6 +255,7 @@ function mytn_render( $planes = false ) {
 		'version' => MYTN_VERSION,
 		'hra'     => $planes ? 'planes' : 'trains',
 		'trainsUrl' => $planes ? mytn_url() : '',
+		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
 		'obce'     => mytn_data( 'obce.json' ),
 		'hudba'    => mytn_data( 'hudba-menu.mp3' ),
