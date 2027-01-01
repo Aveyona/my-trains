@@ -3,6 +3,7 @@
 // Súradnice lode: x vpravo, y nad hladinou, z dozadu (prova je −z).
 import * as THREE from 'three';
 import { Builder } from './build.js';
+import { VIETOR } from './dym.js';
 import { textMat } from './world.js';
 import { Ludia } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
@@ -82,7 +83,7 @@ export class LodModel {
   /** T = { x, y = hladina, z, a, v }, t = čas v sekundách, noc 0 až 1, den = na palube sú výletníci */
   daj(T, t, noc, den) {
     this.G.visible = true; this.G.position.set(T.x, T.y, T.z); this.G.rotation.y = T.a; const k = 0.4 + Math.min(1, T.v / 5) * 0.6; this.lod.position.y = Math.sin(t * 0.9) * 0.025 * k; this.lod.rotation.set(Math.sin(t * 0.7 + 1) * 0.004 * k, 0, Math.sin(t * 0.85) * 0.008 * k);
-    this.vl.rotation.y = (T.v > 1 ? -Math.PI / 2 : -0.7) + Math.sin(t * 3.1) * 0.16; this.cest.visible = den; this.sv.visible = noc > 0.3; const r = Math.min(1, T.v / 5); this.br.visible = r > 0.03; this.br.material.opacity = r; this.br.material.color.setScalar(1 - 0.82 * noc); this.br.scale.set(1, 1, 0.45 + 0.55 * r);
+    { const W = VIETOR.value, c = Math.cos(T.a), s = Math.sin(T.a), ax = W.x * c - W.y * s, az = W.x * s + W.y * c + T.v; /* zdanlivý vietor: vietor sveta a jazda lode */ this.vl.rotation.y = (Math.hypot(ax, az) > 0.5 ? Math.atan2(-az, ax) : -0.7) + Math.sin(t * 3.1) * 0.16; } this.cest.visible = den; this.sv.visible = noc > 0.3; const r = Math.min(1, T.v / 5); this.br.visible = r > 0.03; this.br.material.opacity = r; this.br.material.color.setScalar(1 - 0.82 * noc); this.br.scale.set(1, 1, 0.45 + 0.55 * r);
   }
   skry() { this.G.visible = false; }
   uprac() { this.scene.remove(this.G); this.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }

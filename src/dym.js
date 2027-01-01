@@ -6,6 +6,12 @@ export const SVET = {};
 /** Vietor sveta [na východ, na juh] v m/s aj s nárazmi: jeden pre všetko, čo sa podľa neho hýbe (dym z komínov a rušňov, drobné častice, tráva). Nastavuje ho počasie (src/pocasie.js) z toho istého vetra, ktorý cíti let
  *  a ukazuje hra: skutočný, na Choči vo vlakoch južný, v My Planes podľa zvoleného počasia. V shaderi je to uniform uV, v kóde VIETOR.value. */
 export const VIETOR = { value: new THREE.Vector2(1.8, 0.8) };
+/** diel (rukáv, vlajka) sa sám natáča po vetre sveta: +x dielu ukazuje, kam fúka. a0 = smer v bezvetrí, rodič smie byť otočený len okolo zvislej osi, sklon = o koľko v bezvetrí ovisne (rad) */
+export const poVetre = (o, a0 = 0, sklon = 0) => {
+  o.rotation.order = 'YZX'; o.rotation.y = a0; let a = a0;
+  o.onBeforeRender = () => { const W = VIETOR.value, s = Math.hypot(W.x, W.y), t = performance.now() / 1000; let c = s > 0.3 ? Math.atan2(-W.y, W.x) - (o.parent ? o.parent.rotation.y : 0) : a0, d = c - a; d -= Math.round(d / 6.2832) * 6.2832; a += d * 0.06; o.rotation.y = a + Math.sin(t * 3.1 + o.id) * (0.04 + Math.min(s, 8) * 0.014); if (sklon) o.rotation.z = -sklon * (1 - Math.min(1, s / 6)); o.updateMatrixWorld(); };
+  return o;
+};
 let MAT = null;
 function material() {
   return MAT || (MAT = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: SVET.uT, uSun: SVET.uSun, uSunC: SVET.uSunC, uZen: SVET.uZen, uHor: SVET.uHor, uNight: SVET.uNight, uV: VIETOR },

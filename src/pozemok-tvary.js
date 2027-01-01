@@ -10,8 +10,10 @@ const sedlo = (b, l, w, y, v, p, col, st, x0 = 0, z0 = 0) => {
   }
 };
 /** rad okien na stene: os 'z' = predná a zadná stena, 'x' = bočné; m = stredy, y = výška stredu */
-/** slovenská vlajka so znakom; x, y = ľavý horný roh, l = dĺžka */
-const vlajka = (b, x, y, l) => {
+/** slovenská vlajka so znakom; x, y = ľavý horný roh, l = dĺžka. V šablóne sa len zapíše miesto (b.vlajky), hra ju postaví zvlášť a natáča po vetre */
+const vlajka = (b, x, y, l) => { (b.vlajky ||= []).push([x, y, l]); };
+export const vlajkaTvar = (b, l) => {
+  const x = 0, y = 0;
   const h = l * 2 / 3, p = h / 3; [0xf4f4f4, 0x1f4fa0, 0xc62828].forEach((c, i) => b.box(x + l / 2, y - p * (i + 0.5), 0, l, p, 0.05, c)); const X = x + l * 0.32, Y = y - h * 0.5, q = (dy, w, v, d, c) => b.box(X, Y + dy * h, 0, w * h, v * h, d, c);
   q(0.03, 0.46, 0.54, 0.07, 0xf8f8f8); q(-0.27, 0.3, 0.1, 0.07, 0xf8f8f8); q(0.04, 0.4, 0.48, 0.09, 0xc62828); q(-0.23, 0.24, 0.1, 0.09, 0xc62828); q(-0.19, 0.3, 0.12, 0.11, 0x1f4fa0); q(0.06, 0.05, 0.4, 0.13, 0xf8f8f8); q(0.15, 0.18, 0.05, 0.13, 0xf8f8f8); q(0.04, 0.26, 0.05, 0.13, 0xf8f8f8);
 };
