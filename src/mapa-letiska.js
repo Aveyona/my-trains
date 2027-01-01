@@ -1,7 +1,7 @@
 // Letecká časť Mapy v hre: letiská a letové zóny (kreslenie je v src/letecka.js, spoločné so stránkou /my-planes) a letecký vzhľad, keď beží hra My Planes.
 // Mapa je v oboch hrách tá istá. V My Trains sú hlavné vlaky: z diaľky vidno len veľké letiská, zóny a malé letiská až zblízka. V My Planes sú hlavné letiská, zóny a lietadlá, trate a cesty sú tlmené.
 // Vybrané letisko alebo zóna je this.vybP: 'a:poprad' (letisko) alebo 'z:5' (poradie zóny), platí, len kým nie je vybraný vlak, hráč, auto, stanica ani lietadlo.
-import { FV, IKONY, POZOR, VERZIA, ZONA, hladajLetiska, kresliLetiska, kresliZony, letiskaNa, letiskaUdaje, letiskoPopis, letiskoRiadky, popisLetisk, popisZony, zonaRiadky, zonyNad, zonyVeta } from './letecka.js';
+import { FV, IKONY, POZOR, VERZIA, ZDROJ_ZON, ZONA, hladajLetiska, kresliLetiska, kresliZony, letiskaNa, letiskaUdaje, letiskoPopis, letiskoRiadky, popisLetisk, popisZony, zonaRiadky, zonyNad, zonyTu, zonyVeta } from './letecka.js';
 
 const LEN_VLAKY = 0.45; // v My Trains sa malé letiská a zóny ukážu až pri väčšom priblížení
 export const LETISKA_M = {
@@ -11,7 +11,7 @@ export const LETISKA_M = {
   prepniLetiska() { this.h.store.set('mapalet', this.letOn = this.letOnH() ? 0 : 1); if (!this.letOn) this.vybP = ''; },
   letiskaNacitaj() {
     if (this.leD || this.leL || (this.leT && performance.now() - this.leT < 60000)) return; this.leL = 1; this.leT = performance.now();
-    letiskaUdaje(this.subor('letiska-mapa.json?v=' + VERZIA)).then((D) => { this.leD = D; const z = this.map.querySelector('.zdr'); if (z && !z.querySelector('.le')) z.insertAdjacentHTML('beforeend', `<i class="le">, letiská: © OpenStreetMap. ${POZOR}</i>`); this.zoznam(true); this.kresli(); }).catch(() => 0 /* mapa funguje ďalej, skúsi to znova o minútu */).finally(() => { this.leL = 0; });
+    letiskaUdaje(this.subor('letiska-mapa.json?v=' + VERZIA)).then((D) => { this.leD = D; const z = this.map.querySelector('.zdr'); if (z && !z.querySelector('.le')) z.insertAdjacentHTML('beforeend', `<i class="le">, letiská: © OpenStreetMap, zóny: ${ZDROJ_ZON}. ${POZOR}</i>`); this.zoznam(true); this.kresli(); }).catch(() => 0 /* mapa funguje ďalej, skúsi to znova o minútu */).finally(() => { this.leL = 0; });
   },
   /** miera, podľa ktorej sa rozhoduje, čo už ukázať */
   letK(K) { return this.letecka() ? K : K * LEN_VLAKY; },
@@ -27,7 +27,7 @@ export const LETISKA_M = {
   bodP() { const D = this.leD; if (!D || !this.vybP) return null; const a = this.letiskoI() && D.L.find((q) => q.id === this.letiskoI()); if (a) return { x: a.p[0], y: a.p[1] }; const z = D.Z[this.zonaI()]; if (!z) return null; let x = 0, y = 0; for (let i = 0; i < z.b.length; i += 2) { x += z.b[i]; y += z.b[i + 1]; } return { x: x * 2 / z.b.length, y: y * 2 / z.b.length }; },
   vyberP(id, tu) { this.zrusM(); this.vybP = id; this.h.store.set('mapalet', this.letOn = 1); const p = this.bodP(); if (p && !tu) this.priblizNa(p.x, p.y, 5); this.zoznam(true); this.kresli(); },
   /** ťuknutie do prázdna: zóna pod prstom, len keď je na mape vidno; vráti, či niečo vybralo */
-  klikZona(X, Y) { if (!this.zoV || !this.leD) return false; const Q = this.plochaH(), K = Q.s * this.zoom, [x, y] = this.xyH(16.83, 49.62), z = zonyNad(this.leD, 16.83 + (X - x) / K, 49.62 - (Y - y) / K / 1.515).filter((q) => q.z.t !== 'ATZ' || this.letK(K) >= 210)[0]; if (z) this.vyberP('z:' + z.i, true); return !!z; },
+  klikZona(X, Y) { if (!this.zoV || !this.leD) return false; const Q = this.plochaH(), K = Q.s * this.zoom, [x, y] = this.xyH(16.83, 49.62), p = [16.83 + (X - x) / K, 49.62 - (Y - y) / K / 1.515], z = zonyNad(this.leD, ...p).filter((q) => q.z.t !== 'ATZ' || this.letK(K) >= 210)[0]; if (z) { this.zoB = p; this.vyberP('z:' + z.i, true); } return !!z; },
   najdiLetiska(q, bezD, b) { if (this.leD) for (const a of hladajLetiska(this.leD, q, bezD)) b('let', a.id, a.n, [a.i, 'letisko'].filter(Boolean).join(', ')); },
   /** letisko najbližšie k stanici z menu, aby mala letecká mapa po otvorení čo ukázať */
   uvodP() { const s = this.st[this.h.sel.st]; if (!this.leD || !s) return ''; let n = '', m = 1e9; for (const a of this.leD.L) { const d = Math.hypot((a.p[0] - s.lon / 1e7) * 0.66, a.p[1] - s.lat / 1e7); if (a.i && d < m) { m = d; n = 'a:' + a.id; } } return n; },
@@ -35,6 +35,6 @@ export const LETISKA_M = {
   miestoH(e) {
     const D = this.leD; if (!D) return '<p>Načítavam letiská…</p>'; const tab = (R) => `<dl class="mh-le">${R.map(([a, b]) => `<div><dt>${e(a)}</dt><dd>${e(b)}</dd></div>`).join('')}</dl>`, a = D.L.find((q) => q.id === this.letiskoI()), z = D.Z[this.zonaI()];
     if (a) return `<div class="mh-hl"><h3>${e(a.n)}</h3><span>${e(letiskoPopis(a))}</span></div>${tab(letiskoRiadky(a))}<p>${e(zonyVeta(D, ...a.p))} ${POZOR}</p>`;
-    return z ? `<div class="mh-hl"><h3>${e(z.n)}</h3><span>${e(ZONA[z.t].s)}</span></div>${tab(zonaRiadky(z))}<p>${e(ZONA[z.t].t)}${z.pr ? ' Tvar na mape je približný.' : ''} ${POZOR}</p>` : '';
+    return z ? `<div class="mh-hl"><h3>${e(z.n)}</h3><span>${e(ZONA[z.t].s)}</span></div>${tab(zonaRiadky(z))}<p>${e(ZONA[z.t].t)}${z.pr ? ' Časť pri štátnej hranici je približná.' : ''}${e(zonyTu(D, this.zonaI(), this.zoB))} ${POZOR}</p>` : '';
   },
 };
