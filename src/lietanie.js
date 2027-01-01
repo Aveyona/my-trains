@@ -40,11 +40,11 @@ export function krokKridla(T, dt, { f = 0, r = 0, up = 0, w = [0, 0], H = 1e3, k
 
 /** Ako dopadlo dosadnutie. T nemení, len vráti výsledok. vzem = rýchlosť voči zemi v m/s, vz = zvislá rýchlosť (dolu záporná), f = hrazda pri dotyku, H0 = v akej výške nad zemou ju pilot odtlačil (null = vôbec), kolieska = krídlo má kolieska.
  *  Správne sa hrazda odtláča až tesne nad zemou (do DOSAD.vcas m): krídlo zabrzdí a pilot dosadne na nohy. Kto odtlačí privysoko, stratí rýchlosť vo výške a spadne na zem; kto neodtlačí, dobieha, na kolieskach dosadne na brucho, pri veľkej rýchlosti padne na nos.
- *  Vráti { druh: 'makke' | 'dobeh' | 'brucho' | 'tvrde' | 'pad', v: rýchlosť nárazu m/s (po zabrzdení krídlom), vzem, vz, uhol: sklon dráhy pri dopade v rad (0 = po zemi, π/2 = kolmo), sila: 0 až 1 pre následky, preco: 'skoro' | 'neskoro' | 'rychlo' | 'zvislo' | '' } */
+ *  Vráti { druh: 'makke' | 'dobeh' | 'brucho' | 'tvrde' | 'pad', v: sila nárazu ako rýchlosť v m/s (po zabrzdení krídlom, pohyb po zemi sa ráta polovicou; do 3 bez následkov, okolo 6 zranenie, nad 10 smrteľné), vzem, vz, uhol: sklon dráhy pri dopade v rad (0 = po zemi, π/2 = kolmo), sila: 0 až 1 pre následky, preco: 'skoro' | 'neskoro' | 'rychlo' | 'zvislo' | '' } */
 export const DOSAD = { vcas: 2.5, skoro: 4.5 };
 export function dosadnutie(T, { f = 0, H0 = null, vzem = T.v, vz = T.vz || 0, kolieska = false } = {}) {
   const dolu = Math.max(0, -vz), brzdil = f < -0.2 && H0 !== null, vcas = brzdil && H0 <= DOSAD.vcas, skoro = brzdil && H0 > DOSAD.skoro; vzem = Math.max(0, vzem);
-  const zv = dolu + (skoro ? 2.2 : brzdil && !vcas ? 0.9 : 0) /* kto odtlačil privysoko, prepadne z výšky */, vh = vcas ? vzem * 0.35 : brzdil ? vzem * 0.6 : kolieska ? vzem * 0.3 : vzem, v = Math.hypot(vh, zv), uhol = Math.atan2(zv, Math.max(0.01, vzem));
+  const zv = dolu + (skoro ? 2.2 : brzdil && !vcas ? 0.9 : 0) /* kto odtlačil privysoko, prepadne z výšky */, vh = vcas ? vzem * 0.25 /* včas odtlačená hrazda krídlo takmer zastaví, v bezvetrí sa dá dosadnúť na nohy */ : brzdil ? vzem * 0.6 : kolieska ? vzem * 0.3 : vzem, v = Math.hypot(vh * 0.5, zv) /* šmyk po zemi ublíži menej ako pád zhora */, uhol = Math.atan2(zv, Math.max(0.01, vzem));
   let druh, preco = '';
   if (zv > 5 || vh > 9) { druh = 'pad'; preco = zv > 5 ? (skoro ? 'skoro' : 'zvislo') : 'rychlo'; }
   else if (zv > 2.8 || vh > 5.5) { druh = 'tvrde'; preco = zv > 2.8 ? (skoro ? 'skoro' : 'zvislo') : brzdil ? 'rychlo' : 'neskoro'; }
