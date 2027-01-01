@@ -3,6 +3,7 @@
 import VYSKY from '../data/vysky-stanic.json';
 import { hm } from './cestovny.js';
 import { druhPultu } from './pult-schema.js';
+import { teraz } from './hodiny.js';
 
 const MESTA = ['Bratislava hlavná stanica', 'Košice', 'Žilina osobná stanica', 'Poprad-Tatry', 'Banská Bystrica', 'Trenčín', 'Nitra', 'Humenné', 'Lučenec', 'Štúrovo'];
 const pad = (n, a, b, c) => (n === 1 ? a : n > 1 && n < 5 ? b : c), st = (t) => String(Math.round(t)).replace(/^-0$/, '0').replace('-', '−');
@@ -37,7 +38,7 @@ export const STAV = {
   pocVeta(d, t) { return d ? `<span class="mh-poc" title="Počasie na tomto mieste">${svg(druhPoc(d), t)}${st(d.t)} °C, ${druhPoc(d)}${d.vie >= 20 ? ', vietor ' + Math.round(d.vie) + ' km/h' : ''}</span>` : ''; },
   /** značky počasia pri mestách; miesto() hľadá voľné miesto, vráti kreslenie na neskôr */
   pocMapa(g, xy, miesto, uz, F) {
-    if (!this.pocOn) return () => {}; const L = [], t = Date.now(), v = uz ? 12 : 14; for (const i of this.mestaH().slice(0, uz && this.zoom < 1.4 ? 5 : 10)) { const d = this.pocSt(i); if (!d) continue; const s = this.st[i], [x, y] = xy(s.lon / 1e7, s.lat / 1e7); if (x < 0 || y < 0 || x > g.canvas.clientWidth || y > g.canvas.clientHeight) continue; const T = st(d.t) + '°'; g.font = `600 ${v}px ${F}`; const W = g.measureText(T).width + v * 1.4 + 11, H = v + 9, m = miesto(x, y, W, H, [14, 24, 36, 50]); if (m) L.push([kresba(druhPoc(d), t), T, m[0], m[1], W, H]); }
+    if (!this.pocOn) return () => {}; const L = [], t = teraz(), v = uz ? 12 : 14; for (const i of this.mestaH().slice(0, uz && this.zoom < 1.4 ? 5 : 10)) { const d = this.pocSt(i); if (!d) continue; const s = this.st[i], [x, y] = xy(s.lon / 1e7, s.lat / 1e7); if (x < 0 || y < 0 || x > g.canvas.clientWidth || y > g.canvas.clientHeight) continue; const T = st(d.t) + '°'; g.font = `600 ${v}px ${F}`; const W = g.measureText(T).width + v * 1.4 + 11, H = v + 9, m = miesto(x, y, W, H, [14, 24, 36, 50]); if (m) L.push([kresba(druhPoc(d), t), T, m[0], m[1], W, H]); }
     return () => { for (const [K, T, x, y, W, H] of L) { g.beginPath(); g.roundRect(x, y, W, H, 6); g.fillStyle = '#fff'; g.strokeStyle = '#8b9689'; g.lineWidth = 1; g.fill(); g.stroke(); g.save(); g.translate(x + 4, y + (H - v * 1.4) / 2); g.scale(v * 1.4 / 24, v * 1.4 / 24); for (const [p, c, f, w] of K) { const P = new Path2D(p); g.lineCap = 'round'; if (f) { g.fillStyle = c; g.fill(P); } else { g.strokeStyle = c; g.lineWidth = w || 2; g.stroke(P); } } g.restore(); g.font = `600 ${v}px ${F}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#141a13'; g.fillText(T, x + v * 1.4 + 6, y + H / 2 + 1); } };
   },
 
@@ -49,7 +50,7 @@ export const STAV = {
   },
   stavHtml() { const S = this.stE = document.createElement('div'); S.className = 'mh-st'; S.innerHTML = `<button type="button" class="mh-zb" data-h="zbal"></button><div class="mh-sc">${['cas', 'poc', 'hr', 'vl', 'fi', 'hv', 'mes', 'vyp', 'lie', 'let', 'ces', 'neh'].map((k) => `<div class="mc" data-c="${k}"></div>`).join('')}</div>`; this.map.querySelector('.hl').after(S); S.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (b) this.klikHl(b.dataset); }); this.pocOn = this.h.store.get('mapapoc', 1); this.stOn = this.h.store.get('mapastav', 0); this.liOn = this.h.store.get('mapalie', 1); this.zakOn = this.h.store.get('mapazak', 1); this.speOn = this.h.store.get('mapaspe', 1); },
   stavH() {
-    const S = this.stE; if (!S || !this.graf || this.map.hidden) return; const t = Date.now(), e = this.h.esc, N = this.pocty(t), D = this.mestaH().map((i) => this.pocSt(i)).filter(Boolean), V = this.vypravcoviaH(), hav = (this.hav || []).filter((q) => q.koniec > t), n = this.pocetH(), rs = new Set(V.filter((v) => v.st >= 0).map((v) => v.st)).size;
+    const S = this.stE; if (!S || !this.graf || this.map.hidden) return; const t = teraz(), e = this.h.esc, N = this.pocty(t), D = this.mestaH().map((i) => this.pocSt(i)).filter(Boolean), V = this.vypravcoviaH(), hav = (this.hav || []).filter((q) => q.koniec > t), n = this.pocetH(), rs = new Set(V.filter((v) => v.st >= 0).map((v) => v.st)).size;
     const daj = (k, H) => { const E = S.querySelector(`[data-c="${k}"]`); if (E.hs === H) return; E.hs = H; E.innerHTML = H; E.hidden = !H; }, c = (a, b, z = '') => `<b class="${z}">${a}</b><small>${b}</small>`;
     let pt = '', P = ''; if (D.length > 2) { const T = D.map((d) => Math.round(d.t)), a = Math.min(...T), b = Math.max(...T), M = {}; for (const d of D) M[druhPoc(d)] = (M[druhPoc(d)] || 0) + 1; const w = Object.keys(M).sort((x, y) => M[y] - M[x])[0]; pt = a === b ? st(a) + ' °C' : `${st(a)} až ${st(b)} °C`; P = `<button type="button" data-h="poc" aria-pressed="${!!this.pocOn}" title="Ukázať alebo skryť počasie na mape">${svg(w, t)}<span>${c(pt, `${M[w] === D.length ? '' : 'prevažne '}${w}`)}</span></button>`; }
     const den = new Date(t).toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'numeric' }); daj('cas', c(hm(t), den)); daj('poc', P); daj('hr', c(n, pad(n, 'hráč online', 'hráči online', 'hráčov online')));

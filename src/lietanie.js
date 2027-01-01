@@ -19,11 +19,39 @@ export const KRIDLO = { vt: 11, vmin: 8.6, vmax: 18, kles: 0.85, klz: 0, obrat: 
 /** klesanie v priamom lete pri rýchlosti v; najmenšie je 1 m/s pod bežnou rýchlosťou. Krivosť sa dopočíta tak, aby vyšla zadaná kĺzavosť, klz = 0 je pôvodné krídlo. */
 export function klesanie(K, v) { const v0 = K.vt - 1, c = K.klz ? med(1 / (4 * K.klz ** 2 * Math.max(0.005, K.kles - v0 / K.klz)), 0.004, 0.08) : 0.03; return K.kles + c * (v - v0) ** 2 * (v > v0 ? 1 : 0.5); }
 
-/** jeden krok letu krídla. T = { x, y, z, a, v (rýchlosť voči vzduchu), r (náklon), p, vz }, f = hrazda −1 až 1 (hore = rýchlejšie), r = náklon do strany, up = stúpanie vzduchu, w = vietor, H = výška nad zemou, k = o koľko vietor brzdí zem, kridlo = vlastnosti (nepovinné, čo chýba, je z KRIDLO) */
-export function krokKridla(T, dt, { f = 0, r = 0, up = 0, w = [0, 0], H = 1e3, k = priZemi(H), kridlo = null }) {
-  const K = kridlo ? { ...KRIDLO, ...kridlo } : KRIDLO; T.r += (r * 0.62 - T.r) * Math.min(1, dt * 1.5 * K.obrat); T.a -= 9.81 * Math.tan(T.r) / Math.max(K.vmin - 0.6, T.v) * dt; const vm = f > 0.2 ? K.vt + (K.vmax - K.vt) * f : f < -0.2 ? (H < 5 ? 6 : K.vmin) : K.vt; T.v += med(vm - T.v, -2.4 * dt, 1.8 * dt);
-  let kl = klesanie(K, T.v) / Math.cos(T.r) ** 1.5; if (H < 3 && T.v > 7) kl *= f < -0.2 ? 0.45 : 0.75; // tesne nad zemou krídlo nadnáša vankúš vzduchu
-  T.vz += (up - kl - T.vz) * Math.min(1, dt * 1.6); const dx = (-Math.sin(T.a) * T.v + w[0] * k) * dt, dz = (-Math.cos(T.a) * T.v + w[1] * k) * dt; T.x += dx; T.z += dz; T.y += T.vz * dt; T.p += (med((K.vt - T.v) * 0.045, -0.3, 0.2) - T.p) * Math.min(1, dt * 2); return Math.hypot(dx, dz);
+/** napnutie plachty (vg 0 až 1) na krídlach, ktoré ho majú (K.vg): letí rýchlejšie a ďalej, horšie sa nakláňa a pretiahne sa pri o niečo vyššej rýchlosti */
+export function napnute(K, vg) { const g = K.vg ? med(vg || 0, 0, 1) : 0; return g ? { ...K, vt: K.vt + 1.6 * g, vmax: K.vmax * (1 + 0.12 * g), vmin: K.vmin + 0.5 * g, klz: K.klz * (1 + 0.1 * g), obrat: K.obrat * (1 - 0.45 * g) } : K; }
+/** pretiahnutie: po koľkých sekundách naplno odtlačenej hrazdy pri najmenšej rýchlosti krídlo prepadne, o koľko m/s vtedy klesá navyše a pod akou výškou sa neráta (tam sa hrazdou podrovnáva na pristátie) */
+export const PAD = { po: 2.5, kles: 5.5, nad: 5, odlep: 6 };
+
+/** jeden krok letu krídla. T = { x, y, z, a, v (rýchlosť voči vzduchu), r (náklon), p, vz }, f = hrazda −1 až 1 (hore = rýchlejšie), r = náklon do strany, up = stúpanie vzduchu, w = vietor, H = výška nad zemou, k = o koľko vietor brzdí zem, kridlo = vlastnosti (nepovinné, čo chýba, je z KRIDLO),
+ *  vg = napnutie plachty 0 až 1, od = sekundy od odlepenia (prvých PAD.odlep s krídlo neprepadne), pad = false pretiahnutie vypne (keď pristátie vedie hra).
+ *  Do T zapisuje T.pad 0 až 1: krídlo je pretiahnuté, prepadá nosom dolu a takmer sa nedá riadiť; T.pt = ako dlho sa k tomu schyľuje (0 až 1, od 0,4 sa krídlo chveje). Vyberie sa samo, len čo pilot hrazdu pustí a krídlo naberie rýchlosť. */
+export function krokKridla(T, dt, { f = 0, r = 0, up = 0, w = [0, 0], H = 1e3, k = priZemi(H), kridlo = null, vg = 0, od = 1e9, pad = true }) {
+  const K = napnute(kridlo ? { ...KRIDLO, ...kridlo } : KRIDLO, vg), cr = Math.max(0.3, Math.cos(T.r)), vpad = K.vmin / Math.sqrt(cr) /* v zákrute sa krídlo pretiahne pri vyššej rýchlosti */; let P = T.pad || 0, pt = T.pt || 0;
+  if (pad && !T.start && od > PAD.odlep && H > PAD.nad) { if (f < -0.5 && T.v <= vpad + 0.4) pt += dt / PAD.po * (1 + 3 * (1 / cr - 1)); else pt -= dt * 0.8; pt = med(pt, 0, 1); if (pt >= 1 && !P) { P = 1; T.ps = T.r > 0.03 ? 1 : T.r < -0.03 ? -1 : Math.random() < 0.5 ? 1 : -1; /* na ktorú stranu padne krídlo */ } } else { pt = 0; if (H <= PAD.nad || !pad) P = 0; }
+  if (P) { if (f >= -0.5 || T.v > K.vt) P = Math.max(0, P - dt / 1.1); if (!P) pt = f < -0.5 ? 0.45 : 0; /* kto hrazdu drží ďalej, prepadne o chvíľu znova */ }
+  T.pad = P; T.pt = pt; const ov = 1 - 0.8 * P; // pretiahnuté krídlo nepočúva
+  T.r += (r * 0.62 * ov - T.r) * Math.min(1, dt * 1.5 * K.obrat * ov); if (P) T.r = med(T.r + T.ps * 0.55 * P * dt, -1, 1); T.a -= 9.81 * Math.tan(T.r) / Math.max(K.vmin - 0.6, T.v) * dt;
+  const vm = P ? K.vt + 2.5 : f > 0.2 ? K.vt + (K.vmax - K.vt) * f : f < -0.2 ? (H < 5 ? 6 : K.vmin) : K.vt; T.v += med(vm - T.v, -2.4 * dt, (P ? 4.5 : 1.8) * dt);
+  let kl = klesanie(K, T.v) / Math.cos(T.r) ** 1.5 + PAD.kles * P; if (H < 3 && T.v > 7) kl *= f < -0.2 ? 0.45 : 0.75; // tesne nad zemou krídlo nadnáša vankúš vzduchu
+  T.vz += (up - kl - T.vz) * Math.min(1, dt * (P ? 2.6 : 1.6)); const dx = (-Math.sin(T.a) * T.v + w[0] * k) * dt, dz = (-Math.cos(T.a) * T.v + w[1] * k) * dt; T.x += dx; T.z += dz; T.y += T.vz * dt; T.p += (med((K.vt - T.v) * 0.045, -0.3, 0.2) - 0.5 * P - T.p) * Math.min(1, dt * (P ? 3.5 : 2)); return Math.hypot(dx, dz);
+}
+
+/** Ako dopadlo dosadnutie. T nemení, len vráti výsledok. vzem = rýchlosť voči zemi v m/s, vz = zvislá rýchlosť (dolu záporná), f = hrazda pri dotyku, H0 = v akej výške nad zemou ju pilot odtlačil (null = vôbec), kolieska = krídlo má kolieska.
+ *  Správne sa hrazda odtláča až tesne nad zemou (do DOSAD.vcas m): krídlo zabrzdí a pilot dosadne na nohy. Kto odtlačí privysoko, stratí rýchlosť vo výške a spadne na zem; kto neodtlačí, dobieha, na kolieskach dosadne na brucho, pri veľkej rýchlosti padne na nos.
+ *  Vráti { druh: 'makke' | 'dobeh' | 'brucho' | 'tvrde' | 'pad', v: sila nárazu ako rýchlosť v m/s (po zabrzdení krídlom, pohyb po zemi sa ráta polovicou; do 3 bez následkov, okolo 6 zranenie, nad 10 smrteľné), vzem, vz, uhol: sklon dráhy pri dopade v rad (0 = po zemi, π/2 = kolmo), sila: 0 až 1 pre následky, preco: 'skoro' | 'neskoro' | 'rychlo' | 'zvislo' | '' } */
+export const DOSAD = { vcas: 2.5, skoro: 4.5 };
+export function dosadnutie(T, { f = 0, H0 = null, vzem = T.v, vz = T.vz || 0, kolieska = false } = {}) {
+  const dolu = Math.max(0, -vz), brzdil = f < -0.2 && H0 !== null, vcas = brzdil && H0 <= DOSAD.vcas, skoro = brzdil && H0 > DOSAD.skoro; vzem = Math.max(0, vzem);
+  const zv = dolu + (skoro ? 2.2 : brzdil && !vcas ? 0.9 : 0) /* kto odtlačil privysoko, prepadne z výšky */, vh = vcas ? vzem * 0.25 /* včas odtlačená hrazda krídlo takmer zastaví, v bezvetrí sa dá dosadnúť na nohy */ : brzdil ? vzem * 0.6 : kolieska ? vzem * 0.3 : vzem, v = Math.hypot(vh * 0.5, zv) /* šmyk po zemi ublíži menej ako pád zhora */, uhol = Math.atan2(zv, Math.max(0.01, vzem));
+  let druh, preco = '';
+  if (zv > 5 || vh > 9) { druh = 'pad'; preco = zv > 5 ? (skoro ? 'skoro' : 'zvislo') : 'rychlo'; }
+  else if (zv > 2.8 || vh > 5.5) { druh = 'tvrde'; preco = zv > 2.8 ? (skoro ? 'skoro' : 'zvislo') : brzdil ? 'rychlo' : 'neskoro'; }
+  else if (!brzdil && kolieska && vzem > 1.5) druh = 'brucho';
+  else if (vh > 2 || (brzdil && !vcas)) { druh = 'dobeh'; preco = skoro ? 'skoro' : brzdil ? (vcas ? 'rychlo' : 'skoro') : 'neskoro'; }
+  else druh = 'makke';
+  return { druh, v: +v.toFixed(2), vzem: +vzem.toFixed(2), vz: +(-dolu).toFixed(2), uhol: +uhol.toFixed(3), sila: +med((v - 3) / 9, 0, 1).toFixed(2), preco };
 }
 
 /** pomoc pri pristávaní na malú plochu: pilot drží brzdu a mieri na ňu. m = { x, z, y (stred plochy), r (polomer), drz (pomoc už beží, nepustí ho, ani keď ho bočný vietor stočí) }, zem(x, z) výška terénu, stromy ako pri narazStrom, w vietor.

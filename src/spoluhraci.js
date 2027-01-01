@@ -29,9 +29,10 @@ const kam = (dx, dz) => Math.atan2(-dx, -dz), uhol = (a) => Math.atan2(Math.sin(
 const POLOHA = [null, 'sedi', 'lezi'], GEO = {};
 /** sediaca (počiatok v očiach) alebo ležiaca postava, sieť je spoločná pre všetkých */
 function telo(k, o) { const c = k; k = k + ':' + o.id + ':' + o.uniforma + (o.pol ? 'p' : ''); if (!GEO[k]) { const L = new Ludia(77); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0, o); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
-export function menovka(t, max = 24) {
+/** štítok s menom nad postavou; vys = výška v metroch, mená sú malé (majiteľ 1. 1. 2027), dlhší text reči si pýta viac */
+export function menovka(t, max = 24, vys = 0.12) {
   const c = document.createElement('canvas'), F = '600 34px Arial'; let g = c.getContext('2d'); g.font = F; t = t.length > max ? t.slice(0, max - 1) + '…' : t; c.width = Math.ceil(g.measureText(t).width) + 28; c.height = 50; g = c.getContext('2d'); g.font = F; g.fillStyle = 'rgba(14,20,30,.62)'; g.beginPath(); g.roundRect(0, 0, c.width, 50, 12); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 14, 27);
-  const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false })); s.scale.set(0.17 * c.width / 50, 0.17, 1); s.renderOrder = 6; return s;
+  const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false })); s.scale.set(vys * c.width / 50, vys, 1); s.renderOrder = 6; return s;
 }
 
 export class Spoluhraci {

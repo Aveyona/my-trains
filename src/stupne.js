@@ -9,13 +9,32 @@ export const QUAL = {
   full: { name: 'PC', pr: 2, grass: 12, gr: 3, tn: 185, td: 1, ai: 8, ah: 4200, aa: true },
   ultra: { name: 'PC Ultra', pr: 2, grass: 12, gr: 3, tn: 350, td: 1, ai: 12, ah: 5600, aa: true, dl: 1.6 },
 };
+/** Čo má navyše len PC Ultra a dá sa vypnúť po jednom: [kľúč, názov, čo robí, koľko FPS uberá]. Ukladajú sa len vypnuté (kľúč ultraVyp), nové vylepšenie je preto samo zapnuté.
+ *  Ďalšie vylepšenie stačí pridať sem a v main.js sa ho opýtať cez navyse('kľúč'). */
+export const ULTRA = [
+  ['dial', 'Dlhšia vzdialenosť', 'Domy, stromy a stanice vidno 1,6-krát ďalej.', 2],
+  ['stromy', 'Podrobné stromy ďalej', 'Stromy s konármi a listami do 350 m namiesto 185 m.', 2],
+  ['vlaky', 'Viac vlakov naraz', 'Okolo teba jazdí až 12 vlakov namiesto 8. Poznať to vo veľkých staniciach.', 1],
+  ['povrch', 'Jemné povrchy a domy', 'Omietka, okná, štrk, tráva a cesty zblízka plastickejšie.', 1],
+  ['kuty', 'Tmavé kúty', 'Jemný tieň pod vozňami, strechami a pri múroch.', 1],
+  ['ziara', 'Žiara svetiel', 'Lampy, návestidlá a reflektory v noci žiaria do okolia.', 1],
+  ['odraz', 'Odrazy na mokrej zemi', 'Po daždi sa v mlákach a na nástupišti odráža okolie.', 1],
+  ['ludia', 'Podrobnejší ľudia', 'Zblízka jemnejšie telo, prsty a látky.', 0],
+  ['oblaky', 'Ostrejšie oblaky', 'Oblaky a ich okraje sú jemnejšie.', 0],
+  ['prasenie', 'Prášenie snehu', 'Za kolesami vlakov sa v zime víri sneh.', 0],
+];
+export const UBERA = ['FPS takmer nemení', 'Uberá málo FPS', 'Uberá najviac FPS'];
+/** vypnuté vylepšenia ako množina kľúčov */
+export const nacitajVypnute = (store) => { const v = store.get('ultraVyp', null); return new Set((Array.isArray(v) ? v : []).filter((k) => ULTRA.some((u) => u[0] === k))); };
+/** vlastnosti stupňa po odobratí vypnutých vylepšení */
+export function vlastnosti(q, vyp) { const Q = { ...QUAL[q] }; if (q !== 'ultra') return Q; const P = QUAL.full; if (vyp.has('dial')) { Q.dl = 1; Q.ah = P.ah; } if (vyp.has('stromy')) Q.tn = P.tn; if (vyp.has('vlaky')) Q.ai = P.ai; return Q; }
 /** prvé nastavenie podľa zariadenia (telefón, slabší počítač, počítač): q = stupeň, d = vzdialenosť v m, s = počet stromov, l = ľudí, a = áut, o = ostatných objektov v %, t = tiene */
 export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, l: 40, a: 30, o: 30, t: 'vyp' }, mid: { q: 'low', d: 1300, s: 90, l: 60, a: 50, o: 50, t: 'norm' }, full: { q: 'full', d: 2600, s: 125, l: 100, a: 100, o: 100, t: 'norm' } };
 // čo znamenali bývalé stupne, kým vzdialenosť a stromy patrili k nim
 const BYVALE = { ...ZAKLAD, high: { ...ZAKLAD.full, q: 'full', d: 1900, s: 115, t: 'norm' }, ultra: { ...ZAKLAD.full, q: 'ultra', a: 145, d: 4000, s: 180, t: 'norm' } };
 
 // nastavenia z karty Grafika: na mobile a tablete sa ukladajú pod vlastnými kľúčmi, takže zmena na jednom druhu zariadenia druhý nezmení
-const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc']);
+const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke']);
 /** Obalí úložisko nastavení. mobil = mobil alebo tablet, prevezmi = doterajšie nastavenia vznikli určite na ňom, preto si ich pri prvom spustení nechá; inak začne predvolenými pre mobil. */
 export function skladNastaveni(store, mobil, prevezmi) {
   if (!mobil) return store; const k = (n) => (GRAFIKA.has(n) ? 'mob_' + n : n);
@@ -34,9 +53,9 @@ export function nacitajStupen(store, zar) {
 export const ulozPocty = (store, { d, s, l, a, o }) => store.set('vlastne', { on: 1, d, s, l, a, o });
 /** V pretekoch jazdí na cestách u všetkých hráčov rovnako veľa áut, nech má každý na priecestiach rovnaké podmienky. */
 export const AUTA_PRETEKY = 30;
-/** Vzdialenosť, do akej sa naozaj kreslí: d = posuvník hráča, q = stupeň. Hra postavená na tomto engine ju môže zväčšiť poľom MYTN_HRA.vzdialenost (docs/engine.md). Len sa počíta, nikdy sa neukladá. Strop: ďalej už nesiaha podrobná mapa okolia. */
+/** Vzdialenosť, do akej sa naozaj kreslí: d = posuvník hráča, q = stupeň alebo jeho vlastnosti. Hra postavená na tomto engine ju môže zväčšiť poľom MYTN_HRA.vzdialenost (docs/engine.md). Len sa počíta, nikdy sa neukladá. Strop: ďalej už nesiaha podrobná mapa okolia. */
 export const DOHLAD_NAJ = 7000;
-export function dohladStupna(d, q, hra = globalThis.MYTN_HRA) { const h = +(hra && hra.vzdialenost) || 1; return Math.max(d, Math.min(DOHLAD_NAJ, Math.round(d * (QUAL[q].dl || 1) * Math.max(1, Math.min(4, h)) / 10) * 10)); }
+export function dohladStupna(d, q, hra = globalThis.MYTN_HRA) { const h = +(hra && hra.vzdialenost) || 1; return Math.max(d, Math.min(DOHLAD_NAJ, Math.round(d * ((typeof q === 'string' ? QUAL[q] : q).dl || 1) * Math.max(1, Math.min(4, h)) / 10) * 10)); }
 /** dokiaľ sa stavia trať a stanice: závisí len od vzdialenosti, ktorú si hráč zvolil */
 export const dohladTrate = (d) => Math.min(d + 200, Math.max(1700, d * 0.65));
 

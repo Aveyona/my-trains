@@ -2,6 +2,7 @@
 import { RogaloModel } from './rogalo-model.js';
 import { Kokpit } from './let-kokpit.js';
 import { LetPocit } from './let-pocit.js';
+import { LetZvuk } from './let-zvuk.js';
 import { odkial } from './vietor-let.js';
 import { blizko, narazStrom } from './lietanie.js';
 
@@ -24,10 +25,10 @@ export class Let {
   uprac() { this.uz = 1; this.ohlas(); this.hud.remove(); this.kok.uprac(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
   dnu() { return !this.tret; }
   vidno() { return false; }
-  // ------------------------------------------------------------ zvuk dvojtaktného motora
-  zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(snd.out); o.start(); o2.start(); this.Z = { c, o, o2, f, g }; }
-  zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); Z.o2.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
-  zvuk() { if (this.h.snd.c && (!this.Z || this.Z.c !== this.h.snd.c)) { this.Z = null; this.zvukZap(); } const Z = this.Z; if (!Z) return; const t = Z.c.currentTime, k = this.zv, hz = 42 + 62 * k; Z.o.frequency.setTargetAtTime(hz, t, 0.12); Z.o2.frequency.setTargetAtTime(hz * 1.51, t, 0.12); Z.f.frequency.setTargetAtTime(260 + 520 * k, t, 0.15); Z.g.gain.setTargetAtTime((0.025 + 0.06 * k) * (this.h.snd.rad ? 0.35 : 1), t, 0.12); }
+  // ------------------------------------------------------------ zvuk: motor, vietor a plachta sú v src/let-zvuk.js
+  zvukZap() { this.Z = new LetZvuk(this.h.snd, { motor: 1 }); }
+  zvukVyp() { if (this.Z) this.Z.vyp(); this.Z = null; }
+  zvuk() { if (this.Z) this.Z.krok({ v: this.T.v, let: this.let, vs: this.vz, plyn: this.zv, r: this.T.r }); }
   // ------------------------------------------------------------ let
   /** zem pod rogalom v m scény; null = krajina tam ešte nie je */
   zem(x, z) { const { land } = this.h, m = land.t && land.at(x, z); return m ? m[0] : null; }
@@ -36,7 +37,7 @@ export class Let {
     const { land, net } = this.h, m = land.at(x, z); if (!m) return ''; if (m[2] > 140) return 'voda'; if (land.vDome(x, z, 1.2)) return 'dom'; if (net.near(x, z, 5) < 3.5) return 'kolaj'; if (m[3] > 120) return 'les'; const s = Math.sin(this.T.a), k = Math.cos(this.T.a), a = this.zem(x - s * 6, z - k * 6), b = this.zem(x + s * 6, z + k * 6), c = this.zem(x + k * 6, z - s * 6), d = this.zem(x - k * 6, z + s * 6); return Math.max(Math.abs((a ?? m[0]) - (b ?? m[0])), Math.abs((c ?? m[0]) - (d ?? m[0]))) > 3.4 ? 'svah' : '';
   }
   /** vietor a zvislý prúd v mieste letu, null = údaje ešte nie sú */
-  vetry(H, zem, juh = false) { return this.l.vetry.daj(this.T, H, zem, juh); }
+  vetry(H, zem, juh = false) { const q = this.l.vetry.daj(this.T, H, zem, juh); this.turb = q ? q.t || 0 : 0; /* hádzanie 0 až 1 (nárazy, rotor v závetrí), pre kokpit a zvuk */ this.vlna = q ? q.vlna || 0 : 0; return q; }
   /** kreslené stromy okolo bodu, pre zrážky */
   stromy(x, z, R) { const { land } = this.h, o = [], C = 200, K = land.trees && land.trees.types; if (!K) return o; for (let i = Math.floor((x - R) / C); i <= Math.floor((x + R) / C); i++) for (let j = Math.floor((z - R) / C); j <= Math.floor((z + R) / C); j++) { const c = land.ch.get(i + ',' + j); for (const t of (c && c.trees) || []) if (Math.abs(t[0] - x) < R && Math.abs(t[2] - z) < R) o.push({ x: t[0], z: t[2], r: K[t[3]].W * t[4] * 0.5, vrch: t[1] + K[t[3]].H * t[4] }); } return o; }
   /** zrážka so stromom alebo s iným rogalom vo vzduchu; true = let sa skončil */
