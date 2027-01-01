@@ -35,6 +35,22 @@ function mytn_planes_letiska( $uid ) {
 	return array_map( fn( $id ) => array( 'id' => $id, 'cena' => (int) $n[ 'cena_' . $id ], 'caka' => (int) mytn_let_caka( $id ), 'ja' => $uid && mytn_let_riadok( $id, $uid ) ), array( 'kosice', 'poprad', 'liskova' ) );
 }
 
+/** Údaje leteckej mapy (src/planes/mapa.js): tie isté súbory a polohy, aké má Mapa v hre. */
+function mytn_planes_mapa_cfg() {
+	return array(
+		'sr'         => mytn_data( 'mapa-sr.json' ),
+		'relief'     => mytn_data( 'relief.webp' ),
+		'obce'       => mytn_data( 'obce.json' ),
+		'letiska'    => mytn_data( 'letiska-mapa.json' ),
+		'grafikon'   => mytn_data( 'grafikon.json' ),
+		'trate'      => mytn_data( 'trate.json' ),
+		'stanice'    => mytn_data( 'grafikony.json' ),
+		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
+		'zasahy'     => wp_make_link_relative( rest_url( 'my-trains/v1/grafikony' ) ),
+		'lietadla'   => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
+	);
+}
+
 function mytn_my_planes_render() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // je na nej meno prihláseného hráča
@@ -54,6 +70,7 @@ function mytn_my_planes_render() {
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
 		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
+		'mapa'       => mytn_planes_mapa_cfg(),
 		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
 		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
