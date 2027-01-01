@@ -33,6 +33,7 @@ import { vystrazne, svetlaKomina, VYSOKY } from './vystrazne.js';
 import { Priemysel } from './priemysel.js';
 import { ihriska, zaznam, naIhrisku, postavIhriska, stvorceIhrisk } from './ihriska.js';
 import { Baliky } from './baliky.js';
+import { JEM, jemny, JEMNE, JEMNA_ZEM, DOM_OKNA, DOM_RELIEF, DOM_SKLO, DOM_PREMENNE } from './jemne.js';
 import { MEADOW, rng, hash2, GROUND_Y } from './nature.js';
 import { ZA } from './arealy-povrch.js';
 import { ZVONY } from './zvony.js';
@@ -58,9 +59,9 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
   const m = new THREE.MeshLambertMaterial(pole ? {} : { map }), ta = [], th = []; for (let i = 0; i < REZOV; i++) { const s = tun[i]; ta.push(s ? new THREE.Vector4(s[0], s[1], s[2], s[3]) : NOT); th.push(s ? new THREE.Vector4(s[4], s[5], s.tp & 1 ? 3 : 0.05, s.tp & 2 ? 3 : 0.05) : NOT); }
   m.userData.mask = { value: mask }; m.defines = { ...m.defines, MYTN_VON: '' };
   m.onBeforeCompile = (s) => {
-    if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
+    if (osm) s.uniforms.uOsm = { value: osm }; Object.assign(s.uniforms, SHARE, JEM, { uMask: m.userData.mask, uTa: { value: ta }, uTh: { value: th }, uMier: { value: mier } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz; vNy=normal.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[' + REZOV + '], uTh[' + REZOV + ']; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + ' float gWater;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying float vNy; uniform sampler2D uMask; uniform vec4 uTa[' + REZOV + '], uTh[' + REZOV + ']; uniform float uMier;' + (osm ? ' uniform sampler2D uOsm; uniform float uOsmK;' : '') + UNI + MEADOW + SNEH + MOKRO + WATER + CLOUD + JEMNE + ' float gWater;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + JEMNA_ZEM)
       .replace('#include <map_fragment>', `${VYREZ}
         vec4 mk=texture2D(uMask,vMapUv); vec3 cc=texture2D(map,vMapUv).rgb; float gd=length(vViewPosition);
         float g1=texture2D(uDet,vW.xz/2.5).r, g2=texture2D(uDet,vW.zx/11.0).r, det=mix(g1*g2*2.1,1.0,smoothstep(40.0,500.0,gd)*0.75);
@@ -79,7 +80,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float vr; varying vec3 vMu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMu=vec3(uv,vr);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMu; uniform highp sampler2DArray uPoleM,uPoleK;').replace('uniform sampler2D uMask;', '').replaceAll('texture2D(map,vMapUv)', 'texture(uPoleM,vMu)').replaceAll('texture2D(uMask,vMapUv)', 'texture(uPoleK,vMu)').replace('texture2D(uMask,vMapUv+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier)', 'texture(uPoleK,vec3(vMu.xy+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier,vMu.z))'); };
   }
-  return m;
+  return jemny(m); // reliéf zeme v PC Ultra
 }
 
 function farMat() { // vzdialená krajina: dva obrázky povrchu (9 km a 36 km), lesy, skaly, voda, tiene oblakov
@@ -102,6 +103,7 @@ function farMat() { // vzdialená krajina: dva obrázky povrchu (9 km a 36 km), 
 }
 
 /** jednoduchý dom pre dediny na obzore, kreslí sa hromadne */
+const DALEKO = 3000; // m, od ktorých má zem polovičný obrázok; len pri predĺženej vzdialenosti (PC Ultra, iná hra)
 function farHouses() {
   const p = [], n = [], c = [], q = (a, b, d, e, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...w) || 1; for (const t of [a, b, d, a, d, e]) { p.push(...t); n.push(w[0] / l, w[1] / l, w[2] / l); c.push(col); } }, X = 5.5, Z = 4.2, H = 4.6, R = 7.6;
   q([-X, 0, Z], [X, 0, Z], [X, H, Z], [-X, H, Z], 0); q([X, 0, -Z], [-X, 0, -Z], [-X, H, -Z], [X, H, -Z], 0); q([X, 0, Z], [X, 0, -Z], [X, H, -Z], [X, H, Z], 0); q([-X, 0, -Z], [-X, 0, Z], [-X, H, Z], [-X, H, -Z], 0); q([-X, H, Z], [X, H, Z], [X, R, 0], [-X, R, 0], 1); q([X, H, -Z], [-X, H, -Z], [-X, R, 0], [X, R, 0], 1); q([X, H, Z], [X, H, -Z], [X, R, 0], [X, R, 0], 0); q([-X, H, -Z], [-X, H, Z], [-X, R, 0], [-X, R, 0], 0);
@@ -112,22 +114,24 @@ function farHouses() {
 function wallMat() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, SHARE);
+    Object.assign(s.uniforms, SHARE, JEM);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 wuv; varying vec3 vU; varying vec4 vWs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvU=wuv; vWs=vec4((modelMatrix*vec4(position,1.0)).xyz,normal.y);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + SVETLO_HRADU + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vU; varying vec4 vWs;' + UNI + MEADOW + SNEH + SVETLO_HRADU + DOM_PREMENNE + ` float gLit; vec3 gCol=vec3(1.0,0.66,0.3);
         /* aká časť bodu obrazu padne do pásu |x|<h; w = šírka bodu. Ostrá hranica by pri pohybe blikala. Keď je bod väčší než celé okno, ostane priemer */
         float pas(float x,float h,float w){ return mix(clamp((min(x+w*0.5,h)-max(x-w*0.5,-h))/w,0.0,1.0),2.0*h,smoothstep(0.6,1.3,w)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         gLit=0.0; float dom=floor(vU.z+0.5); /* číslo domu: karta ho medzi rohmi steny počíta s chybou, bez zaokrúhlenia by mal každý bod okna iné svetlo a okná by blikali */ vec2 pw=max(fwidth(vU.xy),1e-4); diffuseColor.rgb*=0.9+0.2*mtN(vU.xy*vec2(1.3,2.1)+dom);
+        ${DOM_OKNA}
         if(dom>0.5){ vec2 c=vec2(vU.x/2.9,(vU.y-0.35)/2.95), f=fract(c)-0.5, id=floor(c), w=pw/vec2(2.9,2.95); float fw=length(vViewPosition), dk=smoothstep(0.5,1.2,max(w.x,w.y));
           if(id.y>=0.0){ float a=pas(f.x,0.21,w.x)*pas(f.y,0.24,w.y), b=pas(f.x,0.17,w.x)*pas(f.y,0.205,w.y); b*=1.0-pas(f.x,0.012,w.x)*smoothstep(70.0,45.0,fw);
             diffuseColor.rgb=mix(diffuseColor.rgb,fract(dom*0.37)>0.62?vec3(0.16,0.08,0.045):vec3(0.72),a); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.05,0.062),b); float hl=mtH(id+dom*7.3); gLit=b*mix(step(1.0-uSvit,hl),uSvit,dk)*step(0.4,uNight); float fr=fract(hl*57.0); gCol=fr<0.62?vec3(1.0,0.66,0.3):fr<0.88?vec3(1.0,0.83,0.58):vec3(0.45,0.62,1.0)*(0.8+0.2*mix(mtH(vec2(floor(uT),hl)),mtH(vec2(floor(uT)+1.0,hl)),smoothstep(0.0,1.0,fract(uT)))); gCol*=0.6+0.7*fract(hl*131.0); gCol*=1.0+0.5*f.y; gCol=mix(gCol,vec3(0.88,0.67,0.41),dk); }
           diffuseColor.rgb*=mix(0.62,1.0,smoothstep(0.0,0.35,vU.y)); }
         else diffuseColor.rgb*=0.9+0.2*pas(fract(vU.y*2.6-0.25)-0.5,0.25,pw.y*2.6);
         diffuseColor.rgb=mix(diffuseColor.rgb,SNF,sneh(vWs.xyz,vWs.w)*0.95);`)
-      .replace('#include <opaque_fragment>', 'if(abs(vU.z)>99.5) outgoingLight+=diffuseColor.rgb*hradSv(vWs.xyz,uNight,length(vViewPosition)); outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + DOM_RELIEF)
+      .replace('#include <opaque_fragment>', DOM_SKLO + 'if(abs(vU.z)>99.5) outgoingLight+=diffuseColor.rgb*hradSv(vWs.xyz,uNight,length(vViewPosition)); outgoingLight=mix(outgoingLight,gCol*0.95,gLit);\n#include <opaque_fragment>');
   };
-  return m;
+  return jemny(m); // reliéf okien a striech v PC Ultra
 }
 
 const stojU = THREE.Object3D.prototype.updateMatrixWorld;
@@ -209,7 +213,7 @@ export class Land {
     const mp = this.mosty.podpis(mos), byv = this.ch.get(key), old = byv && byv.mp === mp && !byv.dvoj ? byv : null; // most zmenil výšku alebo má ubudnúť zdvojený dom: štvorec sa nakreslí celý znova
     const G = new THREE.Group(); G.position.set(ox, 0, oz);
     const ces = lod < 2 && !this.bezCiest ? useky(this, tiles, ox, oz, C) : null, svah = ces && ces.sklon > 0.25; // cesta v svahu potrebuje jemnejší terén
-    const st = (segs.length || mos.length || svah) && lod < 2 ? (lod ? 5 : 2.5) : lod === 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
+    const st = (segs.length || mos.length || svah) && lod < 2 ? (lod ? 5 : 2.5) : lod >= 2 ? 20 : lod || !this.full ? 10 : 5, n = C / st + 1, m = n + 2; let g = this.demGrid(ox - st, oz - st, st, m);
     if (st < 6) { const b = g.slice(); for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) { const k = j * m + i; b[k] = (g[k] * 4 + (g[k - 1] + g[k + 1] + g[k - m] + g[k + m]) * 2 + g[k - m - 1] + g[k - m + 1] + g[k + m - 1] + g[k + m + 1]) / 16; } g = b; }
     if (ces && ces.length && (svah || st < 6)) zarez(ces, g, m, ox - st, oz - st, st);
     yield; const vo = yield* vody(tiles, ox, oz, C, (x, z, k, q) => this.demGrid(x, z, k, q), (f) => this.hladinaJazera(f), lod < 2 && this.priTrati(ox, oz)), hl = vo ? yield* dno(vo, g, m, ox - st, oz - st, st) : null; yield; t0 = performance.now();
@@ -227,7 +231,7 @@ export class Land {
     edge((i) => [i, 0]); edge((i) => [i, n - 1]); edge((i) => [0, i]); edge((i) => [n - 1, i]);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
     yield; // povrch
-    const sz = (this.full ? [1024, 512, 256] : [512, 256, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
+    const sz = (this.full ? [1024, 512, 256, 128] : [512, 256, 128, 128])[lod], /* 2048 pre PC Ultra: podľa merania o 0,7 GB pamäte karty viac, preto nie je */ tex = (c) => { const q = document.createElement('canvas'); q.width = q.height = c; return q; }, a = tex(sz), b = tex(sz >> 1), hned = !this.fast && lod < 2, /* za jazdy: prehliadač by kreslenie odložil a dobehol ho naraz až pri posielaní obrázka do karty (pri lese aj desiatky ms), preto sa vykoná po častiach; malý obrázok do diaľky (256 bodov) je hotový do pár ms a po častiach by sa obzor dopĺňal pomaly */ ga = a.getContext('2d', { willReadFrequently: hned, alpha: false }), gb = b.getContext('2d', { willReadFrequently: true });
     const tr = segs.filter((s) => !s[6]).map((s) => [s]); gb.setTransform(1, 0, 0, 1, 0, 0);
     for (const _ of paint(ga, scaled(gb, 0.5), sz, ox, oz, C, this.bezCiest ? tilesP.map((t) => ({ ...t, transportation: [] })) : tilesP, tr, lod === 0, rola, ih, lesNaSivom(this.t, ox - 8, oz - 8, ox + C + 8, oz + C + 8))) { if (hned) ga.getImageData(0, 0, 1, 1); yield; } if (hned) ga.getImageData(0, 0, 1, 1); yield;
     const mk = gb.getImageData(0, 0, sz >> 1, sz >> 1).data, mt = platno;
@@ -504,7 +508,7 @@ export class Land {
     } if (dost()) { yield; t0 = performance.now(); } }
     // lesy na vzdialených svahoch: s diaľkou redšie a väčšie stromy. Mriežka 18,75 m delí 1500 m, preto stromy po prestavbe okolia ostanú na svojich miestach
     const TT = [], HH = (x, z) => { const inv = (v) => { const a = Math.abs(v), u = (-7000 + Math.sqrt(7000 * 7000 + 4 * 29000 * a)) / 58000; return (Math.sign(v) * u + 1) / 2 * (N - 1); }, u = inv(x), v = inv(z), i = Math.min(N - 2, Math.floor(u)), j = Math.min(N - 2, Math.floor(v)), a = u - i, b = v - j, k = j * N + i; return (hh[k] * (1 - a) + hh[k + 1] * a) * (1 - b) + (hh[k + N] * (1 - a) + hh[k + N + 1] * a) * b; };
-    const FR = this.stromyD ? (this.stromyD > this.range ? Math.min(7500, this.stromyD + 1100) : 1) : this.full ? 7500 : 5500, SP = 18.75, HS = [];
+    const FR = this.stromyD ? (this.stromyD > this.range ? Math.min(7500, this.stromyD + 1100) : 1) : this.full ? Math.min(8700, Math.max(7500, this.range + 2500)) : 5500, SP = 18.75, HS = [];
     if (this.dens > 0.6) for (let z = -Math.floor(FR / SP) * SP; z < FR; z += SP) { for (let x = -Math.floor(FR / SP) * SP; x < FR; x += SP) { if ((TT.length & 63) === 63 && dost()) { yield; t0 = performance.now(); } const h = hash2(Math.round((gx + x) / SP), Math.round((gz + z) / SP)), X = x + h % SP, Y = z + (h >>> 8) % SP, o = pick(img[12], gx + X, gz + Y), I = img[12].d, dd = X * X + Y * Y; if (dd > FR * FR) continue;
       if (I[o] === 118 && I[o + 1] === 120) { if ((h >>> 6) % 100 < 21) HS.push([X, HH(X, Y) - 2.6 - dd / 12742000, Y, (h >>> 3) % 628 / 100, (h >>> 9) % 100 / 100, (h >>> 13) % 100 / 100, 0.8 + (h >>> 17) % 60 / 100]); continue; }
       if (I[o] !== 42 || I[o + 1] !== 58 || (h >>> 20) % 100 > (this.full ? 100 - 75 * Math.max(0, Math.min(1, (Math.sqrt(dd) - 3000) / 1800)) - (dd > 2.5e7 ? 12 : 0) : 21)) continue; const y = HH(X, Y) - 13 - (X * X + Y * Y) / 12742000; TT.push([gx + X, y, gz + Y, ((d) => d >= 0 ? d : ((kr) => (Math.sin((gx + X) * 0.006 + 1.3) + Math.cos((gz + Y) * 0.0075)) * 0.29 + 0.5 < kr.p ? kr.i[(h >>> 4) % kr.i.length] : kr.l[(h >>> 4) % kr.l.length])(this.kraj(gx + X, gz + Y, y + 13)))(this.drevina(gx + X, gz + Y, y + 13)), ((h >>> 20) % 100 < 26 ? 1.25 : 0.95) + (h >>> 12) % 60 / 100, (h % 628) / 100, 0.7 + (h >>> 16) % 30 / 100]); } if (dost()) { yield; t0 = performance.now(); } }
@@ -514,7 +518,7 @@ export class Land {
     g.attributes.position.array.set(P); g.attributes.normal.array.set(M); for (const a of ['position', 'normal']) g.attributes[a].needsUpdate = true; this.far.position.set(gx, 0, gz); this.far.visible = true;
   }
 
-  lodOf(d, old) { const q = this.full ? [340, 1000] : [250, 900], h = 60; /* Mobil: jemná sieť len pri vlaku, ďalej stačí 5 m */ if (old === 0 && d < q[0] + h) return 0; if (d < q[0]) return 0; if (old === 1 && d < q[1] + h) return 1; return d < q[1] ? 1 : 2; }
+  lodOf(d, old) { const q = this.full ? [340, 1000] : [250, 900], h = 60; /* Mobil: jemná sieť len pri vlaku, ďalej stačí 5 m */ if (old === 0 && d < q[0] + h) return 0; if (d < q[0]) return 0; if (old === 1 && d < q[1] + h) return 1; return d < q[1] ? 1 : !this.dialka || d < (old === 3 ? DALEKO - h : DALEKO + h) ? 2 : 3; } /* 3 = ako 2, len s polovičným obrázkom zeme: ďaleké štvorce zaberú štvrtinu pamäte karty */
 
   /** vzdialenosť s ohľadom na trať vpredu: pás pri koľaji sa pripraví skôr a hneď v plných detailoch */
   eff(X, Y, d) { let e = d; for (const w of this.way || []) { if (w[2] > (this.ah || 0)) break; const q = Math.hypot(X - w[0], Y - w[1]); if (q < 420) e = Math.min(e, q + Math.max(0, w[2] - (this.full ? 850 : 500))); } return e; }
@@ -555,7 +559,7 @@ export class Land {
     for (const c of this.ch.values()) if (c.bld && c.bld.userData.kaluze) c.bld.userData.kaluze.visible = Math.hypot((c.cx + 0.5) * C - cam.x, (c.cz + 0.5) * C - cam.z) < 1100; // svetlo lámp na zemi z diaľky splýva so samotnou lampou
     for (const c of this.ch.values()) if (c.ihG && c.ihG.userData.drob) c.ihG.userData.drob.visible = Math.hypot((c.cx + 0.5) * C - cam.x, (c.cz + 0.5) * C - cam.z) < (this.ihD || 700); // bránky, siete a ploty z diaľky nevidno
     if ((this.stT = (this.stT || 0) + dt) > 0.12) { this.stT = 0; this.opravStromy(cam); } this.miss = miss; this.pokial = hole; SHARE.uHole.value = Math.max(0, hole);
-    { const u = this.trees.u; let d = hole - u.uKr.value; u.uKb.value = this.range * 0.15; const D = this.stromyD || 0; u.uFr.value = D || (this.full ? 6400 : 4400); if (D && D < hole) d = D - u.uKr.value; u.uKr.value = this.fast || u.uKr.value > 1e6 ? u.uKr.value + d : u.uKr.value + Math.max(-600 * dt, Math.min(130 * dt, d)); } // hranica skutočných stromov sa posúva plynulo, stromy pri nej postupne vyrastajú
+    { const u = this.trees.u; let d = hole - u.uKr.value; u.uKb.value = this.range * 0.15; const D = this.stromyD || 0; u.uFr.value = D || (this.full ? Math.min(7600, Math.max(6400, this.range + 1400)) : 4400); if (D && D < hole) d = D - u.uKr.value; u.uKr.value = this.fast || u.uKr.value > 1e6 ? u.uKr.value + d : u.uKr.value + Math.max(-600 * dt, Math.min(130 * dt, d)); } // hranica skutočných stromov sa posúva plynulo, stromy pri nej postupne vyrastajú
     for (const [k, c] of this.ch) if (!pre.has(k) && (this.celky ? this.blok(c.cx, c.cz, center) > this.range + 50 : Math.hypot((c.cx + 0.5) * C - center.x, (c.cz + 0.5) * C - center.z) > this.range + 350)) { this.drop(c); this.ch.delete(k); }
     if (this.spaj && !this.vrstvy) this.spaj.update(cam, dt); // v map editore ostávajú štvorce samostatné
     this.farUpdate(center.x, center.z, performance.now() - t0); if ((this.pr = (this.pr || 0) + dt) > 10) { this.pr = 0; this.t.prune(center.x, center.z, 4.6); }
@@ -658,7 +662,7 @@ function house(B, g, n, H, ax, az, ox, oz, gy, KR, church, farba, rez, priem, V,
   if (kruh && ar > 7 && priem) { // zásobník alebo silo: plechový plášť bez okien, nízka kužeľová strecha
     const hv = H > 5.01 ? H : Math.max(5, Math.min(16, rk * 1.5)), F = farba || [[0.6, 0.61, 0.6], [0.68, 0.67, 0.62], [0.5, 0.52, 0.53]][id % 3], y1 = lo + hv, k = rk > 8 ? 32 : 18; valec(rk, rk, base, y1, F, k); for (let y = lo + 3; y < y1 - 1; y += 4) valec(rk + 0.06, rk + 0.06, y, y + 0.18, F.map((v) => v * 0.72), k); valec(rk + 0.12, 0, y1, y1 + rk * 0.2, F.map((v) => v * 0.9), k); if (rk < 8) boxT(tri, ax, az, 0.35, y1 + rk * 0.1, y1 + rk * 0.2 + 1.1, [0.34, 0.36, 0.37]); return y1 + rk * 0.2; }
   const mo = small ? mriezka(h) : 1; // rad okien sa nesmie zarezať do strechy
-  for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0 * mo, w], [k, v0 * mo, w], [k, h * mo, w], [0, h * mo, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
+  for (let i = 0; i < n; i++) { let a = [g[2 * i], g[2 * i + 1]], b = [g[2 * i + 2], g[2 * i + 3]]; if (cw > 0) [a, b] = [b, a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 2.9)) * 2.9, v0 = base - hi, w = ar < 28 || l < 2.2 ? 0 : sd + 0.02 * Math.min(22, Math.max(1, Math.floor((h * mo - 0.35) / 2.95 + 0.5))) /* za desatinnou čiarkou je počet radov okien, čo sa zmestia pod strechu (src/jemne.js) */, P = [[a[0], base, a[1]], [b[0], base, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], U = [[0, v0 * mo, w], [k, v0 * mo, w], [k, h * mo, w], [0, h * mo, w]]; tri(P[0], P[1], P[2], wall, U[0], U[1], U[2]); tri(P[0], P[2], P[3], wall, U[0], U[2], U[3]); }
   const R = [0, 0, 0], DT = V && V.bl && small, RAM = fract01(sd * 0.37) > 0.62 ? [0.16, 0.08, 0.045] : [0.72, 0.72, 0.72], SKL = [0.035, 0.05, 0.062], ZLAB = [[0.24, 0.10, 0.06], [0.30, 0.31, 0.32], [0.12, 0.12, 0.12]][id % 3];
   if (DT) prieceli(tri, g, n, cw, gy, id, hi, base, h, mo, wall, RAM, SKL);
   const TV = V && V.t === 'p' ? { druh: 'plocha' } : small && !rez ? tvarStrechy(g, n) : { druh: 'plocha' };

@@ -1,8 +1,8 @@
 // Hlavné menu hry My Planes. Vychádza z menu My Trains (src/menu.js): spoločné stránky ostávajú, vlakové prvky sa skryjú a pribudnú letové.
 // Vlakové prvky sa nemažú, lebo ich src/main.js ďalej číta a prepisuje. Farby a skrývanie sú v src/planes/planes.css.
 import { ikona } from '../menu-ikony.js';
-import { ODZNAKY, cas, dlzka } from './lety.js';
 import { dotyk } from '../telefon.js';
+import { ODZNAKY, cas, dlzka } from './lety.js';
 import { PlanesVycvik, vysledokTestu } from './vycvik.js';
 
 /** stroje v hangári; kam = funkcia, ktorá ho pripraví (pozri h.let v main.js) */
@@ -35,7 +35,7 @@ export class PlanesMenu {
     const rez = (b) => REZIMY.map(([k, t, p, kr, c = h.uvod], i) => `<button type="button" data-pr="${k}" aria-pressed="${!i}"${c ? ' disabled' : ''}><strong>${t}</strong>${b ? `<small>${c ? 'Pripravujeme' : kr}</small>` : p + (c ? CAKA : '')}</button>`).join('');
     S.querySelector('.dole').insertAdjacentHTML('beforebegin', `<div class="rez pl-rez" role="group" aria-label="Herný režim">${rez()}</div><div class="pl-lv"><h3>Kde začneš</h3><div class="rez pl-let" role="group" aria-label="Miesto štartu">${LETISKA.map((l) => `<button type="button" data-pl="${l.id}"><strong>${l.n}</strong>${l.p}<em></em></button>`).join('')}<button type="button" data-pl="choc"><strong>Predný Choč</strong>Závesné rogalo z kopca, 1&nbsp;180 m nad morom.<em></em></button></div><p class="pl-kup"></p></div>`); q('.rezm').insertAdjacentHTML('afterend', `<div class="rezm" role="group" aria-label="Herný režim">${rez(1)}</div>`);
     S.querySelector('.dole').insertAdjacentHTML('beforeend', `<p class="pl-ide">Hra je otvorená. Iný stroj si vyberieš, keď lietanie skončíš.</p><div class="suh pl-suh"></div><button type="button" data-str="hangar" class="pl-zm">Zmeniť</button>${LET}`);
-    menu.insertAdjacentHTML('beforeend', str('hangar', 'Hangár', `<p class="popis">Vyber si stroj. Motorové rogalo štartuje z letiska, ktoré si zvolíš na stránke Hrať, a vlastniť ho nemusíš. Závesné rogalo štartuje z Predného Choča, za vyvezenie na kopec sa platí malý poplatok. Majiteľ letiska Lisková ho má zadarmo.</p><div class="rez pl-str" role="group" aria-label="Stroj">${STROJE.map((s) => `<button type="button" data-ps="${s.id}"${s.caka ? ' disabled' : ''}><strong>${s.n}</strong>${s.p}${s.caka ? CAKA : `<small>${esc(s.info[0][1])}</small>`}</button>`).join('')}</div><div class="dole"><i></i>${LET}</div>`)
+    menu.insertAdjacentHTML('beforeend', str('hangar', 'Hangár', `<p class="popis">Vyber si stroj. Motorové rogalo štartuje z letiska, ktoré si zvolíš na stránke Hrať, a vlastniť ho nemusíš. Závesné rogalo štartuje z Predného Choča, za vyvezenie na kopec sa platí malý poplatok. Majiteľ letiska Lisková ho má zadarmo. Na letisku Lisková a Poprad ťa so závesným rogalom vytiahne do výšky aj aerovlek.</p><div class="rez pl-str" role="group" aria-label="Stroj">${STROJE.map((s) => `<button type="button" data-ps="${s.id}"${s.caka ? ' disabled' : ''}><strong>${s.n}</strong>${s.p}${s.caka ? CAKA : `<small>${esc(s.info[0][1])}</small>`}</button>`).join('')}</div><div class="dole"><i></i>${LET}</div>`)
       + str('plvyc', 'Výcvik pilota', '<div class="pl-vyc"></div>') + str('pilot', 'Karta pilota', '<div class="pl-karta"></div>'));
     this.vycvik = new PlanesVycvik(q('.pl-vyc'), { esc, store: h.store, touch: h.touch, zmena: () => this.karta() });
     // stránka Ovládanie: najprv lietanie, spoločné klávesy ostávajú pod ním
