@@ -13,7 +13,7 @@ menu.querySelector('h1').insertAdjacentHTML('beforeend', '<small>Beta, pracuje s
 
 const q = (s) => menu.querySelector(s), nahrad = (k, t, telo) => { const s = q(`section[data-s=${k}]`); if (s) s.remove(); menu.insertAdjacentHTML('beforeend', str(k, t, telo)); };
 { const o = q('.pl-ovl').outerHTML; nahrad('ovl', 'Ovládanie', o); }
-nahrad('nast', 'Nastavenia', neskor('Nastavenia pripravujeme. Budú rovnaké ako v My Trains.'));
+nahrad('nast', 'Nastavenia', neskor('Nastavenia grafiky, zvuku a hry sú spoločné s My Trains. Čo zmeníš v jednej hre, platí aj v druhej. Táto stránka zatiaľ hru nespúšťa, preto ich nájdeš v My Trains.'));
 nahrad('mdepo', 'Moje impérium', neskor('Túto časť v My Planes pripravujeme. Moje impérium bude spoločné s My Trains, už teraz ho nájdeš v hre My Trains.'));
 nahrad('mapa', 'Mapa', neskor('Mapu v My Planes pripravujeme. Bude spoločná s My Trains.'));
 q('section[data-s=plvyc] .popis').textContent = 'Výcvik pripravujeme. Naučí ťa rozbehnúť sa, nájsť stúpavý prúd a pristáť.';

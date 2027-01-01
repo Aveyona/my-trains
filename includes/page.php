@@ -49,6 +49,10 @@ add_action( 'wp_loaded', function () {
 			exit;
 		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
+			if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // rovnaká adresa ako My Trains, preto majú obe hry v prehliadači jedny nastavenia
+				wp_redirect( 'https://' . mytn_hosts()[0] . '/planes/', 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+				exit;
+			}
 			mytn_render( true );
 			exit;
 		}
