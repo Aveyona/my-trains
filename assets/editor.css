@@ -67,3 +67,4 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-editor .e-mi .pb{margin-top:8px;width:100%}
 @media(max-width:700px){.e-pm{left:12px;width:auto;top:auto;height:56%}}
 .l-po{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}.l-po label{display:grid;gap:3px;font-size:13px}#mytn-editor .l-po input{font:inherit;font-size:14px;color:inherit;background:rgba(0,0,0,.28);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;min-height:36px;width:100%;box-sizing:border-box}#mytn-editor input[type=color]{grid-column:auto;width:56px;height:34px;padding:2px;border:1px solid var(--ln);border-radius:8px;background:none}
+#mytn-editor .e-st button.l-ok{border-left:4px solid #1ac7ff;padding-left:8px}#mytn-editor .e-st button.l-ok2{border-left-color:#2f6bff}.l-okt{color:#7fdcff!important;font-weight:600}.l-okt.l-ok2{color:#8fb4ff!important}.e-st .l-okt{display:block}.l-nie{color:#b9c2b0}

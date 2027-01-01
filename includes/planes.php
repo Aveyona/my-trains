@@ -36,7 +36,7 @@ add_action( 'wp_loaded', function () {
 		mytn_my_planes_render( 'https://' . $host . '/my-planes/' );
 	}
 	exit;
-}, 1 );
+}, 0 ); // pred includes/page.php, tá neznáme adresy subdomény posiela na hlavný web a presmerovanie by sa točilo dookola
 
 /** Adresa editora počasia pre správcu, ostatným a bez editora prázdna. */
 function mytn_planes_pocasie_url() {
@@ -114,7 +114,7 @@ function mytn_my_planes_render( $sem ) {
 		'ochranaUrl' => mytn_ochrana_url(),
 		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
 		'mapa'       => mytn_planes_mapa_cfg(),
-		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
+		'poplatok'   => function_exists( 'mytn_start_cena' ) ? mytn_start_cena( 'choc' ) : 50, // vyvezenie na Predný Choč
 		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
 		'loginUrl'   => $uid ? '' : mytn_login_url( $sem ),

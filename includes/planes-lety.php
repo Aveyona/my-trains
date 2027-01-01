@@ -71,6 +71,23 @@ function mypl_lety_vzd( $a, $b ) {
 	return hypot( ( $a[0] - $b[0] ) * cos( deg2rad( ( $a[1] + $b[1] ) / 2 ) ) * 111320, ( $a[1] - $b[1] ) * 111250 );
 }
 
+/**
+ * Poistka: let z Veľkého Choča sa zapíše len po zaplatenom vyvezení naň (mytn_choc_vyvoz v planes-let.php ukladá čas a miesto platby).
+ * Overuje sa až na konci letu, takže platba oneskorená výpadkom spojenia stačí. Platba spred verzie s miestom (miesto prázdne) sa uzná.
+ */
+function mypl_lety_zaplateny( $uid, $d ) {
+	if ( ! defined( 'MYTN_STARTY' ) || ! isset( MYTN_STARTY['velky'] ) || ! defined( 'MYTN_START_KM' ) ) {
+		return true;
+	}
+	$v = MYTN_STARTY['velky'];
+	if ( mypl_lety_vzd( array( (float) $d['lo'], (float) $d['la'] ), array( $v['lo'], $v['la'] ) ) > MYTN_START_KM * 1000 ) {
+		return true; // štart inde
+	}
+	$kedy = (int) get_user_meta( $uid, 'mytn_choc_vyvoz', true );
+	$kde  = (string) get_user_meta( $uid, 'mytn_vyvoz_miesto', true );
+	return $kedy >= intdiv( (int) $d['k'], 1000 ) - 6 * HOUR_IN_SECONDS && ( '' === $kde || 'velky' === $kde );
+}
+
 function mypl_lety_miesto( $p ) {
 	foreach ( MYPL_LT_MIESTA as $k => $q ) {
 		if ( mypl_lety_vzd( $p, $q ) <= $q[2] * 1000 ) {
@@ -179,6 +196,10 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 		delete_user_meta( $uid, 'mypl_let' );
 		return $zle( 'Údaje o lete nesedia, let sa nezapísal.', 409 );
 	}
+	if ( ! mypl_lety_zaplateny( $uid, $d ) ) {
+		delete_user_meta( $uid, 'mypl_let' );
+		return $zle( 'Vyvezenie na Veľký Choč nebolo zaplatené, let sa nezapísal.', 409 );
+	}
 	$m   = (int) round( min( max( 0, $c( 'm' ) ), $s * $vmax ) );
 	$nm  = (int) round( max( (int) $d['nm'], min( $c( 'nm' ), $strop, (int) $d['nm'] + $s * $stup ) ) );
 	$pr  = empty( $in['pristal'] ) ? 0 : 1;
@@ -190,7 +211,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	delete_user_meta( $uid, 'mypl_let' );
 	delete_transient( 'mypl_lety_reb' );
 	$je = mypl_lety_pilot( $uid );
-	$hg = 'zaves' === $d['stroj'] && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
+	$hg = in_array( $d['stroj'], array( 'zaves', 'motor' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
 	return $hg + array( 'let' => array( 's' => $s, 'm' => $m, 'nm' => $nm, 'pristal' => $pr, 'xp' => $xp ), 'vyssie' => $je['uroven'] > $bol['uroven'] ? 1 : 0, 'nove' => array_values( array_diff( $je['odznaky'], $bol['odznaky'] ) ), 'pilot' => $je, 'piloti' => mypl_lety_rebricek( $uid ) );
 }
 

@@ -44,7 +44,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 function mytn_auta_zoznam( $uid, $now ) {
 	global $wpdb;
 	$o = array();
-	foreach ( (array) $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = 'mytn_auto' LIMIT 200" ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( "SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = 'mytn_auto' LIMIT 2000" ) as $r ) { // phpcs:ignore WordPress.DB
 		$d = json_decode( $r->meta_value, true );
 		if ( ! is_array( $d ) || $d['cas'] < $now - 3600000 ) {
 			delete_user_meta( (int) $r->user_id, 'mytn_auto' ); // zatvoril hru za jazdy

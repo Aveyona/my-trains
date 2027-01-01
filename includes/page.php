@@ -220,8 +220,11 @@ html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!im
 	<?php
 }
 
-/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. */
+/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. Pri vypnutom doplnku My Planes nikto. */
 function mytn_planes_smie() {
+	if ( ! function_exists( 'mytn_my_planes_render' ) ) {
+		return false;
+	}
 	return '0' !== (string) get_option( 'mytn_planes_zap', '1' ) || current_user_can( 'manage_options' );
 }
 

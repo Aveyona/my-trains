@@ -1,6 +1,7 @@
 // Skutočné lietadlá na mape vlakov, len tie nad územím Slovenska a vo vzduchu. Polohy dáva obloha hry (src/lietadla.js), mapa sama nič nesťahuje,
 // takže lietadlo je na mape tam, kde ho hráč vidí na oblohe. Čo zdroj nevie, to karta neukáže.
 import { MH_F } from './mapa-farby.js';
+import { teraz } from './hodiny.js';
 
 const VRT = new Path2D('M0-6.5C2.4-6.5 3.2-4 3.2-1.5C3.2 1 2 3 1 4L.8 8.4H3.2V10.2H-3.2V8.4H-.8L-1 4C-2 3-3.2 1-3.2-1.5C-3.2-4-2.4-6.5 0-6.5Z'), ROTOR = new Path2D('M8.5-1.5A8.5 8.5 0 1 1-8.5-1.5A8.5 8.5 0 1 1 8.5-1.5Z'); // vrtuľník zhora: trup s chvostom a kruh rotora
 const TVAR = new Path2D('M0-11C1-11 1.5-9.4 1.5-7.4V-3L10.5 3.2V5.4L1.5 2.6V7L4.4 9.3V11L0 9.7L-4.4 11V9.3L-1.5 7V2.6L-10.5 5.4V3.2L-1.5-3V-7.4C-1.5-9.4-1-11 0-11Z'), FARBA = '#25324a', FONT = 'BarlowT, "Segoe UI", system-ui, sans-serif';
@@ -30,7 +31,7 @@ export const LIETADLA = {
   /** políčko v lište: počet a vypínač; keď zdroj nejde, povie to */
   lietadlaStav(c) { const Z = this.zdrojL(); if (!Z) return ''; const n = this.lietadlaH().length, ok = Z.stav ? Z.stav().ok : true; return `<button type="button" data-h="liet" aria-pressed="${!!this.liOn}" title="${ok ? 'Ukázať alebo skryť skutočné lietadlá nad Slovenskom' : 'O lietadlách teraz nie sú údaje'}">${SVG}<span>${ok ? c(n, (n === 1 ? 'lietadlo' : n > 1 && n < 5 ? 'lietadlá' : 'lietadiel')) : c('–', 'lietadlá')}</span></button>`; },
   lietadloH(q, e) {
-    const Z = this.zdrojL(), s = Z && Z.stav ? Z.stav() : {}, m = [['Výška', je(q.vyska) ? cislo(q.vyska) + ' m' : ''], ['Rýchlosť', je(q.rychlost) ? cislo(q.rychlost) + ' km/h' : ''], ['Smer', je(q.kurz) ? STRANY[Math.round(q.kurz / 45) % 8] : ''], ['Let', je(q.stupa) ? (q.stupa > 1.5 ? 'stúpa' : q.stupa < -1.5 ? 'klesá' : 'drží výšku') : ''], ['Odkiaľ', q.z], ['Kam', q.kam], ['Registrácia', q.reg]].filter((r) => r[1]), vek = je(q.cas) ? Math.max(0, Math.round((Date.now() - q.cas) / 1000)) : -1;
+    const Z = this.zdrojL(), s = Z && Z.stav ? Z.stav() : {}, m = [['Výška', je(q.vyska) ? cislo(q.vyska) + ' m' : ''], ['Rýchlosť', je(q.rychlost) ? cislo(q.rychlost) + ' km/h' : ''], ['Smer', je(q.kurz) ? STRANY[Math.round(q.kurz / 45) % 8] : ''], ['Let', je(q.stupa) ? (q.stupa > 1.5 ? 'stúpa' : q.stupa < -1.5 ? 'klesá' : 'drží výšku') : ''], ['Odkiaľ', q.z], ['Kam', q.kam], ['Registrácia', q.reg]].filter((r) => r[1]), vek = je(q.cas) ? Math.max(0, Math.round((teraz() - q.cas) / 1000)) : -1;
     return `<div class="mh-hl"><h3>${e(this.menoL(q))}</h3><span>${q.typ ? e(q.typ) : 'typ zdroj neuvádza'}</span><b class="ok">${q.vrtulnik ? 'skutočný vrtuľník' : 'skutočné lietadlo'}</b></div><dl class="mh-le">${m.map(([a, b]) => `<div><dt>${a}</dt><dd>${e(b)}</dd></div>`).join('')}</dl><p>${vek >= 0 ? `Poloha prijatá pred ${vek < 90 ? Math.floor(vek / 10) * 10 || 'menej ako 10' : Math.round(vek / 60) * 60} s. ` : ''}${s.zdroj ? 'Zdroj: ' + e(s.zdroj) + '.' : ''}</p>`;
   },
 };

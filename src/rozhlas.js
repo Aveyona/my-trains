@@ -1,6 +1,7 @@
 // Staničný a vlakový rozhlas: hlásenia sa skladajú z nahrávok v assets/hlasy (tools/hlasy.py, hlas Lili, CC0).
 // Stanica hlási skutočné vlaky podľa grafikonu aj s meškaním, vlak nasledujúcu zastávku a príchod do stanice.
 import { RadioZvuk } from './radio-zvuk.js';
+import { teraz } from './hodiny.js';
 import { znelka, zahraj, GONG } from './znelky.js';
 import { OZVENA } from './miesta.js';
 import { veta, vlakSlovom, novy } from './hlasenia.js';
@@ -31,7 +32,7 @@ export class Rozhlas {
   stlm(kde) { (this.stl = this.stl || {})[kde] = performance.now(); const g = this.hra[kde]; if (g) g.gain.value = 0; }
   /** zaradí hlásenie; plati = dokedy má zmysel ho povedať */
   daj(kde, K, plati, prve) { const R = this.rad[kde]; if (R.length > 2) return; R[prve ? 'unshift' : 'push']({ K, plati }); this.dalej(kde); }
-  async dalej(kde) { const R = this.rad[kde]; if (R.ide) return; R.ide = 1; try { while (R.length) { const q = R.shift(); if (Date.now() > q.plati || this.sila(kde) < 0.02) continue; const s = this.h.net.stations[this.st]; await this.prehraj(q.K, kde, this.sila(kde), kde !== 'stan' || q.K[0] === 'prech' ? '' : znelka(s && s.name)); // pred prechádzajúcim vlakom len krátky gong, výstraha nesmie čakať
+  async dalej(kde) { const R = this.rad[kde]; if (R.ide) return; R.ide = 1; try { while (R.length) { const q = R.shift(); if (teraz() > q.plati || this.sila(kde) < 0.02) continue; const s = this.h.net.stations[this.st]; await this.prehraj(q.K, kde, this.sila(kde), kde !== 'stan' || q.K[0] === 'prech' ? '' : znelka(s && s.name)); // pred prechádzajúcim vlakom len krátky gong, výstraha nesmie čakať
       } } finally { R.ide = 0; } }
   /** hlasitosť podľa toho, kde hráč je */
   sila(kde) {
@@ -43,7 +44,7 @@ export class Rozhlas {
   krok(dt) {
     if ((this.t += dt) < 0.5) return; const D = this.t; this.t = 0; const { S, net, snd, cam } = this.h; if (!S.run || !S.ready || S.havaria || (S.sleduj && !S.vezie) || !snd.c) return;
     for (const k of ['stan', 'vlak']) if (this.hra[k]) this.hra[k].gain.setTargetAtTime(this.sila(k), snd.c.currentTime, 0.2);
-    const now = Date.now(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0 && !bezOsobnej(net.stations[st])) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
+    const now = teraz(); let st = -1, m = DOSAH; net.stations.forEach((s, i) => { const d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z); if (d < m) { m = d; st = i; } }); this.st = st; if (snd.sk.stan > 0.02) { if (st >= 0 && !bezOsobnej(net.stations[st])) this.stanica(st, now); if (this.h.vezie() && !S.vezie && !(this.h.cp() || {}).mim) this.vlak(now, D); }
   }
   stanica(st, now) {
     const { net, S, ai, center } = this.h, G = this.h.graf(), N = (i) => '@' + net.stations[i].name, cp = this.h.cp(), M = (T, i, n) => '@' + n + '|' + net.stations[T.Z[i].st].name;
