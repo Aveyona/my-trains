@@ -11,14 +11,15 @@ import json, math, os, sys
 import numpy as np, cv2
 TU = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TU); import letecke
 W = os.environ.get('KOSTOLY', '/tmp/kostoly').rstrip('/') + '/'; T = letecke.tr()
-OKNA = {'lztt': (49.0685, 20.2467, 450, 350), 'lzkz': (48.6725, 21.2415, 900, 700)}
+AUTO = json.load(open(TU + '/letisko-areal-okna.json'))                         # meno: [šírka, dĺžka, polomer V-Z, polomer S-J, kľúče budov], meno = letisko-poradie
+OKNA = {'lztt': (49.0685, 20.2467, 450, 350), 'lzkz': (48.6725, 21.2415, 900, 700), **{k: tuple(v[:4]) for k, v in AUTO.items()}}
 
 
 class Okno:
     def __init__(s, n):
         la, lo, s.rx, s.ry = OKNA[n]; s.x, s.y = map(int, T.transform(lo, la)); s.la, s.lo = la, lo; s.n = n
         s.KX = math.cos(math.radians(la)) * 111320; s.KZ = 111250
-        s.Z = np.load(W + n + '.npy').astype(np.float32); s.J = cv2.imread(W + n + '.jpg')
+        s.Z = np.load(W + n + '.npy').astype(np.float32); s.J = cv2.imread(W + n + '.jpg'); s.J = np.zeros((8 * s.ry, 8 * s.rx, 3), np.uint8) if s.J is None else s.J
 
     def ll(s, e, j): return s.lo + e / s.KX, s.la - j / s.KZ                     # metre na východ a juh od stredu
 
@@ -62,9 +63,9 @@ def zmeraj(o, P):
 
 
 def tabulka(n):
-    o = Okno(n); L = next(x for x in json.load(open(TU + '/../assets/letiska.json'))['L'] if x['icao'].lower() == n)
+    o = Okno(n); L = next(x for x in json.load(open(TU + '/../assets/letiska.json'))['L'] if x['icao'].lower() == n or x['id'] == n.split('-')[0]); V = AUTO[n][4] if n in AUTO else None
     for q in L['prvky']:
-        if q['q'] in (3, 4, 5):
+        if q['q'] in (3, 4, 5) and (V is None or q['k'][len(L['id']):] in V):
             P = podorys(o, q); m = zmeraj(o, P); print(q['k'][len(L['id']):], '%.0fx%.0f' % (m['l'], m['w']), 'zem %.1f' % m['g'], ('plochá', 'sedlo', 'sedlo naprieč', 'pult', 'pult naprieč', 'pult', 'pult naprieč')[m['t']], 'výška %.1f' % (m['h'] - m['g']), 'hrebeň %.1f' % (m['r'] - m['g']), [round(x - m['g'], 1) for x in m['p']], m['o'])
 
 
@@ -93,18 +94,105 @@ SKUPINY = {'lztt': {
 }}
 
 
+def smer(L, q):
+    """svetová strana, na ktorú má hangár vráta: k najbližšej ploche, rolovačke alebo dráhe"""
+    K = math.cos(math.radians(q['p'][1] / 1e7)) * 111320; best = (1e9, 0, 0)
+    for r in L['prvky']:
+        if r['q'] > 2: continue
+        a = math.radians(r['a'] / 10); e, n = (r['p'][0] - q['p'][0]) / 1e7 * K, (r['p'][1] - q['p'][1]) / 1e7 * 111250; l, w = r['l'] / 20, r['w'] / 20; u = (math.sin(a), math.cos(a)); t = max(-l, min(l, -(e * u[0] + n * u[1]))); x, y = e + u[0] * t, n + u[1] * t; v = (u[1], -u[0]); t = max(-w, min(w, -(x * v[0] + y * v[1]))); x, y = x + v[0] * t, y + v[1] * t
+        d = math.hypot(x, y); best = min(best, (d, x, y))
+    return best[1], best[2]
+
+
+def urovne(o, P, m, w, q):
+    """jedna budova: základ a vyššie časti, ktoré laser vidí na jej streche"""
+    A = m['l'] * m['w']; h0 = (q['h'] or 40) / 10; B = body(P, .5, .8); z = o.vz(*B.T) - m['g'] if len(B) > 6 else np.array([h0]); md = float(np.median(z)); stromy = A < 260 and m['t'] == 0 and np.percentile(z, 75) - np.percentile(z, 25) > 2.2
+    if md < 1.9 or md > 45 or o.Z[0, 0] == 0 and not o.Z.any(): return [(None, {**w, 'h': w.get('h', h0), 't': 0})]                 # novšia budova než laser: výška z mapy
+    if stromy or md > 12 and A < 120 and q['q'] != 5: return [(None, {**w, 'h': w.get('h', min(4., md)), 't': 0})]                 # korunu stromu nad strechou nebrať
+    if m['t'] or 'h' in w or q['q'] == 5 or A < 150: return [(None, w)]
+    u = m['u']; v = np.array([-u[1], u[0]]); c = P.mean(0); K = body(P, .5, .3); zk = o.vz(*K.T) - m['g']; x, y = (K - c) @ u, (K - c) @ v; x0, y0 = x.min(), y.min(); N = (int((y.max() - y0) * 2) + 2, int((x.max() - x0) * 2) + 2); G = np.zeros(N, np.float32); M = np.zeros(N, np.uint8); i, j = ((y - y0) * 2).round().astype(int), ((x - x0) * 2).round().astype(int); G[i, j] = zk; M[i, j] = 1; G = cv2.medianBlur(np.where(M > 0, G, cv2.dilate(G, np.ones((3, 3)))), 5); M = cv2.morphologyEx(M, cv2.MORPH_CLOSE, np.ones((3, 3)))
+    zz = G[M > 0]; hs, hr = np.histogram(zz, np.arange(1.5, 40, .5)); ok = [k for k in range(len(hs)) if hs[max(0, k - 1):k + 2].sum() > .1 * len(zz)]
+    if not ok: return [(None, w)]
+    zaklad = float(np.median(zz[np.abs(zz - hr[ok[0]] - .25) < .8])); von = [(None, {**w, 'h': round(zaklad, 2), 't': 0})]; R = ((G > zaklad + 1.3) & (M > 0)).astype(np.uint8); R = cv2.morphologyEx(R, cv2.MORPH_OPEN, np.ones((5, 5)))
+    for prah in range(2):
+        k, LB, S, _ = cv2.connectedComponentsWithStats(R, connectivity=4); nove = np.zeros_like(R)
+        for c_ in sorted(range(1, k), key=lambda a: -S[a][4])[:6]:
+            X, Y, sw, sh, pl = S[c_]
+            if pl < 60: continue
+            zc = G[LB == c_]; hh = float(np.median(zc))
+            if hh > w.get('mx', 99): continue
+            if hh > zaklad + 14 and A < 2500 and pl < 300: continue
+            if pl < .72 * sw * sh:                                              # nepravidelný tvar: obrys zjednodušený na rohy
+                kt, _ = cv2.findContours((LB == c_).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); T_ = cv2.approxPolyDP(max(kt, key=cv2.contourArea), 3.5, True)[:, 0]
+                if len(T_) < 4: continue
+            else: T_ = np.array([[X, Y], [X + sw, Y], [X + sw, Y + sh], [X, Y + sh]])
+            von.append(([(c + u * (a / 2 + x0) + v * (b / 2 + y0)).tolist() for a, b in T_], {**{a: b for a, b in w.items() if a in 'scf'}, 's': w.get('s', S_) if pl > 320 else S_, 'od': round(zaklad if not prah else zaklad + 1, 2), 'h': round(hh, 2)})); nove |= ((LB == c_) & (G > hh + 1.6)).astype(np.uint8)
+        R = cv2.morphologyEx(nove, cv2.MORPH_OPEN, np.ones((5, 5)))
+        if not R.any(): break
+    return von
+
+
+# ručné úpravy automatických skupín: letisko → kľúč budovy → vlastnosti ako v SKUPINY (None = nekresliť, kreslí ju ručný model)
+RUCNE = {'bratislava': {'budova1': None, 'budova23': None, 'budova64': dict(s=A_, h=5.9, t=0), 'budova13': dict(s=T_, mx=15), 'budova16': dict(mx=13), 'budova15': dict(s=T_), 'budova14': dict(s=T_), 'hangar3': dict(d='J'), 'hangar4': dict(s=G_, d='J')},
+    'lzzi': {'budova4': dict(s=T_), 'budova6': dict(s=A_, f='2f5a92'), 'hangar1': dict(d='Z'), 'hangar2': dict(d='Z'), 'hangar3': dict(d='Z'), 'hangar4': dict(d='V'), 'hangar5': dict(d='V')},
+    'lzpp': {'budova12': dict(s=T_), 'budova9': dict(s=A_, mx=16), 'budova1': dict(s=G_, mx=8), 'budova7': dict(s=G_, mx=8), 'budova6': dict(s=H_, d='S'), 'budova11': dict(s=H_, d='Z'), 'budova26': dict(s=A_, mx=13), 'budova59': dict(mx=5), 'budova48': dict(mx=5)},
+    'lzsl': {'budova4': dict(s=T_), 'budova9': dict(s=A_), 'budova8': dict(s=H_, d='Z'), 'budova63': dict(s=H_, d='Z'), 'budova11': dict(s=H_, d='Z'), 'budova102': dict(h=3.4, t=0), 'budova37': dict(s=A_), 'budova10': dict(s=A_),
+        'budova36': dict(s=H_, d='Z'), **{'budova%d' % b: dict(s=H_, ob=1) for b in (41, 50, 29, 52, 28, 19, 49, 45, 18, 48, 38)}}}
+# ručne pridané časti automatických okien (v mape chýbajú): okno → [mnohouholník, vlastnosti]
+_ba = lambda e, j, a, b, **w: ([[e + x * .697 + y * .717, j - x * .717 + y * .697] for x, y in ((-a, -b), (a, -b), (a, b), (-a, b))], dict(s=T_, c='d9dcd9', **w))
+NAVYSE = {'bratislava-0': [_ba(264.5, 141.2, 66, 5, h=9.7), _ba(318.5, 79, 17, 2.2, h=9.9, od=5.2), _ba(297, 118, 9, 4.5, h=6.2), _ba(272, 144, 9, 4.5, h=6.2), _ba(246, 173, 9, 4.5, h=6.2), _ba(214, 194.5, 11, 6.5, h=6.2),
+    *([[[e - 4.2, j - 7.2], [e + 9.5, j + 6.2], [e + 6.3, j + 9.4], [e - 7.4, j - 4]], dict(s=T_, c='d9dcd9', h=9.7, od=5)] for e, j in ((297.5, 84), (273, 109.5), (261, 121.5), (244.5, 138), (219.5, 165)))]}
+
+
+def automat(n, L, Q):
+    """skupiny z okna n: časti do 330 m, štýl steny podľa druhu, výšky a plochy"""
+    o = Okno(n); U = RUCNE.get(L['id'], {}); B = []
+    for k in AUTO[n][4]:
+        if k not in Q or k in U and U[k] is None: continue
+        q = Q[k]; P = podorys(o, q); m = zmeraj(o, P); A = m['l'] * m['w']; v = float(np.median(o.vz(*body(P, .5, .5).T))) - m['g']; w = {}; men = (q.get('n') or '').lower()
+        if q['q'] == 3: dx, dy = smer(L, q); w = dict(s=H_, c='c6cdcf', d=('V' if dx > 0 else 'Z') if abs(dx) > abs(dy) else ('S' if dy > 0 else 'J'), vx=(dx, -dy))
+        elif q['q'] == 5: w = dict(s=6, c='dcd8cd')
+        elif 'termin' in men or 'odbav' in men: w = dict(s=T_, c='d9dcd9')
+        elif v > 6 and 9 < m['w'] < 24: w = dict(s=A_)
+        elif A > 380: w = dict(s=G_)
+        w.update(U.get(k, {})); B.append((k, q, P, m, w))
+    for co, w in NAVYSE.get(n, []): P = np.array(co); B.append((co, None, P, None, w))
+    if not B: return o, []
+    C = np.array([b[2].mean(0) for b in B]); cas = [list(range(len(B)))]
+    while True:                                                                 # priveľkú časť rozdelí naprieč dlhším smerom v najväčšej medzere
+        i = next((i for i, g in enumerate(cas) if max(np.ptp(C[g], 0)) > 330), None)
+        if i is None: break
+        g = cas.pop(i); ax = int(np.argmax(np.ptp(C[g], 0))); g.sort(key=lambda a: C[a][ax]); d = [(C[g[a + 1]][ax] - C[g[a]][ax]) * (1 - abs((C[g[a]][ax] - C[g[0]][ax]) / np.ptp(C[g], 0)[ax] - .5)) for a in range(len(g) - 1)]; a = int(np.argmax(d)) + 1; cas += [g[:a], g[a:]]
+    von = []
+    for g in cas:
+        K = []
+        for i in g:
+            k, q, P, m, w = B[i]; vx = w.pop('vx', None)
+            if q is None: K.append((k, w)); continue
+            if vx: u = m['u']; v = np.array([-u[1], u[0]]); N_ = max([u, -u, v, -v], key=lambda a: a @ np.array(vx)); w['d'] = ('V' if N_[0] > 0 else 'Z') if abs(N_[0]) > abs(N_[1]) else ('J' if N_[1] > 0 else 'S')
+            for co, x in urovne(o, P, m, w, q): K.append((k if co is None else co, x if co is None else {**x, 'zk': k}))
+        von.append(K)
+    return o, von
+
+
 def zapis():
+    global HOTOVE; HOTOVE = set(json.load(open(TU + '/letisko-areal-podorysy.json')))  # letiská, ktoré už model majú, sa vyrobia vždy
     LJ = json.load(open(TU + '/../assets/letiska.json'))['L']; von = []; hotove = {}; dm = lambda x: round(float(x) * 10)
-    for n, SK in SKUPINY.items():
-        o = Okno(n); L = next(x for x in LJ if x['icao'].lower() == n); Q = {q['k'][len(L['id']):]: q for q in L['prvky']}; hotove[L['id']] = []
+    poc = {}
+    for n in [*SKUPINY, *(k for k in AUTO if os.path.exists(W + k + '.npy') and (os.path.exists(W + k + '.jpg') or '--bez-snimok' in sys.argv) and (len(sys.argv) < 2 or {'vsetko', k.split('-')[0]} & set(sys.argv) or k.split('-')[0] in HOTOVE))]:
+        L = next(x for x in LJ if x['icao'].lower() == n or x['id'] == n.split('-')[0]); Q = {q['k'][len(L['id']):]: q for q in L['prvky']}; hotove.setdefault(L['id'], [])
         ST = TU + '/letisko-areal-podorysy.json'; DS = json.load(open(ST)) if os.path.exists(ST) else {}     # letiska.py tieto budovy vynecháva, pôdorysy preto ostávajú tu
         for q in DS.get(L['id'], []): Q.setdefault(q['k'][len(L['id']):], q)
+        if n in SKUPINY: o = Okno(n); SK = SKUPINY[n]
+        else:
+            o, cs = automat(n, {**L, 'prvky': list(Q.values())}, Q); SK = {}
+            for K in cs: poc[L['id']] = poc.get(L['id'], 0) + 1; SK['Letisko %s, budovy %d' % (L['n'], poc[L['id']])] = K
         for meno, CA in SK.items():
             K = []
             for i, (co, w) in enumerate(CA):
-                P = podorys(o, Q[co]) if isinstance(co, str) else np.array(co, float); m = zmeraj(o, P)
+                P = podorys(o, Q[co]) if isinstance(co, str) else np.array(co, float); m = zmeraj(o, P); zk = next((k for k in K if k.get('kl') == w.get('zk')), None) if 'zk' in w else None
                 if isinstance(co, str): hotove[L['id']].append(Q[co])
-                t = w.get('t', m['t']); obd = cv2.contourArea(P.astype(np.float32)) / (m['l'] * m['w']); g = m['g'] if 'od' not in w else min(k['g'] for k in K)
+                t = w.get('t', m['t']); obd = cv2.contourArea(P.astype(np.float32)) / (m['l'] * m['w']); g = zk['g'] if zk else m['g'] if 'od' not in w else min(k['g'] for k in K)
                 if (w.get('h') and 't' not in w and 'r' not in w) or (t and obd < .9 and t != 7): t = 0
                 h = g + w['h'] if 'h' in w else m['h'] if t else float(np.median(o.vz(*body(P, .5, .8).T))); r = g + w['r'] if 'r' in w else m['r']
                 if t: P = np.array(m['R'])
@@ -114,12 +202,13 @@ def zapis():
                 if t == 4: P = np.roll(P, -2, 0)
                 if t in (3, 4, 5, 6): t = 3
                 if t == 2: t = 1
+                if w.get('ob') and t == 1: t = 2; h -= 1.7; r -= .5                 # oblúk namiesto sedla
                 B = body(P, .5, 1.2); f = w.get('f') or '%02x%02x%02x' % tuple(int(min(255, max(0, x))) for x in np.median(o.fa(*(B if len(B) > 3 else body(P, .5, .2)).T), 0)[::-1] * ((1.09, .98, 1.0) if n == 'lztt' else (1, .98, 1)))
-                s = w.get('s', A_ if h - g > 6 and m['w'] > 9 else S_); K.append(dict(P=P, t=t, h=h, r=r, g=g, f=f, s=s, c=w.get('c', ''), d=w.get('d', ''), od=w.get('od', 0), b=w.get('b', 0), a=math.atan2(m['u'][1], m['u'][0]), A=m['l'] * m['w']))
+                s = w.get('s', A_ if h - g > 6 and m['w'] > 9 else S_); K.append(dict(kl=co if isinstance(co, str) else '', P=P, t=t, h=h, r=r, g=g, f=f, s=s, c=w.get('c', ''), d=w.get('d', ''), od=w.get('od', 0), b=w.get('b', 0), a=math.atan2(m['u'][1], m['u'][0]), A=m['l'] * m['w']))
             X = np.concatenate([k['P'] for k in K]); c = (X.min(0) + X.max(0)) / 2; ua = max(K, key=lambda k: k['A'])['a']; R = np.array([[math.cos(ua), math.sin(ua)], [-math.sin(ua), math.cos(ua)]]); nm = round(float(np.median([k['g'] for k in K])), 1); O = []; C = []; Y = []
             for k in K:
                 q = (k['P'] - c) @ R.T; x, z = q[:, 0], q[:, 1]
-                if (x * np.roll(z, -1) - np.roll(x, -1) * z).sum() > 0: q = q[::-1] if k['t'] not in (1, 3) else q[[1, 0, 3, 2]]
+                if (x * np.roll(z, -1) - np.roll(x, -1) * z).sum() > 0: q = q[::-1] if k['t'] not in (1, 2, 3) else q[[1, 0, 3, 2]]
                 O.append([[dm(v) for p in q for v in p], k['t'], dm(k['h'] - nm), dm(k['r'] - nm), dm(k['g'] - nm), k['f'], k['s'], k['c'], k['d'], dm(k['od']), ] )
                 if k['b'] or k['od']: continue
                 m = cv2.moments(q.astype(np.float32)); B = body(q, .5, .8); v = B[np.argmin(np.hypot(*(B - q.mean(0)).T))]; Y.append([dm(v[0]), dm(v[1])])
@@ -131,8 +220,10 @@ def zapis():
                     if len(T_s) > 3: C.append([dm(a), dm(min(a + sx, hi[0])), dm(np.percentile(T_s[:, 1], 8)), dm(np.percentile(T_s[:, 1], 92))])
             lo, la = o.ll(*c); von.append({'n': meno, 'c': [round(float(x), 1) for x in c], 'p': [round(lo * 1e7), round(la * 1e7)], 'a': round(ua, 4), 'nm': nm, 'K': O, 'C': C, 'S': Y}); print(meno, 'nm', nm, 'častí', len(K), 'rozsah', (X.max(0) - X.min(0)).round())
     F = TU + '/../src/modely/stavby/udaje-letisko-areal.js'
-    open(F, 'w').write('// Vytvára tools/letisko-areal.py z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a pôdorysov © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne.\n// K = [pôdorys x, z v dm, tvar strechy (0 plochá, 1 sedlo, 3 pult, 7 ihlan), odkvap, hrebeň, zem (dm nad nm), farba strechy, štýl steny, farba steny, strany s vrátami, odkiaľ stenu vidno], C = obrysy na náraz, S = domy z mapy na skrytie\nexport const O = [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in von) + '\n];\n'); print(os.path.getsize(F), 'B')
-    hotove['kosice'] += [Q[k] for k in ('budova27', 'budova78')]                # oblúkový terminál a veža sú ručne v letisko-areal.js
+    open(F, 'w').write('// Vytvára tools/letisko-areal.py z laserového merania (© ÚGKK SR, CC BY 4.0), leteckej snímky (© GKÚ Bratislava, NLC, CC BY 4.0) a pôdorysov © prispievatelia OpenStreetMap (ODbL). Neupravovať ručne.\n// K = [pôdorys x, z v dm, tvar strechy (0 plochá, 1 sedlo, 2 oblúk s čelnými stenami, 3 pult, 7 ihlan), odkvap, hrebeň, zem (dm nad nm), farba strechy, štýl steny, farba steny, strany s vrátami, odkiaľ stenu vidno], C = obrysy na náraz, S = domy z mapy na skrytie\nexport const O = [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in von) + '\n];\n'); print(os.path.getsize(F), 'B')
+    for i, U in RUCNE.items():
+        if i in hotove and i not in SKUPINY: PR = {q['k']: q for q in [*next(x for x in LJ if x['id'] == i)['prvky'], *DS.get(i, [])]}; hotove[i] += [PR[i + k] for k, v in U.items() if v is None]
+    KQ = {q['k']: q for q in [*next(x for x in LJ if x['id'] == 'kosice')['prvky'], *json.load(open(ST))['kosice']]}; hotove['kosice'] += [KQ[k] for k in ('kosicebudova27', 'kosicebudova78')]                # oblúkový terminál a veža sú ručne v letisko-areal.js
     json.dump(hotove, open(ST, 'w'), separators=(',', ':'))
 
 
