@@ -41,11 +41,11 @@ export class Pristroj {
 }
 
 /** Prístrojová doska: mriežka prístrojov. o = { pristroje: [[typ, nastavenie]], stlpce = 3, priemer = 0.08 m, roztec = 0.095 m }. G má počiatok v strede mriežky a pozerá k +z (k pilotovi).
- *  daj(T, dt): T = { v: rýchlosť m/s, y: výška m, vz: stúpanie m/s, a: kurz modelu v radiánoch (0 = nos k −z = sever), p: sklon, r: náklon, ot: otáčky 0 až 1,35 } ako posiela let; ručičky sa dotiahnu plynulo. */
+ *  daj(T, dt): T = { v: rýchlosť m/s, nm: výška nad morom v m (inak y), vz: stúpanie m/s, a: kurz modelu v radiánoch (0 = nos k −z = sever), p: sklon, r: náklon, ot: otáčky 0 až 1,35 } ako posiela let; ručičky sa dotiahnu plynulo. */
 export class Doska {
   constructor(o) { this.G = new THREE.Group(); this.P = []; const n = o.pristroje.length, st = o.stlpce || 3, ro = o.roztec || 0.095, pr = (o.priemer || 0.08) / 2, rad = Math.ceil(n / st); o.pristroje.forEach(([typ, nast], i) => { const p = new Pristroj(typ, nast); p.G.scale.setScalar(pr); p.G.position.set((i % st - (Math.min(st, n) - 1) / 2) * ro, ((rad - 1) / 2 - Math.floor(i / st)) * ro, 0); this.G.add(p.G); this.P.push(p); }); this.h = null; }
   daj(T, dt = 0.016) {
-    const c = { rychlost: (T.v || 0) * 3.6, vyska: T.y || 0, vario: T.vz || 0, kompas: (((T.kurz !== undefined ? T.kurz : -(T.a || 0) / RAD) % 360) + 360) % 360, otacky: (T.ot || 0) / 1.35 }, k = this.h ? Math.min(1, dt * 6) : 1, h = (this.h = this.h || { ...c, p: 0, r: 0 });
+    const c = { rychlost: (T.v || 0) * 3.6, vyska: T.nm !== undefined ? T.nm : T.y || 0, vario: T.vz || 0, kompas: (((T.kurz !== undefined ? T.kurz : -(T.a || 0) / RAD) % 360) + 360) % 360, otacky: (T.ot || 0) / 1.35 }, k = this.h ? Math.min(1, dt * 6) : 1, h = (this.h = this.h || { ...c, p: 0, r: 0 });
     for (const n of ['rychlost', 'vyska', 'vario', 'otacky']) h[n] += (c[n] - h[n]) * k; h.kompas += ((c.kompas - h.kompas + 540) % 360 - 180) * k; h.p += ((T.p || 0) - h.p) * k; h.r += ((T.r || 0) - h.r) * k;
     for (const p of this.P) if (p.typ === 'horizont') p.daj(h.p, h.r); else p.daj(h[p.typ]);
   }
