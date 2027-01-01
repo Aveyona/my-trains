@@ -28,7 +28,7 @@ export class Zive {
   sprava(w, d) {
     const now = Date.now(); if (d.k === 'prihlas') { const h = this.listok(d.t); if (!h) return w.send('{"k":"listok"}'); if (w.h && w.h.id !== h.id) this.odid(w); w.h = h; w.dal = w.dal || new Map(); this.W.add(w); w.send('{"k":"prihlaseny"}'); for (const q of this.K.cele()) w.send(JSON.stringify(q)); { const V = this.vlaky(); if (V) w.send(JSON.stringify({ k: 'obch', cele: 1, V: Object.fromEntries([...V.ob].map(([id, o]) => [id, o.r])) })); } return; }
     if (!w.h) return; if (w.h.plati < now) { this.odid(w); w.h = null; return w.send('{"k":"listok"}'); }
-    if (this.hlas.sprava(w, d)) return; if (d.k === 'v') { w.v2 = d.v >= 2; w.mapa = d.m ? 1 : 0; w.dalO = w.dalO || new Map(); return; }
+    if (this.hlas.sprava(w, d)) return; if (d.k === 'v') { w.v2 = d.v >= 2; w.mapa = d.m ? 1 : 0; w.dalO = w.dalO || new Map(); if (w.v2) w.send('{"k":"v","v":2}'); return; }
     if (d.k === 'som') { const p = objekt(d.d), t = DOHLAD[d.t] ? d.t : null; if (!p || !t) return; const o = this.O.get(w.h.id); this.O.set(w.h.id, { w, t, d: p, cas: now, n: (o ? o.n : 0) + 1 }); w.x = p.x; w.y = p.y; return; } if (d.k === 'nesom') { const o = this.O.get(w.h.id); if (o && o.w === w) this.O.delete(w.h.id); return; }
     if (d.k === 'kde') { w.x = cislo(d.x, 16, 23, 5); w.y = cislo(d.y, 47, 50, 5); return; } if (d.k === 'stoj') { const q = this.H.get(w.h.id); if (q && q.w === w) this.H.delete(w.h.id); return; } if (d.k === 'ziad') { const q = this.H.get(w.h.id); if (q && q.w === w) this.K.ziadost(w.h.id, d); return; } if (d.k === 'vyp') return this.K.prikaz(w.h.id, d); if (d.k === 'obch') { const V = this.vlaky(), r = V && Number.isInteger(d.id) ? V.obchadzka(this.naTrati().find((h) => h.id === w.h.id), d.id, d.r) : null; if (r) this.vsetkym({ k: 'obch', V: { [d.id]: r } }); return; } if (d.k !== 'ja') return;
     const p = pohyb(d.d); if (!p) return; let q = this.H.get(w.h.id); if (d.cele) { q = { w, n: (q ? q.n : 0) + 1, pv: ((q && q.pv) || now) + 1, kol: kolaje(d.d), st0: q ? q.st0 : 0 }; this.H.set(w.h.id, q); } else if (!q || q.w !== w) return w.send('{"k":"cele?"}'); else q.n++;
@@ -65,8 +65,8 @@ export class Zive {
     if (H.length) w.send('{"k":"hraci","H":[' + H.join(',') + ']}'); if (O.length || X.length) w.send('{"k":"obj","O":[' + O.join(',') + '],"X":' + JSON.stringify(X) + '}');
     /* otvorená mapa: všetci mimo dohľadu ako krátke body [kto, dĺžka, šírka, smer, druh], raz za 5 s, každý hráč v inom takte */
     if (!w.mapa) return; if (!w.tMapa) w.tMapa = now - Math.floor(Math.random() * MAPA_MS); if (now - w.tMapa < MAPA_MS) return; w.tMapa = now; const Bd = [];
-    for (const [id, q] of this.H) { if (id === ja) continue; const m = w.dal.get(id); if (m && m.b === now) continue; Bd.push('[' + id + ',' + q.p.x.toFixed(4) + ',' + q.p.y.toFixed(4) + ',' + q.p.a.toFixed(1) + ',0]'); }
-    for (const [id, o] of this.O) { if (id === ja) continue; const m = w.dalO.get(id); if (m && m.b === now) continue; Bd.push('[' + id + ',' + o.d.x.toFixed(4) + ',' + o.d.y.toFixed(4) + ',' + (o.d.a || 0).toFixed(1) + ',' + DRUH[o.t] + ']'); }
+    for (const [id, q] of this.H) { if (id === ja) continue; const m = w.dal.get(id); if (m && m.b === now) continue; Bd.push('[' + id + ',' + q.p.x.toFixed(4) + ',' + q.p.y.toFixed(4) + ',' + q.p.a.toFixed(1) + ',0,' + q.p.v.toFixed(1) + ']'); }
+    for (const [id, o] of this.O) { if (id === ja) continue; const m = w.dalO.get(id); if (m && m.b === now) continue; Bd.push('[' + id + ',' + o.d.x.toFixed(4) + ',' + o.d.y.toFixed(4) + ',' + (o.d.a || 0).toFixed(1) + ',' + DRUH[o.t] + ',' + (o.d.v || 0).toFixed(1) + ']'); }
     if (Bd.length) w.send('{"k":"body","B":[' + Bd.join(',') + ']}');
   }
 }

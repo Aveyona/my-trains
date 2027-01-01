@@ -32,9 +32,11 @@ Ako často posielať `som`: lietadlo v lete raz za sekundu, pri zemi a pod 30 km
 
 ## Server → hra verzie 2
 
+- `{ k: 'v', v: 2 }`: potvrdenie hneď po správe `v`, podľa neho hra vie, že server šetrné rozdávanie pozná.
+- Hráč môže mať naraz vlak (`ja`) aj postavu alebo stroj (`som`), napríklad keď z vlaku vystúpil. Server ich vedie zvlášť.
 - `{ k: 'hraci', H }`: vlaky ako doteraz (`{ i, o, d }`, prvý raz `cele: 1`). Bod bez `d` znamená, že vlak odišiel z dohľadu.
 - `{ k: 'obj', O, X }`: `O` sú objekty `{ i, t, o, d }`, kde `i` je hráč, `o` vek údaja v ms a `d` polia vyššie. `X` sú hráči, ktorých objekt skončil alebo odišiel z dohľadu.
-- `{ k: 'body', B }`: len pri `m: 1`, raz za 5 sekúnd všetci mimo dohľadu ako `[hráč, dĺžka, šírka, smer, druh]`, druh 0 vlak, 1 lietadlo, 2 auto, 3 chodec.
+- `{ k: 'body', B }`: len pri `m: 1`, raz za 5 sekúnd všetci mimo dohľadu ako `[hráč, dĺžka, šírka, smer, druh, rýchlosť v m/s]`, druh 0 vlak, 1 lietadlo, 2 auto, 3 chodec.
 
 Ako často server rozdáva: najbližších 40 do 1,5 km v každom takte (250 ms), ďalších 120 v dohľade raz za sekundu (chodec raz za 3 s), zvyšok v dohľade raz za 5 sekúnd. Dohľad: vlak a auto 12 km, lietadlo 25 km, chodec 3 km. Posiela sa len to, čo sa zmenilo.
 
