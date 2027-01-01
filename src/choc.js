@@ -10,7 +10,7 @@ import { terazLeti, dajLet, bod } from './choc-lety.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
 import { civil, menovka } from './spoluhraci.js';
-import { krokKridla, priZemi, svah, vietor } from './lietanie.js';
+import { krokKridla, naPristatie, priZemi, svah, vietor } from './lietanie.js';
 
 const V_ODL = 11, /* voči vzduchu */ STROP_NM = 2600, MOJE = [3.5, -5]; // m/s odlepenia; najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
 // ľudia na čistine: [východ, juh, otočenie, číslo podoby]; prvý v každej skupine odchádza lietať
@@ -39,9 +39,9 @@ export class LetZ extends Let {
   /** kĺzanie: hore = pritiahnuť hrazdu a zrýchliť, dole = odtlačiť a spomaliť, do strán = preniesť telo */
   vzduch(dt, f, r, g) {
     const T = this.T, { land, net } = this.h, H = T.y - g, od = this.cas - this.tV, D = this.odLetiska(); if (D > 20000) this.dom = 1; else if (D < 19000) this.dom = 0; if (this.dom) { const u = uhol(this.kLetisku() - T.a); if (Math.abs(u) > 0.15) r = u > 0 ? -1 : 1; }
-    const w = this.w(); this.sv = svah((x, z) => this.zem(x, z), T.x, T.y, T.z, w); this.up = this.sv + this.l.stup.vz(T.x, T.y, T.z); if (f < -0.2 && H < 35) this.up = Math.min(this.up, 0.2) - (H > 4 ? 1.3 : 0); /* nízko nad zemou odtlačená hrazda zruší vztlak, inak by vietor nad svahom nedovolil pristáť */ T.vz = this.vz; this.km += krokKridla(T, dt, { f, r, up: this.up, w, H });
+    const w = this.w(); this.sv = svah((x, z) => this.zem(x, z), T.x, T.y, T.z, w); this.up = this.sv + this.l.stup.vz(T.x, T.y, T.z); if (f < -0.2 && H < 35) this.up = Math.min(this.up, 0.2) - (H > 4 ? 1.3 : 0); /* nízko nad zemou odtlačená hrazda zruší vztlak, inak by vietor nad svahom nedovolil pristáť */ const c0 = this.l.choc, P = f < -0.2 && od > 12 ? naPristatie(T, { x: c0.sx, z: c0.sz, y: this.zem(c0.sx, c0.sz) ?? 1e9, r: 28 }, (x, z) => this.zem(x, z), (x, z, R) => this.stromy(x, z, R), w) : null; this.pom = P; if (P && !P.dnu && Math.abs(r) < 0.5) r = P.r; if (P && P.dnu) T.v = Math.max(6, T.v - 3 * dt); T.vz = this.vz; this.km += krokKridla(T, dt, { f, r, up: this.up, w: P && P.dnu ? [0, 0] : w, H: P && P.dnu ? 1 : H }); if (P) { const k = Math.min(1, dt * 4), n = this.vz + (P.vz - this.vz) * k; T.y += (n - T.vz) * dt; T.vz = n; } /* s brzdou nad čistinou hra pomôže dosadnúť */
     const nm = T.y + net.raw.h0; if (nm > STROP_NM && T.vz > 0) T.vz = 0; this.vz = T.vz; this.vs = (this.vs || 0) + (this.vz - (this.vs || 0)) * Math.min(1, dt * 2); this.max = Math.max(this.max, nm);
-    const z = this.zem(T.x, T.z) ?? g, m = land.at(T.x, T.z), h = T.y - z; if (od < 5) { if (h < 0.4) T.y = z + 0.4; return; } if (this.zrazka(od)) return; if (m && m[3] > 120 && h < 4) return void this.nudzove('les'); const c = this.l.choc, u = h < 9 && (h < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (u && !(u === 'svah' && Math.hypot(T.x - c.sx, T.z - c.sz) < 45)) return void this.nudzove(u); // na čistinu na Choči sa dá pristáť do svahu
+    const z = this.zem(T.x, T.z) ?? g, m = land.at(T.x, T.z), h = T.y - z; if (od < 5) { if (h < 0.4) T.y = z + 0.4; return; } if (!(P && Math.hypot(T.x - c0.sx, T.z - c0.sz) < 40) && this.zrazka(od)) return; if (m && m[3] > 120 && h < 4 && !(P && P.dnu)) return void this.nudzove('les'); const c = this.l.choc, u = h < 9 && (h < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (u && !(u === 'svah' && Math.hypot(T.x - c.sx, T.z - c.sz) < 45)) return void this.nudzove(u); // na čistinu na Choči sa dá pristáť do svahu
     if (h <= 0.05) { T.y = z; T.v = Math.max(0, T.v - Math.max(0, this.protiVetru(0))); this.let = 0; this.pristal = 1; this.h.snd.hit(0.2, 90); this.h.toast(`Pristál si! ${this.suhrn()}`, 'ok'); }
   }
   suhrn() { const m = Math.max(1, Math.round((this.cas - this.tV) / 60)); return `Letel si ${m} min a ${km(this.km)}, najvyššie ${Math.round(this.max)} m n. m.`; }
@@ -52,6 +52,7 @@ export class LetZ extends Let {
   teraz() {
     const { touch } = this.h, h = touch ? 'kruh vľavo hore' : 'W', d = touch ? 'kruh dole' : 'S', b = touch ? 'kruhom do strán' : 'A a D'; if (this.nac) return 'Pripravuje sa krajina…'; if (this.dom) return 'Ďalej od letiska sa letieť nedá, rogalo sa samo otáča späť.';
     if (!this.let) return this.pristal ? (this.T.v > 0.6 ? 'Dobehni a zastav.' : 'Si na zemi. Odlož rogalo alebo sa vráť na štart.') : this.dolu === false ? `Otoč sa ${b} dolu svahom, na rovine sa rogalo bez motora neodlepí.` : `Drž ${h} a rozbehni sa dolu svahom. Krídlo ťa proti vetru samo zdvihne.`;
+    if (this.pom) return `Pristávaš na Choči. Stále drž ${d}, rogalo dosadne samo.`; { const c = this.l.choc, T = this.T, D = Math.hypot(T.x - c.sx, T.z - c.sz); if (this.cas - this.tV > 25 && D < 260 && T.y - c.y(c.sx, c.sz) < 60 && Math.abs(uhol(this.k(c.sx, c.sz) - T.a)) < 0.7) return `Pred tebou je čistina na Choči. Ak chceš pristáť, mier na ňu a drž ${d}.`; }
     if (this.cas - this.tV < 12) return `Letíš! ${b} zatáčaš, ${h} zrýchli, ${d} spomalí. Mier od svahu nad dolinu.`; if (this.ag < 30 && this.vz < 0) return `Pristávaš. Vyrovnaj let a tesne nad zemou drž ${d}, rogalo mäkko dosadne.`; if (this.pri) return `Pozor, ${km(this.pri)} od teba letí iné rogalo. Vyhni sa mu ${b}.`; if (this.sv > 0.9 && this.sv >= this.up) return `Vietor ťa nesie nad svahom. Lietaj popri hrebeni sem a tam, otáčaj sa vždy ${b} od svahu.`; if (this.up > 0.9) return `Si v stúpavom prúde. Krúž v ňom ${b}, kým stúpaš.`;
     return `Rogalo pomaly klesá. Výšku získaš nad južnými svahmi, kde fúka vietor hore, alebo v stúpavom prúde, prezradia ho ${touch ? 'krúžiace vtáky' : 'krúžiace vtáky a biele kopy'}.`;
   }
