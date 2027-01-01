@@ -70,3 +70,6 @@
 
 /* novinky a denník zmien sú na úvode menu rovnako ako v My Trains */
 @media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-pl[data-str=""] section[data-s=hrat]>.nov{display:grid!important}}
+
+/* rebríčky pilotov na hlavnej obrazovke, kým ešte nikto neletel */
+.mt-hm .naj .naj-nic{margin:10px 0 2px;font-size:14px;line-height:1.35;opacity:.75}
