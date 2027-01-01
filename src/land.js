@@ -68,6 +68,7 @@ function groundMat(map, mask, tun, osm, mier = 1, pole = false) { // pole = obr�
         float mr=smoothstep(0.6,0.9,mk.r), hard=(1.0-mr)*(1.0-mk.b); vec3 md=meadow(vW.xz); cc*=0.86+0.28*mtN(vW.xz*0.07);
         vec3 c0=texture2D(map,vMapUv).rgb; float ces=hard*(1.0-smoothstep(0.012,0.035,max(c0.r,max(c0.g,c0.b))-min(c0.r,min(c0.g,c0.b)))), pole=step(0.2,mk.r)*(1.0-step(0.56,mk.r));
         diffuseColor.rgb=mix(cc*mix(det,mix(0.9+0.2*g1,1.0,0.3),hard*0.75),mix(cc,md,0.82)*det,mr)*(1.0-0.28*uMok*hard);
+        diffuseColor.rgb*=mix(vec3(1.0),vec3(0.52,0.70,0.69),mk.b*smoothstep(90.0,320.0,gd)); // lesná pôda z diaľky: tmavý podrast, inak na strmom svahu presvitá pod stromami svetlá zem
         if(gd<3000.0){ // hranica lesa: pôda prechádza do trávy postupne a nepravidelne
           float sm=(mtN(vW.xz*0.16)-0.5)*5.0, la=mk.b; for(int i=0;i<8;i++){ float u=float(i)*0.7854+0.3; la+=texture2D(uMask,vMapUv+vec2(cos(u),-sin(u))*(((i&1)==0?3.2:7.5)/200.0)*uMier+vec2(sm,-sm)*0.004*uMier).b; } la/=9.0;
           if(la>0.004&&la<0.996&&(mk.b>0.5||mr>0.5)){ float q=smoothstep(0.12,0.88,la+(mtN(vW.xz*0.45)-0.5)*0.35+(g2-0.5)*0.25); vec3 pod=mk.b>0.5?cc:vec3(0.080,0.117,0.024)*(0.8+0.4*mtN(vW.xz*0.3)); diffuseColor.rgb=mix(mk.b>0.5?md*det:diffuseColor.rgb,pod*det,q); } }
@@ -93,7 +94,7 @@ function farMat() { // vzdialená krajina: dva obrázky povrchu (9 km a 36 km), 
         vec2 ua=q/18000.0+0.5, ub=q/72000.0+0.5; ua.y=1.0-ua.y; ub.y=1.0-ub.y; float e=max(abs(q.x),abs(q.y)); vec3 fc=mix(texture2D(uFa,ua).rgb,texture2D(uFb,ub).rgb,smoothstep(8200.0,8900.0,e));
         float ex=clamp(fc.b-max(fc.r,fc.g),0.0,0.9); gW=smoothstep(0.1,0.45,ex); fc.rg/=1.0-ex; fc.b=min(fc.b,max(fc.r,fc.g)*0.85); fc=mix(fc,vec3(0.03,0.06,0.06),gW);
         float n1=mtN(vW.xz*0.004),n2=mtN(vW.xz*0.017),n3=mtN(vW.xz*0.06),n4=mtN(vW.xz*0.19); float nn=n1*0.45+n2*0.3+n3*0.25, wd=1.0-smoothstep(0.035,0.07,fc.g); 
-        fc*=mix(0.80+0.40*nn,0.55+0.95*mix(n4,n3,smoothstep(3000.0,9000.0,dc)),wd);
+        fc*=mix(0.80+0.40*nn,0.55+0.95*mix(n4,n3,smoothstep(3000.0,9000.0,dc)),wd); fc*=mix(vec3(1.0),vec3(0.70,0.85,0.83),wd); /* maľovaný les má jas a odtieň korún stromov pred ním (zmerané na svahu v Ľubochni) */
         { float g=dot(fc,vec3(0.3,0.6,0.1)), li=wd*smoothstep(0.42,0.6,n2*0.6+n3*0.4); fc=mix(fc,vec3(1.06,0.94,0.66)*g,uRok.x*(1.0-gW)*mix(0.45,li*0.8,wd)); fc=mix(fc,vec3(2.3,1.15,0.3)*g,uRok.y*li*0.8); fc=mix(fc,vec3(0.7,1.25,0.36)*g,uRok.z*(1.0-wd)*(1.0-gW)*0.35); }
         fc=mix(fc,vec3(0.14,0.155,0.055)*(0.7+0.6*nn),smoothstep(1480.0,1640.0,al+nn*160.0)*(1.0-gW)); float st=smoothstep(0.80,0.62,vN2.y);
         fc=mix(fc,vec3(0.23,0.225,0.21)*(0.55+0.9*n3),max(st*smoothstep(900.0,1500.0,al),smoothstep(1850.0,2150.0,al+nn*200.0))); fc=mix(fc,vec3(0.72,0.75,0.8),smoothstep(0.62,0.8,n2*0.5+n3*0.5)*smoothstep(2050.0,2350.0,al)*0.8); fc=mix(fc,SNF*(0.9+0.16*n3),snehN(nn*0.6+n4*0.4,vW.y)*mix(1.0,0.42+0.2*n4,wd)*mix(1.0,0.7,st)*(1.0-gW)); diffuseColor.rgb=fc*cshade(vW.xz);`)
