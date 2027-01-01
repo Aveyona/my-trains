@@ -52,7 +52,15 @@ function mytn_choc_vyvoz( $uid, $in ) {
 			$m = $id;
 		}
 	}
-	if ( $l ? mytn_vzd( $lo, $la, MYTN_LETISKA[ $l ]['lo'], MYTN_LETISKA[ $l ]['la'] ) > MYTN_VLEK_KM : '' === $m ) {
+	// Prechodne (len kým dobehnú otvorené hry 1.0.19, potom zmazať): stará hra polohu neposiela, miesto sa vtedy berie z m ako predtým.
+	// Cena Veľkého Choča sa tým obísť nedá: zápis letu (includes/planes-lety.php) porovnáva skutočný štart s miestom platby.
+	$stara = ! isset( $in['lo'] ) && ! isset( $in['la'] );
+	if ( $stara && ! $l ) {
+		$m = isset( MYTN_STARTY[ $in['m'] ?? '' ] ) ? $in['m'] : 'choc';
+	}
+	if ( $stara ) {
+		// bez kontroly vzdialenosti
+	} elseif ( $l ? mytn_vzd( $lo, $la, MYTN_LETISKA[ $l ]['lo'], MYTN_LETISKA[ $l ]['la'] ) > MYTN_VLEK_KM : '' === $m ) {
 		return new WP_Error( 'letisko', 'Vyvezenie sa nepodarilo objednať, nie si na štartovisku.', array( 'status' => 400 ) );
 	}
 	$st   = MYTN_STARTY[ $m ?: 'choc' ];
