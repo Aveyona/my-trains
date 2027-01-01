@@ -34,7 +34,7 @@ export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, l: 40, a: 30, o: 30, t: 
 const BYVALE = { ...ZAKLAD, high: { ...ZAKLAD.full, q: 'full', d: 1900, s: 115, t: 'norm' }, ultra: { ...ZAKLAD.full, q: 'ultra', a: 145, d: 4000, s: 180, t: 'norm' } };
 
 // nastavenia z karty Grafika: na mobile a tablete sa ukladajú pod vlastnými kľúčmi, takže zmena na jednom druhu zariadenia druhý nezmení
-const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp']);
+const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke']);
 /** Obalí úložisko nastavení. mobil = mobil alebo tablet, prevezmi = doterajšie nastavenia vznikli určite na ňom, preto si ich pri prvom spustení nechá; inak začne predvolenými pre mobil. */
 export function skladNastaveni(store, mobil, prevezmi) {
   if (!mobil) return store; const k = (n) => (GRAFIKA.has(n) ? 'mob_' + n : n);
