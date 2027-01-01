@@ -150,7 +150,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `vlak-obrazky.mjs`: rušeň s celou súpravou na trati zvonku, pri parnom vypíše aj stav kotla. `node tools/skusky/vlak-obrazky.mjs 3202 hurban /tmp/obr "x,y,z,tx,ty,tz;…" [hodina]`
 - `kresby.mjs /tmp/kr maskac,hory 754 BDS,EAS`: kresby cez celé vozidlo v depe, na celom vlaku aj na zjednodušenom vlaku v diaľke.
 - `spina.mjs /tmp/sp 183 EAS,BDS 0-0,50-30,100-100`: špina a hrdza v depe podľa opotrebenia (čistota-náter v percentách). KRESBA=hory skúša vozidlá s kresbou, CAS=1 porovná čas snímky.
-- `depo-cas.mjs [priečinok hry] [hned]`: ako dlho sa otvára depo z menu, najdlhšie zaseknutie a čo píše pásik. V cloude bez grafickej karty je aj samotné kreslenie pomalé, porovnávať len verzie medzi sebou.
+- `depo-cas.mjs [priečinok hry] [hned|vopred|napoly]`: (vopred = až keď si menu halu pripraví, v cloude to trvá asi 100 s; napoly = uprostred stavby haly) ako dlho sa otvára depo z menu, najdlhšie zaseknutie a čo píše pásik. V cloude bez grafickej karty je aj samotné kreslenie pomalé, porovnávať len verzie medzi sebou.
 - `kresby-cena.php`: ceny kresieb, správca zadarmo a kresba na celú súpravu podľa servera (napodobnená databáza), porovná aj výpočet v hre.
 - `nahlady.mjs /tmp/obr`: zoznam v depe s malými obrázkami vozidiel na počítači aj na telefóne. Obrázky vyrába `tools/nahlady.mjs`, po pridaní vozidla ho treba spustiť.
 - `odtlacok.mjs`: porovná tvar rušňov s druhou zostavenou kópiou hry, či sa úpravou spoločného základu nezmenili iné rušne.
