@@ -14,7 +14,8 @@ window.MYTN_HRA = {
 - `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
 
 - `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
-- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`. Engine ju zatiaľ nevolá, zapojí ju úprava letu.
+- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu.
 
 - `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let. Zapojí ju úprava letu.
 
