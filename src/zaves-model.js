@@ -26,7 +26,7 @@ export class ZavesModel {
     this.no = [-1, 1].map((s) => { const m = new THREE.Mesh(daj('n', noha), M); m.position.set(s * 0.1, -1.1, 0.1); return m; }); this.telo.add(this.lz, this.st, ...this.no); this.kr.castShadow = this.lz.castShadow = this.st.castShadow = true; this.G.add(this.kr, this.telo); this.di = this.vr = { visible: false }; this.tien = new THREE.Mesh(...tien()); this.tien.renderOrder = 2; scene.add(this.G, this.tien); this.f = 0;
   }
   daj(T, dt, zem) {
-    this.G.visible = true; this.G.position.set(T.x, T.y, T.z); this.G.rotation.set((T.p || 0) * 0.7, T.a, -(T.r || 0)); const l = !!T.let; this.lz.visible = l; this.st.visible = !l; const v = l ? 0 : T.v || 0; this.f += dt * v * 1.7; this.no.forEach((n, i) => { n.visible = !l; n.rotation.x = v > 0.3 ? Math.sin(this.f + i * Math.PI) * Math.min(0.9, 0.25 + v * 0.09) : 0; }); this.telo.position.x = l ? -(T.r || 0) * 0.35 : 0;
+    this.G.visible = true; this.G.position.set(T.x, T.y, T.z); this.G.rotation.set((T.p || 0) * 0.7, T.a, -(T.r || 0)); const l = !!(T.let || T.brucho); this.lz.visible = l; this.st.visible = !l; const v = l ? 0 : T.v || 0; this.f += dt * v * 1.7; this.no.forEach((n, i) => { n.visible = !l; n.rotation.x = v > 0.3 ? Math.sin(this.f + i * Math.PI) * Math.min(0.9, 0.25 + v * 0.09) : 0; }); this.telo.position.x = l ? -(T.r || 0) * 0.35 : 0;
     const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 2.6 + h * 0.01; this.tien.scale.set(s, 1, s); }
   }
   /** bez pilota: krídlo odložené na zemi, nos dole proti vetru */

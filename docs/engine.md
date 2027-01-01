@@ -14,7 +14,7 @@ window.MYTN_HRA = {
 - `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
 
 - `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
-- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+- `rogalo()`: závesné rogalo na let, `{ letove, kolieska, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`. `kolieska` = má kolieska na hrazde: kto pri dosadnutí nedrží brzdu, pristane na brucho (`T.brucho` = 1) a dokotúľa sa.
 - `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu. Let ho zatiaľ nečíta, preto sa dym v hangári nepredáva (`dymVlete` v `src/planes/vstup.js`, `MYPL_HG_DYM_VLETE` v `includes/planes-hangar.php`).
 
 - `vopred()`: volá sa pri každej snímke v hlavnom menu, keď sa nič nenačítava. Hra si tu po malých krokoch pripraví vlastnú halu alebo obraz; kedy a ako často, rozhoduje sama. Keď chýba, pripravuje sa vlakové depo.
