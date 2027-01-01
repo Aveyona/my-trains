@@ -121,6 +121,7 @@ function mypl_hangar_clean( $in, $id ) {
 		$o['v'] = $v;
 	}
 	$x = array_values( array_intersect( array_keys( MYPL_HG_VYL ), is_array( $in['x'] ?? null ) ? array_filter( $in['x'], 'is_string' ) : array() ) );
+	$x = 'alpha' === $id ? array_values( array_diff( $x, array( 'kol' ) ) ) : $x; // školské rogalo má kolieska od výroby (maKolieska v rogala.js)
 	return $x ? $o + array( 'x' => $x ) : $o;
 }
 
