@@ -15,15 +15,15 @@ if ( isset( $argv[1] ) ) { // jedna požiadavka: hostiteľ, cesta, kto, subdomé
 	foreach ( $A as $f ) { $f(); }
 	exit;
 }
-$E = 'https://hra.test/planes/editor/'; $z = 0;
+$E = 'https://hra.test/my-planes/editor/'; $z = 0;
 foreach ( array(
 	array( 'web.test', '/my-planes/editor', 'spravca', 'hra.test', $E ), array( 'web.test', '/my-planes/editor/?a=1', 'spravca', 'hra.test', $E ), array( 'www.web.test', '/my-planes/editor/', 'spravca', 'hra.test', $E ),
-	array( 'web.test', '/planes/editor', 'spravca', 'hra.test', $E ), array( 'web.test', '/planes/editor/', 'spravca', 'hra.test', $E ), array( 'hra.test', '/my-planes/editor', 'spravca', 'hra.test', $E ),
+	array( 'web.test', '/planes/editor', 'spravca', 'hra.test', $E ), array( 'web.test', '/planes/editor/', 'spravca', 'hra.test', $E ), array( 'hra.test', '/planes/editor', 'spravca', 'hra.test', $E ), array( 'hra.test', '/planes/editor/pocasie/', 'spravca', 'hra.test', $E . 'pocasie/' ), array( 'hra.test', '/planes/pocasie', 'spravca', 'hra.test', $E . 'pocasie/' ),
 	array( 'web.test', '/my-planes/editor/pocasie', 'spravca', 'hra.test', $E . 'pocasie/' ), array( 'web.test', '/planes/pocasie/', 'spravca', 'hra.test', $E . 'pocasie/' ),
-	array( 'hra.test', '/planes/editor', 'spravca', 'hra.test', 'EDITOR' ), array( 'hra.test', '/planes/editor/', 'spravca', 'hra.test', 'EDITOR' ), // cieľ už nepresmeruje
+	array( 'hra.test', '/my-planes/editor', 'spravca', 'hra.test', 'EDITOR' ), array( 'hra.test', '/my-planes/editor/', 'spravca', 'hra.test', 'EDITOR' ), // cieľ už nepresmeruje
 	array( 'web.test', '/my-planes/editor', 'nikto', 'hra.test', 'PRIHLAS ' . $E ), array( 'hra.test', '/planes/editor/', 'nikto', 'hra.test', 'PRIHLAS ' . $E ),
 	array( 'web.test', '/my-planes/editor', 'hrac', 'hra.test', '' ), array( 'web.test', '/my-planes', 'spravca', 'hra.test', '' ), array( 'web.test', '/my-planes/editory', 'spravca', 'hra.test', '' ),
-	array( 'web.test', '/my-planes/editor', 'spravca', '', 'https://web.test/planes/editor/' ), array( 'web.test', '/planes/editor/', 'spravca', '', 'EDITOR' ), // bez subdomény
+	array( 'web.test', '/planes/editor', 'spravca', '', 'https://web.test/my-planes/editor/' ), array( 'web.test', '/my-planes/editor/', 'spravca', '', 'EDITOR' ), // bez subdomény
 ) as $t ) {
 	$o = (string) shell_exec( 'php ' . implode( ' ', array_map( 'escapeshellarg', array( __FILE__, $t[0], $t[1], $t[2], $t[3] ) ) ) );
 	$ok = $o === $t[4]; $z += $ok ? 0 : 1;
