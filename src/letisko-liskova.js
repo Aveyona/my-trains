@@ -23,6 +23,7 @@ import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
 import { ZavesModel } from './zaves-model.js';
 import { cudzia, preOstatnych } from './let-havaria.js';
+import { LetiskoZivot } from './letisko-zivot.js';
 
 /** beží hra My Planes? Tam smie z letísk lietať každý prihlásený hráč, v My Trains len majiteľ letiska Lisková. */
 export const planes = () => { const H = window.MYTN_HRA; return !!(H && H.id === 'planes') || (window.MYTN_CONFIG || {}).hra === 'planes'; };
@@ -31,7 +32,7 @@ const RUKAV = [22.6, 4.85], TABULE = [[71, 109.3, 2.05], [113.1, -32.6, -1.05]];
 export class LetiskoLiskova {
   static Let = Let;
   /** h = rozhranie šoféra z main.js (src/sofer.js) a cas() = spoločný čas servera */
-  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), obj: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), sky: h.sky, zive: h.zive, toast: h.toast ? (t, d) => h.toast(t, d) : null, renderer: h.renderer, vlast: () => (this.vlast ||= h.vietorCfg && h.vietorCfg.mapa ? new Vlastnosti({ url: h.vietorCfg.mapa.replace(/vietor\/?$/, 'termika/') }) : null), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.vetry.stab = () => 1 - Math.min(1, Math.max(0, (this.stup.S * (this.stup.ter ?? 1) - 0.1) / 0.35)); /* bez termiky je vzduch stabilný: zima, ráno, inverzia */ this.choc = new Choc(this); this.id = 'liskova'; }
+  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), obj: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), sky: h.sky, zive: h.zive, toast: h.toast ? (t, d) => h.toast(t, d) : null, renderer: h.renderer, vlast: () => (this.vlast ||= h.vietorCfg && h.vietorCfg.mapa ? new Vlastnosti({ url: h.vietorCfg.mapa.replace(/vietor\/?$/, 'termika/') }) : null), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.vetry.stab = () => 1 - Math.min(1, Math.max(0, (this.stup.S * (this.stup.ter ?? 1) - 0.1) / 0.35)); /* bez termiky je vzduch stabilný: zima, ráno, inverzia */ this.choc = new Choc(this); this.id = 'liskova'; this.zivot = new LetiskoZivot(this); /* ľudia, traktor a vtáky na ploche (src/letisko-zivot.js) */ }
   /** letisko, na ktorom hráč je */
   get A() { return LETISKA[this.id]; }
   /** letiská, z ktorých sa dá vzlietnuť (menu My Planes) */
@@ -95,7 +96,7 @@ export class LetiskoLiskova {
     const { S, center, land, cas } = this.h, p = this.h.peso(); if (!this.miesta()) return; if (!S.run && this.J) { if (this.J.m) this.J.m.prerus('koniec'); this.koniec(); } if ((this.t -= dt) <= 0) { this.t = 0.7; const D = Math.hypot(center.x - this.x, center.z - this.z), li = this.id === 'liskova', b = D < 2600 && !!land.at(this.sx, this.sz) && (!li || !!land.at(this.rx, this.rz)); if (b && li && !this.O.length && land.at(this.x + 71, this.z - 109)) this.postav(); else if ((D > 3200 || !li) && this.O.length) this.zmaz(); this.blizko = b; this.okolie = ((li || planes()) && D < 3200) || this.choc.blizko; if (this.nechane && !p.on) this.nechane = null; this.misie.tik(0.7); this.pesi(p); }
     if (this.kus && this.blizko) { const t = cas(), v = 0.55 + 0.25 * Math.sin(t * 0.21) + 0.12 * Math.sin(t * 1.3); this.kus.forEach((k, i) => { k.rotation.set(0, i ? 0.06 * Math.sin(t * 2.6 - i) : 0.5 + 0.25 * Math.sin(t * 0.13), -(1 - v) * (i ? 0.16 : 0.75) + 0.05 * Math.sin(t * 5 - i * 0.9)); }); }
     const st = this.J ? null : this.nechane, vid = this.blizko || st; if (vid) { this.stoj ||= new RogaloModel(this.h.scene); if (st || !this.J) { const x = st ? st.x : this.sx, z = st ? st.z : this.sz; this.stoj.daj({ x, z, y: land.y(x, z), a: st ? st.a : this.A.stoj.smer, p: 0, r: 0, ot: 0 }, 0, null); } else this.stoj.skry(); } else if (this.stoj) this.stoj.skry();
-    if (this.stoj && !this.J && !p.on && !this.blizko) this.stoj.skry(); if (this.dym) this.dym.krok(dt, this.h.net.raw); this.ostatni(dt); this.mojDym(); this.stup.krok(dt); this.choc.krok(dt);
+    if (this.stoj && !this.J && !p.on && !this.blizko) this.stoj.skry(); if (this.dym) this.dym.krok(dt, this.h.net.raw); this.ostatni(dt); this.mojDym(); this.stup.krok(dt); this.choc.krok(dt); this.zivot.krok(dt);
   }
   /** farba akrobatického dymu hráča '#rrggbb', null = nemá ho kúpený (Hangár v My Planes) */
   dymFarba() { const H = window.MYTN_HRA; return (H && H.dym && H.dym()) || null; }
