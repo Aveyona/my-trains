@@ -18,10 +18,10 @@ const MYPL_POC_DRUHY = array(
 );
 
 function mypl_poc_editor_url() {
-	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'planes/editor/pocasie/';
+	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'my-planes/editor/pocasie/';
 }
 
-/** Stránka editora My Planes (/planes/editor/), obdoba mytrains…/editor/: Map editor enginu nad tými istými údajmi mapy, začína sa pri letiskách. Počasie je jej druhá časť. */
+/** Stránka editora My Planes (/my-planes/editor/), obdoba mytrains…/editor/: Map editor enginu nad tými istými údajmi mapy, začína sa pri letiskách. Počasie je jej druhá časť. */
 function mypl_mapa_editor_url() {
 	return ! mypl_poc_engine() ? '' : preg_replace( '#pocasie/$#', '', mypl_poc_editor_url() );
 }
@@ -243,7 +243,7 @@ add_action( 'wp_loaded', function () {
 		exit;
 	}
 	$hra = (string) get_option( 'mytn_subdomain_ok' );
-	if ( 0 !== strpos( $path, '/planes/editor' ) || ( $hra && $hra === mytn_hosts()[0] && $hra !== $host ) ) { // vedľajšie adresy a adresy na hedlajner.sk vedú na hlavnú adresu editora
+	if ( 0 !== strpos( $path, '/my-planes/editor' ) || ( $hra && $hra === mytn_hosts()[0] && $hra !== $host ) ) { // staré adresy /planes a adresy na hedlajner.sk vedú na hlavnú adresu editora
 		wp_redirect( $kam ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	}
