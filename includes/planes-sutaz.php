@@ -12,13 +12,15 @@ defined( 'ABSPATH' ) || exit;
 
 const MYPL_SU_DB    = 1;
 /**
- * id => n = názov, druh = čo sa meria ('dolet' = priama vzdialenosť od štartu v m, vyššie je lepšie), start = štartovisko zo src/startoviska.js,
+ * id => n = názov, druh = čo sa meria ('dolet' = priama vzdialenosť od štartu v m, 'cas' = sekundy vo vzduchu; vyššie je lepšie), start = štartovisko zo src/startoviska.js,
  * lo, la, km = kde a ako blízko sa treba odlepiť, stroje = povolené stroje zo zápisu letov, kat = kategória => názov pre hráča,
- * pocasie = predvoľba počasia v hre => kategória, od a do = trvanie ako 'RRRR-MM-DD' v našom čase (prázdne = bez obmedzenia, do vrátane),
+ * podla = čím sa delia kategórie ('pocasie' alebo 'stroj'), pocasie = predvoľba počasia v hre => kategória (pri podla 'stroj' len zoznam povolených počasí), od a do = trvanie ako 'RRRR-MM-DD' v našom čase (prázdne = bez obmedzenia, do vrátane),
  * vmax = najvyššia priemerná rýchlosť voči zemi na celom lete (m/s), rýchlejší výsledok neplatí, najm = najmenší výsledok, ktorý sa ráta.
  */
 const MYPL_SUTAZE   = array(
-	'velky' => array( 'n' => 'Dolet z Veľkého Choča', 'druh' => 'dolet', 'start' => 'velky', 'lo' => 19.34338, 'la' => 49.15086, 'km' => 0.6, 'stroje' => array( 'zaves' ), 'kat' => array( 'zive' => 'Živé počasie', 'leto' => 'Leto s termikou' ), 'pocasie' => array( 'zive' => 'zive', 'termika' => 'leto' ), 'od' => '', 'do' => '', 'vmax' => 30, 'najm' => 300 ),
+	'velky' => array( 'n' => 'Dolet z Veľkého Choča', 'druh' => 'dolet', 'start' => 'velky', 'lo' => 19.34338, 'la' => 49.15086, 'km' => 0.6, 'stroje' => array( 'zaves' ), 'kat' => array( 'zive' => 'Živé počasie', 'leto' => 'Leto s termikou' ), 'pocasie' => array( 'zive' => 'zive', 'termika' => 'leto' ), 'podla' => 'pocasie', 'od' => '', 'do' => '', 'vmax' => 30, 'najm' => 300 ),
+	// najdlhší čas vo vzduchu z Predného Choča: kategórie podľa stroja (padák sa na serveri zapisuje ako 'zaves', rozlíši ho vybraný stroj v hangári), lieta sa v oboch počasiach
+	'choc'  => array( 'n' => 'Čas vo vzduchu z Predného Choča', 'druh' => 'cas', 'start' => 'choc', 'lo' => 19.32953, 'la' => 49.11789, 'km' => 0.6, 'stroje' => array( 'zaves' ), 'kat' => array( 'rogalo' => 'Závesné rogalo', 'padak' => 'Padákový klzák' ), 'pocasie' => array( 'zive' => 1, 'termika' => 1 ), 'podla' => 'stroj', 'od' => '', 'do' => '', 'vmax' => 0, 'najm' => 60 ),
 );
 const MYPL_SU_PLATI = 7200;  // prihláška čaká na let najviac dve hodiny (s)
 const MYPL_SU_CENY  = array( 1 => 'Zlatý pohár', 2 => 'Strieborné ocenenie', 3 => 'Bronzové ocenenie' ); // miesto v kole => čo zaň pilot dostane
@@ -109,6 +111,15 @@ function mypl_sutaz_prihlaska( $uid ) {
 	return $q && isset( $q['kat'][ $p['kat'] ?? '' ] ) && (int) ( $p['k'] ?? 0 ) >= time() - MYPL_SU_PLATI && mypl_sutaz_bezi( $q ) ? $p['sut'] . ':' . $p['kat'] : '';
 }
 
+/** Kategória podľa stroja, ktorý má pilot vybraný v hangári: 'padak' alebo 'rogalo'. */
+function mypl_sutaz_stroj( $uid ) {
+	if ( ! function_exists( 'mypl_hangar_data' ) || ! defined( 'MYPL_HG_ROGALA' ) ) {
+		return 'rogalo';
+	}
+	$D = mypl_hangar_data( $uid );
+	return 'padak' === ( MYPL_HG_ROGALA[ $D['r'][ $D['vyb'] ]['id'] ?? '' ][2] ?? '' ) ? 'padak' : 'rogalo';
+}
+
 /**
  * Vzlet: let sa označí ako súťažný, keď má pilot prihlášku, letí na povolenom stroji, odlepil sa na štarte súťaže
  * a hra hlási to isté počasie, do akého sa prihlásil. d = rozbehnutý let, in = správa hry. Vráti d.
@@ -116,7 +127,7 @@ function mypl_sutaz_prihlaska( $uid ) {
 function mypl_sutaz_start( $uid, $d, $in ) {
 	$reg = mypl_sutaz_prihlaska( $uid );
 	$q   = '' !== $reg ? MYPL_SUTAZE[ strstr( $reg, ':', true ) ] : null;
-	if ( $q && in_array( $d['stroj'], $q['stroje'], true ) && ( $in['sut'] ?? '' ) === $reg && mypl_sutaz_vzd( array( (float) $d['lo'], (float) $d['la'] ), array( $q['lo'], $q['la'] ) ) <= $q['km'] * 1000 ) {
+	if ( $q && in_array( $d['stroj'], $q['stroje'], true ) && ( 'stroj' !== $q['podla'] || substr( strstr( $reg, ':' ), 1 ) === mypl_sutaz_stroj( $uid ) ) && ( $in['sut'] ?? '' ) === $reg && mypl_sutaz_vzd( array( (float) $d['lo'], (float) $d['la'] ), array( $q['lo'], $q['la'] ) ) <= $q['km'] * 1000 ) {
 		$d['sut'] = $reg;
 	}
 	return $d;
@@ -124,6 +135,9 @@ function mypl_sutaz_start( $uid, $d, $in ) {
 
 /** Výsledok súťažného letu podľa druhu súťaže. p = miesto konca, s = sekundy. Vráti array( výsledok, prečo neplatí alebo '' ). */
 function mypl_sutaz_vysledok( $q, $p, $s ) {
+	if ( 'cas' === $q['druh'] ) {
+		return array( (int) $s, $s < $q['najm'] ? 'Let bol príliš krátky.' : '' );
+	}
 	$m = (int) round( mypl_sutaz_vzd( $p, array( $q['lo'], $q['la'] ) ) ); // druh 'dolet'
 	return array( $m, $m > $s * $q['vmax'] + 300 ? 'Dolet nesedí s časom letu.' : ( $m < $q['najm'] ? 'Pristál si príliš blízko štartu.' : '' ) );
 }
@@ -145,7 +159,7 @@ function mypl_sutaz_koniec( $uid, $d, $p, $s, $pristal, $in ) {
 	if ( ! $pristal || ! empty( $in['naraz'] ) ) {
 		$zle = 'Let sa neskončil riadnym pristátím.';
 	} elseif ( ( $in['sut'] ?? '' ) !== $reg ) {
-		$zle = 'Počas letu sa zmenilo zvolené počasie.';
+		$zle = 'stroj' === $q['podla'] ? 'Počas letu sa zmenilo počasie alebo stroj.' : 'Počas letu sa zmenilo zvolené počasie.';
 	}
 	$bol = mypl_sutaz_naj( $uid, $id, $kat );
 	if ( '' === $zle ) {
@@ -195,7 +209,7 @@ function mypl_sutaz_rebricek( $uid ) {
 
 /** Zoznam súťaží pre hru: názov, štartovisko, kategórie, z ktorého počasia je ktorá a či práve beží. */
 function mypl_sutaz_zoznam() {
-	return array_map( fn( $q ) => array( 'n' => $q['n'], 'druh' => $q['druh'], 'start' => $q['start'], 'kat' => $q['kat'], 'pocasie' => $q['pocasie'], 'od' => $q['od'], 'do' => $q['do'], 'bezi' => mypl_sutaz_bezi( $q ) ? 1 : 0 ), MYPL_SUTAZE );
+	return array_map( fn( $q ) => array( 'n' => $q['n'], 'druh' => $q['druh'], 'start' => $q['start'], 'kat' => $q['kat'], 'pocasie' => $q['pocasie'], 'podla' => $q['podla'], 'od' => $q['od'], 'do' => $q['do'], 'bezi' => mypl_sutaz_bezi( $q ) ? 1 : 0 ), MYPL_SUTAZE );
 }
 
 /**
@@ -291,6 +305,9 @@ function mypl_sutaz_rest( WP_REST_Request $q ) {
 		$s   = is_string( $in['sut'] ?? null ) ? ( MYPL_SUTAZE[ $in['sut'] ] ?? null ) : null;
 		if ( ! $s || ! isset( $s['kat'][ $kat ] ) ) {
 			return new WP_Error( 'sutaz', 'Do tejto súťaže sa v tomto počasí prihlásiť nedá.', array( 'status' => 400 ) );
+		}
+		if ( 'stroj' === $s['podla'] && mypl_sutaz_stroj( $uid ) !== $kat ) {
+			return new WP_Error( 'sutaz', 'Do tejto kategórie sa prihlasuje s iným strojom. Vyber si ho v hangári.', array( 'status' => 409 ) );
 		}
 		if ( ! mypl_sutaz_bezi( $s ) ) {
 			return new WP_Error( 'sutaz', 'Táto súťaž teraz nebeží.', array( 'status' => 409 ) );
