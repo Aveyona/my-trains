@@ -60,7 +60,7 @@ function tvary(f) {
 export class PadakPlachta {
   constructor(f = [0xe8541e, 0xf4f4ef, 0x1f3f7a]) {
     const t = tvary(f); this.U = padakU(); this.G = new THREE.Group();
-    this.pl = new THREE.Mesh(t.g, napoj(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), this.U)); this.sn = new THREE.LineSegments(t.l, napoj(new THREE.LineBasicMaterial({ color: 0x30343a, transparent: true, opacity: 0.5 }), this.U, true)); this.G.add(this.pl, this.sn);
+    this.pl = new THREE.Mesh(t.g, new PadakMat({ vertexColors: true, side: THREE.DoubleSide }, this.U)); this.sn = new THREE.Mesh(t.l, new PadakMat({ color: 0x3a3e44, side: THREE.DoubleSide }, this.U, true)); this.pl.castShadow = true; this.G.add(this.pl, this.sn);
   }
   daj(dt) { this.U.uT.value = (this.U.uT.value + dt) % 600; }
   uprac() { for (const m of [this.pl, this.sn]) { m.geometry.dispose(); m.material.dispose(); } }
