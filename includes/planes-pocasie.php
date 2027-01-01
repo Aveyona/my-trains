@@ -18,7 +18,7 @@ const MYPL_POC_DRUHY = array(
 );
 
 function mypl_poc_editor_url() {
-	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'planes/pocasie/';
+	return ! mypl_poc_engine() ? '' : ( get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'planes/editor/';
 }
 
 /** Dočasný názov, kým ho používa menu My Planes. */
@@ -219,7 +219,7 @@ add_action( 'wp_loaded', function () {
 	}
 	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
-	if ( '/planes/pocasie' !== untrailingslashit( $path ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
+	if ( ! in_array( untrailingslashit( $path ), array( '/planes/editor', '/planes/pocasie' ), true ) || ( mytn_hosts()[0] !== $host && preg_replace( '/^www\./', '', $host ) !== mytn_base_host() ) ) {
 		return;
 	}
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -227,6 +227,10 @@ add_action( 'wp_loaded', function () {
 			return; // hráč dostane obyčajnú stránku Nenájdené
 		}
 		wp_redirect( mytn_login_url( mypl_poc_editor_url() ) ); // phpcs:ignore WordPress.Security.SafeRedirect
+		exit;
+	}
+	if ( '/planes/pocasie' === untrailingslashit( $path ) ) { // prvá adresa editora
+		wp_redirect( mypl_poc_editor_url(), 301 ); // phpcs:ignore WordPress.Security.SafeRedirect
 		exit;
 	}
 	mypl_poc_editor_render();
