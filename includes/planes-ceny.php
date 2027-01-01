@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYPL_CENY_VYL    = array( 'pos' => 'Pretekársky postroj', 'hra' => 'Profilovaná hrazda', 'lan' => 'Tenšie laná', 'pla' => 'Pevnejšia plachta', 'kar' => 'Karbónové výstuhy', 'kol' => 'Kolieska na hrazde' );
+const MYPL_CENY_VYL    = array( 'pos' => 'Pretekársky postroj', 'hra' => 'Profilovaná hrazda', 'lan' => 'Tenšie laná', 'pla' => 'Pevnejšia plachta', 'kar' => 'Karbónové výstuhy', 'kol' => 'Kolieska na hrazde', 'mkry' => 'Kryty kolies', 'mvrt' => 'Trojlistá karbónová vrtuľa', 'ppos' => 'Kokónový postroj', 'psnu' => 'Tenšie šnúry', 'vwin' => 'Winglety', 'vtes' => 'Utesnené štrbiny a leštený povrch', 'lkry' => 'Aerodynamické kryty', 'lvrt' => 'Kompozitová vrtuľa', 'hlis' => 'Vyvážené listy rotora', 'hfil' => 'Ľahšia výbava kabíny' ); // názvy ako v src/planes/rogala.js (VYL)
 const MYPL_CENY_VZHLAD = array( 'plocha' => 'Farba jednej plochy krídla', 'kresba' => 'Vzor na krídle', 'napis' => 'Nápis', 'text' => 'Vrstva s textom', 'graf' => 'Vrstva s grafikou', 'pruh' => 'Vrstva s pruhom', 'sprej' => 'Vrstva sprejom', 'znak' => 'Vrstva so znakom', 'obr' => 'Vrstva s obrázkom' );
 const MYPL_CENY_CASTI  = array( 'Plachta', 'Rúrky a hrazda', 'Laná', 'Postroj a karabína', 'Čistota', 'Kontrola' );
 
