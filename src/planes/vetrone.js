@@ -1,0 +1,48 @@
+// Vetrone do Hangára: päť tried a jeden historický stroj, všetko skutočné typy. Skutočné údaje, ceny v herných eurách, pôvodné farby a tvar pre model (vetron3d.js). Bez Three.js.
+// Čo sa v zdrojoch nenašlo alebo si odporuje, je v poli odhad a hráč to pri údaji vidí. Ceny a zapojenie do obchodu rieši Hangár, fyziku letu vlákno letu.
+// Zdroje údajov: en.wikipedia.org (LET L-13 Blaník, Orličan VSO 10, Schempp-Hirth Discus-2, Schleicher ASG 29, Schempp-Hirth Nimbus-4, Letov LF-107 Luňák), ktoré citujú Jane's All the World's Aircraft a typové osvedčenia.
+// Nimbus-4: zdroj uvádza prázdnu hmotnosť 595 kg a najvyššiu 820 kg bez rozlíšenia verzie, čo zodpovedá motorovej; jednomiestny bez motora je ľahší, preto sú kg a mtow odhad.
+/** roz = rozpätie m, dl = dĺžka m, plo = plocha krídla m², kg = prázdna hmotnosť, mtow = najvyššia vzletová, rýchlosti km/h: pad = pádová, let = rýchlosť najlepšej kĺzavosti, vne = najvyššia dovolená;
+ *  klz = kĺzavosť pri rýchlosti let, kles = najmenšie klesanie m/s, brzdy = vzdušné brzdy, klapky = vztlakové klapky, podvozok 'pevny' | 'zatahovaci', obrat = obratnosť oproti bežnému stroju.
+ *  tvar modelu (odhad podľa výkresov a fotografií): kor = hĺbka krídla pri trupe m, sip = šíp nábežnej hrany m na polrozpätie (záporný = dopredu), vzo = vzopätie °, kry = výška krídla na trupe 0 dole až 1 hore,
+ *  tr = [najväčšia šírka, výška] trupu m, kab = [začiatok, koniec] kabíny v podiele dĺžky, chv = 'T' | 'kriz' (výškovka hore na kýle alebo dole), vys = výška kýlu m, vk = rozpätie výškovky m, wl = výška wingletov m, kol = poloha hlavného kolesa v podiele dĺžky, lyz = lyža pod nosom */
+export const VETRONE = [
+  { id: 'blanik', druh: 'vetron', n: 'L-13 Blaník', vyr: 'let', kat: 'Školské', stup: 1, cena: 20000, roz: 16.2, dl: 8.4, plo: 19.15, kg: 292, mtow: 500, pilot: '2 osoby', pad: 62, let: 93, vne: 240, klz: 28, kles: 0.84, obrat: 1, brzdy: true, klapky: true, podvozok: 'zatahovaci', odhad: [],
+    kor: 1.62, sip: -0.72, vzo: 3, kry: 0.82, tr: [0.62, 1.1], kab: [0.1, 0.43], chv: 'kriz', vys: 1.45, vk: 3.45, wl: 0, kol: 0.33, lyz: 0, kov: 1,
+    p: 'Celokovový dvojmiestny vetroň z Kunovíc, na ktorom sa naučili lietať celé generácie pilotov. Pokojný, pevný a odpúšťa chyby.', far: { trup: '#d9dcde', kridlo: '#d9dcde', pruh: '#c62828', kabina: '#9fc4d8', prk: '#1f3f77' } },
+  { id: 'vso10', druh: 'vetron', n: 'VSO-10 Gradient', vyr: 'orl', kat: 'Rekreačné', stup: 2, cena: 35000, roz: 15, dl: 7, plo: 12, kg: 250, mtow: 380, pilot: '1 osoba', pad: 68, let: 90, vne: 250, klz: 36, kles: 0.64, obrat: 1.05, brzdy: true, klapky: false, podvozok: 'zatahovaci', odhad: [],
+    kor: 1.02, sip: 0.1, vzo: 3, kry: 0.78, tr: [0.6, 0.86], kab: [0.1, 0.42], chv: 'T', vys: 1.25, vk: 2.5, wl: 0, kol: 0.36, lyz: 0,
+    p: 'Jednomiestny klubový vetroň z Chocne. Prvý stroj, s ktorým sa dá letieť na dlhší prelet.', far: { trup: '#f2f1ea', kridlo: '#f2f1ea', pruh: '#e0661a', kabina: '#a9c9d8', prk: '#23262b' } },
+  { id: 'discus2', druh: 'vetron', n: 'Discus-2b', vyr: 'sh', kat: 'Pokročilé', stup: 3, cena: 70000, roz: 15, dl: 6.41, plo: 10.16, kg: 242, mtow: 525, pilot: '1 osoba', pad: 70, let: 100, vne: 250, klz: 42, kles: 0.59, obrat: 1.1, brzdy: true, klapky: false, podvozok: 'zatahovaci', odhad: ['pad', 'let'],
+    kor: 0.86, sip: 0.28, vzo: 3.5, kry: 0.6, tr: [0.62, 0.82], kab: [0.08, 0.46], chv: 'T', vys: 1.2, vk: 2.4, wl: 0.32, kol: 0.38, lyz: 0,
+    p: 'Sklolaminátový vetroň štandardnej triedy s krídlom v tvare polmesiaca. Rýchly, presný a stále ľahko ovládateľný.', far: { trup: '#f6f6f2', kridlo: '#f6f6f2', pruh: '#1f5fa8', kabina: '#a9cbdd', prk: '#c3202f' } },
+  { id: 'asg29', druh: 'vetron', n: 'ASG 29', vyr: 'as', kat: 'Výkonnostné', stup: 4, cena: 130000, roz: 18, dl: 6.59, plo: 10.5, kg: 280, mtow: 600, pilot: '1 osoba', pad: 72, let: 110, vne: 270, klz: 50, kles: 0.47, obrat: 1.05, brzdy: true, klapky: true, podvozok: 'zatahovaci', odhad: ['pad', 'let'],
+    kor: 0.8, sip: 0.22, vzo: 4, kry: 0.6, tr: [0.6, 0.8], kab: [0.07, 0.47], chv: 'T', vys: 1.2, vk: 2.5, wl: 0.45, kol: 0.38, lyz: 0,
+    p: 'Pretekársky vetroň s rozpätím 18 metrov a klapkami. Z jedného stupáka preletí desiatky kilometrov.', far: { trup: '#f7f7f4', kridlo: '#f7f7f4', pruh: '#c3202f', kabina: '#a9cbdd', prk: '#23262b' } },
+  { id: 'nimbus4', druh: 'vetron', n: 'Nimbus-4', vyr: 'sh', kat: 'Profesionálne', stup: 5, cena: 220000, roz: 26.5, dl: 7.83, plo: 17.86, kg: 470, mtow: 750, pilot: '1 osoba', pad: 68, let: 110, vne: 285, klz: 60, kles: 0.38, obrat: 0.75, brzdy: true, klapky: true, podvozok: 'zatahovaci', odhad: ['kg', 'mtow', 'pad'],
+    kor: 0.92, sip: 0.25, vzo: 4.5, kry: 0.6, tr: [0.62, 0.84], kab: [0.07, 0.42], chv: 'T', vys: 1.45, vk: 3.1, wl: 0.4, kol: 0.36, lyz: 0,
+    p: 'Vetroň voľnej triedy s rozpätím dvadsaťšesť a pol metra. Z kilometra výšky doletí šesťdesiat kilometrov, zatáča však pomaly.', far: { trup: '#f7f7f4', kridlo: '#f7f7f4', pruh: '#12352b', kabina: '#a9cbdd', prk: '#f2b21c' } },
+  { id: 'lunak', druh: 'vetron', n: 'LF-107 Luňák', vyr: 'ltv', kat: 'Špeciálne', spec: 'Akrobatický veterán', stup: 2, cena: 90000, roz: 14.27, dl: 6.78, plo: 13.38, kg: 205, mtow: 310, pilot: '1 osoba', pad: 55, let: 80, vne: 300, klz: 24, kles: 0.85, obrat: 1.5, brzdy: true, klapky: true, podvozok: 'pevny', odhad: ['pad', 'cena'],
+    kor: 1.3, sip: 0.05, vzo: 2.5, kry: 0.5, tr: [0.58, 0.95], kab: [0.14, 0.46], chv: 'kriz', vys: 1.1, vk: 2.9, wl: 0, kol: 0.36, lyz: 1, zv: 1,
+    p: 'Celodrevený akrobatický vetroň z roku 1948, prezývaný stíhačka bez motora. Znesie rýchlosť 300 kilometrov za hodinu a vyrobilo sa ho len 75 kusov.', far: { trup: '#e9e2c8', kridlo: '#e9e2c8', pruh: '#1f3f77', kabina: '#a8c6d3', prk: '#c62828' } },
+];
+export const najdiVetron = (id) => VETRONE.find((v) => v.id === id);
+/** farby stroja: pôvodné, prepísané tým, čo si hráč zmenil v Hangári (d.f) */
+export const farbyVetrona = (v, d = {}) => ({ ...v.far, ...(d.f || {}) });
+
+// História vetroňov a výrobcov. Len overené veci zo zdrojov hore. Tvar riadka: 'rok|text' alebo celý odsek.
+export const HIST_V = {
+  blanik: { od: 'od roku 1956', t: ['1956|Prvý let. Vetroň navrhol Karel Dlouhý z výskumného ústavu v Letňanoch.', '1958|V Kunoviciach sa začína sériová výroba. Postupne vznikne vyše 2 650 kusov, s neskoršími verziami viac ako 3 000.', 'V 60. rokoch na Blaníkoch padlo viacero svetových rekordov dvojmiestnych vetroňov v dĺžke preletu.', '2010|Po nehode v Rakúsku, pri ktorej sa za letu zlomil nosník krídla, výrobca 18. júna zastavil prevádzku všetkých strojov až do prehliadky nosníkov.', 'Hlavné koleso sa zaťahuje len čiastočne. Keď ho pilot zabudne vysunúť, vetroň sa pri pristátí takmer nepoškodí.'] },
+  vso10: { od: 'od roku 1978', t: ['1972|Vývojová skupina Orličan v Chocni začína pracovať na nástupcovi vetroňa VT-116 Orlík II.', '1977|Prvý prototyp vzlieta 16. septembra.', '1978|V decembri sa začína sériová výroba, osvedčenie typ dostáva 15. mája 1979.', '1990|Výroba sa končí po 225 kusoch, továreň prechádza na vetrone Schempp-Hirth.', 'Konštrukcia je zmiešaná: drevo, oceľové rúrky, hliníková zadná časť trupu a sklolaminátový poťah. Verzia B má zaťahovacie koleso, verzia C pevné.'] },
+  discus2: { od: 'od roku 1998', t: ['1998|Schempp-Hirth začína vyrábať Discus-2 ako nástupcu úspešného Discusu.', 'Verzia 2a má úzky trup, 2b širší. Verzia 2T má pomocný motor.', '2004|Prichádza Discus-2c, ktorý môže lietať s rozpätím 15 alebo 18 metrov.', 'Letectvo Spojených štátov používa Discus-2b na výcvik pod označením TG-15B.'] },
+  asg29: { od: 'od roku 2006', t: ['2005|Vetroň bez motora prvýkrát vzlieta 9. novembra.', 'Navrhol ho Michael Greiner, písmeno G v názve je jeho. Vychádza z typu ASW 27 a v osvedčení sa volá ASW 27-18.', '2014|Do augusta vzniklo 87 čistých vetroňov a 163 kusov s pomocným motorom.', 'V krídle unesie až 170 litrov vody. S vodou letí rýchlejšie, pred pristátím ju pilot vypustí.'] },
+  nimbus4: { od: 'od roku 1990', t: ['1990|Prvý let. Konštruktérom je Klaus Holighaus, stroj nadväzuje na typy Nimbus-2 a Nimbus-3.', '1993|Osvedčenie dostáva verzia 4T s pomocným motorom, o rok neskôr samoštartujúca 4M a v roku 1995 dvojmiestne verzie.', '2006|Klaus Ohlmann a Matias Garcia Mazzaro preletia 22. decembra s dvojmiestnym Nimbusom-4DM trať 500 kilometrov priemernou rýchlosťou 306,8 km/h.', '2011|Vyrobených je 144 kusov všetkých verzií.'] },
+  lunak: { od: 'od roku 1948', t: ['1948|Prvý let 25. júna. Hlavným konštruktérom v pražskej továrni Letov je Vladimír Štros, v tíme pracuje aj Karel Dlouhý, neskorší autor Blaníka.', '1949|Prototyp predvádza akrobaciu vo Švajčiarsku a v Poľsku.', '1950|Vzniká jednoduchšia drevená verzia VT-7 pre armádu.', 'Vyrobilo sa len 75 kusov. Továreň dostala za úlohu stavať vojenské prúdové lietadlá a vývoz na západ sa zastavil.'] },
+};
+export const VYROBCA_V = {
+  let: { n: 'LET Kunovice', kde: 'Kunovice, Česko', t: ['Továreň v Kunoviciach stavala Blaník od roku 1958.', 'Nadviazala naň verziou L-23 Super Blaník.'] },
+  orl: { n: 'Orličan', kde: 'Choceň, Česko', t: ['Vývojová skupina Orličan (VSO) dala vetroňu meno VSO-10.', '1990|Továreň začína vyrábať vetrone Schempp-Hirth, ktorý dnes drží aj typové osvedčenie VSO-10.'] },
+  sh: { n: 'Schempp-Hirth', kde: 'Kirchheim unter Teck, Nemecko', t: ['Výrobca vetroňov Discus, Ventus a Nimbus.', 'Konštruktér Klaus Holighaus navrhol rad vetroňov Nimbus voľnej triedy.'] },
+  as: { n: 'Alexander Schleicher', kde: 'Poppenhausen, Nemecko', t: ['Písmeno za skratkou AS v názve typu označuje konštruktéra, G je Michael Greiner.'] },
+  ltv: { n: 'Letov', kde: 'Praha-Letňany, Česko', t: ['Pražská továreň Letov navrhla Luňák koncom 40. rokov.', '1951|V auguste vzlieta odvodený XLF-207 Laminar s laminárnym profilom krídla.'] },
+};
