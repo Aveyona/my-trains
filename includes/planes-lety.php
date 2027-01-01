@@ -197,7 +197,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-planes/v1', '/let', array(
 		'methods'             => 'POST',
-		'permission_callback' => 'is_user_logged_in',
+		'permission_callback' => fn() => is_user_logged_in() && function_exists( 'mytn_planes_smie' ) && mytn_planes_smie(), // kým je hra zavretá, lety zapisuje len správca
 		'callback'            => fn( $q ) => function_exists( 'mytn_rest_po_jednom' ) && mypl_lety_priprav() ? mytn_rest_po_jednom( $q, 'mypl_lety_rest' ) : new WP_Error( 'let', 'Zápis letov sa ešte pripravuje.', array( 'status' => 503 ) ),
 	) );
 } );
