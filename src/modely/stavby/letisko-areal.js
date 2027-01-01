@@ -49,8 +49,16 @@ function fasada(q, f, styl, g, od, h, brany, i) {
 /** jedna časť budovy z udajov */
 function dom(q, K, i, ua) {
   const { b } = q, P = []; for (let n = 0; n < K[0].length; n += 2) P.push([K[0][n] / 10, K[0][n + 1] / 10]);
-  const [, t, h_, r_, g_, f, styl, c, br, od_] = K, h = h_ / 10, r = r_ / 10, g = g_ / 10, od = g + od_ / 10, strecha = parseInt(f, 16), st = c ? parseInt(c, 16) : STENY[i % 4], n = P.length, dno = od_ ? od - 0.4 : g - 3, W = P.map((A, k) => stena(b, A, P[(k + 1) % n]));
-  W.forEach((w, k) => { const A = P[k], B = P[(k + 1) % n], a = t === 3 && (k === 2 || k === 3) ? r : h, e = t === 3 && (k === 1 || k === 2) ? r : h; b.quad([A[0], dno, A[1]], [B[0], dno, B[1]], [B[0], e, B[1]], [A[0], a, A[1]], st); fasada(q, w, styl, g, od, Math.min(a, e), [...br].filter((s) => s === strana(w.n, ua)), k); });
+  const [, t, h_, r_, g_, f, styl, c, br, od_] = K, h = h_ / 10, r = r_ / 10, g = g_ / 10, od = g + od_ / 10, strecha = parseInt(f, 16), st = c ? parseInt(c, 16) : STENY[i % 4], n = P.length, dno = od_ ? od - 0.4 : g - 3; if (styl === 6) return vezicka(b, q, P, g, h, strecha); const W = P.map((A, k) => stena(b, A, P[(k + 1) % n]));
+  W.forEach((w, k) => { const A = P[k], B = P[(k + 1) % n], a = t === 3 && (k === 2 || k === 3) ? r : h, e = t === 3 && (k === 1 || k === 2) ? r : h; b.quad([A[0], dno, A[1]], [B[0], dno, B[1]], [B[0], e, B[1]], [A[0], a, A[1]], st); if (t !== 2) fasada(q, w, styl, g, od, Math.min(a, e), [...br].filter((s) => s === strana(w.n, ua)), k); });
+  if (t === 2) { // prejazdný úkryt lietadla: oblúková strecha v smere P0–P1, na oboch koncoch vráta v betónovej stene predĺženej do strán (laser)
+    const N = 10, M = (A, B, k) => { const a = Math.PI * k / N, u = (1 - Math.cos(a)) / 2; return [A[0] + (B[0] - A[0]) * u, h + (r - h) * Math.sin(a), A[1] + (B[1] - A[1]) * u]; };
+    for (let k = 0; k < N; k++) b.quad(M(P[0], P[3], k), M(P[1], P[2], k), M(P[1], P[2], k + 1), M(P[0], P[3], k + 1), strecha);
+    for (const k of [1, 3]) { const A = P[k], B = P[(k + 1) % 4], w = stena(b, A, B), L = w.L, y = r + 0.25, vr = L * 0.37, m = w.m(L / 2, 0.1), ry = -Math.atan2(B[1] - A[1], B[0] - A[0]);
+      b.box(m[0], (g - 1 + y) / 2, m[1], L + 20, y - g + 1, 0.7, BET, ry); w(L / 2 - vr, L / 2 + vr, g, g + 5.6, 0x7d8a80, 0.5); for (let c = 0; c <= 4; c++) { const x = L / 2 - vr + vr * c / 2; w(x - 0.08, x + 0.08, g, g + 5.6, TM, 0.54); } w(L / 2 - vr - 0.3, L / 2 + vr + 0.3, g + 5.6, g + 5.95, TM, 0.56);
+      for (const x of [-9, -4.5, L + 4.5, L + 9]) { const z = w.m(x, 1.2); b.box(z[0], g + 2, z[1], 0.5, 5, 2, BET, ry); } }
+    return;
+  }
   if (t === 1 || t === 3 || t === 7) {
     const V = (k, y, p = 0.35) => { const m = [(P[0][0] + P[2][0]) / 2, (P[0][1] + P[2][1]) / 2], d = [P[k][0] - m[0], P[k][1] - m[1]], l = Math.hypot(...d); return [P[k][0] + d[0] / l * p, y, P[k][1] + d[1] / l * p]; };
     if (t === 3) { const Q = [V(0, h), V(1, h), V(2, r), V(3, r)].map((v) => [v[0], v[1] + 0.12, v[2]]); b.quad(...Q, strecha); b.quad(...Q.map((v) => [v[0], v[1] - 0.16, v[2]]).reverse(), SI); for (let k = 0; k < 4; k++) { const A = Q[k], B = Q[(k + 1) % 4]; b.quad([A[0], A[1] - 0.16, A[2]], [B[0], B[1] - 0.16, B[2]], B, A, SI); } return; }
@@ -60,6 +68,15 @@ function dom(q, K, i, ua) {
     b.quad(E[0], E[1], R1, R0, strecha); b.quad(E[2], E[3], R0, R1, strecha); for (const [A, B, C] of [[E[1], E[2], R1], [E[3], E[0], R0]]) for (const [a, e] of [[A, C], [B, C]]) b.rod(a, e, 0.09, SI, 4); return;
   }
   plocha(b, P, h - 0.02, strecha); if (Math.max(...W.map((w) => w.L)) > 5) P.forEach((A, k) => { const B = P[(k + 1) % n], L = W[k].L; if (L > 0.6) b.box((A[0] + B[0]) / 2, h + 0.12, (A[1] + B[1]) / 2, L + 0.1, 0.36, 0.28, SI, -Math.atan2(B[1] - A[1], B[0] - A[0])); });
+}
+
+/** riadiaca veža s pôdorysom z mapy: užší driek, rozšírená podnož a presklená kabína */
+function vezicka(b, q, P, g, h, strecha) {
+  const n = P.length, m = [0, 1].map((i) => P.reduce((a, p) => a + p[i], 0) / n), K = (k) => P.map((p) => [m[0] + (p[0] - m[0]) * k, m[1] + (p[1] - m[1]) * k]), v = h - g, kab = Math.min(3.2, v * 0.3), y2 = h - 0.7, y1 = y2 - kab, y0 = Math.max(g + 2, y1 - Math.min(4, v * 0.15)), ST = 0xd9d5c9;
+  const pl = (A, B, a, e, c) => A.forEach((p, i) => { const i2 = (i + 1) % n, r = A[i2], s = B[i2], t = B[i]; b.quad([p[0], a, p[1]], [r[0], a, r[1]], [s[0], e, s[1]], [t[0], e, t[1]], c); }), D = K(v > 14 ? 0.72 : 0.92), R = K(0.97), T = K(0.86), F = K(1);
+  pl(D, D, g - 3, y0, ST); pl(D, R, y0, y1 - 1, ST); pl(R, R, y1 - 1, y1, 0xe6e3d9); plocha(b, R, y1, SI); pl(T, R, y1, y2, SKLO2); pl(F, F, y2, h, 0xe6e3d9); plocha(b, F, h, strecha); for (const [A, B, y] of [[F, 0, y2]]) { const d = THREE.ShapeUtils.triangulateShape(A.map(([x, z]) => new THREE.Vector2(x, z)), []); for (let [i, j, k] of d) { const u = [A[i], A[j], A[k]]; if ((u[1][0] - u[0][0]) * (u[2][1] - u[0][1]) - (u[1][1] - u[0][1]) * (u[2][0] - u[0][0]) < 0) u.reverse(); b.tri(...u.map((p) => [p[0], y, p[1]]), SI); } }
+  R.forEach((p, i) => { b.rod([T[i][0], y1, T[i][1]], [p[0], y2, p[1]], 0.09, RAM, 4); const r = R[(i + 1) % n], L = Math.hypot(r[0] - p[0], r[1] - p[1]), s = T[(i + 1) % n]; for (let k = 1; k < Math.round(L / 2.4); k++) { const t = k / Math.round(L / 2.4); b.rod([T[i][0] + (s[0] - T[i][0]) * t, y1, T[i][1] + (s[1] - T[i][1]) * t], [p[0] + (r[0] - p[0]) * t, y2, p[1] + (r[1] - p[1]) * t], 0.06, RAM, 4); } });
+  D.forEach((p, i) => { const f = stena(b, p, D[(i + 1) % n]); if (f.L < 2.5) return; for (let y = g + 2; y < y0 - 2; y += 3.4) f(f.L / 2 - 0.5, f.L / 2 + 0.5, y, y + 1.4, OK, 0.08); }); b.rod([m[0], h, m[1]], [m[0], h + 3.5, m[1]], 0.07, TM, 4); q.svetla.push([m[0], h + 3.5, m[1], 0.3, 0.3]);
 }
 
 /** osvetľovací stožiar odbavovacej plochy */
@@ -127,4 +144,23 @@ function terminal(nazov, textMat) {
 const DIEL = []; for (let a = 9.5; a < 59; a += 3.1) { const r = a < 14 ? [12, 32] : a > 55 ? [4, 32] : [4, 42], X = [ob(r[0], a), ob(r[1], a), ob(r[0], a + 3.1), ob(r[1], a + 3.1)]; for (let k = 0; k < 4; k++) { const t = [k / 4, (k + 1) / 4], Q = [0, 2].flatMap((n) => t.map((u) => [X[n][0] + (X[n + 1][0] - X[n][0]) * u, X[n][1] + (X[n + 1][1] - X[n][1]) * u])), x = Q.map((p) => p[0]).sort((c, d) => c - d), z = Q.map((p) => p[1]).sort((c, d) => c - d); DIEL.push([(x[0] + x[1]) / 2, (x[2] + x[3]) / 2, (z[0] + z[1]) / 2, (z[2] + z[3]) / 2]); } }
 const TERMINAL = { nazov: 'Letisko Košice, terminál', druh: 'letisko', p: [Math.round((LO + STR[0] / KX.lzkz) * 1e7), Math.round((LA - STR[1] / 111250) * 1e7)], os: [1, 0], podlazia: 2, nm: G27, zem: 0, dosah: 400, dominanta: 5000, stred: [0, 0], obrys: [[-42, -42], [42, -42], [42, 46], [-42, 46]], casti: DIEL, skryte: [[2, 0], [8, -8], [-4, 10]], postav: terminal };
 
-export const LETISKO_AREAL = [...AREALY, TERMINAL];
+// ---- Bratislava, terminál A: veľká strecha s presahom nad chodníkom, pod ňou presklená hala. Profil strechy naprieč je odčítaný z lasera po 4,3 m, svetlíky z leteckej snímky.
+const BL = { p: [171995181, 481694935], os: [0.6939, -0.7201], nm: 132.3 }, BP = [18.9, 18.2, 17.8, 17.7, 17.9, 18.5, 19.2, 20, 20.6, 20.9, 21, 20.7, 20.2, 19.8, 19.2, 18.7, 17.9, 17.1, 16.1], BX = (i) => -43 + 86 * i / 18;
+function terminalBA(nazov, textMat) {
+  const q = novy(), { b, svetla } = q, L2 = 85.5, n = 18, PL = 0xd9dcdb, SV = 0xe9eae7, x0 = -76, x1 = 79, z0 = -31, z1 = 41.5; // x pozdĺž budovy na severovýchod, z od parkoviska k ploche
+  const yy = (z) => { const t = Math.max(0, Math.min(17.999, (z + 43) / 86 * 18)), i = Math.floor(t); return BP[i] + (BP[i + 1] - BP[i]) * (t - i); };
+  for (let i = 0; i < n; i++) { const a = BX(i), c = BX(i + 1); b.quad([-L2, BP[i + 1], c], [L2, BP[i + 1], c], [L2, BP[i], a], [-L2, BP[i], a], PL); b.quad([-L2, BP[i] - 0.9, a], [L2, BP[i] - 0.9, a], [L2, BP[i + 1] - 0.9, c], [-L2, BP[i + 1] - 0.9, c], SV); for (const s of [-1, 1]) { const Q = [[s * L2, BP[i] - 0.9, a], [s * L2, BP[i + 1] - 0.9, c], [s * L2, BP[i + 1], c], [s * L2, BP[i], a]]; if (s > 0) Q.reverse(); b.quad(...Q, SV); } }
+  b.quad([L2, BP[0] - 0.9, -43], [-L2, BP[0] - 0.9, -43], [-L2, BP[0], -43], [L2, BP[0], -43], SV); b.quad([-L2, BP[18] - 0.9, 43], [L2, BP[18] - 0.9, 43], [L2, BP[18], 43], [-L2, BP[18], 43], SV);
+  for (const u of [-71, -52.5, -34, -15.5, 3, 21.5, 40, 58.5, 77]) for (let i = 6; i < 16; i++) { const a = BX(i), c = BX(i + 1); b.quad([u - 1, BP[i + 1] + 0.12, c], [u + 1, BP[i + 1] + 0.12, c], [u + 1, BP[i] + 0.12, a], [u - 1, BP[i] + 0.12, a], 0x5f8088); } // pásové svetlíky
+  for (const u of [-44, 41]) for (let k = 0; k < 4; k++) b.box(u + k * 2.4, yy(-9) + 0.9, -8, 1.5, 1.8, 9, 0x9aa5a8);
+  const S = [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], W = [[S[0], S[3]], [S[3], S[2]], [S[2], S[1]], [S[1], S[0]]].map(([a, c]) => [c, a]); // steny sledujú spodok strechy
+  for (const [A, B] of W) { const f = stena(b, A, B), cely = Math.abs(A[1] - B[1]) < 0.1, N = cely ? 1 : 12; for (let k = 0; k < N; k++) { const p = (t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t], a = p(k / N), c = p((k + 1) / N), ya = yy(a[1]) - 0.85, yc = yy(c[1]) - 0.85; b.quad([a[0], -3, a[1]], [c[0], -3, c[1]], [c[0], yc, c[1]], [a[0], ya, a[1]], 0xd3d7d6); }
+    const h = Math.min(yy(A[1]), yy(B[1])) - 1.6, m = Math.round(f.L / 3); f(0.4, f.L - 0.4, 0.2, h, SKLO, 0.07); for (let k = 0; k <= m; k++) { const t = 0.4 + (f.L - 0.8) * k / m; f(t - 0.08, t + 0.08, 0.2, h, RAM, 0.14); } for (const y of [4.6, 9.2, 13.6]) f(0.4, f.L - 0.4, y, y + 0.35, RAM, 0.13); }
+  for (let u = -78; u <= 78.1; u += 13) { const y = yy(-38.5) - 0.9; b.rod([u, -1, -36], [u, y - 5, -36], 0.38, RAM, 12); for (const s of [-1, 1]) b.rod([u, y - 5, -36], [u + s * 4, y, -40], 0.2, RAM, 6); b.rod([u, y - 5, -36], [u, yy(-32) - 0.9, -32], 0.2, RAM, 6); } // stĺpy pod presahom
+  for (const u of [-48, -16, 16, 48]) { b.box(u, 1.5, z0 - 1, 7, 3, 2.2, SKLO2); b.box(u, 3.1, z0 - 1.6, 8, 0.25, 4, SI); svetla.push([u, 2.95, z0 - 2.6, 3, 1]); } for (let u = -70; u <= 70; u += 20) svetla.push([u, 17, -36.5, 0.9, 0.9]);
+  if (textMat) { const m = new THREE.Mesh(new THREE.PlaneGeometry(46, 2.6), textMat(['LETISKO BRATISLAVA'], { w: 1920, h: 108, bg: '#e9eae7', fg: '#1f3f78', frame: false })); m.position.set(0, 15.1, z0 - 0.3); m.rotation.y = Math.PI; q.G.add(m); }
+  return q;
+}
+const TERMINAL_BA = { nazov: 'Letisko Bratislava, terminál A', druh: 'letisko', ...BL, podlazia: 3, zem: 0, dosah: 400, dominanta: 7000, stred: [0, 0], obrys: [[-86, -43], [86, -43], [86, 43], [-86, 43]], casti: [[-76, 79, -31, 41.5]], skryte: [[-35, 5], [45, 5]], postav: terminalBA };
+
+export const LETISKO_AREAL = [...AREALY, TERMINAL, TERMINAL_BA];
