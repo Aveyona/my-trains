@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { RUSNE, najdiRusen } from './modely/rusne/index.js';
 import { VAGONY } from './modely/vagony/index.js';
 import { Vlak, PODLAHA, paletaMojho, paletaVnutra } from './vlak.js';
-import { hala, smie, HALA } from './hala.js';
+import { halaKroky, smie, HALA } from './hala.js';
 import { farbyRusna, nafarbi } from './farby.js';
 import { celkom, prejdi, rozloz, dielSek } from './dvojica.js';
 import { Zrkadla, sirkaR } from './zrkadla.js';
@@ -55,21 +55,24 @@ export class Depo {
   cenyText(r) { const C = this.G.ceny || this.h.cfg.cenyUprav, i = r ? 0 : 1; return [['Náter', C.plocha[i] + ' € za plochu'], ['Lak', C.lak[i] + ' €'], ['Kresba cez celé vozidlo', suma(Math.min(...Object.values(C.kresba).map((q) => q[i]))) + ' až ' + suma(Math.max(...Object.values(C.kresba).map((q) => q[i])))], ['Nápis', C.text[i] + ' €'], ['Grafity a kresby', C.graf[i] + ' €'], ['Pruh', C.pruh[i] + ' €'], ['Voľný sprej', C.sprej[i] + ' €'], [r ? 'Výkon' : 'Vnútro', r ? C.vykon[0] + ' % ceny za stupeň' : C.vnutro[1] + ' € za plochu'], ['Brzdy', C.brzdy[i] + ' % ceny za stupeň']]; }
 
   // ---------------------------------------------------------------- scéna
-  postav() {
+  /** celá hala naraz; čo už postavila príprava v menu, sa nestavia znova */
+  postav() { const g = this.stv || (this.stv = this.stavba()); while (!g.next().done); }
+  /** stavba po častiach, medzi nimi (yield) môže hra nakresliť snímku */
+  * stavba() {
     const s = this.scene = new THREE.Scene(), R = this.h.renderer; s.background = new THREE.Color(0xbcd6e6); s.fog = new THREE.Fog(0xbcd6e6, 90, 620);
-    const H = hala(); s.add(H.G); this.zavadza = H.zavadza; this.hemi = new THREE.HemisphereLight(0xf2f7ff, 0x8a8375, 1.15); s.add(this.hemi);
-    const d = this.slnko = new THREE.DirectionalLight(0xfff1d8, 2.6); d.position.set(-26, 38, -52); d.target.position.set(0, 0, -2); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 10, far: 130 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.04; s.add(d, d.target);
+    let H; for (const g = halaKroky(); ;) { const r = g.next(); if (r.done) { H = r.value; break; } yield; } s.add(H.G); this.zavadza = H.zavadza; this.hemi = new THREE.HemisphereLight(0xf2f7ff, 0x8a8375, 1.15); s.add(this.hemi);
+    const d = this.slnko = new THREE.DirectionalLight(0xfff1d8, 2.6); d.position.set(-26, 38, -52); d.target.position.set(0, 0, -2); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 10, far: 130 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.04; s.add(d, d.target); yield;
     this.lampy = [-9, 7, 23].flatMap((z) => [-5.25, 5.25].map((x) => { const l = new THREE.PointLight(0xffe6bd, z < 20 ? 62 : 0, 26, 1.6); l.position.set(x, 6.5, z); s.add(l); return l; }));
-    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); const Po = (this.podl = new Podlaha(H.G, () => this.stoja())), ch = { zem: (x, z) => Po.zem(x, z), trasa: (...a) => Po.trasa(...a) }; this.mech = new Mechanici(s, ch); this.zivot = new ZivotDepa(s, ch);
+    this.gL = new THREE.Group(); this.gL.position.set(LX, 0, LZ); this.gV = new THREE.Group(); this.gV.position.set(LX, 0, VZ); s.add(this.gL, this.gV); this.vlak = new Vlak(this.gV, null); yield; const Po = (this.podl = new Podlaha(H.G, () => this.stoja())), ch = { zem: (x, z) => Po.zem(x, z), trasa: (...a) => Po.trasa(...a) }; yield; this.mech = new Mechanici(s, ch); yield; this.zivot = new ZivotDepa(s, ch); yield;
     // zrkadlá ako v jazde, kabína vystaveného vozidla je prázdna; S je stav, ktorý trieda zrkadiel inak číta z jazdy
-    const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+    const h = this.h, m = () => h.model(); this.zS = { run: true, havaria: null, flip: 1, view: 1 }; this.zrk = new Zrkadla({ scene: s, renderer: R, S: this.zS, id: () => m().zaklad || m().id, cab: () => h.cab(), nizka: h.nizka, sirka: () => sirkaR(m().id, m().spec) }); this.zO = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }; this.stoji = true;
   }
   /** odlesky haly na vozidlách; prazdne = len zástupný obraz rovnakého druhu, aby sa programy dali zadať skôr, než sú odlesky hotové */
   odlesky(prazdne) { const s = this.scene, von = [this.gL, this.gV], pm = new THREE.PMREMGenerator(this.h.renderer); for (const g of von) g.visible = false; const t = pm.fromScene(prazdne ? new THREE.Scene() : s, 0.03, 0.5, 400), o = this.odl; for (const g of von) g.visible = true; s.environment = t.texture; s.environmentIntensity = 0.55; pm.dispose(); if (o) o.dispose(); this.odl = t; this.odlOk = !prazdne; if (!prazdne) this.hemi.intensity = 0.75; }
   /** zadá karte programy všetkého, čo je v hale vidno; nič sa pri tom nekreslí, karta ich pripravuje súbežne. odl = pre obraz odleskov, ten má iné nastavenie farieb a kreslí sa bez vozidla */
   zadaj(odl) {
     const R = this.h.renderer, s = this.scene, pred = new Set(R.info.programs), O = [], V = { traverse: (f) => O.forEach(f), traverseVisible() {} }; s.traverseVisible((o) => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) O.push(o); });
-    if (odl) { const t = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); R.setRenderTarget(t); try { R.compile(V, this.h.cam, s); } finally { R.setRenderTarget(null); t.dispose(); } this.odlesky(true); } else R.compile(V, this.h.cam, s);
+    if (odl) { if (!this.odl) this.odlesky(true); /* najprv zástupný obraz: programy pre odlesky musia byť tie isté, ktorými sa potom kreslí skutočný */ const t = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); R.setRenderTarget(t); try { R.compile(V, this.h.cam, s); } finally { R.setRenderTarget(null); t.dispose(); } } else R.compile(V, this.h.cam, s);
     this.prog.push(...R.info.programs.filter((p) => !pred.has(p)));
   }
   /** koľko z nich ešte nie je hotových; v menu je čas, preto si ich karta aj vyskúša nanečisto, aby prvé kreslenie nestálo */
@@ -77,12 +80,12 @@ export class Depo {
   /** v hlavnom menu, keď hráč chvíľu nič nerobí, sa hala pripraví vopred, vždy len jeden krok naraz */
   vopred() {
     const t = performance.now(); if (this.vop === 3 || this.otv || this.prip || this.h.touch || document.hidden || t - (this.vopK || 0) < 300) return; this.vopK = t; if (!this.vopT) { this.vopT = performance.now(); for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { this.vopT = performance.now(); }, { passive: true, capture: true }); } if (performance.now() - this.vopT < 2500) return;
-    if (!this.scene) { this.postav(); this.vop = 1; } else if (this.vop === 1) { this.zadaj(true); this.zadaj(); this.vop = 2; } else if (this.vop === 2) { if (this.cakaKarta(true)) return; if (!this.odlOk) this.odlesky(); this.vop = 3; }
+    if (!this.stoji) { if (!this.stv) this.stv = this.stavba(); this.stv.next(); } else if (!this.vop) { if (!this.odl) this.odlesky(true); this.vop = 1; } else if (this.vop === 1) { this.zadaj(true); this.vop = 1.5; } else if (this.vop === 1.5) { this.zadaj(); this.vop = 2; } else if (this.vop === 2) { if (this.cakaKarta(true)) return; if (!this.odlOk) this.odlesky(); this.vop = 3; }
   }
   /** otvorenie po častiach pod obrazovkou načítania: stav(p, text) posúva pásik, dych() nechá prehliadač kresliť. Karta pripravuje programy súbežne, hra na ne nečaká zaseknutá. */
   async priprav(stav, dych) { try { await this.postupne(stav, dych); } finally { this.prip = false; } }
   async postupne(stav, dych) {
-    stav(0.05, 'Otváram bránu depa…'); await dych(); if (!this.scene) this.postav(); if (!this.odl) this.zadaj(true); stav(0.2, 'Pristavujem vozidlo do haly…'); await dych();
+    stav(0.05, 'Otváram bránu depa…'); await dych(); this.postav(); if (!this.odl) this.zadaj(true); stav(0.2, 'Pristavujem vozidlo do haly…'); await dych();
     this.prip = true; this.otvor(); this.krok(0.016); stav(0.3, 'Rozsvecujem lampy v hale…'); await dych(); this.zadaj();
     for (const t0 = performance.now(); performance.now() - t0 < 60000;) { const n = this.cakaKarta(), c = this.prog.length; if (!n) break; stav(0.35 + 0.5 * Math.max(1 - n / c, 1 - Math.exp(-(performance.now() - t0) / 9000)), `Leštím vozidlo a halu… ${c - n} z ${c}`); await dych(); }
     stav(0.9, 'Posledné úpravy…'); await dych(); if (!this.odlOk) { this.odlesky(); stav(0.95); await dych(); }
@@ -119,7 +122,7 @@ export class Depo {
   }
   otvor() {
     this.nastavTiene();
-    if (this.otv) return; if (!this.scene) this.postav(); if (!this.odlOk && !this.prip) this.odlesky(); this.otv = true; this.el.hidden = false; this.h.app.classList.add('mt-vdepe'); this.dr.clear(); this.up = this.sup = null; this.von(); const id = this.h.model().id; if (!this.karta || !this.G.vozidla.length) this.karta = this.G.vozidla.length ? 'moje' : 'obchod'; if (!this.G.vozidla.length) this.obch = 'r'; this.vystav({ r: 1, id }); this.menu(true); this.obsah();
+    if (this.otv) return; this.postav(); if (!this.odlOk && !this.prip) this.odlesky(); this.otv = true; this.el.hidden = false; this.h.app.classList.add('mt-vdepe'); this.dr.clear(); this.up = this.sup = null; this.von(); const id = this.h.model().id; if (!this.karta || !this.G.vozidla.length) this.karta = this.G.vozidla.length ? 'moje' : 'obchod'; if (!this.G.vozidla.length) this.obch = 'r'; this.vystav({ r: 1, id }); this.menu(true); this.obsah();
   }
   /** tiene v hale podľa nastavenia: vyp, niz, norm */
   nastavTiene() { const d = this.slnko, t = this.tiene || 'norm', s = d.shadow, m = t === 'norm' ? 4096 : 1024; if (this.tieneB === t) return; this.tieneB = t; d.castShadow = t !== 'vyp'; if (s.map) { s.map.dispose(); s.map = null; } s.mapSize.set(m, m); s.radius = t === 'norm' ? 0.03 : 1; s.bias = t === 'norm' ? -0.0003 : -0.0008; s.normalBias = t === 'norm' ? 0.02 : 0.07; }
