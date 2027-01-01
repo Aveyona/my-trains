@@ -1,0 +1,25 @@
+{
+ "miesto": "Letisko Zborov",
+ "zdroj": "letecká snímka 2019",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "stromy",
+   "sirka": 15,
+   "body": [
+    [
+     49.37712,
+     21.28831
+    ],
+    [
+     49.37676,
+     21.29048
+    ],
+    [
+     49.37617,
+     21.29251
+    ]
+   ]
+  }
+ ]
+}

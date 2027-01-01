@@ -1,0 +1,29 @@
+{
+ "miesto": "Letisko Zemplínska Teplica",
+ "zdroj": "letecká snímka 2019",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "stromy",
+   "sirka": 15,
+   "body": [
+    [
+     48.63708,
+     21.57303
+    ],
+    [
+     48.63516,
+     21.57397
+    ],
+    [
+     48.63305,
+     21.57574
+    ],
+    [
+     48.6321,
+     21.57661
+    ]
+   ]
+  }
+ ]
+}

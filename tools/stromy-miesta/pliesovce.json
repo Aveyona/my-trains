@@ -1,0 +1,21 @@
+{
+ "miesto": "Letisko Pliešovce",
+ "zdroj": "letecká snímka 2018, Street View",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "kry",
+   "sirka": 5,
+   "body": [
+    [
+     48.41955,
+     19.14588
+    ],
+    [
+     48.41906,
+     19.14691
+    ]
+   ]
+  }
+ ]
+}
