@@ -1,5 +1,5 @@
 // Let v My Planes: hráč bez letiska odštartuje a pristane v Košiciach, Poprade a Liskovej, z Predného Choča letí so všetkými rogalami z Hangára, pristane a zaplatí raz.
-// node tools/skusky/planes-let.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 5 min, CAST=letiska, choc, vlek, dym, kopce, vietor, stromy (štart bez vetra), rozbeh (štart krok za krokom), kolieska (pristátie na brucho) alebo zapis (zápis letu od vzletu po kartu pilota skutočným includes/planes-lety.php), ROG=alpha,magic len niektoré rogalá, LET=kosice,poprad, BEZV=1 bez vylepšení, LET=kopec,velky,bez a SMERY=0,1,… časti pri CAST=kopce, DEN=1 letný deň na snímky, SNIM=1 uloží snímky do VYSTUP)
+// node tools/skusky/planes-let.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 5 min, CAST=letiska, choc, vlek, dym, kopce, vietor, stromy (štart bez vetra), rozbeh (štart krok za krokom), online (Lietať online), kolieska (pristátie na brucho) alebo zapis (zápis letu od vzletu po kartu pilota skutočným includes/planes-lety.php), ROG=alpha,magic len niektoré rogalá, LET=kosice,poprad, BEZV=1 bez vylepšení, LET=kopec,velky,bez a SMERY=0,1,… časti pri CAST=kopce, DEN=1 letný deň na snímky, SNIM=1 uloží snímky do VYSTUP)
 import http from 'node:http';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -101,6 +101,13 @@ if (!CAST || CAST === 'rozbeh') { // štart krok za krokom: zdvihnutie, vyrovnan
   r = await skus(8, ''); ok('rozbeh: bočný vietor 8 m/s bez vyrovnania, krídlo zachytí o zem, neletí a neplatí', !r.let && !r.pl && /zachytilo o zem/.test(r.toast), r);
   r = await skus(8, 'vyrovna'); ok('rozbeh: s vyrovnávaním v tom istom vetre odletí', r.let === 1 && r.pl === 1, r);
   r = await skus(0, 'pusti'); ok('rozbeh: kto prestane bežať s nesúcim krídlom, spadne a neplatí', !r.let && !r.pl && /Prestal si bežať/.test(r.toast) && r.v === 0, r);
+}
+if (!CAST || CAST === 'online') { // Lietať online: režim z menu vypne sam(), poloha ide na server sama a pilot vidí druhého pilota; vo Voľnom lietaní sa nič neposiela
+  await g.evaluate(() => { MYTN_CONFIG.hrac.hangar = { moje: [], vyb: 'klub' }; }); const sam0 = await g.evaluate(() => MYTN_HRA.sam()); await g.evaluate(() => { const b = document.querySelector('.mt-hm [data-pr=spolu]'); if (b) b.click(); }); ok('online: karta Lietať online vypne sam()', sam0 === true && await g.evaluate(() => MYTN_HRA.sam()) === false);
+  AUTA = []; sync = {}; await g.evaluate(() => { window.NL = 0; MYTN.letisko.letiet('liskova').then(() => { window.NL = 1; }); }); ok('online: načítalo sa', await cakaj(() => window.NL && MYTN.letisko.blizko && MYTN.land.ch.size > 40, 170)); await g.evaluate(() => void MYTN.letisko.sadni()); await krok(200, 1);
+  let q = null; for (let i = 0; i < 40 && !(sync.auto && sync.auto.z); i++) { await krok(5, 1); await g.waitForTimeout(500); } q = sync.auto; ok('online: poloha pilota ide na server sama', !!q && q.pl === 1 && q.t === 'rogalo' && q.z === 1, q);
+  if (q) { AUTA = [{ ...q, id: 77, meno: 'Druhy', x: q.x + 0.0006, y: q.y + 0.0004, po: 'zima', zp: 0, vek: 0 }]; let je = false; for (let i = 0; i < 40 && !je; i++) { await krok(5, 1); await g.waitForTimeout(500); je = await g.evaluate(() => MYTN.letisko.cudzie.has(77)); } ok('online: druhého pilota s iným počasím vidno bez zásahu', je); }
+  await g.evaluate(() => { J().let = 0; T().v = 0; MYTN.letisko.koniec(); });
 }
 if (!CAST || CAST === 'dym') { // dym druhého hráča vidno len v online lete
   await g.evaluate(() => { window.SAM = MYTN_HRA.sam; MYTN_HRA.sam = () => false; });
