@@ -1,0 +1,54 @@
+// Závesné rogalá do Hangára: kategórie, skutočné údaje, ceny v herných eurách, farby, vzory, vylepšenia a letové vlastnosti. Bez Three.js, číta to aj menu a let.
+// Ceny sú aj na serveri (includes/planes-hangar.php), obe miesta stráži tools/skusky/hangar.php. Čo výrobca neuvádza, je v poli odhad a hráč to pri údaji vidí.
+// Zdroje údajov: willswing.com/alpha, príručka Aeros Target (hffa.hu), príručka Aeros Discus (delta-club-82.com), moyes.com.au a príručka Moyes Litespeed RX (manualmachine.com), Magic: all-aero.com, Poľské letecké múzeum (muzeumlotnictwa.pl), delta-club-82.com.
+/** rozpätie m, plocha m², uhol nosa °, hmotnosť kg, pilot kg, rýchlosti km/h: pad = najmenšia, let = bez zásahu, vne = najviac; klz = kĺzavosť, kles = najmenšie klesanie m/s
+ *  tvar modelu: ds = koľko hĺbky krídla má aj spodný poťah, vez = stožiarik s lanami nad krídlom, zub = zúženie ku koncu, lat = výstuhy v polovici krídla (odhad podľa fotografií a opisu) */
+export const ROGALA = [
+  { id: 'alpha', n: 'Alpha 210', vyr: 'ww', kat: 'Školské', stup: 1, cena: 5000, roz: 9.5, plo: 19.5, uhol: 120, kg: 23.1, pilot: '68 – 127', pad: 27, let: 30, vne: 72, klz: 6.5, kles: 1.2, obrat: 0.9, odhad: ['uhol', 'let', 'klz', 'kles'], ds: 0.16, vez: 1, zub: 0.36, lat: 7,
+    p: 'Prvé rogalo každého pilota. Letí pomaly, odpustí chyby a ľahko sa s ním pristáva.', far: { nab: '#d8362a', str: '#f3f2ea', kon: '#f2b21c', spo: '#f3f2ea', prk: '#1f5fa8', pos: '#1f5fa8', pri: '#f0f0ea' } },
+  { id: 'target', n: 'Target 16', vyr: 'ae', kat: 'Rekreačné', stup: 2, cena: 6500, roz: 9.6, plo: 16.2, uhol: 120, kg: 26, pilot: '60 – 100', pad: 24, let: 29, vne: 81, klz: 7, kles: 1.1, obrat: 1, odhad: [], ds: 0.24, vez: 1, zub: 0.34, lat: 7,
+    p: 'Na pokojné lietanie pri kopci. Je obratnejšie ako školské rogalo a stále ľahko ovládateľné.', far: { nab: '#1f5fa8', str: '#f4f4ef', kon: '#35a7d8', spo: '#eef1f2', prk: '#f2b21c', pos: '#23262b', pri: '#f2b21c' } },
+  { id: 'discus', n: 'Discus 14', vyr: 'ae', kat: 'Pokročilé', stup: 3, cena: 11000, roz: 10, plo: 13.7, uhol: 128, kg: 31, pilot: '75 – 115', pad: 30, let: 34, vne: 80, klz: 11, kles: 1, obrat: 1, odhad: ['klz', 'kles'], ds: 0.7, vez: 1, zub: 0.3, lat: 10,
+    p: 'Krídlo s dvojitým poťahom na prvé prelety. Doletí ďalej, pri pristátí si však pýta viac pozornosti.', far: { nab: '#e0661a', str: '#f6f5f0', kon: '#3a3f46', spo: '#e9eaea', prk: '#e0661a', pos: '#3a3f46', pri: '#e0661a' } },
+  { id: 'litesport', n: 'Litesport 4', vyr: 'mo', kat: 'Výkonnostné', stup: 4, cena: 15000, roz: 9.6, plo: 13.8, uhol: 128, kg: 31.8, pilot: '68 – 109', pad: 26, let: 34, vne: 85, klz: 14, kles: 1, obrat: 1.1, odhad: [], ds: 0.8, vez: 1, zub: 0.3, lat: 11,
+    p: 'Takmer pretekárske krídlo, ktoré si necháva stožiarik aj obratnosť. Na dlhé lety v termike.', far: { nab: '#1d7f5c', str: '#f4f4ee', kon: '#b8d433', spo: '#f0f1ea', prk: '#12352b', pos: '#12352b', pri: '#b8d433' } },
+  { id: 'litespeed', n: 'Litespeed RX 4', vyr: 'mo', kat: 'Profesionálne', stup: 5, cena: 22000, roz: 10.27, plo: 13.9, uhol: 130, kg: 34, pilot: '75 – 115', pad: 29, let: 37, vne: 100, klz: 15, kles: 0.9, obrat: 0.95, odhad: ['kles'], ds: 0.9, vez: 0, zub: 0.27, lat: 12,
+    p: 'Pretekárske krídlo bez stožiarika a lán navrchu. Najrýchlejšie a najďalej doletí, ale nič neodpustí.', far: { nab: '#23262b', str: '#e9ebec', kon: '#c3202f', spo: '#23262b', prk: '#c3202f', pos: '#23262b', pri: '#c3202f' } },
+  // najvyššiu rýchlosť uvádza zdroj pre väčšiu veľkosť 177, farby a vzor sú náš návrh v štýle 80. rokov
+  { id: 'magic', n: 'Magic IV 166', vyr: 'aw', kat: 'Špeciálne', spec: 'Rekordné rogalo', stup: 3, cena: 18000, roz: 10.4, plo: 15.8, uhol: 126, kg: 28, pilot: '70 – 79', pad: 28, let: 33, vne: 80, klz: 11, kles: 1, obrat: 1.05, odhad: ['uhol', 'pad', 'let', 'vne', 'klz', 'kles'], ds: 0.62, vez: 1, zub: 0.32, lat: 8, zv: 1,
+    p: 'Britská legenda z 80. rokov. S rogalom tohto typu padol v roku 1986 svetový rekord: prelet dlhý 321,5 kilometra.', far: { nab: '#5b2a8c', str: '#fbf6e6', kon: '#f0427a', spo: '#fbf6e6', prk: '#f7a21b', pos: '#5b2a8c', pri: '#f7a21b' } },
+];
+export const najdiRogalo = (id) => ROGALA.find((r) => r.id === id);
+/** klubové rogalo, ktoré má každý pilot požičané zadarmo */
+export const KLUBOVE = 'alpha';
+
+export const PLOCHY = [['nab', 'Nábežná hrana'], ['str', 'Stred krídla'], ['kon', 'Konce krídla'], ['spo', 'Spodná strana'], ['prk', 'Farba vzoru a nápisu'], ['pos', 'Postroj'], ['pri', 'Prilba']];
+/** hotové farebné kombinácie: nábežná hrana, stred, konce, spodok, vzor, postroj, prilba */
+export const VZORY = [['Pôvodné', null], ['Obloha', '#1f5fa8 #f4f4ef #35a7d8 #dfeaf1 #123a66 #1f5fa8 #f4f4ef'], ['Západ slnka', '#c3202f #f6d9a0 #f08a24 #f8e8c8 #7c1f4a #7c1f4a #f08a24'], ['Les', '#24523a #e8e6d2 #7aa23c #e8e6d2 #24523a #24523a #7aa23c'], ['Noc', '#14171c #3b4250 #6a4fd0 #14171c #a9b6ff #14171c #6a4fd0'], ['Retro', '#7a3b1d #f3e3b8 #d9822b #f3e3b8 #7a3b1d #7a3b1d #d9822b']];
+/** vzory cez celé krídlo; kreslí ich src/planes/plachta.js */
+export const KRESBY = [['', 'Bez vzoru'], ['klin', 'Šíp'], ['pruhy', 'Pruhy'], ['luce', 'Lúče'], ['perie', 'Perie'], ['plamen', 'Plamene'], ['sach', 'Šachovnica'], ['trikolora', 'Trikolóra']];
+/** vylepšenia: kód → [názov, popis, cena, zmena letových vlastností] */
+export const VYL = {
+  pos: ['Pretekársky postroj', 'Uzavretý postroj so špicatým koncom kladie menší odpor. Doletíš asi o 6 % ďalej.', 1800, { klz: 1.06 }],
+  hra: ['Profilovaná hrazda', 'Sploštené rúrky namiesto okrúhlych. Doletíš asi o 3 % ďalej.', 900, { klz: 1.03 }],
+  lan: ['Tenšie laná', 'Menej odporu pod krídlom. Doletíš asi o 2 % ďalej.', 500, { klz: 1.02 }],
+  pla: ['Pevnejšia plachta', 'Vo vysokej rýchlosti drží tvar, preto smieš letieť asi o 8 % rýchlejšie.', 2600, { vne: 1.08 }],
+  kar: ['Karbónové výstuhy', 'Krídlo je o dva kilogramy ľahšie a do zákruty sa nakloní rýchlejšie.', 3200, { obrat: 1.12, kg: -2 }],
+  kol: ['Kolieska na hrazde', 'Ako na školských rogalách. Menia len vzhľad.', 250, {}],
+};
+export const CENY = { plocha: 150, kresba: 600, napis: 200 };
+export const NAPIS_MAX = 14;
+
+/** cena zmien zo stare na nove, rovnako ju ráta server */
+export function cenaUprav(r, stare, nove) {
+  const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
+  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k)) e += VYL[k][2]; return e;
+}
+/** údaje rogala aj s vylepšeniami */
+export function udaje(r, d = {}) { const o = { ...r }; for (const k of d.x || []) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
+/** pre let (krokKridla v src/lietanie.js): rýchlosti v m/s (vt bez zásahu, vmin odtlačená hrazda, vmax pritiahnutá), kles najmenšie klesanie v m/s, klz kĺzavosť, obrat násobok rýchlosti nakláňania.
+ *  klesanie() v lete dopočíta krivosť z klz a kles; kles sa preto upraví tak, aby kĺzavosť naozaj vyšla a pri vmax krídlo neklesalo rýchlejšie ako 6 m/s. */
+export function letove(moje) {
+  const r = moje && najdiRogalo(moje.id); if (!r) return null; const u = udaje(r, moje.d), q = (v) => +(v / 3.6).toFixed(2), vt = q(u.let), vmax = q(u.vne), v0 = vt - 1, k = (c) => v0 / u.klz + 1 / (4 * u.klz ** 2 * c);
+  return { vt, vmin: q(u.pad), vmax, kles: +Math.max(k((6 - u.kles) / (vmax - v0) ** 2), Math.min(u.kles, k(0.0045))).toFixed(3), klz: +u.klz.toFixed(2), obrat: +u.obrat.toFixed(2) };
+}

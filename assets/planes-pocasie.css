@@ -1,0 +1,24 @@
+/* My Planes – editor počasia: farby Horský vzduch nad štýlom Map editora (editor.css) */
+html,body{background:#041a1e}
+#mytn-editor.poc{--or:#7fe3c4;--bg:rgba(4,26,30,.94);--ln:rgba(190,240,225,.2);color:#eefaf6}
+#mytn-editor.poc .hl{color:#04211d;border-color:#a9f0d9}#mytn-editor.poc .hl:hover:not(:disabled){background:#a9f0d9}
+#mytn-editor.poc :focus-visible{outline-color:#a9f0d9}
+#mytn-editor.poc input[type=search],#mytn-editor.poc input[type=text]{background:#0a2a2e;color:#eefaf6}#mytn-editor.poc input::placeholder{color:#a5c4bd}
+#mytn-editor.poc input[type=range],#mytn-editor.poc input[type=checkbox]{accent-color:#7fe3c4}
+.poc .e-na,.poc .e-toast,.poc .e-dlg,.poc .e-ta{background:#08282c}.poc .e-toast.zle{background:#5c1a12}.poc .e-dole span{background:rgba(4,26,30,.86)}.poc .e-dole a{color:#a9f0d9}
+.poc .e-stav,.poc .e-ob p,.poc .e-ob h3,.poc small{color:#b9d6cf!important}.poc .e-stav.zle{color:#ffb4a4!important}.poc .e-load{background:#041a1e}
+.poc .e-ob h3{font-size:14px;color:#eefaf6!important;margin:16px 0 4px}
+.p-po{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-top:8px}.p-po input{grid-column:1/-1;width:100%;min-height:26px;margin:0}.p-po output{color:#a9f0d9;font-weight:600;font-variant-numeric:tabular-nums}
+.p-me{display:grid;gap:4px;margin-bottom:10px}.p-rez{width:100%;height:150px;display:block;border-radius:8px}
+.p-tl{margin:8px 0 4px;gap:6px}#mytn-editor .p-tl button{flex:1 1 40%}.poc .e-vr .e-siroke{margin:6px 0 14px}.p-na{display:grid;gap:6px}#mytn-editor .p-na button{justify-content:flex-start;gap:10px;min-height:42px}
+#mytn-editor.poc button[aria-pressed=true]{background:#7fe3c4;color:#04211d;border-color:#a9f0d9}
+.p-dr{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mytn-editor .p-dr button{padding:5px 8px;font-size:13px}
+.p-rada{color:#a9f0d9!important;font-weight:600}.p-zle{color:#ffb4a4}
+.p-vi{border-top:1px solid var(--ln);margin-top:8px;padding-top:6px}
+.p-hl{margin-top:10px;display:grid;gap:6px}.p-hl div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#mytn-editor .p-hl button{padding:4px 2px;min-height:32px;font-size:13px}.p-hl span::after{content:" (m n. m.)";color:#b9d6cf}
+.p-leg{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;font-size:12.5px;color:#b9d6cf}.p-leg i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#286eff,#286eff22 46%,#ff781422 54%,#ff7814)}.p-leg span:last-child{text-align:right}
+.p-na i,.e-st i{flex:none;display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;vertical-align:-3px}.e-st i{width:12px;height:12px;margin-right:7px;vertical-align:-1px}
+.p-stup{background:#ff8a2b}.p-kles{background:#3f8cff}.p-oblak{background:#dfeaf5;border-color:#7f99a5!important}.p-vietor{background:#00806e}.p-zrazky{background:#2f62b8}
+#mytn-editor .e-st button small{grid-column:1/-1}
+@media(max-width:1000px){.poc .e-top{overflow-x:auto}.poc .e-top>*{flex:none}}
+@media(max-width:700px){#mytn-editor.poc .e-vr{left:12px;right:12px;width:auto;max-height:132px}.poc .e-dole span:last-child{display:none}.p-rez{height:120px}}
