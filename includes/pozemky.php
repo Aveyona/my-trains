@@ -91,6 +91,21 @@ function mytn_poz_vponuke( $poz ) {
 	return $m && empty( $m['star'] ) && ! in_array( $m['m'], mytn_poz_nast()['bez'], true );
 }
 
+/**
+ * Pozemok pri letisku (pole let = kľúč letiska) smie kúpiť len hráč s právom na tom letisku:
+ * pri malom letisku a Liskovej 10 akcií, pri veľkom letisku jeho majiteľ. Vracia '' alebo dôvod pre hráča.
+ */
+function mytn_poz_let_brani( $uid, $m ) {
+	$l = (string) ( $m['let'] ?? '' );
+	if ( '' === $l || ! function_exists( 'mytn_let_riadok' ) ) {
+		return '';
+	}
+	if ( function_exists( 'mypl_akcie_je' ) && mypl_akcie_je( $l ) ) {
+		return mypl_akcie_ma( $uid, $l, 'pozemok' ) ? '' : 'Pozemok pri tomto letisku môže kúpiť len hráč, ktorý má ' . MYPL_AKC_PRAVA['pozemok'] . ' akcií tohto letiska. Akcie kúpiš na Mape v hre My Planes.';
+	}
+	return mytn_let_riadok( $l, $uid ) ? '' : 'Pozemok pri tomto letisku môže kúpiť len jeho majiteľ. Letisko kúpiš v časti Moje impérium.';
+}
+
 /** Os prípojky: metre od stredu pozemku smerom k trati (rovnako v src/depo-pravidla.js). */
 function mytn_poz_os( $m ) {
 	return (int) ( $m['os'] ?? 14 );
@@ -389,6 +404,10 @@ function mytn_poz_rest( WP_REST_Request $q ) {
 		}
 		if ( ! $naz ) {
 			return $zle( 'Napíš slušný názov pozemku, najviac 28 znakov.', 400 );
+		}
+		$br = mytn_poz_let_brani( $uid, $m );
+		if ( $br ) {
+			return $zle( $br );
 		}
 		$c = mytn_poz_cena( $p );
 		if ( (int) ( $in['cena'] ?? 0 ) !== $c ) {
