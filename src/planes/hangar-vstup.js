@@ -3,6 +3,8 @@ import { Hangar } from './hangar.js';
 import { RogaloLet } from './rogalo3d.js';
 import { padakStroj } from '../padak-model.js';
 import { letPadak } from '../padak-let.js';
+import { Padak3D } from './padak3d.js';
 import { nastavZnacky } from '../vlastne-znacky.js';
 const CFG = window.MYTN_CONFIG || {}; nastavZnacky((CFG.vzhladUrl || '').replace(/vzhlad(?=$|[?&])/, 'znacka/'), () => (CFG.hrac && CFG.hrac.nonce) || '');
-window.MYPL_HANGAR = { Hangar, RogaloLet, padak: () => ({ ...padakStroj(), let: letPadak }) };
+/* padák: padak(moje) vráti záznam pre MYTN_HRA.rogalo() = { padak, id, n, letove, model, let }; moje = { id, d, op } z Hangára, bez neho školský padák */
+window.MYPL_HANGAR = { Hangar, RogaloLet, Padak3D, padak: (moje) => ({ ...padakStroj(moje), let: letPadak }) };

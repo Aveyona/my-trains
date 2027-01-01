@@ -6,11 +6,11 @@ const PAD = 0.62, SLOVA = [[/Závesné rogalo/g, 'Padákový klzák'], [/Rogalo 
 const slova = (t) => (typeof t === 'string' ? SLOVA.reduce((s, [a, b]) => s.replace(a, b), t) : t);
 
 export const letPadak = (LetZ) => class LetPadak extends LetZ {
-  constructor(l, T) { super(l, T); this.nazov = 'Padákový klzák'; this.pk = T.pk = { n: 0.02, f: 0, k: 0, tah: 0, sklon: 0 }; this.pf = 0; this.ps = Math.random() < 0.5 ? -1 : 1; this.stroj = 'padak'; }
+  constructor(l, T) { super(l, T); this.nazov = 'Padákový klzák'; { const q = this.h.rogalo && this.h.rogalo(); if (q && q.n) this.nazov = q.n; } this.pk = T.pk = { n: 0.02, f: 0, k: 0, tah: 0, sklon: 0 }; this.pf = 0; this.ps = Math.random() < 0.5 ? -1 : 1; this.stroj = 'padak'; }
   /** štart rogala (zdvihnutie na ramená) padák nemá, fázy plachty rieši poZemi */
   rozbeh(dt, f) { this.T.start = null; return f; }
   /** šušťanie plachty pri dvíhaní, buchnutie pri zaklopení a znovunafúknutí */
-  zvuk() { super.zvuk(); const Z = this.Z, S = this.pk, { snd } = this.h, zk = this.mo.zak > 0.2 ? 1 : 0; if (zk !== (this.zk0 || 0)) { this.zk0 = zk; snd.hit(zk ? 0.3 : 0.2, zk ? 110 : 190); } if (!Z || this.let) return; const t = Z.c.currentTime, k = S.f > 0.03 ? 0.25 + 3 * S.n * (1 - S.n) : 0.12; Z.f.frequency.setTargetAtTime(700 + 900 * k, t, 0.15); Z.g.gain.setTargetAtTime(0.05 * k * (snd.rad ? 0.35 : 1), t, 0.15); }
+  zvuk() { super.zvuk(); const S = this.pk, { snd } = this.h, zk = this.mo.zak > 0.2 ? 1 : 0; if (zk !== (this.zk0 || 0)) { this.zk0 = zk; snd.hit(zk ? 0.3 : 0.2, zk ? 110 : 190); } if (this.let || !snd.puff) return; const k = S.f > 0.03 ? 0.25 + 3 * S.n * (1 - S.n) : 0; if (k > 0.3 && this.cas > (this.tSu || 0)) { this.tSu = this.cas + 0.45; snd.puff(0.07 * k, 0.5); } }
   /** texty rogala sa pri padáku povedia po padákovo */
   poPadakovo(f) { const h = this.h, v = h.volby, t0 = h.toast, u0 = v.ukaz, mal = Object.prototype.hasOwnProperty.call(h, 'toast'); let r; try { h.toast = (t, ...a) => t0.call(h, slova(t), ...a); } catch { /* len na čítanie */ } v.ukaz = (k, o) => u0.call(v, k, o && k === 'auto' ? { ...o, nadpis: slova(o.nadpis), text: slova(o.text), volby: (o.volby || []).map((b) => ({ ...b, t: slova(b.t) })) } : o); try { r = f(); } finally { v.ukaz = u0; try { if (mal) h.toast = t0; else delete h.toast; } catch { /* nič */ } } return r; }
   panel() { return this.poPadakovo(() => super.panel()); }

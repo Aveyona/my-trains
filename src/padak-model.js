@@ -1,16 +1,15 @@
 // Padákový klzák hráča: plachta zo src/padak-plachta.js, pilot, ktorý pri štarte beží a vo vzduchu si sadne do sedačky, brzdy v rukách, nafúknutie plachty pri rozbehu a zaklopenie v turbulencii.
 // Rozhranie ako ZavesModel (src/zaves-model.js), preto ho vie použiť let z kopca (LetZ) aj kokpit bez zmeny: { G, kr, telo, pilot, hr, U, trieda, farba, daj(T, dt, zem), odlozene(), skry(), uprac() }.
-// Počiatok = nohy stojaceho pilota, nos k −z, metre. Letové vlastnosti sú v PADAK, hra ich číta ako pri rogalách (h.rogalo()).
+// Počiatok = nohy stojaceho pilota, nos k −z, metre. Tvar, farby a letové vlastnosti sú zo src/planes/padaky.js, hra ich číta ako pri rogalách (h.rogalo()).
 import * as THREE from 'three';
 import { PadakPlachta, VISI } from './padak-plachta.js';
+import { PADAKY, najdiPadak, farbyPadaka, letovePadaka } from './planes/padaky.js';
 import { Ruky } from './pilot.js';
 
-/** letové vlastnosti podľa KRIDLO v src/lietanie.js (m/s). Školský padák: bez zásahu 37 km/h, najmenej 23, so speedom 48, klesanie 1,1 m/s, kĺzavosť 8,5 (naše odhady podľa bežných školských padákov). */
-export const PADAK = { id: 'padak', n: 'Padákový klzák', letove: { vt: 10.3, vmin: 6.4, vmax: 13.3, kles: 1.1, klz: 8.5, obrat: 0.8 }, far: [0xe8541e, 0xf4f4ef, 0x1f3f7a], odhad: ['vt', 'vmin', 'vmax', 'kles', 'klz'] };
+/** záznam pre h.rogalo(): { padak, letove, model(scene) }. moje = { id, d: { f farby }, op } z Hangára, bez neho školský padák. Letové vlastnosti a tvar sú zo src/planes/padaky.js. */
+export function padakStroj(moje = null) { const r = najdiPadak(moje && moje.id) || PADAKY[0], F = farbyPadaka(r, moje && moje.d); return { padak: true, id: r.id, n: r.n, letove: letovePadaka(r), model: (scene) => new PadakHrac(scene, [F.hlavna, F.pas, F.konce], r, { pos: F.pos, pri: F.pri }) }; }
 /** farby padákov cudzích hráčov, kým sa farba neposiela: [hlavná, pás, konce] */
 export const FARBY_PADAK = [[0xe8541e, 0xf4f4ef, 0x1f3f7a], [0x2a86c8, 0xf4f4ef, 0xd23a2a], [0x2f8f5a, 0xf0d040, 0x23262b], [0x7a3fa0, 0xf4f4ef, 0xe07a1e], [0xe8b21e, 0xf4f4ef, 0x1f5fa8]];
-/** záznam pre h.rogalo(): { letove, model(scene) } */
-export const padakStroj = (f = PADAK.far) => ({ padak: true, letove: { ...PADAK.letove }, model: (scene) => new PadakHrac(scene, f) });
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hl = (a, b, x) => { const t = med((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, NIC = { y: 0, p: 0, a: 0, r: 0 }, HORE = new THREE.Vector3(0, 1, 0);
 const KRY = 1.4 + 6.45, V = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector3());
@@ -25,10 +24,10 @@ function kost(mesh, A, B, w) { const q = V[7].subVectors(B, A), n = Math.max(0.0
 function noha([a, b], R, D, L, w) { const d = V[4].subVectors(D, R), l = Math.min(0.87, Math.max(0.1, d.length())), k = 0.44, v = Math.sqrt(Math.max(0.0004, k * k - l * l / 4)); d.normalize(); const p = V[5].copy(L).addScaledVector(d, -L.dot(d)).normalize(), E = V[6].copy(R).addScaledVector(d, l / 2).addScaledVector(p, v); kost(a, R, E, w); kost(b, E, D, w * 0.82); }
 
 export class PadakHrac {
-  constructor(scene, f = PADAK.far) {
-    const t = tvary(), c = f[2], o = (g, mat) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }; this.scene = scene; this.G = new THREE.Group(); this.G.rotation.order = 'YXZ';
-    this.P = new PadakPlachta(f); this.U = this.P.U; this.kr = this.P.G; this.kr.position.set(0, KRY, 0.3); this.telo = new THREE.Group();
-    const mk = t.m(c), mt = t.m(0x23272d), mn = t.m(0x2a3444); this.trup = o(t.val, mk); this.sed = o(t.kv, mt); this.hlava = o(t.gula, t.m(0xf0f0ea)); this.hlava.scale.setScalar(0.15); this.nohy = [0, 1].map(() => [o(t.val, mn), o(t.val, mn)]); this.topky = [0, 1].map(() => { const m = o(t.kv, mt); m.scale.set(0.11, 0.09, 0.27); return m; }); this.pop = [0, 1].map(() => o(t.val, mt)); this.ruky = new Ruky(c, mk);
+  constructor(scene, f = FARBY_PADAK[0], tvar = null, far = {}) {
+    const t = tvary(), c = far.pos ?? f[2], o = (g, mat) => { const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }; this.scene = scene; this.G = new THREE.Group(); this.G.rotation.order = 'YXZ';
+    this.zakS = tvar && tvar.zak !== undefined ? tvar.zak : 0.3; /* ochota zaklápať */ this.P = new PadakPlachta(f, tvar || undefined); this.U = this.P.U; this.kr = this.P.G; this.kr.position.set(0, KRY, 0.3); this.telo = new THREE.Group();
+    const mk = t.m(c), mt = t.m(0x23272d), mn = t.m(0x2a3444); this.trup = o(t.val, mk); this.sed = o(t.kv, mt); this.hlava = o(t.gula, t.m(far.pri ?? 0xf0f0ea)); this.hlava.scale.setScalar(0.15); this.nohy = [0, 1].map(() => [o(t.val, mn), o(t.val, mn)]); this.topky = [0, 1].map(() => { const m = o(t.kv, mt); m.scale.set(0.11, 0.09, 0.27); return m; }); this.pop = [0, 1].map(() => o(t.val, mt)); this.ruky = new Ruky(c, mk);
     this.telo.add(this.trup, this.sed, this.hlava, ...this.nohy.flat(), ...this.topky, ...this.pop, this.ruky.G); this.G.add(this.kr, this.telo); this.tien = new THREE.Mesh(t.tien, t.tm); this.tien.renderOrder = 2; scene.add(this.G, this.tien);
     const my = this; this.trieda = 2; this.farba = c; this.pilot = { hop: 0 }; this.hr = { bx: 0.3, get by() { return 0.52 - my.kr.position.y; }, bz: -0.2 }; /* kde má kokpit prístroj: na kolenách pilota */ this.di = this.vr = { visible: false };
     Object.assign(this, { s: 0, n: 0, fz: 0, cl: 0, vy: 0, tur: 0, zak: 0, zs: 1, zt: 99, bl: 0, br: 0, f: 0, k: 0, tah: 0, kriz: 0, mats: [mk, mt, mn, this.hlava.material] }); this.U.uN.value = 0;
@@ -44,7 +43,7 @@ export class PadakHrac {
     const S = T.pk; if (l) { this.n += (1 - this.n) * J(4); this.f = 1; this.k = 0; } else if (S) { this.n = S.n; this.f = S.f; this.k = S.k || 0; } else { const c = hl(0.5, 3.2, v); this.n += (c - this.n) * J(v > 0.5 ? 1.5 : 0.8); this.f += ((v > 0.3 ? 1 : 0) - this.f) * J(1.2); this.k = 0; }
     this.tah = !l && S ? S.tah || 0 : 0; U.uN.value = this.n; U.uF.value = this.f; U.uK.value = this.k; U.uG.value = l ? -1e3 : -this.kr.position.y; U.uS.value = S && !l ? S.sklon || 0 : 0;
     // zaklopenie: len u hráča, vysoko a v silnej turbulencii; na pár sekúnd krídlo stočí a prepadne sa
-    this.zt += dt; if (P && l && h > 30 && this.tur > 0.5 && Math.random() < dt * 0.3) this.zaklop(); this.zak = this.zt < 3.2 ? hl(0, 0.5, this.zt) * (1 - hl(2.2, 3.2, this.zt)) : 0; U.uZ.value = this.zak * 0.58; if (this.zak > 0 && P && l) { T.r += this.zs * 0.9 * this.zak * dt; if (T.vz !== undefined) T.vz -= 2 * this.zak * dt; }
+    this.zt += dt; if (P && l && h > 30 && this.tur > 0.75 - 0.5 * this.zakS && Math.random() < dt * (0.08 + 0.6 * this.zakS)) this.zaklop(); this.zak = this.zt < 3.2 ? hl(0, 0.5, this.zt) * (1 - hl(2.2, 3.2, this.zt)) : 0; U.uZ.value = this.zak * 0.58; if (this.zak > 0 && P && l) { T.r += this.zs * 0.9 * this.zak * dt; if (T.vz !== undefined) T.vz -= 2 * this.zak * dt; }
     // brzdy: pribrzdenie oboma, zatáčanie jednou, pri dosadnutí obe naplno
     const fi = P ? P.fi : 0, ri = P ? P.ri : med((T.r || 0) * 1.6, -1, 1), pd = l ? T.pad || 0 : 0 /* pretiahnutý padák: obe brzdy dole, plachta sa trepe */, zak = l ? Math.max(0, -fi) * 0.8 + dosad + pd : 0, bl = med(zak + Math.max(0, -ri) * 0.75, 0, 1), br = med(zak + Math.max(0, ri) * 0.75, 0, 1); this.bl += (bl - this.bl) * J(5); this.br += (br - this.br) * J(5); U.uBL.value = this.bl * this.n; U.uBR.value = this.br * this.n;
     this.kriz += ((!l && S && S.kriz && this.n < 0.9 ? 1 : 0) - this.kriz) * J(3.5); U.uV.value = l ? 0.14 + pd * 0.9 + (T.pt || 0) * 0.4 + this.tur * 0.95 + Math.max(0, fi) * 0.2 + this.zak * 0.5 : 0.25 + 1.1 * this.n * (1 - this.n) * 4 * this.f; U.uD.value = l ? 1 : 0.4; this.P.daj(dt);

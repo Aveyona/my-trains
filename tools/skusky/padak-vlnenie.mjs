@@ -4,7 +4,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const koren = path.resolve(import.meta.dirname, '../..'), von = process.argv[2] || '/tmp/padak', CO = process.env.CO || 'vlnenie', FPS = 20, SEK = +(process.env.SEK || (CO === 'start' ? 19 : 14)), typ = { '.js': 'text/javascript', '.html': 'text/html' };
 fs.mkdirSync(von + '/s', { recursive: true });
 const srv = http.createServer((q, o) => { const f = path.join(koren, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(koren) || !fs.existsSync(f)) { o.writeHead(404); return o.end(); } o.writeHead(200, { 'content-type': typ[path.extname(f)] || 'application/octet-stream' }); o.end(fs.readFileSync(f)); }).listen(0);
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await b.newPage({ viewport: { width: 960, height: 540 } });
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), s = await b.newPage({ viewport: CO === 'triedy' ? { width: 1600, height: 900 } : { width: 960, height: 540 } });
 s.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.text().slice(0, 600)); }); s.on('pageerror', (e) => console.log('CHYBA', e.message));
 await s.goto(`http://localhost:${srv.address().port}/tools/skusky/padak-${CO}.html`); await s.waitForFunction('window.hotovo');
 const len = process.env.LEN ? process.env.LEN.split(',').map(Number) : null;
