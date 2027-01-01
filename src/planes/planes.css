@@ -8,6 +8,8 @@
 #mytn-app .mt-pl:has([data-m=leave]:not([hidden])) [data-s=hangar] .pl-go{display:none}
 /* úroveň a skúsenosti na karte hráča sú rušňovodičove, pilot ich ešte nemá */
 .mt-pl .mt-prof :is(span:nth-of-type(1),i,small,button){display:none!important}#mytn-app .mt-pl .mt-prof span:nth-of-type(2),#mytn-app .mt-pl .mt-prof [data-vycvik]{display:none}
+#mytn-app .mt-pl .mt-prof .pl-pri{flex:none;display:flex;align-items:center;min-height:44px;margin:-4px 0;padding:0 14px;border-radius:6px;background:var(--zl);color:#04211d;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap}#mytn-app .mt-pl .mt-prof:has(.pl-pri){display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media (max-height:520px){#mytn-app .mt-pl .mt-prof:has(.pl-pri){gap:6px;padding:8px}#mytn-app .mt-pl .mt-prof .pl-pri{padding:0 10px;font-size:15px}}
 .mt-pl .pl-ovl{margin:0 0 18px}.mt-pl .pl-ovl h3{margin:14px 0 4px;font-size:17px;color:var(--zl)}
 #mytn-nac svg circle{display:none}
 @media (min-width:901px) and (min-height:501px){#mytn-app .mt-pl .pl-sp{display:none}}
