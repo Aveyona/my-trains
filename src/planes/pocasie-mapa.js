@@ -26,7 +26,7 @@ export function tvar(R, W, H, r, v) { if (v < 0 || v >= H) return 0; const q = r
 const okraj = (u, r) => 1 - hl(u.r * 0.7, u.r, r);
 
 export class MapaPocasia {
-  constructor(d) { this.d = d || prazdne(); this.L = { stup: [], oblak: [], vietor: [], zrazky: [] }; for (const u of this.d.o) if (this.L[u.t]) this.L[u.t].push(u); }
+  constructor(d) { this.d = d || prazdne(); this.L = { stup: [], oblak: [], vietor: [], zrazky: [], uprava: [] }; for (const u of this.d.o) if (this.L[u.t]) this.L[u.t].push(u); }
   /** sila samočinnej termiky hry 0 až 2 v danú hodinu */
   termika(hod) { const z = this.d.z; return z.ter / 100 * platnost(z, hod); }
   /** o koľko m/s vzduch stúpa vo výške m nad morom; zem = výška zeme tamtiež */
