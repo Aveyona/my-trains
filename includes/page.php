@@ -49,6 +49,10 @@ add_action( 'wp_loaded', function () {
 			exit;
 		}
 		if ( preg_replace( '/^www\./', '', $host ) === mytn_base_host() && '/planes' === untrailingslashit( $path ) && mytn_planes_smie() ) {
+			if ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ) { // rovnaká adresa ako My Trains, preto majú obe hry v prehliadači jedny nastavenia
+				wp_redirect( 'https://' . mytn_hosts()[0] . '/planes/', 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná subdoména
+				exit;
+			}
 			mytn_render( true );
 			exit;
 		}
@@ -289,7 +293,7 @@ function mytn_render( $planes = false ) {
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
-		'hrac'    => $planes && function_exists( 'mypl_hangar_cfg' ) ? mypl_hangar_cfg( mytn_hrac_cfg() ) : mytn_hrac_cfg(),
+		'hrac'    => $planes ? array_reduce( array_filter( array( 'mypl_hangar_cfg', 'mypl_lety_cfg' ), 'function_exists' ), fn( $h, $f ) => $f( $h ), mytn_hrac_cfg() ) : mytn_hrac_cfg(),
 		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
 		'naj'     => mytn_najlepsi(),
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
@@ -343,7 +347,7 @@ function mytn_render( $planes = false ) {
 </head>
 <body>
 <div id="mytn-app"><noscript>Hra potrebuje zapnutý JavaScript.<style>#mytn-nac{display:none}</style></noscript></div>
-<div id="mytn-nac"><div class="nc"><b><?php echo $planes ? 'My Planes' : 'My Trains'; ?></b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
+<div id="mytn-nac"<?php echo $planes ? ' class="pl-nac"' : ''; ?>><div class="nc"><b><?php echo $planes ? 'My Planes' : 'My Trains'; ?></b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><?php if ( $planes ) : // kresba musí byť rovnaká ako ROGALO v src/planes/menu.js ?><path class="kr" d="M116 12 L30 2 Q52 10 20 15 L62 17 Z"/><path class="pa" d="M116 12 L62 17 L20 15 Q44 11 62 11 Z"/><path class="la" d="M70 15 L58 38 H76 L70 15M116 12 L76 38M24 14 L58 38M66 15 L64 27"/><path class="po" d="M28 29 Q48 23 70 26 L80 27 Q82 31 78 33 L66 34 Q46 36 28 31Z"/><circle class="hl" cx="84" cy="27" r="4.6"/><?php else : ?><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/><?php endif; ?></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
 <?php if ( $planes ) : // prihlási sa enginu, preto pred ním (docs/engine.md) ?>

@@ -17,14 +17,30 @@ const MYPL_HG_FARBY = array(
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
-const MYPL_HG_CENY   = array( 'plocha' => 150, 'kresba' => 600, 'napis' => 200 );
+const MYPL_HG_CENY   = array( 'plocha' => 150, 'kresba' => 600, 'napis' => 200, 'text' => 200, 'graf' => 300, 'pruh' => 150, 'sprej' => 250, 'znak' => 300, 'obr' => 600 ); // od text ďalej vrstvy na krídle
+const MYPL_HG_DYM    = 1500; // akrobatický dym, kupuje sa raz a platí pre všetky stroje pilota, zmena farby je zadarmo
+const MYPL_HG_KRESBA_B = 60000; // najviac bajtov kresby na jednom rogale
 const MYPL_HG_MAX    = 20; // rogál na hráča
 const MYPL_HG_VYKUP  = 0.7;
+/** Cena opravy pri úplnom opotrebení v percentách ceny rogala: plachta, rúrky a hrazda, laná, postroj a karabína, čistota, kontrola. Názvy sú v src/planes/rogala.js (CASTI). */
+const MYPL_HG_OPRAVA = array( 8, 5, 2, 2, 0.5, 1 );
+/** Opotrebenie v stotinách percenta: za minútu letu, za riadne pristátie a za náraz. Kontrola je po piatich hodinách vo vzduchu. */
+const MYPL_HG_OPOT   = array( 'min' => array( 5, 3, 6, 4, 50, 33.4 ), 'pristatie' => array( 0, 40, 0, 0, 150, 0 ), 'naraz' => array( 900, 2000, 700, 400, 800, 0 ) );
+
+/** Farba dymu v tvare #rrggbb, alebo prázdny text. Čierna sa vybrať nedá, 0 v mypl_dym() znamená, že hráč dym nemá. */
+function mypl_dym_farba( $f ) {
+	return is_string( $f ) && preg_match( '/^#[0-9a-f]{6}$/i', $f ) && '#000000' !== $f ? strtolower( $f ) : '';
+}
+
+/** Akrobatický dym hráča ako celé číslo 0xrrggbb, 0 = nemá ho kúpený. Číta ho let pri prenose ostatným hráčom. */
+function mypl_dym( $uid ) {
+	return (int) hexdec( ltrim( mypl_hangar_data( $uid )['dym'], '#' ) );
+}
 
 function mypl_hangar_data( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mypl_hangar', true ), true );
 	$d = is_array( $d ) ? $d : array();
-	return array( 'n' => (int) ( $d['n'] ?? 0 ), 'vyb' => (string) ( $d['vyb'] ?? 'klub' ), 'r' => is_array( $d['r'] ?? null ) ? $d['r'] : array() );
+	return array( 'n' => (int) ( $d['n'] ?? 0 ), 'vyb' => (string) ( $d['vyb'] ?? 'klub' ), 'dym' => mypl_dym_farba( $d['dym'] ?? '' ), 'r' => is_array( $d['r'] ?? null ) ? $d['r'] : array() );
 }
 
 /** Uloží hangár. False = databáza zápis neprijala a nič sa nezmenilo. */
@@ -33,16 +49,46 @@ function mypl_hangar_uloz( $uid, $D ) {
 	return false !== update_user_meta( $uid, 'mypl_hangar', wp_slash( $t ) ) || get_user_meta( $uid, 'mypl_hangar', true ) === $t;
 }
 
+/** Stav rogala: šesť čísel 0 až 10000 v stotinách percenta opotrebenia, nové má samé nuly. */
+function mypl_hangar_op( $r ) {
+	return array_map( fn( $i ) => max( 0, min( 10000, (int) ( $r['op'][ $i ] ?? 0 ) ) ), array_keys( MYPL_HG_OPRAVA ) );
+}
+
+/** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
+function mypl_hangar_casti( $r ) {
+	return array_map( fn( $op, $p ) => $op ? max( 1, (int) round( (int) $r['cena'] * $p / 100 * $op / 10000 ) ) : 0, mypl_hangar_op( $r ), MYPL_HG_OPRAVA );
+}
+
+/**
+ * Opotrebenie vybraného rogala po lete, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
+ * Vráti nový hangár pre hru, alebo prázdne pole, keď hráč letel na požičanom stroji.
+ */
+function mypl_hangar_let( $uid, $s, $pristal, $naraz ) {
+	$D = mypl_hangar_data( $uid );
+	$k = $D['vyb'];
+	if ( ! isset( $D['r'][ $k ] ) ) {
+		return array();
+	}
+	$op = mypl_hangar_op( $D['r'][ $k ] );
+	$n  = $op[5] >= 10000 ? 1.5 : 1; // po termíne kontroly sa všetko opotrebúva rýchlejšie
+	foreach ( $op as $i => $v ) {
+		$op[ $i ] = (int) min( 10000, round( $v + $n * ( MYPL_HG_OPOT['min'][ $i ] * $s / 60 + ( $pristal ? MYPL_HG_OPOT['pristatie'][ $i ] : 0 ) + ( $naraz ? MYPL_HG_OPOT['naraz'][ $i ] : 0 ) ) ) );
+	}
+	$D['r'][ $k ]['op'] = $op;
+	return mypl_hangar_uloz( $uid, $D ) ? array( 'hangar' => mypl_hangar_stav( $uid ) ) : array();
+}
+
 /** Hangár pre hru. */
 function mypl_hangar_stav( $uid ) {
 	$D = mypl_hangar_data( $uid );
 	$L = array();
 	foreach ( $D['r'] as $k => $r ) {
 		if ( isset( MYPL_HG_ROGALA[ $r['id'] ?? '' ] ) ) {
-			$L[] = array( 'kod' => (string) $k, 'id' => $r['id'], 'cena' => (int) $r['cena'], 'd' => (object) ( $r['d'] ?? array() ) );
+			$c   = mypl_hangar_casti( $r );
+			$L[] = array( 'kod' => (string) $k, 'id' => $r['id'], 'cena' => (int) $r['cena'], 'd' => (object) ( $r['d'] ?? array() ), 'op' => mypl_hangar_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) );
 		}
 	}
-	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => MYPL_HG_VYKUP );
+	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => MYPL_HG_VYKUP, 'dym' => $D['dym'], 'znacky' => function_exists( 'mytn_znacky' ) ? mytn_znacky( $uid ) : array() );
 }
 
 /** Doplní hangár do údajov hráča pre hru. */
@@ -69,6 +115,10 @@ function mypl_hangar_clean( $in, $id ) {
 			$o[ $k ] = $t;
 		}
 	}
+	$v = function_exists( 'mytn_garaz_clean' ) && is_array( $in['v'] ?? null ) ? mytn_garaz_clean( array( 'v' => $in['v'] ), 0 )['v'] ?? array() : array(); // vrstvy sú rovnaké ako na vozidlách
+	if ( $v ) {
+		$o['v'] = $v;
+	}
 	$x = array_values( array_intersect( array_keys( MYPL_HG_VYL ), is_array( $in['x'] ?? null ) ? array_filter( $in['x'], 'is_string' ) : array() ) );
 	return $x ? $o + array( 'x' => $x ) : $o;
 }
@@ -87,8 +137,49 @@ function mypl_hangar_cena( $stare, $nove ) {
 	foreach ( array_diff( $nove['x'] ?? array(), $stare['x'] ?? array() ) as $k ) {
 		$e += MYPL_HG_VYL[ $k ];
 	}
+	$mam = array_map( 'wp_json_encode', $stare['v'] ?? array() );
+	foreach ( $nove['v'] ?? array() as $v ) {
+		$k = array_search( wp_json_encode( $v ), $mam, true );
+		if ( false === $k ) {
+			$e += MYPL_HG_CENY[ $v['t'] ];
+		} else {
+			unset( $mam[ $k ] );
+		}
+	}
 	return $e;
 }
+
+/**
+ * Zmazaný alebo zamietnutý obrázok zmizne z krídel hráča, pri zamietnutí sa vráti, čo zaň zaplatil. Volá ho includes/znacky.php.
+ * Zápis má podmienku na pôvodné údaje, aby sa neprepísalo, čo hráč medzitým uložil, a peniaze sa vrátili len raz.
+ */
+function mypl_hangar_znacka( $uid, $id, $vrat ) {
+	for ( $i = 0; $i < 5; $i++ ) {
+		$bolo = (string) get_user_meta( $uid, 'mypl_hangar', true );
+		$D    = mypl_hangar_data( $uid );
+		$n    = 0;
+		foreach ( $D['r'] as $k => $r ) {
+			$v  = is_array( $r['d']['v'] ?? null ) ? $r['d']['v'] : array();
+			$z  = array_values( array_filter( $v, fn( $q ) => 'obr' !== $q['t'] || (int) $q['k'] !== (int) $id ) );
+			$n += count( $v ) - count( $z );
+			if ( $z ) {
+				$D['r'][ $k ]['d']['v'] = $z;
+			} else {
+				unset( $D['r'][ $k ]['d']['v'] );
+			}
+		}
+		if ( ! $n ) {
+			return;
+		}
+		if ( update_user_meta( $uid, 'mypl_hangar', wp_slash( (string) wp_json_encode( $D, JSON_UNESCAPED_UNICODE ) ), $bolo ) ) {
+			if ( $vrat ) {
+				mytn_na_ucet( $uid, $n * MYPL_HG_CENY['obr'], 'uprava', 'Vrátené za zamietnutý obrázok' );
+			}
+			return;
+		}
+	}
+}
+add_action( 'mytn_znacka_zloz', 'mypl_hangar_znacka', 10, 3 );
 
 function mypl_hangar_rest( WP_REST_Request $q ) {
 	$uid = get_current_user_id();
@@ -134,8 +225,36 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 		$D['vyb'] = $kod;
 		return mypl_hangar_uloz( $uid, $D ) ? $ok() : $zle( 'Výber sa neuložil, skús to znova.', 500 );
 	}
+	if ( 'dym' === $a ) {
+		$f   = mypl_dym_farba( $in['farba'] ?? '' );
+		$eur = '' === $D['dym'] ? MYPL_HG_DYM : 0;
+		if ( '' === $f ) {
+			return $zle( 'Túto farbu dymu zvoliť nemôžeš, vyber inú.' );
+		}
+		if ( (int) ( $in['cena'] ?? -1 ) !== $eur ) {
+			return $zle( 'Cena sa medzitým zmenila, obnov stránku.', 409 );
+		}
+		if ( $eur && ! mytn_zaplat( $uid, $eur, 'uprava', 'Akrobatický dym' ) ) {
+			return $zle( 'Na účte nemáš dosť peňazí.', 409 );
+		}
+		$D['dym'] = $f;
+		if ( ! mypl_hangar_uloz( $uid, $D ) ) {
+			if ( $eur ) {
+				mytn_na_ucet( $uid, $eur, 'uprava', 'Vrátené, dym sa neuložil' );
+			}
+			return $zle( $eur ? 'Dym sa nepodarilo uložiť, peniaze sú späť na účte. Skús to znova.' : 'Farba sa neuložila, skús to znova.', 500 );
+		}
+		return $ok( array( 'eur' => $eur ) );
+	}
+	if ( 'znacka' === $a && function_exists( 'mytn_znacka_pridaj' ) ) {
+		$e = mytn_znacka_pridaj( $uid, $in['obr'] ?? '', $in['nazov'] ?? '' );
+		return is_wp_error( $e ) ? $e : $ok( array( 'znacka' => $e ) );
+	}
+	if ( 'zmazznacku' === $a && function_exists( 'mytn_znacka_zmaz' ) ) {
+		return mytn_znacka_zmaz( $uid, (int) ( $in['id'] ?? 0 ) ) ? $ok() : $zle( 'Tento obrázok nemáš.', 404 );
+	}
 	$r = $D['r'][ $kod ] ?? null;
-	if ( in_array( $a, array( 'predaj', 'uprav' ), true ) && ( ! $r || ! isset( MYPL_HG_ROGALA[ $r['id'] ] ) ) ) {
+	if ( in_array( $a, array( 'predaj', 'uprav', 'oprav' ), true ) && ( ! $r || ! isset( MYPL_HG_ROGALA[ $r['id'] ] ) ) ) {
 		return $zle( 'Toto rogalo nemáš v hangári.', 404 );
 	}
 	if ( 'predaj' === $a ) {
@@ -144,8 +263,32 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 		if ( ! mypl_hangar_uloz( $uid, $D ) ) {
 			return $zle( 'Predaj sa neuložil, skús to znova.', 500 );
 		}
-		$eur = (int) round( $r['cena'] * MYPL_HG_VYKUP );
+		$eur = max( 0, (int) round( $r['cena'] * MYPL_HG_VYKUP ) - array_sum( mypl_hangar_casti( $r ) ) ); // neopravené rogalo sa predá lacnejšie
 		mytn_na_ucet( $uid, $eur, 'predaj', 'Rogalo ' . MYPL_HG_ROGALA[ $r['id'] ][0] );
+		return $ok( array( 'eur' => $eur ) );
+	}
+	if ( 'oprav' === $a ) {
+		$c   = mypl_hangar_casti( $r );
+		$co  = $in['co'] ?? null; // null = všetko
+		$eur = null === $co ? array_sum( $c ) : ( is_int( $co ) ? $c[ $co ] ?? 0 : 0 );
+		if ( ! $eur ) {
+			return $zle( 'Nie je čo opravovať.', 409 );
+		}
+		if ( (int) ( $in['cena'] ?? -1 ) !== $eur ) {
+			return $zle( 'Oprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Potvrď ju znova.', 409 );
+		}
+		if ( ! mytn_zaplat( $uid, $eur, 'oprava', 'Rogalo ' . MYPL_HG_ROGALA[ $r['id'] ][0] ) ) {
+			return $zle( 'Na účte nemáš dosť peňazí.', 409 );
+		}
+		$op = mypl_hangar_op( $r );
+		foreach ( null === $co ? array_keys( $op ) : array( $co ) as $i ) {
+			$op[ $i ] = 0;
+		}
+		$D['r'][ $kod ]['op'] = $op;
+		if ( ! mypl_hangar_uloz( $uid, $D ) ) {
+			mytn_na_ucet( $uid, $eur, 'oprava', 'Vrátené, oprava sa neuložila' );
+			return $zle( 'Oprava sa neuložila, peniaze sú späť na účte. Skús to znova.', 500 );
+		}
 		return $ok( array( 'eur' => $eur ) );
 	}
 	if ( 'uprav' === $a ) {
@@ -155,9 +298,18 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 				return $zle( 'Tento nápis na rogalo nepatrí, zvoľ iný.' );
 			}
 		}
+		foreach ( is_array( $d['v'] ?? null ) ? $d['v'] : array() as $v ) {
+			if ( is_string( $v['w'] ?? null ) && ! mytn_text_slusny( $v['w'] ) ) {
+				return $zle( 'Tento nápis na rogalo nepatrí, zvoľ iný.' );
+			}
+		}
 		$stare  = is_array( $r['d'] ?? null ) ? $r['d'] : array();
 		$d['x'] = array_merge( is_array( $d['x'] ?? null ) ? $d['x'] : array(), $stare['x'] ?? array() ); // raz kúpené ostáva
 		$nove   = mypl_hangar_clean( $d, $r['id'] );
+		$nove   = function_exists( 'mytn_znacky_len_moje' ) ? mytn_znacky_len_moje( $uid, $nove ) : $nove;
+		if ( strlen( (string) wp_json_encode( $nove['v'] ?? array() ) ) > MYPL_HG_KRESBA_B ) {
+			return $zle( 'Na krídle je príliš veľa spreja, niektorú vrstvu zmaž.' );
+		}
 		$eur    = mypl_hangar_cena( $stare, $nove );
 		if ( (int) ( $in['cena'] ?? -1 ) !== $eur ) {
 			return $zle( 'Úprava stojí ' . number_format( $eur, 0, ',', ' ' ) . ' €. Skontroluj ju a potvrď znova.', 409 );

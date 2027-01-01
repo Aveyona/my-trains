@@ -37,7 +37,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 		'ciel' => isset( $d['ciel'] ) ? (int) $n( 'ciel', -1, 5000 ) : -1,
 		'taj'  => $taj ? 1 : 0,
 		'cas'  => $now,
-	) + ( 'rogalo' === ( $d['t'] ?? '' ) ? array( 'h' => (int) $n( 'h', 0, 3000 ), 'z' => empty( $d['z'] ) ? 0 : 1 ) + ( empty( $d['b'] ) ? array() : array( 'b' => 1 ) ) : array() ), JSON_UNESCAPED_UNICODE ) ) );
+	) + ( 'rogalo' === ( $d['t'] ?? '' ) ? array( 'h' => (int) $n( 'h', 0, 3200 ), 'z' => empty( $d['z'] ) ? 0 : 1 ) + ( empty( $d['b'] ) ? array() : array( 'b' => 1 ) ) + ( empty( $d['dy'] ) || ! function_exists( 'mypl_dym' ) || ! mypl_dym( $uid ) ? array() : array( 'dy' => mypl_dym( $uid ) ) ) : array() ), JSON_UNESCAPED_UNICODE ) ) );
 }
 
 /** Autá ostatných hráčov pre hru a pre Mapu. */

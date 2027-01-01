@@ -36,19 +36,31 @@ export const VYL = {
   kar: ['Karbónové výstuhy', 'Krídlo je o dva kilogramy ľahšie a do zákruty sa nakloní rýchlejšie.', 3200, { obrat: 1.12, kg: -2 }],
   kol: ['Kolieska na hrazde', 'Ako na školských rogalách. Menia len vzhľad.', 250, {}],
 };
-export const CENY = { plocha: 150, kresba: 600, napis: 200 };
+export const CENY = { plocha: 150, kresba: 600, napis: 200, text: 200, graf: 300, pruh: 150, sprej: 250, znak: 300, obr: 600 };
+/** akrobatický dym: kúpi sa raz pre všetky stroje pilota, farba sa potom mení zadarmo */
+export const DYM = { cena: 1500, farby: [['#f4f4f0', 'Biela'], ['#e5322d', 'Červená'], ['#2f6fe0', 'Modrá'], ['#f2b21c', 'Žltá'], ['#2fa24f', 'Zelená'], ['#f0731c', 'Oranžová'], ['#8a4fd0', 'Fialová'], ['#f06aa8', 'Ružová']] };
 export const NAPIS_MAX = 14;
 
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
   const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k)) e += VYL[k][2]; return e;
+  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k)) e += VYL[k][2];
+  const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
+/** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
+export const CASTI = [['Plachta', 'Opraviť plachtu'], ['Rúrky a hrazda', 'Vymeniť rúrky'], ['Laná', 'Vymeniť laná'], ['Postroj a karabína', 'Opraviť postroj'], ['Čistota', 'Umyť'], ['Kontrola', 'Urobiť kontrolu']];
+export const CISTOTA = 4, KONTROLA = 5;
+/** technické opotrebenie v percentách: plachta, rúrky, laná, postroj */
+export const najviac = (op) => Math.round(Math.max(0, ...(op || []).slice(0, 4)) / 100);
+/** čo rogalo práve potrebuje, alebo '' */
+export const treba = (op) => { const o = op || [], T = []; if (najviac(o) >= 60) T.push('opravu'); if (o[KONTROLA] >= 1e4) T.push('kontrolu'); if (o[CISTOTA] >= 8000) T.push('umytie'); return T.join(', '); };
+/** ako stav zhoršuje let: násobky kĺzavosti a obratnosti. Do 20 % opotrebenia nijako, zničená plachta a laná uberú 12 % a špina 3 % kĺzavosti, zničené rúrky 10 % obratnosti. Lietať sa dá vždy. */
+export const ubytok = (op) => { const o = op || [], k = (i) => Math.max(0, ((o[i] || 0) - 2000) / 8000); return { klz: 1 - 0.12 * Math.max(k(0), k(2)) - 0.03 * k(CISTOTA), obrat: 1 - 0.1 * k(1) }; };
 /** údaje rogala aj s vylepšeniami */
 export function udaje(r, d = {}) { const o = { ...r }; for (const k of d.x || []) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
 /** pre let (krokKridla v src/lietanie.js): rýchlosti v m/s (vt bez zásahu, vmin odtlačená hrazda, vmax pritiahnutá), kles najmenšie klesanie v m/s, klz kĺzavosť, obrat násobok rýchlosti nakláňania.
  *  klesanie() v lete dopočíta krivosť z klz a kles; kles sa preto upraví tak, aby kĺzavosť naozaj vyšla a pri vmax krídlo neklesalo rýchlejšie ako 6 m/s. */
 export function letove(moje) {
-  const r = moje && najdiRogalo(moje.id); if (!r) return null; const u = udaje(r, moje.d), q = (v) => +(v / 3.6).toFixed(2), vt = q(u.let), vmax = q(u.vne), v0 = vt - 1, k = (c) => v0 / u.klz + 1 / (4 * u.klz ** 2 * c);
-  return { vt, vmin: q(u.pad), vmax, kles: +Math.max(k((6 - u.kles) / (vmax - v0) ** 2), Math.min(u.kles, k(0.0045))).toFixed(3), klz: +u.klz.toFixed(2), obrat: +u.obrat.toFixed(2) };
+  const r = moje && najdiRogalo(moje.id); if (!r) return null; const u = udaje(r, moje.d), z = ubytok(moje.op), q = (v) => +(v / 3.6).toFixed(2), vt = q(u.let), vmax = q(u.vne), K = u.klz * z.klz, v0 = vt - 1, k = (c) => v0 / K + 1 / (4 * K ** 2 * c);
+  return { vt, vmin: q(u.pad), vmax, kles: +Math.max(k((6 - u.kles) / (vmax - v0) ** 2), Math.min(u.kles, k(0.0045))).toFixed(3), klz: +K.toFixed(2), obrat: +(u.obrat * z.obrat).toFixed(2) };
 }
