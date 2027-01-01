@@ -198,6 +198,7 @@ require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hr
 require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
 require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
+is_file( MYTN_DIR . 'includes/planes.php' ) && require_once MYTN_DIR . 'includes/planes.php'; // hedlajner.sk/my-planes
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';

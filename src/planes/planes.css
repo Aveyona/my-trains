@@ -16,3 +16,5 @@
 @media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-pl nav .vl{gap:.22em;color:var(--zl)}}
 @media (max-width:900px),(max-height:500px),(pointer:coarse){.mt-pl nav .vl span{display:none}}
 #mytn-app .mt-pl .rezm button:disabled{opacity:1;color:#b9c4bf;cursor:default}
+/* stránka /my-planes: menu bez hry */
+.pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
