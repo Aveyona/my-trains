@@ -111,6 +111,36 @@ function z50(F, lod) {
     vnutro: (mat, kov) => { mat.box(0, 0.86, 0.3, 0.56, 0.04, 1.4, 0x2c2e31).box(0, 1.2, -0.42, 0.6, 0.36, 0.05, 0x1b1c1e).box(0, 1.39, -0.46, 0.5, 0.03, 0.14, 0x141516); sedadlo(mat, 0, 0.96, 0.3, 0x3d4046, 0.44, 0.56); kov.rod([0, 0.9, 0.05], [0, 1.25, -0.02], 0.014, 0x2a2c2f, 6); } });
 }
 
+// ---------------------------------------------------------------- Pilatus PC-12 NG
+/** Rozmery z údajov o type: rozpätie 16,28 m, dĺžka 14,4 m, výška 4,26 m, plocha 25,81 m², štvorlistá vrtuľa 2,67 m, chvost v tvare T, konce krídla ohnuté hore, zaťahovací podvozok.
+ *  Tvar a priemer trupu, počet a poloha okien, podvozok a výfuky sú odhad podľa fotografií. */
+function pc12(F, lod) {
+  const r = rez(1.55), tr = (z) => r(z, 0.78, 2.55, 0.85, 2.4), OK = []; for (let n = 0; n < 6; n++) OK.push(tr(-1.7 + n * 0.85), tr(-1.3 + n * 0.85));
+  return stroj(F, lod, { tien: 7.5, pruhOd: 1, zatah: 1,
+    R: [r(-4.8, 1.38, 1.98, 0.3, 2.1), r(-4.3, 1.18, 2.08, 0.42, 2.3), r(-3.6, 0.95, 2.1, 0.6, 2.4), r(-3.1, 0.82, 2.12, 0.74, 2.5, { ob: 0.35 }), r(-2.45, 0.78, 2.5, 0.83, 2.5, { sk: 0.3 }), tr(-1.95), ...OK, r(3.6, 0.82, 2.52, 0.8, 2.4), r(5.0, 1.1, 2.42, 0.55, 2.4), r(7.0, 1.55, 2.3, 0.25, 2.2, { m: 0.5 }), r(8.6, 1.8, 2.2, 0.08, 2, { m: 0.5 })],
+    okno: (i, o, J) => (i === 3 && o < J(8)) || (i === 4 && o >= J(4) && o < J(8)) || (i >= 6 && i <= 16 && i % 2 === 0 && o >= J(7) && o < J(9)),
+    kr: { s: 8.0, y: 1.08, vz: 7, zle: [-0.75, -0.25], c: [2.15, 1.02], tw: [2, -1], t: [0.17, 0.13], m: 0.03, h: 0.68, kl: [0.95, 5.6], kri: [5.6, 7.7], konce: [[0.08, 0.1, 0.25, 0.7, 0.09], [0.13, 0.45, 0.55, 0.45, 0.07], [0.14, 0.75, 0.8, 0.25, 0.04]], uhol: 40 },
+    vod: { s: 2.6, y: 4.14, zle: [7.8, 8.1], c: [1.25, 0.75], t: 0.09, h: 0.6 }, kyl: [{ s: 2.3, zle: 6.1, c: 2.6, t: 0.1 }, { s: 3.3, zle: 6.9, c: 2.0, t: 0.1 }, { s: 4.16, zle: 7.6, c: 1.45, t: 0.1 }, { s: 4.26, zle: 7.75, c: 1.2, t: 0.04 }], kylH: 0.62,
+    hl: { x: 2.25, z: 0.6, r: 0.28, sir: 0.2, kryt: false, hore: [2.15, 1.25] }, pr: { z: -2.95, r: 0.22, sir: 0.15, kryt: false, hore: [0.9, -2.95] }, vrt: { os: [0, 1.68, -4.8], R: 1.335, c: 0.2, n: 4, kuzel: [0.55, 0.25] },
+    vnutro: (mat, kov) => { for (const q of [-1, 1]) { kov.rod([q * 0.42, 1.5, -4.15], [q * 0.56, 1.4, -3.7], 0.07, 0x6f7174, 12); sedadlo(mat, q * 0.36, 1.42, -2.45, 0x5a5348, 0.48, 0.6); } mat.box(0, 1.25, 0.6, 1.3, 0.04, 6.4, 0x2c2e31).box(0, 1.68, -2.98, 1.1, 0.5, 0.05, 0x1b1c1e).box(0, 1.95, -3.02, 0.9, 0.03, 0.16, 0x141516); } });
+}
+
+// ---------------------------------------------------------------- Zlín Z-37A Čmelák
+/** Rozmery z údajov o type: rozpätie 12,22 m, dĺžka 8,55 m, výška 2,9 m, plocha 23,8 m², hviezdicový deväťvalec, dvojlistá vrtuľa, zásobník na 650 l za kabínou.
+ *  Tvar trupu a kabíny, vzopätie (skutočné krídlo má lomené, tu je rovné), podvozok, priemer vrtule a postrekové rámy sú odhad podľa fotografií. */
+function z37(F, lod) {
+  const r = rez(2.05);
+  return stroj(F, lod, { tien: 5.2, pruhOd: 2,
+    R: [r(-2.47, 1.27, 2.23, 0.48, 2), r(-2.4, 1.2, 2.3, 0.56, 2), r(-1.75, 1.2, 2.3, 0.56, 2.1), r(-1.5, 1.15, 2.3, 0.5, 2.4, { ob: 0.15 }), r(-1.0, 1.1, 2.92, 0.47, 2.6, { sk: 0.22 }), r(-0.2, 1.1, 2.99, 0.47, 2.6), r(0.15, 1.1, 2.9, 0.47, 2.6), r(0.9, 1.12, 2.55, 0.5, 2.5), r(1.8, 1.2, 2.35, 0.45, 2.4), r(3.6, 1.5, 2.2, 0.25, 2.3, { m: 0.5 }), r(5.6, 1.75, 2.1, 0.05, 2, { m: 0.5 })],
+    okno: (i, o, J) => (i === 3 && o < J(8)) || ((i === 4 || i === 5) && o >= J(2) && o < J(9)),
+    kr: { s: 6.0, y: 1.3, vz: 5, zle: [-0.75, -0.6], c: [2.15, 1.7], tw: [2, 0], t: [0.16, 0.13], m: 0.03, h: 0.72, kl: [0.7, 3.2], kri: [3.2, 5.8], konce: [[0.07, 0, -0.4, 1.3, 0.09], [0.11, 0, -0.1, 0.8, 0.03]], uhol: 40 },
+    vod: { s: 2.2, y: 2.15, zle: [4.5, 4.7], c: [1.2, 0.85], t: 0.1, h: 0.55 }, kyl: [{ s: 2.1, zle: 4.2, c: 1.6, t: 0.1 }, { s: 3.0, zle: 4.7, c: 1.1, t: 0.1 }, { s: 3.45, zle: 4.95, c: 0.85, t: 0.1 }, { s: 3.55, zle: 5.12, c: 0.6, t: 0.03 }], kylH: 0.55,
+    hl: { x: 1.65, z: -0.55, r: 0.3, sir: 0.2, kryt: false, hore: [1.62, 1.32] }, pr: null, ostroha: { z: 5.3, y: 1.25, r: 0.12, hore: 1.85 }, vrt: { os: [0, 1.75, -2.5], R: 1.25, c: 0.2, n: 2, kuzel: [0.22, 0.12], farba: 0x2a2c2f },
+    vnutro: (mat, kov) => { mat.rod([0, 1.75, -2.475], [0, 1.75, -2.465], 0.45, 0x101112, 24); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; kov.rod([Math.sin(a) * 0.14, 1.75 + Math.cos(a) * 0.14, -2.5], [Math.sin(a) * 0.42, 1.75 + Math.cos(a) * 0.42, -2.5], 0.07, 0x5d6063, 8); }
+      mat.box(0, 1.45, -0.6, 0.7, 0.04, 1.5, 0x2c2e31).box(0, 1.95, -1.42, 0.7, 0.5, 0.05, 0x1b1c1e); sedadlo(mat, 0, 1.75, -0.75, 0x4a4d52, 0.46, 0.62); kov.rod([0, 1.7, -1.05], [0, 2.1, -1.1], 0.014, 0x2a2c2f, 6);
+      for (const q of [-1, 1]) { kov.rod([q * 0.6, 1.12, 1.25], [q * 4.6, 1.12 + 4.0 * Math.tan(5 * RAD), 1.12], 0.016, HLINIK, 6); for (const x of [1.2, 2.6, 4.0]) kov.rod([q * x, 1.3 + x * Math.tan(5 * RAD), 1.0], [q * x, 1.12 + (x - 0.6) * Math.tan(5 * RAD), 1.22], 0.012, HLINIK, 5); } } });
+}
+
 // ---------------------------------------------------------------- Aerospool WT9 Dynamic
 /** Rozmery z údajov výrobcu (lsa.aerospool.sk): rozpätie 8,926 m, dĺžka 6,46 m, výška 1,85 m, plocha 10,5 m², rázvor 1,40 m, rozchod 2,24 m, vrtuľa 1,75 m s tromi listami.
  *  Tvar trupu, kabíny, krídla a chvosta je odhad podľa fotografií. */
@@ -183,7 +213,7 @@ function c172(F, lod) {
   for (const u of [0, Math.PI]) list(vr, 0.955, 0.16, u, 0x1d1f22, 0xe8e8e4);
   return { b: { lak, sklo, mat, kov }, vr, os: [0, 1.27, -1.97], kl, klUhol: 30 * RAD, tien: 4.6 };
 }
-const TVARY = { wt9, c172, sr22, z50 };
+const TVARY = { wt9, c172, sr22, z50, pc12, z37 };
 /** má lietadlo hotový model? */
 export const maModel = (id) => !!TVARY[id];
 
