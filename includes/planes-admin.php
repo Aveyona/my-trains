@@ -330,7 +330,14 @@ function mypl_admin_letiska() {
 	echo '</div>';
 }
 
+/** Zápis cien je vypnutý, kým hangár neberie ceny strojov z mypl_cena(). Stránka Ceny je dovtedy len na čítanie. */
+const MYPL_CENY_ZAPIS = false;
+
 add_action( 'admin_post_mypl_admin_ceny', function () {
+	if ( ! MYPL_CENY_ZAPIS ) {
+		wp_safe_redirect( admin_url( 'admin.php?page=my-planes-ceny' ) );
+		exit;
+	}
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Na to nemáš oprávnenie.' );
 	}
@@ -364,5 +371,5 @@ function mypl_admin_ceny() {
 		echo '<tr><td><label for="c-' . esc_attr( $k ) . '">' . esc_html( $q['n'] ) . '</label>' . ( isset( $z[ $k ] ) ? ' <b class="mypl-nie">zmenená</b>' : '' ) . '</td><td><input type="number" id="c-' . esc_attr( $k ) . '" name="c[' . esc_attr( $k ) . ']" value="' . esc_attr( (string) ( $z[ $k ] ?? $q['d'] ) ) . '" min="' . esc_attr( (string) $q['od'] ) . '" max="' . esc_attr( (string) $q['do'] ) . '" step="' . ( '€' === $q['j'] ? '1' : '0.1' ) . '" style="width:120px"> ' . esc_html( $q['j'] ) . '</td><td class="c">' . esc_html( $f( $q['d'], $q['j'] ) . ' ' . $q['j'] ) . '</td><td class="c">' . esc_html( mypl_admin_c( $q['od'] ) . ' až ' . mypl_admin_c( $q['do'] ) . ' ' . $q['j'] ) . '</td></tr>';
 	}
 	echo '</tbody></table><p>Štart bez prihlásenia je zadarmo a let sa nezapisuje. Vyvezenie na Predný Choč a na Jakubcovú má majiteľ letiska Lisková zadarmo, aerovlek majiteľ toho letiska. Rogalo sa opotrebúva letom, pristátím a nárazom, kontrola je po piatich hodinách vo vzduchu.</p>';
-	echo '<p><button class="button button-primary">Uložiť ceny</button> <button class="button" name="povodne" value="1">Vrátiť všetky pôvodné ceny</button></p></form></div>';
+	echo MYPL_CENY_ZAPIS ? '<p><button class="button button-primary">Uložiť ceny</button> <button class="button" name="povodne" value="1">Vrátiť všetky pôvodné ceny</button></p></form></div>' : '<p><em>Ceny sú zatiaľ len na čítanie, meniť sa budú dať v ďalšej verzii.</em></p></form></div>';
 }
