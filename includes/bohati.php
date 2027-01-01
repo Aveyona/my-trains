@@ -41,7 +41,7 @@ function mytn_boh_majetok( $len = 0 ) {
 		$daj( $r->user_id, 'priemysel', mytn_prm_miesta()[ $r->podnik ]['n'] ?? $r->podnik, $r->podnik, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_let_prehlad() as $r ) {
-		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
+		$daj( $r->user_id, 'letisko', mytn_let_vsetky()[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_rdp_prehlad() as $r ) {
 		$daj( $r->user_id, 'rdepo', mytn_rdepa()[ $r->rdepo ]['n'] ?? $r->rdepo, $r->rdepo, 0, $r->plat, 0, $r->cas );

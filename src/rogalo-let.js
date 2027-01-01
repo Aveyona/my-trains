@@ -102,6 +102,8 @@ export class Let {
   ciel() { return (this.m && this.m.ciel && this.m.ciel()) || { x: this.l.sx, z: this.l.sz, n: 'letisko' }; }
   /** kokpit sa kreslí nad hotovú krajinu, len pri pohľade z vlastných očí */
   get znutra() { return !this.tret; }
+  /** m k najbližšej časti stroja, ktorú ešte kreslí hlavná kamera: z vlastných očí žiadna, všetko kreslí kokpit, začiatok obrazu sa preto môže s výškou posunúť (src/hlbka.js) */
+  get odstup() { return this.tret ? 0 : 20; }
   kresliKokpit(renderer, cc, sky, tma) { this.kok.kresli(renderer, cc, sky, tma, this.T, performance.now()); }
   panel() {
     this.hud.classList.toggle('kok', !this.tret && !this.h.touch); /* čísla sú na prístrojoch, na telefóne ostanú aj tu */

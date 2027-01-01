@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie', 'ihrisko', 'tribuna', 'objekt' );
+const MYTN_EDITOR_DRUHY = array( 'dom', 'stanica', 'stavba', 'stoziar', 'znacka', 'lampa', 'strom', 'lavicka', 'lampast', 'tabula', 'pristresok', 'strecha', 'zastavka', 'stlp', 'kontajner', 'stojan', 'kos', 'kvetinac', 'zabradlie', 'ihrisko', 'tribuna', 'objekt', 'letisko' );
 const MYTN_EDITOR_PREDMETY = 22; // počet drobných objektov v src/drobne.js
 
 function mytn_editor_url( $stanica = '' ) {
@@ -47,7 +47,7 @@ function mytn_mapa_cfg() {
 	foreach ( (array) $wpdb->get_results( "SELECT stvorec, zver FROM {$wpdb->prefix}mytn_mapa WHERE zver > 0 AND zverejnene <> '[]'" ) as $r ) { // phpcs:ignore WordPress.DB
 		$o[ $r->stvorec ] = (int) $r->zver;
 	}
-	return array( 'stv' => (object) $o, 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/mapa/' ) ) );
+	return array( 'let' => mytn_data( 'letiska.json' ), 'stv' => (object) $o, 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/mapa/' ) ) );
 }
 
 /** Skontroluje a očistí zoznam úprav; neplatná úprava = chyba. */
@@ -60,7 +60,7 @@ function mytn_editor_upravy( $zoz ) {
 		$k = is_array( $u ) && isset( $u['k'] ) ? (string) $u['k'] : '';
 		$d = isset( $u['d'] ) ? (string) $u['d'] : '';
 		$p = isset( $u['p'] ) && is_array( $u['p'] ) ? array_values( $u['p'] ) : array();
-		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr', 'plocha', 'obj' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( in_array( $u['t'], array( 'strom', 'plocha' ), true ) && 'strom' !== $d ) || ( 'obj' === $u['t'] ) !== ( 'objekt' === $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
+		if ( ! preg_match( '/^[a-z0-9]{4,24}$/', $k ) || ! in_array( $u['t'] ?? '', array( 'skry', 'strom', 'ihr', 'plocha', 'obj', 'let' ), true ) || ( 'ihr' === $u['t'] && ! in_array( $d, array( 'ihrisko', 'tribuna' ), true ) ) || ( in_array( $u['t'], array( 'strom', 'plocha' ), true ) && 'strom' !== $d ) || ( 'obj' === $u['t'] ) !== ( 'objekt' === $d ) || ( 'let' === $u['t'] ) !== ( 'letisko' === $d ) || ! in_array( $d, MYTN_EDITOR_DRUHY, true ) || 2 !== count( $p ) || ! is_numeric( $p[0] ) || ! is_numeric( $p[1] ) ) {
 			return new WP_Error( 'zle', 'Neplatná úprava.', array( 'status' => 400 ) );
 		}
 		$x = (int) $p[0];
@@ -77,7 +77,13 @@ function mytn_editor_upravy( $zoz ) {
 		if ( '' !== $st ) {
 			$q['st'] = $st;
 		}
-		if ( 'ihr' === $u['t'] ) { // športovisko pridané v editore: druh, rozmery, uhol, povrch
+		if ( 'let' === $u['t'] ) {
+			$l = mytn_editor_letisko( $u );
+			if ( ! $l ) {
+				return new WP_Error( 'zle', 'Neplatný prvok letiska.', array( 'status' => 400 ) );
+			}
+			$q += $l;
+		} elseif ( 'ihr' === $u['t'] ) { // športovisko pridané v editore: druh, rozmery, uhol, povrch
 			foreach ( array( 'q' => array( 0, 19 ), 'l' => array( 20, 2500 ), 'w' => array( 15, 1500 ), 'a' => array( 0, 3600 ), 'po' => array( 0, 8 ) ) as $n => $m ) {
 				$q[ $n ] = (int) ( $u[ $n ] ?? -1 );
 				if ( $q[ $n ] < $m[0] || $q[ $n ] > $m[1] ) {
@@ -116,6 +122,48 @@ function mytn_editor_upravy( $zoz ) {
 		$o[ $k ] = $q;
 	}
 	return array_values( $o );
+}
+
+/** Prvok letiska (src/letisko-prvky.js): druh, rozmery v decimetroch, uhol, pôdorys, výšky koncov dráhy; x = základný prvok je odstránený. Neplatný = null. */
+function mytn_editor_letisko( $u ) {
+	if ( ! empty( $u['x'] ) ) {
+		return array( 'x' => 1 );
+	}
+	$o = array();
+	foreach ( array( 'q' => array( 0, 8, 1 ), 'l' => array( 10, 45000, 1 ), 'w' => array( 10, 10000, 1 ), 'a' => array( 0, 3599, 1 ), 'h' => array( 5, 1000, 0 ), 'po' => array( 0, 2, 0 ), 'f' => array( 0, 16777215, 0 ), 's' => array( 0, 2, 0 ), 'od' => array( 0, 1, 0 ) ) as $n => $m ) {
+		if ( ! isset( $u[ $n ] ) && ! $m[2] ) {
+			continue;
+		}
+		if ( ! is_int( $u[ $n ] ?? null ) || $u[ $n ] < $m[0] || $u[ $n ] > $m[1] ) {
+			return null;
+		}
+		$o[ $n ] = $u[ $n ];
+	}
+	$n = mb_substr( sanitize_text_field( is_string( $u['n'] ?? null ) ? $u['n'] : '' ), 0, 40 );
+	if ( '' !== $n ) {
+		$o['n'] = $n;
+	}
+	if ( is_string( $u['o'] ?? null ) && preg_match( '/^[nwr]\d{1,15}(\.\d{1,3})?$/', $u['o'] ) ) { // číslo prvku v OpenStreetMap
+		$o['o'] = $u['o'];
+	}
+	if ( isset( $u['b'] ) ) { // pôdorys: body [východ, sever] v decimetroch od stredu
+		if ( ! is_array( $u['b'] ) || count( $u['b'] ) < 3 || count( $u['b'] ) > 400 ) {
+			return null;
+		}
+		foreach ( array_values( $u['b'] ) as $b ) {
+			if ( ! is_array( $b ) || 2 !== count( $b ) || ! is_numeric( $b[0] ?? null ) || ! is_numeric( $b[1] ?? null ) || max( abs( $b[0] ), abs( $b[1] ) ) > 45000 ) {
+				return null;
+			}
+			$o['b'][] = array( (int) round( $b[0] ), (int) round( $b[1] ) );
+		}
+	}
+	if ( isset( $u['vk'] ) ) {
+		if ( ! is_array( $u['vk'] ) || 2 !== count( $u['vk'] ) || ! is_numeric( $u['vk'][0] ?? null ) || ! is_numeric( $u['vk'][1] ?? null ) || min( $u['vk'] ) < 50 || max( $u['vk'] ) > 2700 ) {
+			return null;
+		}
+		$o['vk'] = array( round( (float) $u['vk'][0], 2 ), round( (float) $u['vk'][1], 2 ) );
+	}
+	return $o;
 }
 
 function mytn_editor_zapis( $s, $zoz, $rev ) {
@@ -275,6 +323,9 @@ function mytn_editor_render() {
 		'hraUrl'   => mytn_url(),
 		'adminUrl' => $spravca ? admin_url( 'admin.php?page=my-trains' ) : '',
 	);
+	$cfg   = (array) apply_filters( 'mytn_editor_cfg', $cfg ); // iná hra nad tou istou mapou tu pridá pole hra: nazov, autor, css, tema, farba, tab, start, dosah, odkazy
+	$hra   = (array) ( $cfg['hra'] ?? array() );
+	$nazov = (string) ( $hra['nazov'] ?? ( $spravca ? 'Map editor' : 'Mapa krajiny' ) );
 	?>
 <!doctype html>
 <html lang="sk">
@@ -282,15 +333,18 @@ function mytn_editor_render() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title><?php echo $spravca ? 'Map editor' : 'Mapa krajiny'; ?> · My Trains</title>
-<meta name="theme-color" content="#10150f">
+<title><?php echo esc_html( $nazov . ' · ' . ( $hra['autor'] ?? 'My Trains' ) ); ?></title>
+<meta name="theme-color" content="<?php echo esc_attr( $hra['farba'] ?? '#10150f' ); ?>">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url( mytn_asset( 'icon.svg' ) ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'editor.css' ) ); ?>">
+<?php if ( ! empty( $hra['css'] ) ) { ?>
+<link rel="stylesheet" href="<?php echo esc_url( $hra['css'] ); ?>">
+<?php } ?>
 <?php mytn_bez_ponuky(); ?>
 </head>
 <body>
-<div id="mytn-editor"><noscript><style>#mytn-enac{display:none}</style>Editor potrebuje zapnutý JavaScript.</noscript></div>
-<div id="mytn-enac" role="progressbar" aria-label="Načítanie mapy" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><div class="en"><b><?php echo $spravca ? 'Map editor' : 'Mapa krajiny'; ?></b><i aria-hidden="true">0 %</i><s aria-hidden="true"><u></u></s><p role="status">Sťahujem editor…</p><small></small></div></div>
+<div id="mytn-editor"<?php echo empty( $hra['tema'] ) ? '' : ' class="' . esc_attr( $hra['tema'] ) . '"'; ?>><noscript><style>#mytn-enac{display:none}</style>Editor potrebuje zapnutý JavaScript.</noscript></div>
+<div id="mytn-enac" role="progressbar" aria-label="Načítanie mapy" aria-valuemin="0" aria-valuemax="100"><canvas aria-hidden="true"></canvas><div class="en"><b><?php echo esc_html( $nazov ); ?></b><i aria-hidden="true">0 %</i><s aria-hidden="true"><u></u></s><p role="status">Sťahujem editor…</p><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 <script src="<?php echo esc_url( mytn_asset( 'editor-nac.js' ) ); ?>"></script>
 <script src="<?php echo esc_url( mytn_asset( 'editor.js' ) ); ?>"></script>

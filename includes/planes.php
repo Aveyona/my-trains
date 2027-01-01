@@ -23,7 +23,7 @@ add_action( 'wp_loaded', function () {
 
 /** Adresa editora počasia pre správcu, ostatným a bez editora prázdna. */
 function mytn_planes_pocasie_url() {
-	return current_user_can( 'manage_options' ) && function_exists( 'mytn_poc_editor_url' ) ? (string) mytn_poc_editor_url() : '';
+	return current_user_can( 'manage_options' ) && function_exists( 'mypl_mapa_editor_url' ) ? (string) mypl_mapa_editor_url() : '';
 }
 
 /** Odkiaľ fúka v predvoľbách počasia My Planes: na každý deň náhodný smer, rovnaký pre všetkých hráčov. Od včera po pozajtra, aby platil aj po polnoci v otvorenej hre. */
