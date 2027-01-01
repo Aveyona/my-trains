@@ -16,7 +16,7 @@ function mytn_auto_zapis( $uid, $d, $now, $taj = 0 ) {
 	$n = function ( $k, $od, $do ) use ( $d ) {
 		return is_numeric( $d[ $k ] ?? null ) ? max( $od, min( $do, (float) $d[ $k ] ) ) : 0;
 	};
-	if ( ! is_array( $d ) || ! is_numeric( $d['x'] ?? null ) || ! is_numeric( $d['y'] ?? null ) || $d['x'] < 16 || $d['x'] > 23 || $d['y'] < 47 || $d['y'] > 50 || ( 'rogalo' === ( $d['t'] ?? '' ) && ! ( function_exists( 'mytn_lis_moje' ) && mytn_lis_moje( $uid ) ) ) ) { // rogalo smie obsluhovať len majiteľ letiska Lisková
+	if ( ! is_array( $d ) || ! is_numeric( $d['x'] ?? null ) || ! is_numeric( $d['y'] ?? null ) || $d['x'] < 16 || $d['x'] > 23 || $d['y'] < 47 || $d['y'] > 50 || ( 'rogalo' === ( $d['t'] ?? '' ) && ! ( function_exists( 'mytn_lis_moje' ) && mytn_lis_moje( $uid ) ) && ! ( function_exists( 'mytn_planes_rogalo' ) && mytn_planes_rogalo( $uid, $d, $now ) ) ) ) { // rogalo smie obsluhovať len majiteľ letiska Lisková, v My Planes aj ostatní (includes/planes-let.php)
 		if ( '' !== (string) get_user_meta( $uid, 'mytn_auto', true ) ) {
 			delete_user_meta( $uid, 'mytn_auto' );
 		}
