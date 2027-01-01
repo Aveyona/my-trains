@@ -85,13 +85,13 @@ const ROHY = [[0, 1.95, -1.55], [5, 2.07, 1.15], [-5, 2.07, 1.15], [0, 2.07, 1.0
 export class Havaria {
   /** J = let (Let alebo LetZ), co = prekážka, res = výsledok narazLietadla, o = { kam: text kam ho odvezú, hangar: má vlastný stroj, ostane: po tvrdom pristátí let pokračuje na zemi } */
   constructor(J, co, res, o = {}) {
-    const T = J.T, { scene } = J.h, s = (Math.round(T.x * 10) * 31 + Math.round(T.z * 10)) % 9973; Object.assign(this, { J, co, res, o, t: 0, tk: 0, ep: 0, er: 0, ea: 0, ey: 0, body: [], s });
+    const T = J.T, { scene } = J.h, s = o.s ?? (Math.round(T.x * 10) * 31 + Math.round(T.z * 10)) % 9973; Object.assign(this, { J, co, res, o, t: 0, tk: 0, ep: 0, er: 0, ea: 0, ey: 0, body: [], s });
     this.v = new THREE.Vector3(-Math.sin(T.a) * T.v, J.vz || 0, -Math.cos(T.a) * T.v); this.rych = this.v.length(); this.strana = res.miesto === 'lave' ? -1 : res.miesto === 'prave' ? 1 : nahoda(s, 2) > 0.5 ? 1 : -1; this.tr = new Trosky(scene);
     const g = J.zem(T.x, T.z), H = g === null ? 0 : T.y - g; this.rezim = co === 'strom' || co === 'les' ? 'strom' : co === 'voda' ? 'voda' : co === 'dom' ? 'pad' : co === 'rogalo' ? (H > 35 ? 'padak' : 'pad') : 'zem';
     if (this.rezim === 'strom') { let n = null; for (const q of J.stromy(T.x, T.z, 16)) { const d = Math.hypot(q.x - T.x, q.z - T.z); if (!n || d < n.d) n = { d, q }; } this.ciel = n ? [n.q.x, Math.max((g ?? T.y) + 2.5, n.q.vrch - Math.max(1.6, (n.q.vrch - (g ?? T.y)) * 0.28)), n.q.z] : [T.x, Math.max(T.y, (g ?? T.y) + 4), T.z]; if (n) this.strana = ((n.q.x - T.x) * Math.cos(T.a) - (n.q.z - T.z) * Math.sin(T.a)) > 0 ? 1 : -1; }
     if (this.rezim === 'pad' && co === 'dom') { this.v.x *= -0.12; this.v.z *= -0.12; this.v.y = Math.min(0, this.v.y); }
     if (this.rezim === 'padak') { this.pk = zalozny(); this.pk.scale.setScalar(0.05); scene.add(this.pk); }
-    J.hv = this; J.naraz = co; J.skoda = res.sk; J.let = 0; J.pristal = 0; if (!o.ostane) { J.tret = 1; J.caka = 1; /* počas havárie sa nedá vystúpiť ani riadiť, panel je skrytý */ J.h.volby.ukaz('auto', null); } T.v = 0; T.brucho = 0; J.vz = 0; this.zvuk(res.sila); zlom(J.mo, res, s); this.vyhod(res.sila);
+    J.hv = this; J.naraz = co; J.skoda = res.sk; J.let = 0; J.pristal = 0; if (!o.ostane && !o.cudzi) { J.tret = 1; J.caka = 1; /* počas havárie sa nedá vystúpiť ani riadiť, panel je skrytý */ J.h.volby.ukaz('auto', null); } T.v = 0; T.brucho = 0; J.vz = 0; if (!o.ticho) this.zvuk(res.sila); zlom(J.mo, res, s); this.vyhod(res.sila);
   }
   zvuk(sila) { const { snd } = this.J.h; try { if (this.co === 'voda' || this.rezim === 'strom') snd.hit(0.3 + sila * 0.3, this.co === 'voda' ? 140 : 90); else zvukNarazu(snd, 0.25 + sila * 0.45, {}); } catch { try { snd.hit(0.4, 70); } catch { /* bez zvuku */ } } }
   vyhod(sila) {
@@ -116,7 +116,7 @@ export class Havaria {
     } else { // pád k zemi po náraze do steny alebo po zrážke nízko nad zemou
       v.y -= 9.81 * dt; T.x += v.x * dt; T.y += v.y * dt; T.z += v.z * dt; this.ep += k(-1.1 - this.ep, 3); this.er += k(this.strana * 0.4 - this.er, 3); const z = zem(T.x, T.z) ?? g; if (T.y <= z) { T.y = z; this.rezim = 'zem'; v.y = 0; this.tr.oblak(new THREE.Vector3(T.x, z, T.z), 0xb7a27c, MOBIL ? 3 : 7, 0.8); this.zvuk(0.4); }
     }
-    this.tr.krok(dt, zem); if (stoji) this.tk += dt; else this.tk = 0; if (this.tk > (this.o.ostane ? 0.2 : 2.4) && !this.hot) this.koniec();
+    this.tr.krok(dt, zem); if (stoji) this.tk += dt; else this.tk = 0; if (this.tk > (this.o.ostane ? 0.2 : 2.4) && !this.hot) { if (this.o.cudzi) { this.hot = 1; this.tr.stopa(this.body); } else this.koniec(); }
   }
   /** po vykreslení modelu pridá prevrátenie a položí najnižší bod krídla na zem */
   poloz() {
@@ -127,22 +127,41 @@ export class Havaria {
   text() { const r = this.res, sk = opisSkod(r), o = this.o, kto = KTO[this.co] || 'záchranári ťa ošetrili'; return `${this.rezim0 === 'padak' ? 'Zrazil si sa s iným rogalom a hodil si záložný padák' : PRECO[this.co]}. ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '. ' : ''}${PILOT[r.pilot]}${r.pilot === 'mrtvy' ? ` Rýchlosť pri náraze bola ${Math.round(this.rych * 3.6)} km/h. ${o.kam ? `Vraciaš sa späť ${o.kam} a začínaš znova.` : 'Začínaš znova.'}` : o.kam ? ` ${kto[0].toUpperCase() + kto.slice(1)} a odviezli späť ${o.kam}.` : ''}${o.hangar && r.stupen ? ' Rogalo treba opraviť v hangári.' : ''}`; }
   koniec() {
     const J = this.J, { scene } = J.h; this.hot = 1; this.tr.stopa(this.body); if (this.o.ostane) { J.hv = null; J.pristal = 1; nechaj(this.tr, null, scene); return; }
-    // vrak bez pilota ostane ležať na mieste, pilota odvezú
-    let vrak = null; try { J.mo.G.updateMatrixWorld(true); vrak = J.mo.kr.clone(); vrak.traverse((o) => { if (o.isMesh) { o.geometry = o.geometry.clone(); o.userData = { hvG: 1 }; } }); J.mo.kr.matrixWorld.decompose(vrak.position, vrak.quaternion, vrak.scale); scene.add(vrak); } catch { vrak = null; }
-    if (this.pk) { scene.remove(this.pk); this.pk.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } oprav(J.mo); nechaj(this.tr, vrak, scene); J.caka = 0; J.spat(this.text(), 'bad');
+    this.odloz(); J.caka = 0; J.spat(this.text(), 'bad');
+  }
+  /** vrak bez pilota ostane ležať na mieste, pilota odvezú */
+  odloz() {
+    const J = this.J, { scene } = J.h; let vrak = null; try { J.mo.G.updateMatrixWorld(true); vrak = J.mo.kr.clone(); vrak.traverse((o) => { if (o.isMesh) { o.geometry = o.geometry.clone(); o.userData = { hvG: 1 }; } }); J.mo.kr.matrixWorld.decompose(vrak.position, vrak.quaternion, vrak.scale); scene.add(vrak); } catch { vrak = null; }
+    if (this.pk) { scene.remove(this.pk); this.pk.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } oprav(J.mo); nechaj(this.tr, vrak, scene);
   }
 }
 
 /** kam pilota odvezú a či má vlastný stroj */
 const okolo = (J, kam) => ({ kam, hangar: !!(J.h.rogalo && J.h.rogalo()) });
+/** údaje o náraze pre ostatných hráčov: z rovnakých čísel si každý vypočíta rovnakú škodu aj tvar vraku */
+const kod = (J, co, q, s, ost) => { J.hvKod = [co, Math.round(q.v * 10), Math.round(q.vz * 10), Math.round(q.r * 100), (q.kolesa ? 1 : 0) | (ost ? 2 : 0) | (q.pristatie ? 4 : 0) | (q.brzda ? 8 : 0), 0, s].join(','); J.hvDo = J.cas + 6; };
+/** kód havárie do polohy posielanej ostatným, alebo nič */
+export const preOstatnych = (J) => (J && J.hvKod && (J.hv || J.cas < J.hvDo) ? J.hvKod : null);
+/**
+ * Havária rogala iného hráča: g = { T, M (model), hv }, k = kód z jeho polohy alebo nič, z = zem pod ním. Volá sa po vykreslení jeho modelu.
+ * h = { scene, snd, land, center }. Kým kód chodí, krídlo leží zlomené na mieste nárazu, potom po ňom ostane vrak.
+ */
+export function cudzia(h, g, k, dt, z) {
+  try {
+    if (!k) { if (g.hv) { if (!g.hv.hot) g.hv.zrus(); else g.hv.odloz(); g.hv = null; g.hvK = ''; } return; }
+    if (g.hvK !== k) { if (g.hv) g.hv.zrus(); const a = String(k).split(','), n = a.slice(1).map(Number); if (!PRECO[a[0]] || n.length !== 6 || n.some((x) => !Number.isFinite(x))) return; g.hvK = k; const T = g.T, zem = (x, y) => { const m = h.land.at(x, y); return m ? m[0] : null; }, J = { T, mo: g.M, h, vz: n[1] / 10, zem, stromy: () => [], cas: 0 }; T.v = n[0] / 10;
+      const res = narazLietadla({ co: a[0], v: n[0] / 10, vz: n[1] / 10, r: n[2] / 100, kolesa: !!(n[3] & 1), pristatie: !!(n[3] & 4), brzda: !!(n[3] & 8), s: n[5] }); g.hv = new Havaria(J, a[0], res, { cudzi: 1, ostane: n[3] & 2 ? 1 : 0, s: n[5], ticho: Math.hypot(T.x - h.center.x, T.z - h.center.z) > 400 }); }
+    if (!g.hv.hot) g.hv.krok(dt, z); else g.hv.tr.krok(dt, () => null); g.hv.poloz();
+  } catch (e) { console.warn('cudzia havária', e); g.hv = null; }
+}
 /** začne haváriu namiesto okamžitého návratu; vráti false, keď sa nedá (vtedy platí pôvodné núdzové pristátie) */
 export function havaria(J, co, kam) {
-  try { if (J.hv) return true; const T = J.T, pv = J.protiVetru ? Math.max(0, J.protiVetru(0)) : 0, res = narazLietadla({ co, v: Math.max(0, T.v - pv), vz: J.vz || 0, r: T.r || 0, kolesa: !J.nazov, s: Math.round(T.x + T.z) }); const h = new Havaria(J, co, res, okolo(J, kam)); h.rezim0 = h.rezim; return true; } catch (e) { console.warn('havária', e); J.hv = null; return false; }
+  try { if (J.hv) return true; const T = J.T, pv = J.protiVetru ? Math.max(0, J.protiVetru(0)) : 0, q = { co, v: Math.max(0, T.v - pv), vz: J.vz || 0, r: T.r || 0, kolesa: !J.nazov, s: Math.abs(Math.round(T.x + T.z)) % 9973 }, res = narazLietadla(q); kod(J, co, q, q.s, 0); const h = new Havaria(J, co, res, { ...okolo(J, kam), s: q.s }); h.rezim0 = h.rezim; return true; } catch (e) { console.warn('havária', e); J.hv = null; return false; }
 }
 /** dotyk so zemou pri pristátí: mäkké pristátie nič, tvrdé ohne rúrky a let sa skončí na zemi, veľmi tvrdé je havária. f = hrazda (−1 = odtlačená). Vráti true, keď sa začala havária. */
 export function tvrde(J, f, kam) {
   try {
-    const T = J.T, pv = J.protiVetru ? Math.max(0, J.protiVetru(0)) : 0, res = narazLietadla({ co: 'zem', pristatie: true, v: Math.max(0, T.v - pv), vz: J.vz || 0, r: T.r || 0, brzda: f < -0.2, kolesa: !!J.kol || !J.nazov, s: Math.round(T.x + T.z) }); if (!res.stupen) return false; const o = okolo(J, kam);
+    const T = J.T, pv = J.protiVetru ? Math.max(0, J.protiVetru(0)) : 0, q = { co: 'zem', pristatie: true, v: Math.max(0, T.v - pv), vz: J.vz || 0, r: T.r || 0, brzda: f < -0.2, kolesa: !!J.kol || !J.nazov, s: Math.abs(Math.round(T.x + T.z)) % 9973 }, res = narazLietadla(q); if (!res.stupen) return false; const o = { ...okolo(J, kam), s: q.s }; kod(J, 'zem', q, q.s, res.stupen < 2);
     if (res.stupen >= 2) { new Havaria(J, 'zem', res, o).rezim0 = 'zem'; return true; }
     const h = new Havaria(J, 'zem', res, { ...o, ostane: 1 }), sk = opisSkod(res); h.rezim0 = 'zem'; J.naraz = ''; J.h.toast(`Tvrdé pristátie! ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '.' : 'Rogalo to vydržalo, ale dostalo zabrať.'}${o.hangar ? ' Pred ďalším letom ho daj opraviť v hangári.' : ''}`, 'bad'); return true;
   } catch (e) { console.warn('tvrdé pristátie', e); J.hv = null; return false; }
