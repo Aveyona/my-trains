@@ -36,7 +36,7 @@ add_action( 'wp_loaded', function () {
 		mytn_my_planes_render( 'https://' . $host . '/my-planes/' );
 	}
 	exit;
-}, 1 );
+}, 0 ); // pred includes/page.php, tá neznáme adresy subdomény posiela na hlavný web a presmerovanie by sa točilo dookola
 
 /** Adresa editora počasia pre správcu, ostatným a bez editora prázdna. */
 function mytn_planes_pocasie_url() {
