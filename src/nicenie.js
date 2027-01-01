@@ -13,7 +13,7 @@ const DOSAH = 1.7; // metre okolo zásahu, kde sa plech prehne
 /** celé číslo z miesta nehody, pre všetkých hráčov rovnaké */
 export const seme = (h) => Math.abs(Math.round((h.x || 0) * 1e5) * 31 + Math.round((h.y || 0) * 1e5)) % 9973;
 /** sila nárazu pre jeden vlak podľa hmotnosti: ľahší si odnesie viac */
-export const podlaHmotnosti = (vr, moja, jeho) => Math.max(0.3, Math.min(1, 0.2 + vr * Math.max(0.5, Math.min(1.5, 2 * jeho / Math.max(1, moja + jeho))) / 22));
+export { podlaHmotnosti } from './naraz-model.js'; // výpočet sily nárazu je spoločný s lietadlami
 
 /** ako veľmi sa v bode (x, y, z) skrine poškodí plech */
 const vaha = (z, o) => Math.max(o.a && hl(1 - (o.l - z * o.k) / o.za), o.b && hl(1 - (o.l + z * o.k) / o.zb));
