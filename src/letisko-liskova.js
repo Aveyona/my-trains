@@ -16,6 +16,8 @@ import { Choc } from './choc.js';
 import { LetV } from './aerovlek.js';
 import { LetVetron } from './let-vetron.js';
 import { LetLietadlo, LetVrtulnik } from './let-lietadlo.js';
+import { LietadloLet } from './planes/lietadlo3d.js';
+import { VetronLet } from './planes/vetron3d.js';
 import { eura } from './startoviska.js';
 import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
@@ -98,6 +100,8 @@ export class LetiskoLiskova {
   dymFarba() { const H = window.MYTN_HRA; return (H && H.dym && H.dym()) || null; }
   /** kláves stieračov alebo tlačidlo v paneli: zapne a vypne dym */
   dymPrepni() { const J = this.J; if (!J || J.caka || !this.dymFarba()) return; J.dym = J.dym ? 0 : 1; this.h.toast(J.dym ? (J.let ? 'Dym je zapnutý.' : 'Dym je zapnutý, začne po odlepení.') : 'Dym je vypnutý.'); J.panel(); const o = this.h.online(); if (o) o.skor(); }
+  /** model stroja podľa druhu a id z hangára, pre cudzie lietadlá online aj pre skúšky; neznámy druh = motorové rogalo */
+  modelStroja(druh, id, lod = 1) { const s = this.h.scene; try { if (druh === 'lietadlo') return new LietadloLet(s, { id, lod }); if (druh === 'vetron') return new VetronLet(s, { id, lod }); } catch (e) { /* neznámy stroj */ } return druh === 'zaves' ? new ZavesModel(s, 0) : new RogaloModel(s); }
   /** čím hráč z letiska poletí: lietadlo alebo vrtuľník z hangára, inak motorové rogalo */
   mojStroj() { const S = stroj('lietadlo') || stroj('vrtulnik'); return (S && S.n) || 'Motorové rogalo'; }
   vgPrepni() { const J = this.J; if (J && J.vgPrepni) J.vgPrepni(); }
@@ -117,7 +121,7 @@ export class LetiskoLiskova {
   som() {
     const J = this.J; if (!J || J.caka) return null; const r = this.h.net.raw, T = J.T, t = performance.now(), a = uhol(T.a), S = this.sm || (this.sm = { a, t }), ds = (t - S.t) / 1000; if (ds > 0.2) { S.w = stred(uhol(a - S.a) / ds, -3, 3); S.a = a; S.t = t; }
     const e = (J.let ? 1 : 0) | (J.dym && J.let && this.dymFarba() ? 2 : 0) | (T.brucho ? 4 : 0) | (J.vlecie ? 8 : 0) | (T.pad ? 16 : 0) | ((T.vg || 0) > 0.4 ? 32 : 0) | (T.start && T.start.zd > 0.5 ? 64 : 0) | (T.pk && T.pk.n > 0.5 ? 128 : 0) /* padák: plachta je hore */;
-    return { t: 'lietadlo', ms: T.v < 0.3 && !J.let ? 5000 : !J.let || T.v < 8.3 || (J.ag || 0) < 15 ? 250 : 1000, d: { x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), z: +(T.y + r.h0).toFixed(1), a: +a.toFixed(3), v: +T.v.toFixed(1), vz: +(J.let ? J.vz || 0 : 0).toFixed(1), w: +(S.w || 0).toFixed(2), n: +(T.r || 0).toFixed(2), s: +(T.p || 0).toFixed(2), e, m: J.druh || J.stroj || (J.nazov ? 'zaves' : 'motor') } };
+    return { t: 'lietadlo', ms: T.v < 0.3 && !J.let ? 5000 : !J.let || T.v < 8.3 || (J.ag || 0) < 15 ? 250 : 1000, d: { x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), z: +(T.y + r.h0).toFixed(1), a: +a.toFixed(3), v: +T.v.toFixed(1), vz: +(J.let ? J.vz || 0 : 0).toFixed(1), w: +(S.w || 0).toFixed(2), n: +(T.r || 0).toFixed(2), s: +(T.p || 0).toFixed(2), e, m: J.druh ? J.druh + (J.S && J.S.id ? '-' + J.S.id : '') : J.nazov ? 'zaves' : 'motor' } };
   }
   /** správa obj zo servera premávky: O = [{ i hráč, t druh, o vek údaja v ms, d }], X = hráči, ktorí zmizli. Berú sa len lietadlá, ostatné patrí iným. */
   prijmi({ O = [], X = [] } = {}) { const t = performance.now(), ja = this.h.uid || 0; for (const q of O) if (q && q.t === 'lietadlo' && q.d && q.i !== ja) this.obj.set(q.i, { d: q.d, t: t - (q.o || 0) }); for (const i of X) this.obj.delete(i); }
@@ -126,9 +130,9 @@ export class LetiskoLiskova {
     const { net, center, land } = this.h, t = performance.now();
     for (const [id, o] of this.obj) {
       const d = o.d, vek = (t - o.t) / 1000; if (vek > 12) { this.obj.delete(id); continue; } const e = Math.min(vek, 3), let_ = d.e & 1, a = d.a + (d.w || 0) * e, am = d.a + (d.w || 0) * e / 2, X = net.X(d.x * 1e7) - Math.sin(am) * d.v * e, Z = net.Z(d.y * 1e7) - Math.cos(am) * d.v * e, Y = (d.z || 0) - net.raw.h0 + (let_ ? (d.vz || 0) * e : 0); if (Math.hypot(X - center.x, Z - center.z) > 6000) continue;
-      je.add(id); const b = d.m !== 'motor', pk = d.m === 'padak'; let g = this.cudzie.get(id); if (g && (g.b !== b || !!g.pk !== pk)) { g.M.uprac(); g = null; } if (!g) this.cudzie.set(id, (g = { b, pk, M: pk ? new PadakHrac(this.h.scene, FARBY_PADAK[Math.abs(id | 0) % FARBY_PADAK.length]) : b ? new ZavesModel(this.h.scene, id) : new RogaloModel(this.h.scene), T: { x: X, z: Z, y: Y, a, p: d.s || 0, r: d.n || 0, ot: 1 } }));
+      je.add(id); const [dr, sid] = String(d.m || 'motor').split('-'), b = dr === 'zaves' ? 1 : d.m; let g = this.cudzie.get(id); if (g && g.b !== b) { g.M.uprac(); g = null; } if (!g) this.cudzie.set(id, (g = { b, pk: dr === 'padak', M: dr === 'padak' ? new PadakHrac(this.h.scene, FARBY_PADAK[Math.abs(id | 0) % FARBY_PADAK.length]) : dr === 'zaves' ? new ZavesModel(this.h.scene, id) : this.modelStroja(dr, sid), T: { x: X, z: Z, y: Y, a, p: d.s || 0, r: d.n || 0, ot: 1 } }));
       const T = g.T, j = 1 - Math.exp(-dt * 5), k = Math.min(1, dt * 6), skok = Math.hypot(X - T.x, Z - T.z) > 60; T.a += (d.w || 0) * dt; T.x += -Math.sin(T.a) * d.v * dt; T.z += -Math.cos(T.a) * d.v * dt; T.y += (let_ ? d.vz || 0 : 0) * dt; if (skok) { T.x = X; T.z = Z; T.y = Y; T.a = a; } else { T.x += (X - T.x) * j; T.z += (Z - T.z) * j; T.y += (Y - T.y) * j; T.a += uhol(a - T.a) * j; }
-      T.r += ((d.n || 0) - T.r) * k; T.p += ((d.s || 0) - T.p) * k; const m = land.at(T.x, T.z), z = m ? m[0] : null; if (z !== null && (T.y < z || !let_)) T.y = z; T.ot = d.v > 2 ? 1 : 0.4; T.let = let_; T.v = d.v; T.vz = d.vz || 0; T.brucho = d.e & 4 ? 1 : 0; T.pad = d.e & 16 ? 1 : 0; T.vg = d.e & 32 ? 1 : 0; T.start = d.e & 64 ? { zd: 1, nes: 0, nk: d.n || 0 } : null; if (g.pk) { const c = d.e & 128 ? 1 : 0.02, P = (T.pk ||= { n: c, f: c > 0.5 ? 1 : 0, k: 0 }); P.n += (c - P.n) * Math.min(1, dt * 0.9); P.f += ((c > 0.5 ? 1 : 0) - P.f) * Math.min(1, dt * 1.2); } g.M.daj(T, dt, z); if (d.e & 2 && let_) this.pustDym(id, T, b, 1, z);
+      T.r += ((d.n || 0) - T.r) * k; T.p += ((d.s || 0) - T.p) * k; const m = land.at(T.x, T.z), z = m ? m[0] : null; if (z !== null && (T.y < z || !let_)) T.y = z; T.ot = d.v > 2 ? 1 : 0.4; T.let = let_; T.v = d.v; T.vz = d.vz || 0; T.brucho = d.e & 4 ? 1 : 0; T.pad = d.e & 16 ? 1 : 0; T.vg = d.e & 32 ? 1 : 0; T.start = d.e & 64 ? { zd: 1, nes: 0, nk: d.n || 0 } : null; if (g.pk) { const c = d.e & 128 ? 1 : 0.02, P = (T.pk ||= { n: c, f: c > 0.5 ? 1 : 0, k: 0 }); P.n += (c - P.n) * Math.min(1, dt * 0.9); P.f += ((c > 0.5 ? 1 : 0) - P.f) * Math.min(1, dt * 1.2); } g.M.daj(T, dt, z); if (d.e & 2 && let_) this.pustDym(id, T, dr === 'zaves', 1, z);
     }
   }
   /** ostatní vo vzduchu: hráči a rogalista nad Predným Chočom */

@@ -9,11 +9,13 @@ const VLEK = { lano: 45, v: 12.5, stupa: 4, hore: 400, odlep: 9 }, KRUH = 350, O
 
 export class LetV extends LetZ {
   constructor(l, T) {
-    super(l, T); this.juh = false; this.miesto = l.id; this.vl = { ...VLEK, ...this.vlek() }; const LANO = this.vl.lano, s = Math.sin(T.a), c = Math.cos(T.a); this.V = { faza: 0, H: 0, T: { x: T.x - s * LANO, z: T.z - c * LANO, y: T.y, a: T.a, v: 0, p: 0, r: 0, ot: 0.4 } }; this.tah = new RogaloModel(l.h.scene);
+    super(l, T); this.juh = false; this.miesto = l.id; this.vl = { ...VLEK, ...this.vlek() }; const LANO = this.vl.lano, s = Math.sin(T.a), c = Math.cos(T.a); this.V = { faza: 0, H: 0, T: { x: T.x - s * LANO, z: T.z - c * LANO, y: T.y, a: T.a, v: 0, p: 0, r: 0, ot: 0.4 } }; this.tah = this.tahac();
     this.lano = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)), new THREE.LineBasicMaterial({ color: 0xd8d8d0 })); this.lano.frustumCulled = false; l.h.scene.add(this.lano);
   }
   /** čím sa vlek líši od predvoleného (ťažší stroj potrebuje rýchlejší ťahač a dlhšie lano): { lano, v, stupa, hore, odlep } */
   vlek() { return null; }
+  /** model ťahača */
+  tahac() { return new RogaloModel(this.h.scene); }
   get vlecie() { return !!this.V && this.V.faza < 2; }
   bezLana() { if (!this.lano) return; this.h.scene.remove(this.lano); this.lano.geometry.dispose(); this.lano.material.dispose(); this.lano = null; }
   uprac() { super.uprac(); this.bezLana(); if (this.tah) { this.tah.uprac(); this.tah = null; } this.V = null; }
