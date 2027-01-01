@@ -2,7 +2,7 @@
 // Počiatok je miesto závesu pilota pod krídlom, nos smeruje k −z, hrazda je 1,55 m pod ním. Používa ho Hangár aj let (RogaloLet).
 import * as THREE from 'three';
 import { Builder } from '../build.js';
-import { ZavesModel } from '../zaves-model.js';
+import { ZavesModel, prehybne } from '../zaves-model.js';
 import { najdiRogalo } from './rogala.js';
 import { podorys, kresliPlachtu, farbyRogala } from './plachta.js';
 
@@ -69,10 +69,11 @@ export class Rogalo3D {
   uprac() { this.kon = 1; this.zmaz('v', 's', 'k', 'p', 'h', 'dy'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
 }
 
-/** rogalo hráča za letu: pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára */
+/** rogalo hráča za letu: kĺbový pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára. trieda = prístroje v pohľade pilota (src/let-kokpit.js) */
 export class RogaloLet extends ZavesModel {
-  constructor(scene, i) { super(scene, 0); this.G.remove(this.kr); this.R = new Rogalo3D(i, 1024); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(this.R.G); this.G.add(this.kr); this.pos = new THREE.Group(); this.pos.add(this.R.p, this.R.h); this.telo.add(this.pos); }
-  daj(T, dt, zem) { super.daj(T, dt, zem); this.pos.visible = !!T.let; }
-  odlozene(...a) { super.odlozene(...a); this.pos.visible = false; }
-  uprac() { super.uprac(); this.pos.clear(); this.R.uprac(); }
+  constructor(scene, i) {
+    super(scene, 0); this.G.remove(this.kr); this.kr.material.dispose(); const R = (this.R = new Rogalo3D(i, 1024)), P = this.pilot; for (const m of [R.mV, R.mS, R.mK]) prehybne(m, this.U); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(R.G); this.G.add(this.kr); this.trieda = R.r.zv ? 'retro' : R.r.stup; this.farba = farbyRogala(R.r, i.d || {}).pos; this.hr = { bx: HRAZDA.x, by: HRAZDA.y, bz: HRAZDA.z };
+    R.p.position.y = 1.17; P.vak.clear(); P.vak.add(R.p); /* postroj visí okolo tela pilota */ P.prilba.visible = false; R.h.position.set(0, 0, 0); P.hl.add(R.h);
+  }
+  uprac() { super.uprac(); this.R.G.add(this.R.p, this.R.h); this.R.uprac(); }
 }

@@ -25,17 +25,21 @@ export class Pocasie {
   }
   /** režim lietania (src/choc.js): leto, jasno a stály vietor [východ, juh] len pre tohto hráča; null = vypnuté */
   get let() { return this.let_ || null; }
-  rok() { return this.let_ ? 'leto' : this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
-  den() { if (this.let_) return DEN.leto; if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
-  skut() { return !this.let_ && ( this.real || this.volba.typ === 'teraz'); }
+  /* `pred` = počasie, ktoré určila iná hra (docs/engine.md, predvolba), len pre tohto hráča; null = vypnuté */
+  rok() { return this.pred ? this.pred.rok : this.let_ ? 'leto' : this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
+  den() { if (this.pred) return this.pred.den ?? DEN[this.pred.rok]; if (this.let_) return DEN.leto; if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
+  skut() { return !this.pred && !this.let_ && ( this.real || this.volba.typ === 'teraz'); }
   /** My Planes: oblačnosť, dohľad a dážď zverejnené v editore počasia pre miesto kamery; v My Trains vždy null. Prepočíta sa dvakrát za sekundu. */
   zEditora(obl, vis) {
     const M = this.mapa(), n = performance.now(); if (!M || !this.poz) { this.ed = null; return null; } if (this.ed && this.edM === M && n - this.edT < 500) return this.ed; this.edM = M; this.edT = n;
     const s = M.stav(this.poz[0], this.poz[1], slovHodina(Date.now() / 1000), { obl, vid: vis / 1000 }), d = s.dazd < 0.02 ? 0 : s.dazd, z = Math.max(Math.min(0.95, d * 1.6), 0.9 * Math.min(1, Math.max(0, (6 - s.vid) / 4.5))); /* dážď aj hmla potrebujú sivú oblohu, inak by bola hmla modrá */ return (this.ed = { obl: Math.max(s.obl, z), sivo: Math.max(Math.max(0, s.obl - 0.65) / 0.35 * 0.9, z), vis: Math.max(60, Math.min(vis, s.vid * 1000)), dazd: d });
   }
+  /** živé počasie v hre, kde si ho hráč vyberá (hra = 1): editor k skutočnému počasiu pridá svoje oblasti, vlastný základ ho nahradí celé */
+  sEditorom(o) { const e = this.zEditora(o.obl, o.vis); if (!e) return o; if (this.edM.d.z.rezim === 'vlastne') return { ...o, ...e, sneh: 0, burka: 0 }; return { ...o, obl: Math.max(o.obl, e.obl), sivo: Math.max(o.sivo, e.sivo), vis: Math.min(o.vis, e.vis), dazd: o.sneh ? o.dazd : Math.max(o.dazd, e.dazd) }; }
   /** cieľový stav: oblačnosť, sivosť, dohľadnosť, dážď, sneženie, hranica a pokrytie snehom, vietor */
   ciel() {
-    if (this.let_) { const [, obl, sivo, vis] = TYPY.jasno; return { obl, sivo, vis, dazd: 0, sneh: 0, w: this.let_, burka: 0, ...this.snehRoka('leto', 'jasno'), ...this.zEditora(obl, vis) }; } const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
+    const p = this.pred; if (p) return { obl: p.obl, sivo: p.sivo, vis: p.vis, dazd: p.dazd, sneh: p.sneh, w: p.w, burka: p.burka || 0, ...this.snehRoka(p.rok, p.sneh ? 'sneh' : p.dazd ? 'dazd' : '') };
+    if (this.let_) { const [, obl, sivo, vis] = TYPY.jasno; return { obl, sivo, vis, dazd: 0, sneh: 0, w: this.let_, burka: 0, ...this.snehRoka('leto', 'jasno'), ...this.zEditora(obl, vis) }; } const o = this.hra ? this.sEditorom(this.zaklad()) : this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
     Object.assign(o, { obl: sn[1], sivo: sn[2], vis: sn[3], dazd: sn[4] || 0, sneh: sn[5] || 0, burka: this.mis === 'burka' ? 1 : 0 }); if (o.sneh) Object.assign(o, { hr: -500, pok: 1 }); if (o.burka) o.w = [6, 3.2]; return o;
   }
   zaklad() {
@@ -64,7 +68,7 @@ export class Pocasie {
   kryte(p) { return Math.max(tmaV(p) > 0.05 ? 1 : 0, this.strecha.k); }
   /** vráti true, keď treba prepočítať oblohu */
   update(dt, cam, vys, tunel) {
-    const c = this.ciel(), a = this.a, now = performance.now(); this.sky.dohlad = !!(this.let_ && this.ed && Math.min(c.vis, a ? a.vis : c.vis) < 30000); /* dohľad zadaný v editore platí presne */ let zm = false; if (!a) { this.a = c; this.mokro = Math.min(1, c.dazd * 1.4); zm = true; } else { const k = 1 - Math.exp(-dt / 7); for (const q of ['obl', 'sivo', 'dazd', 'sneh', 'pok', 'burka']) a[q] += (c[q] - a[q]) * k; a.vis = Math.exp(Math.log(a.vis) + (Math.log(c.vis) - Math.log(a.vis)) * k); a.hr += (c.hr - a.hr) * (c.pok < 0.01 || a.pok < 0.01 ? 1 : k); a.w = a.w.map((v, i) => v + (c.w[i] - v) * k); }
+    const c = this.ciel(), a = this.a, now = performance.now(); this.sky.dohlad = !!((this.let_ || this.hra && !this.pred) && this.ed && Math.min(c.vis, a ? a.vis : c.vis) < 30000); /* dohľad zadaný v editore platí presne */ let zm = false; if (!a) { this.a = c; this.mokro = Math.min(1, c.dazd * 1.4); zm = true; } else { const k = 1 - Math.exp(-dt / 7); for (const q of ['obl', 'sivo', 'dazd', 'sneh', 'pok', 'burka']) a[q] += (c[q] - a[q]) * k; a.vis = Math.exp(Math.log(a.vis) + (Math.log(c.vis) - Math.log(a.vis)) * k); a.hr += (c.hr - a.hr) * (c.pok < 0.01 || a.pok < 0.01 ? 1 : k); a.w = a.w.map((v, i) => v + (c.w[i] - v) * k); }
     const s = this.a, sum = s.obl + s.sivo + s.burka * 2 + Math.log(s.vis) + s.pok * 0.5; if (zm || (Math.abs(sum - (this.sum ?? -9)) > 0.05 && now - this.tS > 1500 && !this.burka.z)) { this.sum = sum; this.tS = now; zm = true; Object.assign(this.sky, { obl: s.obl, sivo: s.sivo, vis: s.vis, tma: s.burka }); }
     POC.uSn.value.set(s.hr, s.pok); this.vlhko(dt, s); POC.uMok.value = this.mokro; POC.uPrsi.value = s.dazd < 0.05 || this.kryte(cam.position) ? 0 : Math.min(1, 0.25 + s.dazd * 0.75); this.sky.biela = s.pok * Math.min(1, Math.max(0, (vys - s.hr + 110) / 250));
     const n = this.sky.night; this.u.uT.value = (this.u.uT.value + dt) % 3600; this.u.uC.value.copy(cam.position); const T = (this.tV = (this.tV || 0) + dt); this.fuk = 1 + s.burka * (0.45 + 0.8 * Math.sin(T * 0.61) * Math.sin(T * 0.23 + 1)); this.u.uW.value.set(s.w[0] * this.fuk, s.w[1] * this.fuk); this.u.uO.value.addScaledVector(this.u.uW.value, dt); this.sky.vietor = this.u.uW.value; this.burka.update(dt, cam, s, tunel); this.luce.krok(dt, cam, s, n, tunel, this.sky.hmla.d); this.u.uF.value = (0.75 - s.sivo * 0.12) * (1 - n * 0.86); this.u.uP.value = innerHeight * Math.min(2, devicePixelRatio) / Math.tan(cam.fov * Math.PI / 360) / 2;
