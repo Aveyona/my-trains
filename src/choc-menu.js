@@ -1,6 +1,8 @@
-// Pozadie hlavného menu My Planes: kamera krúži okolo Predného Choča a z čistiny jeden po druhom štartujú rogalisti. Beží len v menu, kým sa nelieta.
+// Pozadie hlavného menu My Planes: kamera krúži okolo Predného Choča a z čistiny jeden po druhom štartujú striedavo rogalisti a padákoví piloti.
+// Padák štartuje krížovo: pilot stojí tvárou k plachte, naplní ju, zdvihne nad hlavu, korekciami ju vyrovná, otočí sa a rozbehne (hotový model src/padak-model.js, T.pk). Beží len v menu, kým sa nelieta.
 // Zapne ho hra poľom pohladMenu: 'choc' (docs/engine.md). Stojacich rogalistov, trénera a stužku na čistine stavia src/choc.js, tu sú len štarty a kamera.
 import { ZavesModel } from './zaves-model.js';
+import { PadakHrac, FARBY_PADAK } from './padak-model.js';
 import { ROZBEH, STRED } from './choc-udaje.js';
 
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -21,6 +23,10 @@ function draha(B, stup) {
 }
 let D = null; const drahy = () => (D ||= [draha([[170, 130], [-60, 170], [120, 1900]], 0.75), draha([[-190, 120], [-260, 190], [-500, 1900]], 0.5), draha([[40, 190], [230, 150], [0, 210], [700, 1900]], 1.0)]);
 
+/** krížový štart padáka pred rozbehom: sekúnd pred rozbehom a stav plachty T.pk v čase s (naplnenie, zdvihnutie, výchylka nabok, ktorú pilot dorovná) */
+const PRED = 10, hl = (a, b, x) => { const t = med((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const plachta = (s, strana) => { const n = 0.02 + 0.98 * hl(2.6, 6.2, s), k = strana * (0.3 * hl(3.2, 4.6, s) * (1 - hl(4.8, 6.4, s)) - 0.14 * hl(5.6, 6.6, s) * (1 - hl(6.8, 8, s))); return { n, f: hl(1, 2.4, s), k, tah: s > 1 && n < 0.97 ? 1 : 0, sklon: 0.45, kriz: 1 }; };
+
 export class ChocMenu {
   /** h = { scene, net, land, aktivny() = je otvorené menu a nelieta sa, otaca() = kamera sa smie hýbať } */
   constructor(h) { this.h = h; this.t = 0; this.u = 0.35; this.M = []; this.p = null; this.tP = 0; }
@@ -40,9 +46,10 @@ export class ChocMenu {
   krok(t, dt) {
     const { h } = this; if (!h.aktivny()) { if (this.M.length) this.uprac(); return; } const { land, net, scene } = h, X = net.X(ROZBEH[0] * 1e7), Z = net.Z(ROZBEH[1] * 1e7), g0 = land.at(X, Z); if (!g0) return;
     const n = Math.ceil(KONIEC / KAZDYCH), L = drahy(), k0 = Math.floor(t / KAZDYCH); for (let j = 0; j < n; j++) {
-      const c = k0 - j, s = t - c * KAZDYCH, M = (this.M[((c % n) + n) % n] ||= new ZavesModel(scene, 1 + ((c % n) + n) % n)), P = L[((c % 3) + 3) % 3]; if (s > KONIEC) { M.skry(); continue; }
+      const c = k0 - j, ci = ((c % n) + n) % n, pad = ci % 2 === 1 /* každý druhý štart je padák */, s = t - c * KAZDYCH - (pad ? PRED : 0), M = (this.M[ci] ||= pad ? new PadakHrac(scene, FARBY_PADAK[ci % FARBY_PADAK.length]) : new ZavesModel(scene, 1 + ci)), P = L[((c % 3) + 3) % 3]; if (s > KONIEC) { M.skry(); continue; }
+      if (s < 0) { M.G.scale.setScalar(1); M.daj({ x: X, y: g0[0], z: Z, a: Math.PI, r: 0, p: 0, v: 0, let: false, pk: plachta(s + PRED, ci % 4 === 1 ? 1 : -1) }, dt, g0[0]); continue; } // padák: plachta sa dvíha, pilot stojí tvárou k nej
       const q = s / DT, i = Math.min(P.length - 2, Math.floor(q)), f = q - i, A = P[i], B = P[i + 1], m = (w) => A[w] + (B[w] - A[w]) * f, x = X + m(0), z = Z + m(1), m1 = land.at(x, z), g = m1 ? m1[0] : null, leti = s > P.odl, o = s - P.odl; let y = leti || g === null ? g0[0] + m(2) : g; if (leti && g !== null) y = Math.max(y, g + Math.min(30, o * 1.1));
-      M.daj({ x, y, z, a: A[3] + uhol(B[3] - A[3]) * f, r: leti ? m(4) : 0, p: 0, v: m(5), let: leti }, dt, g); M.G.scale.setScalar(med((KONIEC - s) / 6, 0.01, 1)); // v diaľke nad dolinou zmizne
+      M.daj({ x, y, z, a: A[3] + uhol(B[3] - A[3]) * f, r: leti ? m(4) : 0, p: 0, v: m(5), let: leti, pk: pad ? { n: 1, f: 1, k: 0, tah: 0, sklon: 0.45 } : undefined }, dt, g); M.G.scale.setScalar(med((KONIEC - s) / 6, 0.01, 1)); // v diaľke nad dolinou zmizne
     }
   }
   uprac() { for (const m of this.M) if (m) m.uprac(); this.M = []; this.p = null; }
