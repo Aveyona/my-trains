@@ -1,6 +1,6 @@
-// Vietor pre pilota: spája vypočítané prúdenie okolo kopcov (src/vzduch.js, assets/vietor) s letom (src/lietanie.js). Na Choči je vždy južný vietor, inde skutočný z predpovede. Kým údaje nie sú načítané, vráti null a let použije svoj jednoduchý výpočet.
+// Vietor pre pilota: spája vypočítané prúdenie okolo kopcov (src/vzduch.js, assets/vietor) s letom (src/lietanie.js). Na Choči je v My Trains vždy južný vietor, inde a v My Planes skutočný z predpovede alebo zo zvoleného počasia. Kým údaje nie sú načítané, vráti null a let použije svoj jednoduchý výpočet.
 // V My Planes sa k tomu pridá vietor a turbulencia zverejnené v editore počasia (src/planes/pocasie-let.js); stúpavé prúdy z neho dáva src/stupaky.js.
-import { Predpoved, Vzduch, juzny } from './vzduch.js';
+import { Predpoved, Vzduch, juzny, vProfile } from './vzduch.js';
 import { vietor } from './lietanie.js';
 import { pocasieLetu, slovHodina } from './planes/pocasie-let.js';
 
@@ -8,6 +8,11 @@ const JUH = juzny(5), NAJ = 8, NAJ_ED = 12; // m/s vo voľnom vzduchu na Choči;
 export class VietorLet {
   /** c = { mapa: priečinok s údajmi, url: predpoveď }, raw() = počiatok krajiny, cas() = spoločný čas, mapa() = počasie z editora (MapaPocasia) alebo null */
   constructor(c, raw, cas, mapa = pocasieLetu) { this.mapa = mapa; this.raw = raw; this.cas = cas; this.V = c && c.mapa ? new Vzduch({ url: c.mapa }) : null; this.P = c && c.url ? new Predpoved({ url: c.url }) : null; this.tM = this.tP = -1e9; }
+  /** vietor vo voľnom vzduchu [východ, juh] v m/s nad miestom vo výške m n. m., podľa zvolenej predvoľby alebo editora, inak podľa predpovede; nepotrebuje načítanú krajinu, null = ešte nie je známy */
+  vo(lon, lat, m) {
+    const { P } = this, M = this.mapa(), n = performance.now(); if (P && n - this.tP > (P.d ? 9e5 : 6e4)) { this.tP = n; P.nacitaj().catch(() => 0); } const z = P && P.d ? P.profil(lon, lat) : null, Q = M ? M.profil(lon, lat, slovHodina(this.cas()), z) : z; if (!Q) return null;
+    const q = vProfile(Q, m), k = Math.min(1, (Q !== z ? NAJ_ED : NAJ) / (Math.hypot(q.v, q.s) || 1)); return [q.v * k, -q.s * k];
+  }
   /** T = poloha v scéne, nad = m nad zemou, zem = výška zeme v scéne; juh = režim Choča. Vráti { w: [východ, juh], up } v m/s alebo null */
   daj(T, nad, zem, juh) {
     const { V, P } = this; if (!V) return null; const r = this.raw(), lon = r.lon + T.x / r.kx, lat = r.lat - T.z / r.ky, n = performance.now(); if (n - this.tM > 4000) { this.tM = n; V.nacitaj(lon, lat).catch(() => { V.meta = null; }); }

@@ -2,8 +2,8 @@
 // Počiatok je miesto závesu pilota pod krídlom, nos smeruje k −z, hrazda je 1,55 m pod ním. Používa ho Hangár aj let (RogaloLet).
 import * as THREE from 'three';
 import { Builder } from '../build.js';
-import { ZavesModel } from '../zaves-model.js';
-import { najdiRogalo } from './rogala.js';
+import { ZavesModel, prehybne } from '../zaves-model.js';
+import { najdiRogalo, maKolieska } from './rogala.js';
 import { podorys, kresliPlachtu, farbyRogala } from './plachta.js';
 
 const RURA = 0xb9bec3, TMAVA = 0x25282d, LANO = 0x6d7276, GUMA = 0x1b1c1e, NS = 44, NU = 12;
@@ -33,11 +33,16 @@ function kostra(r, P, Y, X) {
     for (const [c, q] of [[nos, 1], [[0, 0.0, zad - 0.12], 1], [[K[0], spo(sk, 0.1) - 0.004, K[2] + 0.04], 1]]) if (q) b.rod(ro, c, la, LANO, 4);
     if (r.vez) { const v = [0, 1.0, -0.06]; b.rod(v, [K[0], Y(sk, 0.08, 1), K[2] + 0.04], la * 0.8, LANO, 4); for (const s of [0.3, 0.5, 0.72]) b.rod([0, 1.0, -0.04], [k * s * P.h, Y(s, 0.97, 1), P.nab(s) + P.hl(s) * 0.97], 0.002, LANO, 3); }
     b.rod([k * hx, hy, hz], [k * (hx + 0.05), hy, hz], 0.022, GUMA, 10);
-    if (ma('kol')) { const w = (x, q, c) => b.rod([k * x, hy, hz], [k * (x + 0.06), hy, hz], q, c, 24); w(hx - 0.2, 0.13, GUMA); b.rod([k * (hx - 0.207), hy, hz], [k * (hx - 0.133), hy, hz], 0.088, 0xe8b21e, 20); }
   }
   if (r.vez) { b.rod([0, Y(0, 0.35, 1) - 0.1, -0.05], [0, 1.0, -0.05], 0.015, rura, 10); b.rod([0, 1, -0.05], [0, Y(0, 0.02, 1), P.nab(0) + 0.06], la * 0.8, LANO, 4).rod([0, 1, -0.05], [0, 0.06, zad - 0.08], la * 0.8, LANO, 4); }
   if (sp) { const Z = (i) => [(i / 8 - 1) * hx, hy, hz - 0.1 * (1 - (i / 8 - 1) ** 2)]; for (let i = 0; i < 16; i++) plocha2(b, Z(i), Z(i + 1), 0.013, 0.032, TMAVA); } else { b.rod([-hx, hy, hz], [hx, hy, hz], 0.0145, rura, 10); for (const k of [-1, 1]) b.rod([k * 0.24, hy, hz], [k * 0.48, hy, hz], 0.018, TMAVA, 10); }
   b.rod([0, -0.04, 0], [0, -0.28, 0], 0.012, 0x17181a, 6); return b.build();
+}
+/** koliesko na hrazde, os v smere x; lúče ukazujú, že sa točí */
+export const KOLESO = 0.13;
+function koliesko() {
+  const b = new Builder(), L = (x0, x1, q, c) => b.rod([x0, 0, 0], [x1, 0, 0], q, c, 28); L(-0.03, 0.03, KOLESO, GUMA); L(-0.034, 0.034, 0.092, 0xe8b21e); L(-0.036, 0.036, 0.074, TMAVA); L(-0.044, 0.044, 0.03, 0xe8b21e);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; for (const x of [-0.036, 0.036]) b.rod([x, 0, 0], [x, Math.cos(a) * 0.082, Math.sin(a) * 0.082], 0.011, 0xe8b21e, 6); } return b.build();
 }
 /** postroj visiaci pod krídlom; bežný je otvorený vak, pretekársky hladká špička */
 function postroj(c, pret) {
@@ -57,6 +62,7 @@ export class Rogalo3D {
     const r = (this.r = najdiRogalo(id)), P = podorys(r), F = farbyRogala(r, d), X = d.x || [], kt = id + X.join();
     if (id !== this.id) { const Y = (this.Y = profil(r, P)); this.zmaz('v', 's'); this.v = new THREE.Mesh(plocha(r, P, Y, 1), this.mV); this.s = new THREE.Mesh(plocha(r, P, Y, 0), this.mS); this.v.castShadow = true; this.v.receiveShadow = true; this.s.receiveShadow = true; this.G.add(this.v, this.s); this.id = id; this.kF = ''; }
     if (kt !== this.kT) { this.kT = kt; this.zmaz('k'); this.k = new THREE.Mesh(kostra(r, P, this.Y, X), this.mK); this.k.castShadow = true; this.G.add(this.k); }
+    const ko = maKolieska(id, d); if (ko !== !!this.ko) { this.zmaz('ko', 'k2'); if (ko) { const g = koliesko(); [this.ko, this.k2] = [-1, 1].map((k) => { const m = new THREE.Mesh(g, this.mP); m.position.set(k * (HRAZDA.x - 0.17), HRAZDA.y, HRAZDA.z); m.castShadow = true; this.G.add(m); return m; }); } }
     if (dym + id !== this.kD) { this.kD = dym + id; this.zmaz('dy'); if (dym) { const b = new Builder(), { x, y, z } = HRAZDA; for (const k of [-1, 1]) b.rod([k * (x + 0.02), y + 0.07, z - 0.02], [k * (x + 0.02), y + 0.07, z + 0.3], 0.034, 0xe7e9ea, 14).rod([k * (x + 0.02), y + 0.07, z + 0.3], [k * (x + 0.02), y + 0.07, z + 0.35], 0.036, parseInt(dym.slice(1), 16), 14); this.dy = new THREE.Mesh(b.build(), this.mP); this.G.add(this.dy); } }
     const st = [op[0], op[4]].map((q) => Math.round((q || 0) / 1000) / 10), V = d.v || [], kF = [1, 2].map((s) => JSON.stringify([F, d.k, d.t, st, V.map((v) => (v.t === 'sprej' ? v.b.filter((b) => b.s === s) : v.s && v.s !== s ? 0 : v))])), kS = this.kF || []; if (V.length && !this.pis) { this.pis = 1; pisma().then(() => this.znova()); } if (kF.join() !== kS.toString()) { this.kF = kF; for (const q of [0, 1]) { if (kF[q] === kS[q]) continue; const t = this.T[q], w = t.image.width; kresliPlachtu(t.image, r, { F, k: d.k, t: d.t, v: V, st, znova: () => this.znova() }, q, this.w); if (w !== t.image.width || t.vys !== t.image.height) { t.dispose(); t.vys = t.image.height; } t.needsUpdate = true; } }
     const kP = F.pos + X.includes('pos') + F.pri; if (kP !== this.kP) { this.kP = kP; this.zmaz('p', 'h'); this.p = new THREE.Mesh(postroj(F.pos, X.includes('pos')), this.mP); const b = new Builder(); b.geo(new THREE.SphereGeometry(0.155, 20, 14), F.pri, new THREE.Matrix4().makeScale(0.92, 1, 1.12)); b.geo(new THREE.SphereGeometry(0.15, 18, 8, Math.PI * 1.15, Math.PI * 0.7, 1.25, 0.62), 0x15181c, new THREE.Matrix4().makeScale(1, 1, 1.18)); this.h = new THREE.Mesh(b.build(), this.mP); this.p.castShadow = this.h.castShadow = true; this.G.add(this.p, this.h); this.prilba(this.pk); }
@@ -65,14 +71,20 @@ export class Rogalo3D {
   znova() { if (this.kon) return; this.kF = ''; this.daj(this.i); if (this.naZmenu) this.naZmenu(); }
   /** kde je prilba: poloha [x, y, z] voči závesu */
   prilba(p = [0, -1.08, -0.6]) { this.pk = p; this.h.position.set(...p); }
+  /** kolieska prešli po zemi d metrov */
+  kotul(d) { if (this.ko) this.ko.rotation.x = this.k2.rotation.x -= d / KOLESO; }
   zmaz(...K) { for (const k of K) if (this[k]) { this.G.remove(this[k]); this[k].geometry.dispose(); this[k] = null; } }
-  uprac() { this.kon = 1; this.zmaz('v', 's', 'k', 'p', 'h', 'dy'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
+  uprac() { this.kon = 1; this.zmaz('v', 's', 'k', 'p', 'h', 'dy', 'ko', 'k2'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
 }
 
-/** rogalo hráča za letu: pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára */
+/** rogalo hráča za letu: kĺbový pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára. trieda = prístroje v pohľade pilota (src/let-kokpit.js) */
 export class RogaloLet extends ZavesModel {
-  constructor(scene, i) { super(scene, 0); this.G.remove(this.kr); this.R = new Rogalo3D(i, 1024); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(this.R.G); this.G.add(this.kr); this.pos = new THREE.Group(); this.pos.add(this.R.p, this.R.h); this.telo.add(this.pos); }
-  daj(T, dt, zem) { super.daj(T, dt, zem); this.pos.visible = !!T.let; }
-  odlozene(...a) { super.odlozene(...a); this.pos.visible = false; }
-  uprac() { super.uprac(); this.pos.clear(); this.R.uprac(); }
+  constructor(scene, i) {
+    super(scene, 0); this.G.remove(this.kr); this.kr.material.dispose(); const R = (this.R = new Rogalo3D(i, 1024)), P = this.pilot; for (const m of [R.mV, R.mS, R.mK]) prehybne(m, this.U); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(R.G); this.G.add(this.kr); this.trieda = R.r.zv ? 'retro' : R.r.stup; this.farba = farbyRogala(R.r, i.d || {}).pos; this.hr = { bx: HRAZDA.x, by: HRAZDA.y, bz: HRAZDA.z };
+    R.p.position.y = 1.17; P.vak.clear(); P.vak.add(R.p); /* postroj visí okolo tela pilota */ P.prilba.visible = false; R.h.position.set(0, 0, 0); P.hl.add(R.h);
+  }
+  /** pri pristátí na brucho (T.brucho) pilot ostane ležať, hrazda klesne kolieskami na zem a tie sa točia */
+  daj(T, dt, zem) { super.daj(T, dt, zem); this.nz = (this.nz || 0) + ((T.brucho ? 1.95 + HRAZDA.y - KOLESO : 0) - (this.nz || 0)) * Math.min(1, dt * 7); this.G.position.y -= this.nz; if (T.brucho) this.R.kotul(T.v * dt); }
+  odlozene(...a) { super.odlozene(...a); if (this.R.ko) this.kr.position.y += KOLESO; }
+  uprac() { super.uprac(); this.R.G.add(this.R.p, this.R.h); this.R.uprac(); }
 }

@@ -113,8 +113,8 @@ function mytn_biznis( $uid ) {
 	}
 	$n = mytn_let_nast();
 	foreach ( mytn_let_prehlad() as $q ) {
-		if ( (int) $q->user_id === (int) $uid && isset( MYTN_LETISKA[ $q->letisko ] ) ) {
-			$daj( 'letisko', MYTN_LETISKA[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
+		if ( (int) $q->user_id === (int) $uid && isset( mytn_let_vsetky()[ $q->letisko ] ) ) {
+			$daj( 'letisko', mytn_let_vsetky()[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
 		}
 	}
 	$n = mytn_rdp_nast();

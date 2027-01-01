@@ -9,6 +9,7 @@ import { Land } from '../land.js';
 import { Trees, detailTex } from '../nature.js';
 import { Okolie } from '../okolie.js';
 import { Upravy } from '../upravy.js';
+import { Drobne } from '../drobne.js';
 import { Pocasie } from '../pocasie.js';
 import { POC, DEN } from '../rocne.js';
 import { setRok } from '../paint.js';
@@ -21,7 +22,7 @@ window.MYPL_POC3D = (h) => {
   const { cfg, cv, app, toast } = h; let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { throw new Error('prehliadač nemá zapnutú 3D grafiku'); }
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 1, 60000), net = new Net(h.siet, cfg.track, cfg.trackVer), sky = new Sky(renderer, scene), world = new World(scene, net), land = new Land(scene, net, world, detailTex()), trees = land.trees = new Trees(renderer, scene), okolie = new Okolie(scene, net, land), MU = cfg.mapa || {};
-  world.up = land.up = new Upravy(net, MU.stv, MU.url); land.full = true; land.range = 1300; world.range = 1500; trees.nearR = 160; sky.nastavTiene('norm', 'high');
+  const up = world.up = land.up = new Upravy(net, {}, MU.url), drobne = new Drobne(scene, net, land, (x, z) => land.at(x, z)?.[0] ?? null); let upZ = false; const mapaU = async () => { if (!upZ) { upZ = true; for (const u of h.upravy()) up.pridaj(u); } await up.let.caka; }; /* mapa tak, ako je rozpracovaná v Map editore */ land.full = true; land.range = 1300; world.range = 1500; trees.nearR = 160; sky.nastavTiene('norm', 'high');
   { const s = Pocasie.prototype.snehRoka('leto', ''); sky.den = DEN.leto; setRok('leto'); trees.rok('leto'); POC.uRok.value.set(0, 0, 0); POC.uSn.value.set(s.hr, s.pok); } // lieta sa v lete
   const T = new THREE.Vector3(), P = { d: 4200, yaw: 0.45, pitch: 0.36 }, G = new THREE.Group(), SI = new THREE.Group(), AU = new THREE.Group(); scene.add(G, SI, AU); let on = false, pripravene = false, chod = 0, hodV = -1, stavV = '', L = [], tL = 0, nac = { x: 1e9, z: 0 };
   const gps = (x, z) => [net.raw.lon + x / net.raw.kx, net.raw.lat - z / net.raw.ky], X = (u) => net.X(u.p[0]), Z = (u) => net.Z(u.p[1]), zem = (x, z) => { const y = land.at(x, z); return y ? y[0] : net.yNear(x, z, 400) ?? T.y; }, nad = (m) => m - net.raw.h0, addNet = (e, d) => land.add(world.add(e, d));
@@ -71,7 +72,7 @@ window.MYPL_POC3D = (h) => {
   async function prejdi(lon, lat) {
     const my = ++chod; let s = null, m = 1e9; for (const q of net.stations) { const k = Math.hypot((q.lon / 1e7 - lon) * 73, (q.lat / 1e7 - lat) * 111); if (k < m) { m = k; s = q; } }
     if (!net.raw || Math.hypot(net.X(lon * 1e7), net.Z(lat * 1e7)) > 25000) {
-      pripravene = false; stup.vyp(); app.classList.add('cakaj'); net.setOrigin(s); world.reset(); okolie.reset(); let zac = true; const zacni = () => { if (!zac) return; zac = false; net.raw.h0 ||= 1; land.origin(net.raw); } /* krajina až po prvej koľaji, tá určí výškový počiatok h0; kde koľaj nie je, platí 1 m */, pridajT = (e, d) => { if (my !== chod) return; zacni(); addNet(e, d); }; const x = net.X(lon * 1e7), z = net.Z(lat * 1e7), cak = (ms) => new Promise((r) => setTimeout(r, ms));
+      pripravene = false; stup.vyp(); app.classList.add('cakaj'); await mapaU(); if (my !== chod) return; net.setOrigin(s); world.reset(); okolie.reset(); let zac = true; const zacni = () => { if (!zac) return; zac = false; net.raw.h0 ||= 1; land.origin(net.raw); } /* krajina až po prvej koľaji, tá určí výškový počiatok h0; kde koľaj nie je, platí 1 m */, pridajT = (e, d) => { if (my !== chod) return; zacni(); addNet(e, d); }; const x = net.X(lon * 1e7), z = net.Z(lat * 1e7), cak = (ms) => new Promise((r) => setTimeout(r, ms));
       await Promise.race([Promise.all([net.load(x, z, 4500, pridajT).catch(() => toast('Koľaje v okolí sa nenačítali.', true)), okolie.near(cfg.okolia || {}, x, z, 9000).catch(() => {})]), cak(9000)]); if (my !== chod) return; zacni(); app.classList.remove('cakaj'); nac = { x, z }; pripravene = true; }
     T.set(net.X(lon * 1e7), 0, net.Z(lat * 1e7)); T.y = zem(T.x, T.z); trees.last = null; hodV = -1; obnov();
   }
@@ -79,7 +80,7 @@ window.MYPL_POC3D = (h) => {
   function obloha() { const s = h.stav(...gps(T.x, T.z)), k = [h.hod(), s.obl.toFixed(1), s.dazd.toFixed(1), Math.round(Math.log(s.vid) * 3)].join(); if (k === stavV && hodV >= 0) return; stavV = k; hodV = h.hod(); Object.assign(sky, { obl: 0.18 + s.obl * 0.82, sivo: Math.max(0, s.obl - 0.65) / 0.35 * 0.9, vis: med(s.vid * 1000, 150, 40000), tma: 0 }); sky.setHour(hodV); world.setNight(sky.night); }
   const velkost = () => { const w = app.clientWidth, v = app.clientHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(w, v, false); cam.aspect = w / v; };
   let last = 0, tN = 0, Tz = null; function krok(dt) {
-    if (!pripravene) return; let_(dt); kamera(); land.fast = land.miss > 30; world.update(T, land.fast ? 4 : 1); land.update(cam.position, T, sky, dt); trees.update(cam.position, land, null); okolie.update(T); sky.u.t.value += dt; uT.value = (uT.value + dt) % 1000; stup.krok(dt); const c = Date.now() / 1000; for (const q of L) q.m.uniforms.uA.value = q.sila * (0.18 + 0.82 * cyklus(q.u, c));
+    if (!pripravene) return; let_(dt); kamera(); land.fast = land.miss > 30; world.update(T, land.fast ? 4 : 1); land.update(cam.position, T, sky, dt); trees.update(cam.position, land, null); okolie.update(T); drobne.update(T); sky.u.t.value += dt; uT.value = (uT.value + dt) % 1000; stup.krok(dt); const c = Date.now() / 1000; for (const q of L) q.m.uniforms.uA.value = q.sila * (0.18 + 0.82 * cyklus(q.u, c));
     if (tL > 0 && (tL -= dt) <= 0) sipky(); if ((tN += dt) < 0.6) return; tN = 0; obloha(); samocinne(); const d = gps(T.x, T.z); h.poloha(`${d[1].toFixed(4).replace('.', ',')} ; ${d[0].toFixed(4).replace('.', ',')} · zem ${Math.round(zem(T.x, T.z) + net.raw.h0)} m n. m. · ${h.vietorT(d[0], d[1], h.vyska())} v ${h.vyska()} m`);
     if (Math.hypot(T.x - nac.x, T.z - nac.z) > 700) { nac = { x: T.x, z: T.z }; net.load(T.x, T.z, 4500, addNet).catch(() => {}); okolie.near(cfg.okolia || {}, T.x, T.z, 6000).catch(() => {}); }
     const y = L.reduce((a, q) => a + zem(X(q.u), Z(q.u)), 0); if (!Tz || Math.hypot(T.x - Tz[0], T.z - Tz[1]) > 400 || Math.abs(y - Tz[2]) > 3) { Tz = [T.x, T.z, y]; obnov(); } // krajina sa doložila alebo sa pohľad posunul

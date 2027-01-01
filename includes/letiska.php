@@ -27,6 +27,16 @@ const MYTN_LET_DNI    = 14; // dní dozadu sa dopĺňa odhad a výplata
 const MYTN_LET_ODHAD  = 14; // hodín po polnoci UTC sa čaká na zdroj
 const MYTN_LET_OTAZOK = 18; // najviac otázok na zdroj v jednej úlohe, zdroj dovolí 30 za minútu
 
+/** Všetko, čo sa dá vlastniť: štyri letiská vyššie a letiská My Planes (includes/planes-letiska.php). Zarábajú, platia dotáciu a majú misie len tie štyri. */
+function mytn_let_vsetky() {
+	return MYTN_LETISKA + ( function_exists( 'mypl_letiska' ) ? mypl_letiska() : array() );
+}
+
+/** Cena letiska: štyri hlavné ju majú v nastaveniach, ostatné v data/letiska-planes.json. */
+function mytn_let_cena( $id, $n ) {
+	return (int) ( $n[ 'cena_' . $id ] ?? mytn_let_vsetky()[ $id ]['cena'] );
+}
+
 function mytn_let_tab() {
 	global $wpdb;
 	return $wpdb->prefix . 'mytn_letiska';
@@ -127,7 +137,7 @@ function mytn_let_vykup( $r, $n ) {
 
 /** Koľko dní ešte treba napočítať, kým sa letisko začne predávať. 0 = predáva sa. */
 function mytn_let_caka( $id ) {
-	return ! MYTN_LETISKA[ $id ]['meraj'] || get_option( 'mytn_letiska_' . $id ) ? 0 : max( 1, MYTN_LET_TYZDEN - count( mytn_let_tyzden( $id ) ) );
+	return empty( MYTN_LETISKA[ $id ]['meraj'] ) || get_option( 'mytn_letiska_' . $id ) ? 0 : max( 1, MYTN_LET_TYZDEN - count( mytn_let_tyzden( $id ) ) );
 }
 
 // ---------------------------------------------------------------- skutočné lety
@@ -272,7 +282,15 @@ function mytn_let_stav( $uid ) {
 			+ ( empty( $b['dot'] ) ? array() : array( 'dot' => $n[ 'dot_' . $id ], 'zatv' => mytn_lis_zatvorene( $r ?: null ), 'mis' => mytn_lis_stav( $uid )['m'] ) )
 			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) : array() );
 	}
-	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
+	$mp = array(); // letiská kúpené v My Planes, len hráčove
+	foreach ( array_diff_key( $K, MYTN_LETISKA ) as $id => $V ) {
+		foreach ( isset( mytn_let_vsetky()[ $id ] ) ? $V : array() as $r ) {
+			if ( (int) $r->user_id === (int) $uid ) {
+				$mp[] = array( 'id' => $id, 'n' => mytn_let_vsetky()[ $id ]['n'], 'dr' => mytn_let_vsetky()[ $id ]['dr'] ?? 0, 'plat' => (int) $r->plat, 'vykup' => mytn_let_vykup( $r, $n ) );
+			}
+		}
+	}
+	return array( 'p' => $o, 'mp' => $mp ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
 }
 
 function mytn_let_zmaz( $r ) {
@@ -291,7 +309,10 @@ function mytn_let_rest( WP_REST_Request $q ) {
 	$n   = mytn_let_nast();
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'letisko', $x, array( 'status' => $s ) );
 	$eur = fn( $x ) => number_format( $x, 0, ',', ' ' ) . ' €';
-	$ok  = fn() => mytn_let_stav( $uid ) + array( 'profil' => mytn_profil( $uid ), 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ); // s letiskom sa odomkli alebo zamkli misie
+	$ok  = fn() => mytn_let_stav( $uid ) + ( function_exists( 'mypl_letiska_stav' ) && ! isset( MYTN_LETISKA[ $id ] ) ? array( 'planes' => mypl_letiska_stav( $uid ) ) : array() ) + array( 'profil' => mytn_profil( $uid ), 'hlavne' => mytn_misie_cfg()['hlavne'], 'misieStanic' => mytn_misie_stanic_cfg( $uid ) ); // s letiskom sa odomkli alebo zamkli misie
+	if ( 'planes' === $a && function_exists( 'mypl_letiska_stav' ) ) { // My Planes: všetky letiská na kúpu
+		return array( 'zap' => $n['zap'], 'vykup' => $n['vykup'], 'planes' => mypl_letiska_stav( $uid ) );
+	}
 	if ( 'stav' === $a ) {
 		return mytn_let_stav( $uid );
 	}
@@ -304,19 +325,22 @@ function mytn_let_rest( WP_REST_Request $q ) {
 	if ( 'vyvoz' === $a && function_exists( 'mytn_choc_vyvoz' ) ) { // My Planes: vyvezenie na Predný Choč
 		return mytn_choc_vyvoz( $uid, $in );
 	}
-	if ( ! isset( MYTN_LETISKA[ $id ] ) ) {
+	if ( ! isset( mytn_let_vsetky()[ $id ] ) ) {
 		return $zle( 'Toto letisko nie je v ponuke.', 400 );
 	}
-	$men = MYTN_LETISKA[ $id ]['n'];
+	$men = mytn_let_vsetky()[ $id ]['n'];
 	if ( 'kup' === $a ) {
+		if ( ! isset( MYTN_LETISKA[ $id ] ) && ! ( function_exists( 'mytn_planes_smie' ) && mytn_planes_smie() ) ) { // kým je My Planes zavretá, kupuje jej letiská len správca
+			return $zle( 'Toto letisko zatiaľ nie je v ponuke.', 403 );
+		}
 		if ( ! $n['zap'] ) {
 			return $zle( 'Kupovanie letísk je teraz vypnuté. To, čo máš, ostáva a zarába ďalej.' );
 		}
 		if ( mytn_let_caka( $id ) ) {
 			return $zle( $men . ' sa začne predávať, keď hra napočíta týždeň jeho letov.' );
 		}
-		if ( $e !== $n[ 'cena_' . $id ] ) {
-			return $zle( $men . ' stojí ' . $eur( $n[ 'cena_' . $id ] ) . '. Potvrď kúpu znova.' );
+		if ( $e !== mytn_let_cena( $id, $n ) ) {
+			return $zle( $men . ' stojí ' . $eur( mytn_let_cena( $id, $n ) ) . '. Potvrď kúpu znova.' );
 		}
 		if ( mytn_profil( $uid )['peniaze'] < $e ) {
 			return $zle( 'Na účte nemáš dosť peňazí.' );
@@ -371,9 +395,9 @@ add_filter( 'mytn_obchod_druhy', function ( $D ) {
 		'pct'     => 0,
 		'majetok' => function ( $uid, $star ) {
 			$n = mytn_let_nast();
-			return array_map( fn( $r ) => array( 'vec' => $r->letisko, 'n' => MYTN_LETISKA[ $r->letisko ]['n'] . ( empty( $n[ 'dot_' . $r->letisko ] ) ? '' : ', nezarába, dotácia ' . number_format( $n[ 'dot_' . $r->letisko ], 0, ',', ' ' ) . ' € za deň' ), 'ks' => 1, 'hodnota' => $n[ 'cena_' . $r->letisko ], 'nie' => (int) $r->cas <= $star ? '' : 'Letisko máš krátko, predať inému hráčovi ho môžeš neskôr.' ), array_values( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $uid && isset( MYTN_LETISKA[ $r->letisko ] ) ) ) );
+			return array_map( fn( $r ) => array( 'vec' => $r->letisko, 'n' => mytn_let_vsetky()[ $r->letisko ]['n'] . ( empty( $n[ 'dot_' . $r->letisko ] ) ? '' : ', nezarába, dotácia ' . number_format( $n[ 'dot_' . $r->letisko ], 0, ',', ' ' ) . ' € za deň' ), 'ks' => 1, 'hodnota' => mytn_let_cena( $r->letisko, $n ), 'nie' => (int) $r->cas <= $star ? '' : 'Letisko máš krátko, predať inému hráčovi ho môžeš neskôr.' ), array_values( array_filter( mytn_let_prehlad(), fn( $r ) => (int) $r->user_id === (int) $uid && isset( mytn_let_vsetky()[ $r->letisko ] ) ) ) );
 		},
-		'miesto'  => fn( $vec, $ks, $uid ) => ! isset( MYTN_LETISKA[ $vec ] ) || 1 !== (int) $ks ? 'Toto letisko nie je v ponuke.' : ( mytn_let_riadok( $vec, $uid ) ? 'Kupujúci už toto letisko má.' : '' ),
+		'miesto'  => fn( $vec, $ks, $uid ) => ! isset( mytn_let_vsetky()[ $vec ] ) || 1 !== (int) $ks ? 'Toto letisko nie je v ponuke.' : ( mytn_let_riadok( $vec, $uid ) ? 'Kupujúci už toto letisko má.' : '' ),
 		'presun'  => function ( $vec, $ks, $od, $komu, $star ) {
 			global $wpdb;
 			return 1 === (int) $ks && 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE IGNORE ' . mytn_let_tab() . ' SET user_id = %d, cas = %d, zar = 0, dni = 0 WHERE letisko = %s AND user_id = %d AND cas <= %d', $komu, time(), $vec, $od, $star ) ); // phpcs:ignore WordPress.DB
@@ -401,7 +425,7 @@ function mytn_let_admin_odober( $id, $od, $nahrada ) {
 		return array( false, 0 );
 	}
 	$e = $nahrada ? (int) $r->plat : 0;
-	mytn_na_ucet( (int) $r->user_id, $e, 'letisko', 'Náhrada od správcu: ' . ( MYTN_LETISKA[ $id ]['n'] ?? $id ) );
+	mytn_na_ucet( (int) $r->user_id, $e, 'letisko', 'Náhrada od správcu: ' . ( mytn_let_vsetky()[ $id ]['n'] ?? $id ) );
 	return array( true, $e );
 }
 

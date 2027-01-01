@@ -3,7 +3,7 @@
 python3 tools/letiska.py osm.json budovy.json[,budovy2.json…] cesta/hedlajner-my/plugins/my-map/assets/letiska.json priečinok-na-dlaždice
 osm.json   = Overpass, všetko s kľúčom aeroway na Slovensku (out geom, aby mali body aj relácie), budovy = way[building] v obdĺžniku okolo letísk (out tags geom)
 Zdroje: © prispievatelia OpenStreetMap (ODbL), OurAirports (voľné dielo), výšky © Mapterhorn. Kľúče prvkov (k) sa pri ďalšom spustení zachovajú podľa čísla prvku v mape (o).
-Letisko: id, icao, n názov, p [dĺžka, šírka]·1e7, typ, vyska m n. m., hr hranica, st najbližšia stanica, tr m od koľaje po okraj areálu, m = budovy má vlastný model v kóde, zr = zrušené, prvky
+Letisko: id, icao, n názov, p [dĺžka, šírka]·1e7, typ, vyska m n. m., hr hranica, st najbližšia stanica, tr m od koľaje po okraj areálu, m = budovy má vlastný model v kóde, dr = jeho dráhy len pre Mapu (ako prvky), zr = zrušené, prvky
 Prvok: k kľúč, t 'let', d letisko, p stred, q druh (0 dráha, 1 rolovacia, 2 plocha, 3 hangár, 4 budova, 5 veža, 6 rukáv), l × w v dm, a uhol od severu v 0,1°, h výška v dm, po povrch (0 asfalt, 1 betón, 2 tráva),
   n označenie, b pôdorys [východ, sever] v dm od p, vk výška koncov dráhy, s strecha (0 rovná, 1 sedlová, 2 oblúk), od = rozmer je odhad, o = číslo prvku v OpenStreetMap"""
 import sys, os, json, math, glob, re, subprocess, unicodedata
@@ -137,7 +137,7 @@ for l in L:
     for d in O:
         if d['q'] == 0: u = math.radians(d['a'] / 10); g = (d['p'][1] / 1e7, d['p'][0] / 1e7); okraj = okraj + [spat(math.sin(u) * d['l'] / 20 * z, math.cos(u) * d['l'] / 20 * z, g) for z in (-1, 1)]
     S = min(I['st'], key=lambda q: D(l['s'], (q[2] / 1e7, q[1] / 1e7)))
-    VON_L.append({'id': id_, 'icao': ic, 'n': l['n'], 'p': [round(s[1] * 1e7), round(s[0] * 1e7)], 'typ': 'medzinarodne' if ic in MEDZ else 'vojenske' if ic in VOJ else 'sportove' if ic else 'ine', 'vyska': vys(s), 'st': S[0], 'tr': round(min(odTrate(g) for g in okraj)), **({'hr': [[round(x * 10), round(y * 10)] for x, y in hr]} if hr and len(hr) > 2 else {}), **({'m': 1} if ic in VLASTNY else {}), **({'zr': 1} if l['zr'] else {}), 'prvky': [d for d in O if d.get('o') not in MODEL.get(id_, ())]})
+    VON_L.append({'id': id_, 'icao': ic, 'n': l['n'], 'p': [round(s[1] * 1e7), round(s[0] * 1e7)], 'typ': 'medzinarodne' if ic in MEDZ else 'vojenske' if ic in VOJ else 'sportove' if ic else 'ine', 'vyska': vys(s), 'st': S[0], 'tr': round(min(odTrate(g) for g in okraj)), **({'hr': [[round(x * 10), round(y * 10)] for x, y in hr]} if hr and len(hr) > 2 else {}), **({'m': 1, **({'dr': STARE[id_]['dr']} if STARE.get(id_, {}).get('dr') else {})} if ic in VLASTNY else {}), **({'zr': 1} if l['zr'] else {}), 'prvky': [d for d in O if d.get('o') not in MODEL.get(id_, ())]})
 VON_L.sort(key=lambda l: (['medzinarodne', 'vojenske', 'sportove', 'ine'].index(l['typ']), l['n']))
 with open(VON, 'w', encoding='utf-8') as f: f.write('{"src":"© prispievatelia OpenStreetMap (ODbL), OurAirports, výšky © Mapterhorn","L":[\n' + ',\n'.join(json.dumps(l, ensure_ascii=False, separators=(',', ':')) for l in VON_L) + '\n]}\n')
 for l in VON_L: print(l['id'], '|', l['icao'], '|', l['n'], '|', l['typ'], l['vyska'], '| tr', l['tr'], l['st'], '|', ' '.join(f"{d.get('n', '?')} {d['l'] // 10}x{d['w'] // 10}{'ABT'[d['po']]}{'~' if d.get('od') else ''}" for d in l['prvky'] if d['q'] == 0), '|', [sum(d['q'] == i for d in l['prvky']) for i in range(7)], 'zr' if l.get('zr') else '')
