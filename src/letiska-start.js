@@ -6,7 +6,7 @@ import { zoStavby, KX, KY } from './letisko-lety.js';
 /** osi dráh: a, b = [dĺžka, šírka], w = šírka v m, tr = trávnatá */
 export const DRAHY = {
   kosice: [{ meno: '01/19', a: [21.2364, 48.64945], b: [21.24591, 48.6766], w: 45 }],
-  poprad: [{ meno: '09/27', a: [20.2234, 49.07443], b: [20.25876, 49.07276], w: 30 }, { meno: '07L/25R', a: [20.23558, 49.06998], b: [20.24552, 49.07189], w: 30, tr: 1 }, { meno: '07R/25L', a: [20.23575, 49.06964], b: [20.24571, 49.07159], w: 30, tr: 1 }],
+  poprad: [{ meno: '09/27', a: [20.2234, 49.07443], b: [20.25876, 49.07276], w: 45 }, { meno: '07L/25R', a: [20.23558, 49.06998], b: [20.24552, 49.07189], w: 30, tr: 1 }, { meno: '07R/25L', a: [20.23575, 49.06964], b: [20.24571, 49.07159], w: 30, tr: 1 }],
 };
 const kx = (la) => Math.cos(la * Math.PI / 180) * 111320;
 /** miesto d metrov od bodu a smerom k b, n metrov vpravo od osi, a smer letu v scéne */
