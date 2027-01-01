@@ -19,7 +19,8 @@ import { nacitajZastavenia } from './zastavenie.js';
 import { Cisla, cisloMat, znacka, vybava, kryte } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { uzka, uzkeKolaje } from './uzke.js';
-import { zasnez } from './rocne.js';
+import { zasnez, POC, SNEH } from './rocne.js';
+import { splyn } from './hlbka.js';
 import { mur } from './tunel.js';
 import { trolej, stoziarTrate } from './trolej.js';
 import { vchody } from './modely/stanice/stavebnica.js';
@@ -99,6 +100,7 @@ export class World {
     };
     zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW, 'smoothstep(0.965,0.995,vSy)*(1.0-sneh(vSw,vSy))');
     jemnyPovrch(this.m.ballast, 'strk'); jemnyPovrch(this.m.sleeper, 'podval'); jemnyPovrch(this.m.stat, 'stanica'); // len PC Ultra
+    { const q = { u: POC, hlava: MEADOW + SNEH }; splyn(this.m.sleeper, 0.27, false, q); splyn(this.m.top, 0.072, true, q); splyn(this.m.side, 0.1, true, q); } // z diaľky splynú so štrkom, inak z výšky blikajú
     this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
     this.mastG = this.mast(); this.mastG2 = this.mast(2); this.mastG2.userData.spol = 1; this.mastM = [this.mast(1, true), this.mast(2, true)]; for (const g of this.mastM) g.userData.spol = 1; // 25 kV má dlhšie izolátory
     this.reset();
