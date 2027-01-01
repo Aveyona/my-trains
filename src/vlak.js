@@ -1,4 +1,5 @@
 // Súprava: vozne idú presne po stope rušňa (zoznam prejdených hrán), ľudia vo vnútri, sprievodca a prechod vlakom.
+import { sprievodcaVlaku } from './jeden-sprievodca.js';
 import { rohy, volaRohov } from './narazniky.js';
 import * as THREE from 'three';
 import { VAGONY } from './modely/vagony/index.js';
@@ -16,6 +17,7 @@ import { latka, kridlaVnutri, polozKridla } from './modely/vagony/dvere-von.js';
 import { U, LM, HM } from './modely/vagony/materialy.js';
 import { posunDielu, stredne, stredZ } from './dvojica.js';
 import { zjednodus } from './zjednodus.js';
+import { jePancier } from './bez-ludi.js';
 import { Ludia, nahoda, sprievodca, hruba as hrubaS, hrubaPrec, hrubiSklad, PRAZDNA } from './modely/vagony/ludia.js';
 
 const TELO = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08 }), SKLO = new THREE.MeshStandardMaterial({ color: 0x7f979b, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0.35, depthWrite: false }), SKLA = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false, side: THREE.DoubleSide }), TMA = new THREE.MeshStandardMaterial({ color: new THREE.Color(5, 4.4, 4.2), vertexColors: true, roughness: 0.12, metalness: 0.3 }), SV = new THREE.MeshBasicMaterial({ vertexColors: true });
@@ -79,7 +81,7 @@ export class Vlak {
   }
   /** odtiahnutý rušeň je v súprave ako vozeň, typ R + číslo radu */
   /** vezie súprava ľudí? prvý vozeň za rušňom je osobný */
-  static ludia(ids) { const m = ids && VAGONY[ids[0]]; return !!m && !m.nakl && !Vlak.jeRusen(ids[0]); }
+  static ludia(ids) { const m = ids && VAGONY[ids[0]]; return !!m && !m.nakl && !Vlak.jeRusen(ids[0]) && !jePancier(ids[0]); }
   static jeRusen(id) { return /^R\d/.test(id); }
   /** nastaví hra: je teraz dopravná špička? */
   static spicka() { return false; }
@@ -148,7 +150,7 @@ export class Vlak {
     if (w.sklo && w.sklo.material !== (n ? SKLO : TMA)) w.sklo.material = n ? SKLO : TMA; if (w.otvo) w.otvo.visible = !n; }
   get ludi() { return this.voz.reduce((a, v) => a + v.n, (this.loko && this.loko.osob && this.loko.osob.ludi) || 0); }
   /** vezie tento vlak cestujúcich? motorový vozeň ich má priamo v riadenom vozidle (spec.osob) */
-  get vezie() { return this.osob > 0 || !!(this.loko && this.loko.osob); }
+  get vezie() { if (Vlak.nabite && Vlak.nabite.nic) return false; return this.voz.some((w, i) => i < this.osob && !jePancier(w.t.m.id)) || !!(this.loko && this.loko.osob); }
   /** vozidlá s dverami pre cestujúcich: { G, dv } a pri motorovom vozni aj { dvere: polohy z, sirka, F }; this.telo = karoséria riadeného vozidla */
   prevoz() { const o = this.loko && this.loko.osob, V = this.voz.filter((w) => !w.t.m.nakl); if (!o || !this.telo) return V; const p = this.telo.userData.par, D = (f) => ({ ...o, dvere: o.dvere.map((z) => z * f) }); /* jednotka z dvoch polovíc má dvere v oboch */ const [d1, d2] = p && p.dv ? (p.f > 0 ? [p.dv[0], p.dv[1]] : [p.dv[1], p.dv[0]]) : []; /* koncové vozne s rôznou polohou dverí */ return p ? [{ G: this.telo, ...D(p.f), ...(d1 && { dvere: d1 }) }, ...[p.stred || []].flat().map((m) => ({ G: m.body, ...o, dvere: m.dvere })), { G: p.body, ...D(-p.f), ...(d2 && { dvere: d2 }) }, ...V] : [{ G: this.telo, ...o }, ...V]; }
 
@@ -222,20 +224,20 @@ export class Vlak {
   /** sprievodca chodí vlakom, pristavuje sa pri cestujúcich */
   update(dt, cam, noc, hrac) {
     Vlak.oko = cam.position; hrubiSklad(0.8);
-    U.uCas.value += dt; { const j = (this.jasLamp ?? 1) * Vlak.prit; /* v noci je vo vozni prítmie, src/noc-vlaku.js */ U.uLit.value = (0.26 + noc * 0.42) * j; svetloVozna(j); } if (!this.osob) { for (const g of this.spr) if (g.parent) g.parent.remove(g); return; } const c = this.con, os = (v, z) => { const O = v.t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); c.y = O[0].length > 2 ? O[i - 1][2] + (O[i][2] - O[i - 1][2]) * k : F; return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }; let v = this.voz[c.car - 1]; const blizko = hrac && hrac.car === c.car && Math.abs((c.y ?? F) - (this.vys ?? F)) < 0.9 && Math.hypot(hrac.x - c.x, hrac.z - c.z) < 1.15;
-    if (blizko) { c.w += (0 - c.w) * Math.min(1, dt * 8); c.cil = Math.atan2(-(hrac.x - c.x), -(hrac.z - c.z)); }
+    U.uCas.value += dt; { const j = (this.jasLamp ?? 1) * Vlak.prit; /* v noci je vo vozni prítmie, src/noc-vlaku.js */ U.uLit.value = (0.26 + noc * 0.42) * j; svetloVozna(j); } if (!this.osob) { for (const g of this.spr) if (g.parent) g.parent.remove(g); return; } const c = this.con, os = (v, z) => { const O = v.t.m.os; let i = 1; while (i < O.length - 1 && O[i][0] < z) i++; const k = Math.max(0, Math.min(1, (z - O[i - 1][0]) / (O[i][0] - O[i - 1][0]))); c.y = O[0].length > 2 ? O[i - 1][2] + (O[i][2] - O[i - 1][2]) * k : F; return O[i - 1][1] + (O[i][1] - O[i - 1][1]) * k; }; const jeSpr = sprievodcaVlaku(this, !!Vlak.hracSpr && Vlak.hracSpr(this), hrac, dt); let v = this.voz[c.car - 1]; const blizko = jeSpr && hrac && hrac.car === c.car && Math.abs((c.y ?? F) - (this.vys ?? F)) < 0.9 && Math.hypot(hrac.x - c.x, hrac.z - c.z) < 1.15;
+    if (!jeSpr) { for (const g of this.spr) if (g.parent) g.parent.remove(g); } else if (blizko) { c.w += (0 - c.w) * Math.min(1, dt * 8); c.cil = Math.atan2(-(hrac.x - c.x), -(hrac.z - c.z)); }
     else if (c.pauza > 0) { c.pauza -= dt; c.w += (0 - c.w) * Math.min(1, dt * 6); c.cil = c.str; }
     else { c.w += (1 - c.w) * Math.min(1, dt * 6); c.z += c.dir * 0.75 * dt; c.krok += dt * 5.4; c.cil = c.dir > 0 ? Math.PI : 0; const x = os(v, c.z); c.cil += Math.atan2((x - c.x) * -1, 0.6) * c.dir * -0.4; c.x += (x - c.x) * Math.min(1, dt * 5); if (Math.abs(c.z) < 11 && (c.dalsi = (c.dalsi ?? 1) - dt) < 0) { // skontroluje lístok najbližšiemu cestujúcemu, po stanici chodí častejšie
       let s = null, m = 1.25; for (const q of v.seats) if (q.plne && (q.y === undefined || Math.abs(q.y - (c.y ?? F)) < 0.6)) { const e = Math.hypot(q.x - c.x, q.z - c.z); if (e < m) { m = e; s = q; } } c.dalsi = s ? 2.2 + Math.random() * (c.nove > 0 ? 2.5 : 8) : 0.3; if (s) { c.nove = (c.nove || 0) - 1; c.pauza = 2.6 + Math.random() * 1.6; c.listok = 1; c.str = Math.atan2(-(s.x - c.x), -(s.z - c.z)); } } if (Math.abs(c.z) > (c.dir < 0 && c.car === 1 || c.dir > 0 && c.car === this.osob ? (v.t.m.riadiaci ? 8.8 : v.z.len / 2 - 0.95) : v.z.len / 2)) { const n = c.car + c.dir; if (n < 1 || n > this.osob) { c.dir *= -1; c.z = Math.sign(c.z) * (Math.min(Math.abs(c.z), v.z.len / 2 - 1)); c.pauza = 4; c.str = c.dir > 0 ? Math.PI : 0; } else { c.car = n; v = this.voz[n - 1]; c.z = -c.dir * (v.z.len / 2 - 0.01); c.x = 0; } } }
     let d = c.cil - c.ry; while (d > Math.PI) d -= 6.283185; while (d < -Math.PI) d += 6.283185; c.ry += d * Math.min(1, dt * 7);
     if (!(c.pauza > 0)) c.listok = 0; if (blizko && this.oslovSpr && !c.osl) { c.osl = 1; this.oslovSpr(); } if (!blizko && hrac && (hrac.car !== c.car || Math.abs(hrac.z - c.z) > 4)) c.osl = 0;
-    const [A, B] = this.spr; for (const g of [A, B]) { g.position.set(c.x, c.y ?? F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); if (c.listok && c.w < 0.3) { const r = g.userData.ruky, t = U.uCas.value; r[0].rotation.x = 1.15; r[1].rotation.x = 1.2 + Math.max(0, Math.sin(t * 5)) * 0.18; g.userData.hlava.rotation.set(-0.38, 0, 0); } } if (A.parent !== v.G) v.G.add(A); if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
+    const [A, B] = this.spr; if (jeSpr) for (const g of [A, B]) { g.position.set(c.x, c.y ?? F, c.z); g.rotation.y = c.ry; g.userData.hyb(c.krok, c.w, U.uCas.value); if (c.listok && c.w < 0.3) { const r = g.userData.ruky, t = U.uCas.value; r[0].rotation.x = 1.15; r[1].rotation.x = 1.2 + Math.max(0, Math.sin(t * 5)) * 0.18; g.userData.hlava.rotation.set(-0.38, 0, 0); } } if (jeSpr && A.parent !== v.G) v.G.add(A); if (!jeSpr) { /* sprievodcu robí hráč */ } else if (this.car && Math.abs(this.car - c.car) < 2) { if (B.parent !== v.I) v.I.add(B); } else if (B.parent) B.parent.remove(B);
     this.dvere(dt, hrac);
-    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hrubaS(w.hum, w.odL); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
+    this.voz.forEach((w, i) => this.dnuVidno(w, cam.position, i)); if (this.car) for (const i of [this.car - 2, this.car]) { const w = this.voz[i], g = w && w.luH && hrubaS(w.hum, w.odL); if (!g) continue; const v = this.voz[this.car - 1], h = !!hrac && v.z.len / 2 - hrac.z * Math.sign(w.D - v.D) > 6; /* pri dverách ich už vidno zblízka */ w.luH.geometry = g; w.luH.visible = h; w.luI.visible = !h; } /* do susedných vozňov vidno len cez dvere */ A.visible = jeSpr && v.vnut[0].visible && !this.sprVonku; B.visible = !this.sprVonku;
   }
 
   /** sprievodca nastúpil dverami vozňa w pri z a začne kontrolovať lístky */
-  sprNastupil(w, z) { const i = this.voz.indexOf(w); if (i < 0 || i >= this.osob) return; Object.assign(this.con, { car: i + 1, z: Math.max(-w.z.len / 2 + 1.3, Math.min(w.z.len / 2 - 1.3, z)), x: 0, dir: i === 0 ? 1 : i === this.osob - 1 ? -1 : Math.random() < 0.5 ? -1 : 1, pauza: 0, nove: 14, dalsi: 1 }); }
+  sprNastupil(w, z) { const i = this.voz.indexOf(w); if (i < 0 || i >= this.osob) return; this.bezSpr = 0; Object.assign(this.con, { car: i + 1, z: Math.max(-w.z.len / 2 + 1.3, Math.min(w.z.len / 2 - 1.3, z)), x: 0, dir: i === 0 ? 1 : i === this.osob - 1 ? -1 : Math.random() < 0.5 ? -1 : 1, pauza: 0, nove: 14, dalsi: 1 }); }
 
   // --- prechod vlakom
   vstup(n) { for (const v of this.voz) if (v.luH) { v.luH.visible = false; v.luI.visible = true; } if (!this.car) this.tV = performance.now(); this.car = n; this.vys = null; this.koren.clear(); if (n) for (const i of [n - 1, n, n - 2]) if (this.voz[i] && this.voz[i].I) { const I = this.voz[i].I; I.position.set(0, 0, 0); I.quaternion.identity(); this.koren.add(I); this.kridla(this.voz[i]); } }
@@ -245,7 +247,7 @@ export class Vlak {
   susedia() { const A = this.voz[this.car - 1].G, q = A.quaternion.clone().invert(); for (const i of [this.car - 2, this.car]) { const v = this.voz[i]; if (!v || !v.I) continue; v.I.position.copy(v.G.position).sub(A.position).applyQuaternion(q); v.I.quaternion.copy(q).multiply(v.G.quaternion); } }
   /** dvere sa otvoria samy, keď sa blíži hráč alebo sprievodca */
   dvere(dt, hrac) {
-    const c = this.con; this.voz.slice(0, this.osob).forEach((v, i) => { const n = i + 1, hz = hrac ? hrac.z - this.medzi(hrac.car, n) : 1e9, cz = c.z - this.medzi(c.car, n); if (hrac && Math.abs(n - hrac.car) > 1 && Math.abs(n - c.car) > 1) return;
+    const c = this.con; this.voz.slice(0, this.osob).forEach((v, i) => { const n = i + 1, hz = hrac ? hrac.z - this.medzi(hrac.car, n) : 1e9, cz = this.voz[c.car - 1] ? c.z - this.medzi(c.car, n) : 1e9; if (hrac && Math.abs(n - hrac.car) > 1 && Math.abs(n - c.car) > 1) return;
       for (const d of v.dv) if (d.wc) { // dvere WC otvorí ten, kto do nich vojde, a zatvoria sa za ním
         const u = hrac && hrac.car === n ? (d.x - hrac.x) * d.s : -9, vo = Math.abs(hz - d.z) < 0.35 && u > -0.16 && u < 0.24, chce = vo || performance.now() / 1000 - d.tl < 0.5 ? 1 : 0; if (chce !== d.chce) { d.chce = chce; if (this.zvuk) this.zvuk(chce, 0.7); } if (d.o !== chce) { d.o = Math.max(0, Math.min(1, d.o + (chce ? 2.6 : -1.7) * dt)); d.k.rotation.y = d.s * 1.5 * d.o * d.o * (3 - 2 * d.o); } }
       for (const d of v.dv) { if (d.wc) continue; const koniec = d.prechod && ((d.z < 0 && n === 1 && !hrac) || (d.z > 0 && n === this.osob) || (d.celne && !this.prejde(n, Math.sign(d.z)))), D = Math.abs(hz - d.z), E = Math.min(Math.abs(cz - d.z), ...(this.ludia && this.ludiaCar === n ? this.ludia.map((z) => Math.abs(z - d.z)) : [])), chce = !koniec && (D < (d.chce ? 1.7 : 1.35) || E < (d.chce ? 1.3 : 1.0)) ? 1 : 0;

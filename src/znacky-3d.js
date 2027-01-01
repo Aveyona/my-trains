@@ -36,6 +36,11 @@ export class Znacky3d {
     if (/^z/.test(id)) { const X = new THREE.Box3().setFromObject(G), c = (X.min.x + X.max.x) / 2; if (!/^zs/.test(id)) for (const o of G.children) o.position.x -= c; } // značka stojí vedľa koľaje, tu má byť v strede plátna
     const R = new THREE.Group(); R.add(G); this.M.set(id, (q = { G: R, y, h, B })); return q;
   }
+  /** obrázky zo zoznamu, ktoré by ostali prázdne: značka v hre už nie je alebo sa jej model nepodarilo postaviť */
+  prazdne(L) {
+    const nove = !this.r, zle = L.filter((id) => { if (!SVET[id] && !DRUHY[id] && !/^(kriz$|zar\d*$|z(e\d|ep|km|[a-z])-?\d*$)/.test(id)) return true; try { return !this.model(id).G.children[0].children.length; } catch { return true; } });
+    if (nove) { for (const q of this.M.values()) q.G.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.M.clear(); } return zle; // bez vykresľovača nemajú modely svoj materiál
+  }
   /** nájde na strane plátna canvas[data-tvar] a nakreslí ich; plátno s triedou toc sa dá otáčať */
   obnov(K) { this.K = K; const L = K.querySelectorAll('canvas[data-tvar]'), uz = new Set([...this.P].map((p) => p.c)); if (!L.length) return; this.zaklad(); L.forEach((c) => uz.has(c) || this.pridaj(c)); if (!this.bezi) { this.bezi = 1; requestAnimationFrame(this.tik); } }
   pridaj(c) {

@@ -62,7 +62,7 @@ Pred záverečnou skúškou sa platí kolok, predvolene 66 € za rušňovodiča
 Hranica 80 %, počty otázok, časy, tri cvičné jazdy a 60 km, 75 bodov na skúšobnej jazde, zoradenie krokov ako ústna skúška, rozdelenie hodín medzi kapitoly v okruhoch 7.2 až 7.4. Texty o používaní vozňov vychádzajú z ich konštrukcie. Podiel bodov a časy sú konštanty `MYTN_VY_*`.
 
 ## Skúšobná komisia vo Vrútkach (od 1.0.7)
-Majiteľ 31. 12. 2026: testy rušňovodičov, jazdy aj skúšky, sa robia v stanici Vrútky. Miesto určuje `MYTN_VY_MIESTO` v `includes/vycvik.php`. Skúšobná jazda sa uzná len z misie, ktorá sa vo Vrútkach začala (`mytn_vycvik_miesto`), nehoda na vlaku odinakiaľ skúšku neruší. Prihláška si pamätá `jm`; kto sa prihlásil ešte pred zmenou, `jm` nemá a smie jazdu začať kdekoľvek. Učebnica má tlačidlo „Ísť do stanice Vrútky“ a v ponuke Hrať online sú vhodné vlaky označené. Písomná a ústna skúška sa otvoria v menu Výcvik alebo pešo dverami komisie (`DVERE_V` v `src/stanica-vnutri.js`), miestnosť vnútro nemá. Otázky, ceny a podmienky preukazu sa nezmenili. Skúška `tools/skusky/skuska-vrutky.mjs`.
+Majiteľ 31. 12. 2026: testy rušňovodičov, jazdy aj skúšky, sa robia v stanici Vrútky. Miesto určuje `MYTN_VY_MIESTO` v `includes/vycvik.php`. Skúšobná jazda sa uzná len z misie, ktorá sa vo Vrútkach začala (`mytn_vycvik_miesto`), nehoda na vlaku odinakiaľ skúšku neruší. Prihláška si pamätá `jm`; kto sa prihlásil ešte pred zmenou, `jm` nemá a smie jazdu začať kdekoľvek. Učebnica má tlačidlo „Ísť do stanice Vrútky“ a v ponuke Hrať online sú vhodné vlaky označené. Písomná a ústna skúška sa otvoria v menu Výcvik alebo pešo dverami komisie (`DVERE_V` v `src/stanica-vnutri.js`). Od 1.0.9 je za nimi miestnosť `src/komisia-izba.js` (kreslí ju `src/herna.js`, kód miestnosti pre online `k`): komisia, lavice, prístroj a tabuľa volajú `vyc.skuska('ust' | 'pis' | 'psy' | 'jazda')`, zavretie okna vráti hráča do miestnosti. Počas nočnej misie s drezinou sú dvere zamknuté. Vnútro je vymyslené, skutočnú miestnosť nepoznáme. Otázky, ceny a podmienky preukazu sa nezmenili. Skúška `tools/skusky/skuska-vrutky.mjs`.
 
 ## Psychotest (od 1.0.8)
 Majiteľ 31. 12.: psychotesty do výcviku pre rušňovodičov a ďalších, nie sú povinné, povinné až po zlyhaní rušňovodiča, dobrovoľne kedykoľvek. Tlačidlo je v kurze rušňovodiča aj výpravcu, na preukaz ani skúšku nemá vplyv.
@@ -71,6 +71,13 @@ Majiteľ 31. 12.: psychotesty do výcviku pre rušňovodičov a ďalších, nie 
 - Povinnosť po zlyhaní, predvolanie a zákaz drží vyšetrovňa v Pezinku, nie tento súbor.
 - Doložené: oblasti skúšania podľa prílohy č. 9 vyhlášky 245/2010 Z. z. (od 1. 1. 2027 ju mení vyhláška 368/2026 Z. z.). Náš návrh: podoba piatich úloh, časy, priemer 70 a najmenej 40 bodov v každej, 16 situácií v `MYTN_PSY_SITUACIE`.
 - Reakcie a riadenie rýchlosti meria hra, server kontroluje len rozsah a najkratší čas. Neskúšané na skutočnom telefóne.
+
+## Odovzdanie testu a obrázky otázok (1.0.11)
+
+- Každý test má číslo. Server si pamätá výsledok posledného testu (`vy`), druhé odovzdanie toho istého testu ho len vráti. Hra stratené odovzdanie dvakrát zopakuje.
+- Rozrobený test je odložený v prehliadači (`mytn-test-…`), po obnovení stránky sa dá dokončiť, kým je otvorený aj na serveri.
+- Pri preskúšaní sa hra raz za pol minúty a pri chybe odovzdania pýta, či preukaz medzitým nevrátil správca.
+- Keď sa z hry odstráni značka, treba zmeniť aj jej otázku. Otázku bez obrázka hra serveru nahlási (`bez`) a server ju nedá, `tools/skusky/otazky.mjs` ju nájde.
 
 ## Neskúšané
 Celá skúšobná jazda v skutočnej hre so serverom na webe. Vyhodnotenie sa skúša len na serverovom kóde.

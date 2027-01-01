@@ -1,0 +1,26 @@
+// Ping vedľa FPS: číslo zo synchronizácie, výpadok spojenia, mobil a hra bez prihlásenia.
+// node tools/skusky/ping.mjs /tmp/obr   (treba zostavenú hru, asi 2 minúty)
+import http from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(import.meta.dirname, '../..'), kam = process.argv[2] || '/tmp/ping'; await mkdir(kam, { recursive: true });
+const profil = { uroven: 1, xp: 40, peniaze: 1200, odznaky: [], misie: 0, km: 0, do: 100, od: 0, body: 0, zamky: {}, havarie: 0, zavinene: 0 }; let domov = '', stav = 'ok';
+const karta = () => ({ meno: 'Skúška', foto: '', od: 0, profil, kariera: [], stat: { sek: 0, m: 0, max: 0, jazdy: 0, cheat: 0, cheatmax: 0, cheatm: 0, rus: {} }, hod: 0, druhy: {}, nacas: 0, misie: { zarobil: 0, zrusene: 0 }, trasy: [], caste: [], preteky: [] });
+const CFG = () => ({ version: 't', test: 1, track: '/assets/siet/', trackVer: '', okolia: {}, supravy: null, modely: {}, grafikon: '/assets/grafikon.json', trate: '/assets/trate.json', depoSprava: { url: '/api/model', modely: {} }, misie: { hlavne: [], bocne: {}, druhy: {}, obt: { lahka: 1, normalna: 2, narocna: 5 } }, hrac: { id: 1, meno: 'Skúška', domov, nonce: 'a', nonceUrl: '/n', sync: '/api/sync', misia: '/api/m', kartaUrl: '/api/karta', mapa: '/assets/mapa-sr.json', farby: {}, farbaUrl: '/api/farba', profil } });
+const srv = http.createServer(async (q, o) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), js = (v) => { o.setHeader('Content-Type', 'application/json'); o.end(JSON.stringify(v)); };
+  if (u === '/api/sync') { if (stav === 'zle') { o.statusCode = 500; return o.end('x'); } await new Promise((r) => setTimeout(r, 260)); o.setHeader('Server-Timing', 'php;dur=200'); return js({ od: 1, hraci: [], dispecer: null, spravy: [], zasahy: [], havarie: [] }); }
+  if (u === '/api/karta') { let t = ''; for await (const c of q) t += c; const d = JSON.parse(t || '{}'); if (d.domov) { domov = d.domov; return js({ domov }); } return js(d.karta ? karta() : { ok: true, op: {} }); }
+  if (u === '/') { o.setHeader('Content-Type', 'text/html'); return o.end(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=/assets/trains.css><div id=mytn-app></div><script>window.MYTN_CONFIG=${JSON.stringify(stav === 'bez' ? { ...CFG(), hrac: null } : CFG())}</script><script src=/assets/trains.js></script>`); }
+  const f = path.join(R, u); if (!f.startsWith(R + path.sep)) { o.statusCode = 403; return o.end(); }
+  try { const b = await readFile(f); o.setHeader('Content-Type', { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }[path.extname(f)] || 'application/octet-stream'); o.end(b); } catch { o.statusCode = 404; o.end(); }
+}).listen(0, '127.0.0.1'); await new Promise((r) => srv.once('listening', r));
+const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), zle = [], over = (ok, t) => { console.log(ok ? 'ok ' : 'ZLE', t); if (!ok) zle.push(t); };
+const strana = async (o) => { const g = await b.newPage(o); g.setDefaultTimeout(120000); g.on('pageerror', (e) => zle.push(String(e).slice(0, 300))); await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.S.ready'); await g.evaluate(() => MYTN.go()); await g.waitForFunction('MYTN.S.run'); await g.evaluate(() => { document.querySelectorAll('.mt-help').forEach((e) => { e.hidden = true; }); requestAnimationFrame(MYTN.loop); }); return g; }, text = (g) => g.evaluate(() => document.querySelector('.mt-fps').textContent);
+let g = await strana({ viewport: { width: 1000, height: 560 } }); await g.waitForFunction(() => /ping/.test(document.querySelector('.mt-fps').textContent), null, { polling: 500 }); let t = await text(g), ms = +(t.match(/ping (\d+)/) || [])[1]; over(ms >= 45 && ms <= 180, 'ping bez času počítania na serveri (čaká sa okolo 60 ms): ' + t);
+stav = 'zle'; await g.waitForFunction(() => /bez spojenia/.test(document.querySelector('.mt-fps').textContent), null, { polling: 500 }); over(true, 'výpadok: ' + await text(g)); stav = 'ok'; await g.waitForFunction(() => /ping/.test(document.querySelector('.mt-fps').textContent), null, { polling: 500 }); over(true, 'po obnovení: ' + await text(g)); await g.close();
+g = await strana({ viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true }); await g.waitForFunction(() => /ping/.test(document.querySelector('.mt-fps').textContent), null, { polling: 500 }); const r = await g.evaluate(() => { const q = document.querySelector('.mt-fps').getBoundingClientRect(); return [q.width, q.height, q.left, q.right, innerWidth].map(Math.round); }); over(r[1] <= 16 && r[0] < 160 && r[2] >= 0 && r[3] <= r[4], 'mobil, jeden malý riadok [šírka, výška, zľava, sprava, obrazovka]: ' + r); await g.screenshot({ path: kam + '/mobil.png' }); await g.close();
+stav = 'bez'; g = await strana({ viewport: { width: 1000, height: 560 } }); await g.waitForTimeout(12000); t = await text(g); over(/FPS/.test(t) && !/ping|spoj/.test(t), 'bez prihlásenia: ' + t);
+console.log(zle.length ? zle : 'bez chýb'); srv.close(); await b.close();

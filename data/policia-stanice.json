@@ -1,0 +1,17 @@
+[
+ {"m":"Bratislava","st":"Bratislava hlavná stanica","lo":17.1066,"la":48.15561,"b":1},
+ {"m":"Trnava","st":"Trnava","lo":17.58264,"la":48.36925,"b":1},
+ {"m":"Nové Zámky","st":"Nové Zámky","lo":18.1734243,"la":47.9955497,"b":0},
+ {"m":"Trenčín","st":"Trenčín","lo":18.0521884,"la":48.8966328,"b":0},
+ {"m":"Žilina","st":"Žilina osobná stanica","lo":18.7472671,"la":49.2268482,"b":0},
+ {"m":"Vrútky","st":"Vrútky","lo":18.92568,"la":49.1113,"b":1},
+ {"m":"Martin","st":"Martin","lo":18.915504,"la":49.0649323,"b":0},
+ {"m":"Ružomberok","st":"Ružomberok","lo":19.3092299,"la":49.0834991,"b":0},
+ {"m":"Liptovský Mikuláš","st":"Liptovský Mikuláš","lo":19.60483,"la":49.08843,"b":1},
+ {"m":"Poprad","st":"Poprad-Tatry","lo":20.2949412,"la":49.0600912,"b":0},
+ {"m":"Prešov","st":"Prešov","lo":21.24735,"la":48.98518,"b":1},
+ {"m":"Košice","st":"Košice","lo":21.2692121,"la":48.7220196,"b":0},
+ {"m":"Michalovce","st":"Michalovce","lo":21.898503,"la":48.7508451,"b":0},
+ {"m":"Zvolen","st":"Zvolen osobná stanica","lo":19.12025,"la":48.57023,"b":1},
+ {"m":"Banská Bystrica","st":"Banská Bystrica mesto","lo":19.15196,"la":48.73202,"b":1}
+]

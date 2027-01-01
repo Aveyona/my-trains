@@ -8,19 +8,27 @@ import { stredne } from './dvojica.js';
 import { Ludia, sprievodca } from './modely/vagony/ludia.js';
 import { HM, HV } from './modely/vagony/materialy.js';
 import { PODLAHA } from './vlak.js';
+import { Builder } from './build.js';
+import { TIM, naChrbat, telo as plecia } from './zasah.js';
 
 const OKO = 1.66, SED = 1.2, VONKU = 500, DNU = 120, NAJ = 16, ODEV = { hore: 0x24476b, dole: 0x1b2230, ciapka: 0x24476b };
-/** cestujúci majú civilné oblečenie, každý hráč stále rovnaké; sprievodca a rušňovodič uniformu */
+/** cestujúci majú civilné oblečenie, každý hráč stále rovnaké; sprievodca, rušňovodič a policajt v službe uniformu */
 const CIVIL = [[0x9a3b2c, 0x2b3a55], [0x2f6b4f, 0x23262b], [0xc98a1b, 0x35415a], [0x6b3f7a, 0x2a2c33], [0x2b7a9b, 0x4a4036]], PLET = [0xe8b896, 0xdca683, 0xf0c6a6, 0xe3b08c], VLASY = [0x2a1c14, 0x4a3020, 0x6b4a2c, 0xb08a50, 0x16120f], KTO = new Map();
 /** podoba hráča podľa jeho čísla: tvár, vlasy aj oblečenie má u všetkých hráčov stále rovnaké */
-const podoba = (id, civ) => { const k = (civ ? 'c' : 'u') + id; let o = KTO.get(k); if (!o) { const [hore, dole] = CIVIL[id % CIVIL.length], n = Math.imul(id + 7, 0x9E3779B1) >>> 0; KTO.set(k, (o = { ...(civ ? { hore, dole, ciapka: 0, uniforma: 0, civil: 1 } : { ...ODEV, uniforma: 1 }), id, plet: PLET[n % 4], vlasy: VLASY[(n >>> 4) % 5], sem: (n >>> 8) / 16777216 })); } return o; }, odev = (q) => podoba(q.id, !!(q.k && !q.spr));
+const podoba = (id, civ) => { const k = (civ ? 'c' : 'u') + id; let o = KTO.get(k); if (!o) { const [hore, dole] = CIVIL[id % CIVIL.length], n = Math.imul(id + 7, 0x9E3779B1) >>> 0; KTO.set(k, (o = { ...(civ ? { hore, dole, ciapka: 0, uniforma: 0, civil: 1 } : { ...ODEV, uniforma: 1 }), id, plet: PLET[n % 4], vlasy: VLASY[(n >>> 4) % 5], sem: (n >>> 8) / 16777216 })); } return o; }, odev = (q) => (q.pol ? policajt(q.id) : podoba(q.id, !!(q.k && !q.spr)));
 /** oblečenie hráča, ktorý hrá ako cestujúci: rovnaké, v akom ho vidia ostatní */
 export const civil = (id) => podoba(id, true), vUniforme = (id) => podoba(id, false);
+/** policajt v službe: tvár a vlasy hráča, uniforma ako u policajtov hry (src/zasah.js) */
+export const policajt = (id) => { const k = 'p' + id; let o = KTO.get(k); if (!o) KTO.set(k, (o = { ...podoba(id, true), ...TIM.policia.ob, civil: 0, pol: 1 })); return o; };
+/** stojaca postava hráča aj s nárameníkmi a nápisom na chrbte, ak je policajt */
+let NAP = null; export function postava(mat, o) {
+  const G = sprievodca(mat, { ...o, prazdne: 1 }); if (!o.pol) return G; const b = new Builder(); plecia(b, TIM.policia); const g = b.build(); g.userData.hned = 1; G.add(new THREE.Mesh(g, mat)); NAP ||= naChrbat(TIM.policia.chrbat); const n = new THREE.Mesh(NAP.geometry.clone(), NAP.material); n.position.copy(NAP.position); n.userData.nap = n.geometry.userData.hned = 1; G.add(n); return G;
+}
 const v = new THREE.Vector3(), q0 = new THREE.Vector3(), q1 = new THREE.Vector3();
 const kam = (dx, dz) => Math.atan2(-dx, -dz), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), z2 = (n) => +n.toFixed(2);
 const POLOHA = [null, 'sedi', 'lezi'], GEO = {};
 /** sediaca (počiatok v očiach) alebo ležiaca postava, sieť je spoločná pre všetkých */
-function telo(k, o) { const c = k; k = k + ':' + o.id + ':' + o.uniforma; if (!GEO[k]) { const L = new Ludia(77); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0, o); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
+function telo(k, o) { const c = k; k = k + ':' + o.id + ':' + o.uniforma + (o.pol ? 'p' : ''); if (!GEO[k]) { const L = new Ludia(77); if (c === 1) L.sedi(0, -SED, 0.02, 0, 'nic', { zena: false, plet: 0xe0ae8a, vlasy: 0x5a4636, topanky: 0x111111, plesaty: false, okuliare: false, sluch: false, m: 1, uniforma: 1, ...o }); else L.lezi(0, 0, 0, o); GEO[k] = L.build(); } const m = new THREE.Mesh(GEO[k], HM); m.name = POLOHA[c]; return m; }
 export function menovka(t, max = 24) {
   const c = document.createElement('canvas'), F = '600 34px Arial'; let g = c.getContext('2d'); g.font = F; t = t.length > max ? t.slice(0, max - 1) + '…' : t; c.width = Math.ceil(g.measureText(t).width) + 28; c.height = 50; g = c.getContext('2d'); g.font = F; g.fillStyle = 'rgba(14,20,30,.62)'; g.beginPath(); g.roundRect(0, 0, c.width, 50, 12); g.fill(); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(t, 14, 27);
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthWrite: false, fog: false })); s.scale.set(0.17 * c.width / 50, 0.17, 1); s.renderOrder = 6; return s;
@@ -66,7 +74,7 @@ export class Spoluhraci {
     if (V && V === t.V) { if (car) { const u = V.voz.find((q) => q.G === O); if (u && u.I && u.I.parent) return [u.I, O]; } else if (G === O) return [K.scene, O]; else if (K.dvojity && t.D.indexOf(O) < t.D.length - V.voz.length && O.position.distanceTo(G.position) < 30) return [K.scene, G]; }
     return [O, O];
   }
-  novy(q) { const G = new THREE.Group(), st = sprievodca(this.mat, { ...odev(q), prazdne: 1 }), m = menovka(q.meno || 'Hráč'); st.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.add(st, m); G.rotation.order = 'YXZ'; return { G, T: [st, null, null], m, od: odev(q), meno: q.meno, x: 0, y: 0, z: 0, a: 0, f: 0, w: 0, t: 0, dnu: null, O: null, V: null }; }
+  novy(q) { const G = new THREE.Group(), st = postava(this.mat, odev(q)), m = menovka(q.meno || 'Hráč'); st.traverse((o) => { if (o.isMesh) o.castShadow = true; }); G.add(st, m); G.rotation.order = 'YXZ'; return { G, T: [st, null, null], m, od: odev(q), meno: q.meno, x: 0, y: 0, z: 0, a: 0, f: 0, w: 0, t: 0, dnu: null, O: null, V: null }; }
   /** bublina nad hlavou hráča id */
   povedal(id, t) { const g = this.P.get(id); if (!g) return; this.ticho(g); const s = (g.rec = menovka('„' + t + '“', 46)); s.t = 4 + t.length * 0.06; g.G.add(s); }
   ticho(g) { if (!g.rec) return; g.rec.removeFromParent(); g.rec.material.map.dispose(); g.rec.material.dispose(); g.rec = null; }
@@ -96,7 +104,7 @@ export class Spoluhraci {
     const k = !O || ide ? 0 : st, ciel = ide && l > 0.05 ? kam(dx, dy) : p[2]; g.a += uhol(ciel - g.a) * Math.min(1, dt * 9); g.w += ((ide ? 1 : 0) - g.w) * Math.min(1, dt * 6); g.f += s * 4.2; g.t += dt;
     if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else if (!L) { g.y = ces.zem(g.x, g.z, g.y); somTu(g.x, g.y, g.z); }
     // vzhľad: stojí, sedí alebo leží
-    if (k && !g.T[k]) g.G.add((g.T[k] = telo(k, g.od))); g.T.forEach((m, i) => { if (m) m.visible = i === k; }); if (g.dnu !== !!O) { g.dnu = !!O; g.T[0].traverse((m) => { if (m.isMesh) m.material = O ? HM : this.mat; }); }
+    if (k && !g.T[k]) g.G.add((g.T[k] = telo(k, g.od))); g.T.forEach((m, i) => { if (m) m.visible = i === k; }); if (g.dnu !== !!O) { g.dnu = !!O; g.T[0].traverse((m) => { if (m.isMesh && !m.userData.nap) m.material = O ? HM : this.mat; }); }
     if (k) q1.set(X, p[8], Z); else { q1.set(g.x, g.y, g.z); g.T[0].userData.hyb(g.f, g.w, g.t); } let a = k ? p[2] : g.a; g.m.position.y = k === 1 ? 0.36 : k === 2 ? 0.5 : 1.98; if (g.rec) { g.rec.position.y = g.m.position.y + 0.2; if ((g.rec.t -= dt) < 0) this.ticho(g); }
     const [R, B] = O ? this.rodic(O, t) : [scene, null]; if (B !== O && O) { O.updateMatrixWorld(true); B.updateMatrixWorld(true); B.worldToLocal(O.localToWorld(q1)); a += O.rotation.y - B.rotation.y; } if (g.G.parent !== R) R.add(g.G); g.G.position.copy(q1); g.G.rotation.y = a; g.m.visible = g.G.getWorldPosition(v).distanceTo(R === scene || R === O ? this.h.cam.position : v) < 70;
   }

@@ -301,6 +301,9 @@ function mytn_let_rest( WP_REST_Request $q ) {
 	if ( in_array( $a, array( 'rogalo', 'rzac', 'rkrok', 'rzrus', 'rotvor' ), true ) ) { // letisko Lisková
 		return mytn_lis_rest( $uid, $in, (int) round( microtime( true ) * 1000 ) );
 	}
+	if ( 'vyvoz' === $a && function_exists( 'mytn_choc_vyvoz' ) ) { // My Planes: vyvezenie na Predný Choč
+		return mytn_choc_vyvoz( $uid, $in );
+	}
 	if ( ! isset( MYTN_LETISKA[ $id ] ) ) {
 		return $zle( 'Toto letisko nie je v ponuke.', 400 );
 	}

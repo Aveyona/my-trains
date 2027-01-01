@@ -1,0 +1,110 @@
+<?php
+/** Stránka hedlajner.sk/my-planes: zatiaľ len hlavné menu hry My Planes, lietať sa odtiaľ nedá (src/planes/uvod.js). */
+defined( 'ABSPATH' ) || exit;
+
+/** Je vo WordPresse stránka s týmto názvom, aj keď len ako koncept? Tá má vždy prednosť. */
+function mytn_my_planes_obsadene() {
+	global $wpdb;
+	return (bool) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('page','post') AND post_status IN ('publish','draft','pending','private','future') AND ( post_name = 'my-planes' OR ( post_name = '' AND post_title = 'My Planes' ) ) LIMIT 1" ); // phpcs:ignore WordPress.DB
+}
+
+add_action( 'wp_loaded', function () {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+	if ( '/my-planes' !== untrailingslashit( $path ) || preg_replace( '/^www\./', '', $host ) !== mytn_base_host() || mytn_my_planes_obsadene() ) {
+		return;
+	}
+	mytn_my_planes_render();
+	exit;
+}, 1 );
+
+/** Adresa editora počasia pre správcu, ostatným a bez editora prázdna. */
+function mytn_planes_pocasie_url() {
+	return current_user_can( 'manage_options' ) && function_exists( 'mytn_poc_editor_url' ) ? (string) mytn_poc_editor_url() : '';
+}
+
+/** Letiská, na ktorých sa v My Planes začína: cena, či je letisko hráčovo a koľko dní ostáva do začiatku predaja. Vlastniť ich netreba. */
+function mytn_planes_letiska( $uid ) {
+	if ( ! function_exists( 'mytn_let_nast' ) ) {
+		return array();
+	}
+	$n = mytn_let_nast();
+	return array_map( fn( $id ) => array( 'id' => $id, 'cena' => (int) $n[ 'cena_' . $id ], 'caka' => (int) mytn_let_caka( $id ), 'ja' => $uid && mytn_let_riadok( $id, $uid ) ), array( 'kosice', 'poprad', 'liskova' ) );
+}
+
+/** Údaje leteckej mapy (src/planes/mapa.js): tie isté súbory a polohy, aké má Mapa v hre. */
+function mytn_planes_mapa_cfg() {
+	return array(
+		'sr'         => mytn_data( 'mapa-sr.json' ),
+		'relief'     => mytn_data( 'relief.webp' ),
+		'obce'       => mytn_data( 'obce.json' ),
+		'letiska'    => mytn_data( 'letiska-mapa.json' ),
+		'grafikon'   => mytn_data( 'grafikon.json' ),
+		'trate'      => mytn_data( 'trate.json' ),
+		'stanice'    => mytn_data( 'grafikony.json' ),
+		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
+		'zasahy'     => wp_make_link_relative( rest_url( 'my-trains/v1/grafikony' ) ),
+		'lietadla'   => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
+	);
+}
+
+function mytn_my_planes_render() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // je na nej meno prihláseného hráča
+	}
+	nocache_headers();
+	status_header( 200 );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	$url   = 'https://' . mytn_base_host() . '/my-planes/';
+	$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
+	$desc  = 'Pripravujeme hru My Planes: rogalá, motorové rogalá a padákové klzáky nad skutočnou krajinou Slovenska.';
+	$uid   = get_current_user_id();
+	$cfg   = array(
+		'version'    => MYTN_VERSION,
+		'hra'        => 'planes',
+		'trainsUrl'  => mytn_url(),
+		'pocasieUrl' => mytn_planes_pocasie_url(),
+		'novinky'    => array( 'url' => mytn_novinky_url(), 'c' => array() ), // len odkaz na denník zmien
+		'homeUrl'    => 'https://' . mytn_base_host() . '/',
+		'ochranaUrl' => mytn_ochrana_url(),
+		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
+		'mapa'       => mytn_planes_mapa_cfg(),
+		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
+		'letiska'    => mytn_planes_letiska( $uid ),
+		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
+		'loginUrl'   => $uid ? '' : mytn_login_url( $url ),
+		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $url ) ) ) + (array) mytn_ucet_cfg() : null,
+	);
+	if ( function_exists( 'mypl_lety_cfg' ) ) {
+		$cfg['hrac'] = mypl_lety_cfg( $cfg['hrac'] ); // karta pilota a rebríček
+	}
+	?>
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><?php echo esc_html( $title ); ?></title>
+<meta name="description" content="<?php echo esc_attr( $desc ); ?>">
+<link rel="canonical" href="<?php echo esc_url( $url ); ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HEDLAJNER">
+<meta property="og:title" content="<?php echo esc_attr( $title ); ?>">
+<meta property="og:description" content="<?php echo esc_attr( $desc ); ?>">
+<meta property="og:url" content="<?php echo esc_url( $url ); ?>">
+<meta property="og:image" content="<?php echo esc_url( MYTN_URL . 'assets/planes/pozadie.webp?ver=' . MYTN_VERSION ); ?>">
+<meta property="og:locale" content="sk_SK">
+<meta name="theme-color" content="#041a1e">
+<link rel="stylesheet" href="<?php echo esc_url( mytn_asset( 'planes.css' ) ); ?>">
+</head>
+<body>
+<div id="mytn-app"><noscript>Stránka potrebuje zapnutý JavaScript.</noscript></div>
+<script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
+<script src="<?php echo esc_url( mytn_asset( 'planes-uvod.js' ) ); ?>"></script>
+</body>
+</html>
+	<?php
+}

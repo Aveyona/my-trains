@@ -2,28 +2,38 @@
 /**
  * My Trains: práca policajta. Policajtom je každý, kto vlastní areál Dopravného úradu (includes/urad.php). Hra je v src/policia.js, misie v includes/policia-misie.php.
  * Cestuje zadarmo, kontroluje rušňovodičov, sprievodcov a cestujúcich, rieši konflikty a vyšetruje nehody.
- * Pravidlá, ktoré chránia ostatných hráčov: pokuta sa dá len za priestupok, ktorý zaznamenal server, má pevnú výšku a ten istý hráč ju dostane najviac raz za 6 hodín od všetkých policajtov spolu.
- * Policajt z pokuty nemá nič, za kontrolu dostane rovnako, či pokutu dá alebo nie. Cudzí vlak zastaviť nemôže a záver vyšetrovania nemení vinu, tresty ani otvorenie trate.
- * User meta: mytn_pol = kontroly a rozrobené veci { den, n: { druh: počet }, k: { kľúč: čas }, konf, vys }, mytn_pol_pok = čas poslednej pokuty hráča.
+ * Pokuty, odobratie preukazu, oddelenie a námietky sú v includes/policia-pokuty.php. Za samotnú kontrolu dostane policajt rovnako, či pokutu dá alebo nie.
+ * Cudzí vlak zastaviť nemôže a záver vyšetrovania nemení vinu, tresty ani otvorenie trate.
+ * User meta: mytn_pol = kontroly a rozrobené veci { den, n: { druh: počet }, k: { kľúč: čas }, konf, vys, kon = posledná kontrola hráča, npc a npco = cestujúci, ktorého riadi počítač }.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** kľúč => názov pre správcu, najmenej, najviac, základ. Pokuty 300 € a 1 000 € a prestávku 6 hodín schválil majiteľ. */
+/** kľúč => názov pre správcu, najmenej, najviac, základ. Pokuty, podiel, lehoty a zákazy schválil majiteľ 31. 12. 2026. */
 const MYTN_POL_CISLA = array(
 	'vodic'    => array( 'Policajt: odmena za kontrolu rušňovodiča (€)', 0, 100000, 400 ),
 	'spr'      => array( 'Policajt: odmena za kontrolu sprievodcu (€)', 0, 100000, 250 ),
 	'cest'     => array( 'Policajt: odmena za kontrolu cestujúceho (€)', 0, 100000, 100 ),
 	'konf'     => array( 'Policajt: odmena za vyriešený konflikt (€)', 0, 100000, 800 ),
 	'nehoda'   => array( 'Policajt: odmena za objasnenú nehodu (€)', 0, 100000, 3000 ),
-	'pokr'     => array( 'Pokuta za prekročenú rýchlosť (€)', 0, 10000, 300 ),
-	'poks'     => array( 'Pokuta za prejdené návestidlo Stoj (€)', 0, 10000, 1000 ),
+	'odd'      => array( 'Policajt: odmena za privedenie cestujúceho bez lístka na oddelenie (€)', 0, 100000, 600 ),
+	'pmin'     => array( 'Pokuta od policajta: najmenej (€)', 1, 1000000, 50 ),
+	'pmax'     => array( 'Pokuta od policajta: najviac (€)', 1, 1000000, 2000 ),
+	'ppod'     => array( 'Pokuta od policajta: podiel policajta (%)', 0, 100, 50 ),
+	'podd'     => array( 'Pokuta na policajnom oddelení (€)', 0, 1000000, 200 ),
+	'plehota'  => array( 'Pokuta od policajta: lehota na námietku (hodiny)', 1, 720, 24 ),
+	'pnas'     => array( 'Neoprávnená pokuta: koľkonásobok zaplatí policajt', 0, 100, 2 ),
+	'ppre'     => array( 'Neoprávnene odobratý preukaz sa ráta ako pokuta (€)', 0, 1000000, 500 ),
+	'ph1'      => array( 'Odobratý preukaz pri priestupku zo záznamu vlaku (hodiny)', 1, 720, 24 ),
+	'ph2'      => array( 'Odobratý preukaz z iného dôvodu (hodiny)', 1, 720, 1 ),
+	'npcmax'   => array( 'Najvyššia pokuta cestujúceho, ktorého riadi počítač (€)', 0, 10000, 200 ),
+	'npcbez'   => array( 'Koľko percent takých cestujúcich nemá lístok', 0, 100, 40 ),
 	'z1'       => array( 'Policajt: pokuta za prvý neoprávnený výstrel (€)', 0, 10000000, 50000 ),
 	'z2'       => array( 'Policajt: pokuta za druhý neoprávnený výstrel (€)', 0, 10000000, 100000 ),
 	'z3'       => array( 'Policajt: pokuta za tretí a ďalší neoprávnený výstrel (€)', 0, 10000000, 200000 ),
 );
-const MYTN_POL_DEN   = array( 'vodic' => 20, 'spr' => 20, 'cest' => 40, 'konf' => 15, 'nehoda' => 10 ); // najviac zaplatených za deň
+const MYTN_POL_DEN   = array( 'vodic' => 20, 'spr' => 20, 'cest' => 40, 'konf' => 15, 'nehoda' => 10, 'odd' => 10, 'npc' => 40 ); // najviac zaplatených za deň
 const MYTN_POL_ZNOVA = 21600000; // ms, ten istý hráč alebo vlak sa znova ráta až po 6 hodinách
 const MYTN_POL_NAD   = 10;       // km/h nad povolenou, od ktorých je to priestupok
 const MYTN_POL_HAV   = 21600000; // ms, ako dlho sa dá nehoda objasniť
@@ -105,7 +115,7 @@ function mytn_pol_odmena( $uid, &$d, $druh, $kluc, $popis, $podiel, $now ) {
 	}
 	$d['n'][ $druh ] = (int) ( $d['n'][ $druh ] ?? 0 ) + 1;
 	mytn_urad_zarobil( $uid, $e );
-	mytn_pz_splat( $uid, $e );
+	mytn_pp_splat( $uid, $e - mytn_pz_splat( $uid, $e ) );
 	return $e;
 }
 
@@ -132,7 +142,7 @@ function mytn_pol_priestupok( $uid, $now ) {
 	return $s['stoj'] ? array( 'co' => 'stoj', 'nad' => (int) round( $s['nad'] ) ) : ( $s['nad'] >= MYTN_POL_NAD ? array( 'co' => 'rychlo', 'nad' => (int) round( $s['nad'] ) ) : null );
 }
 
-/** Akcie /policia: stav, vodic, pokuta, napomen, sprievodca, cestujuci, vlak (kontrola vlaku z cestovného poriadku), konflikt, konfliktodp, nehody, vysetruj, zaver a akcie misií. */
+/** Akcie /policia: stav, vodic, sprievodca, cestujuci, pesi (kontroly hráčov), vlak (posádka vlaku z cestovného poriadku), konflikt, konfliktodp, nehody, vysetruj, zaver, akcie misií, zbrane a pokút (policia-pokuty.php). */
 function mytn_pol_rest( WP_REST_Request $q ) {
 	global $wpdb;
 	$uid = get_current_user_id();
@@ -142,7 +152,11 @@ function mytn_pol_rest( WP_REST_Request $q ) {
 	$now = (int) round( microtime( true ) * 1000 );
 	$zle = fn( $x, $s = 409 ) => new WP_Error( 'policia', $x, array( 'status' => $s ) );
 	if ( 'stav' === $a ) {
+		mytn_pp_vyrovnaj( $uid, $now );
 		return array( 'ma' => mytn_urad_ma( $uid ) ? 1 : 0, 'prac' => mytn_pol_cennik(), 'dnes' => (object) mytn_pol_meta( $uid )['n'], 'zb' => mytn_pz_stav( $uid, $now ) ) + ( function_exists( 'mytn_pm_stav' ) ? array( 'misia' => mytn_pm_stav( $uid, $now ) ) : array() );
+	}
+	if ( in_array( $a, array( 'mojepok', 'namietka', 'oddodp', 'oddvon', 'oddhot' ), true ) ) { // hráč, ktorého policajt kontroloval
+		return mytn_pp_hrac( $uid, $in, $now );
 	}
 	if ( 'mzaisti' === $a ) { // druhý hráč v misii pre dvoch úrad vlastniť nemusí
 		if ( '' !== mytn_pol_zakaz( $uid, $now ) ) {
@@ -151,7 +165,7 @@ function mytn_pol_rest( WP_REST_Request $q ) {
 		return mytn_pm_zaisti( $uid, $in, $now );
 	}
 	if ( ! mytn_urad_ma( $uid ) ) {
-		return $zle( 'Policajtom je len majiteľ Dopravného úradu. Kúpiš ho v Mojom biznise.', 403 );
+		return $zle( 'Policajtom je len majiteľ Dopravného úradu. Kúpiš ho v časti Moje impérium.', 403 );
 	}
 	if ( 'zskuska' === $a ) {
 		return mytn_pz_skuska( $uid, $in, $now );
@@ -179,72 +193,43 @@ function mytn_pol_rest( WP_REST_Request $q ) {
 		mytn_pol_uloz( $uid, $d, $now );
 		return $o + array( 'ok' => true, 'dnes' => (object) $d['n'], 'profil' => mytn_profil( $uid ) );
 	};
-	if ( in_array( $a, array( 'vodic', 'pokuta', 'napomen', 'sprievodca', 'cestujuci' ), true ) && ( $komu < 1 || $komu === $uid || ! get_userdata( $komu ) ) ) {
+	if ( in_array( $a, array( 'vodic', 'pokuta', 'napomen', 'preukaz', 'oddelenie', 'sprievodca', 'cestujuci', 'pesi' ), true ) && ( $komu < 1 || $komu === $uid || ! get_userdata( $komu ) ) ) {
 		return $zle( 'Tento hráč sa nenašiel.', 400 );
+	}
+	if ( in_array( $a, array( 'pokuta', 'napomen', 'preukaz', 'oddelenie', 'oddstav' ), true ) ) {
+		return mytn_pp_rest( $uid, $in, $now, $d, $V, $hot );
+	}
+	if ( in_array( $a, array( 'npc', 'npchot', 'npcodd' ), true ) ) {
+		return mytn_pp_npc( $uid, $in, $now, $d, $V, $hot );
 	}
 	if ( 'vodic' === $a ) {
 		if ( ! mytn_pol_pri_vlaku( $uid, $komu, $V, $now ) ) {
 			return $zle( 'Rušňovodiča skontroluješ, keď sa vezieš v jeho vlaku alebo stojíš pri ňom a vlak stojí.' );
 		}
-		$p             = mytn_pol_priestupok( $komu, $now );
-		$b             = mytn_tresty( $komu, (float) $wpdb->get_var( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $komu ) ), $now )['b']; // phpcs:ignore WordPress.DB
-		$kon           = array( 'pr' => $p, 'cas' => $now );
-		$d['kon']      = array( $komu => $kon );
-		$eur           = mytn_pol_odmena( $uid, $d, 'vodic', 'h' . $komu, 'Policajná kontrola rušňovodiča', 1, $now );
-		$zn            = $now - (int) get_user_meta( $komu, 'mytn_pol_pok', true ) < MYTN_POL_ZNOVA;
-		$n             = mytn_pol_nast();
-		if ( ! $p ) {
-			mytn_spol_sprava( $uid, $komu, 'polkontrola', '', -1, $now );
-		}
-		return $hot( array( 'meno' => mytn_meno( $komu ), 'preukaz' => mytn_vycvik_ma( $komu ) ? 1 : 0, 'body' => (int) $b, 'pr' => $p, 'pok' => ! $p || $zn ? 0 : $n[ 'stoj' === $p['co'] ? 'poks' : 'pokr' ], 'uz' => $zn ? 1 : 0, 'eur' => $eur ) );
+		$z        = mytn_pp_zistenie( $komu, 'vodic', $V, $now );
+		$d['kon'] = array( $komu => $z );
+		$b        = mytn_tresty( $komu, (float) $wpdb->get_var( $wpdb->prepare( "SELECT km FROM {$wpdb->prefix}mytn_profil WHERE user_id = %d", $komu ) ), $now )['b']; // phpcs:ignore WordPress.DB
+		$eur      = mytn_pol_odmena( $uid, $d, 'vodic', 'h' . $komu, 'Policajná kontrola rušňovodiča', 1, $now );
+		return $hot( array( 'kto' => 'vodic', 'meno' => mytn_meno( $komu ), 'ma' => $z['ma'] ? 1 : 0, 'odob' => mytn_pol_preukaz_do( $komu ), 'body' => (int) $b, 'pr' => $z['pr'], 'pok' => mytn_pp_sumy(), 'eur' => $eur ) );
 	}
-	if ( 'pokuta' === $a || 'napomen' === $a ) {
-		$k = $d['kon'][ $komu ] ?? null;
-		if ( ! $k || $k['cas'] < $now - 600000 || empty( $k['pr'] ) ) {
-			return $zle( 'Najprv rušňovodiča skontroluj. Pokutu dostane len za priestupok, ktorý je v zázname jeho vlaku.' );
+	if ( in_array( $a, array( 'sprievodca', 'cestujuci', 'pesi' ), true ) ) {
+		$kto = mytn_pp_kto( $uid, $komu, $V, $now );
+		if ( '' === $kto || 'vodic' === $kto || ( 'pesi' === $a ) !== ( 'peso' === $kto ) ) {
+			return $zle( 'pesi' === $a ? 'Tento hráč už pri tebe nie je.' : 'Tento hráč už v tvojom vlaku nie je.' );
 		}
-		unset( $d['kon'] );
-		if ( 'napomen' === $a ) {
-			mytn_spol_sprava( $uid, $komu, 'polnapom', $k['pr']['co'], -1, $now );
-			return $hot( array( 'pok' => 0 ) );
-		}
-		if ( $now - (int) get_user_meta( $komu, 'mytn_pol_pok', true ) < MYTN_POL_ZNOVA ) {
-			return $zle( 'Tento rušňovodič už v posledných 6 hodinách pokutu dostal. Môžeš ho napomenúť.' );
-		}
-		update_user_meta( $komu, 'mytn_pol_pok', $now ); // skôr než platba, dvaja policajti naraz dajú len jednu
-		$e = mytn_pol_strhni( $komu, mytn_pol_nast()[ 'stoj' === $k['pr']['co'] ? 'poks' : 'pokr' ], 'stoj' === $k['pr']['co'] ? 'Pokuta od polície: prejdené návestidlo Stoj' : 'Pokuta od polície: prekročená rýchlosť', 'urad-pokuta-' . $komu . '-' . $uid . '-' . $k['cas'] );
-		mytn_spol_sprava( $uid, $komu, 'polpokuta', $e . '|' . $k['pr']['co'] . '|' . $k['pr']['nad'], -1, $now );
-		return $hot( array( 'pok' => $e ) );
-	}
-	if ( 'sprievodca' === $a || 'cestujuci' === $a ) {
-		$ja = mytn_vezie_kde( $uid, $V, $now );
-		$on = mytn_vezie_kde( $komu, $V, $now );
-		if ( ! $ja || ! $on || 'n' === $ja[0] || $ja[0] !== $on[0] ) {
-			return $zle( 'Tento hráč už v tvojom vlaku nie je.' );
-		}
-		if ( 'sprievodca' === $a ) {
-			if ( empty( $V[ $komu ]['spr'] ) ) {
-				return $zle( 'Tento hráč v tomto vlaku nepracuje ako sprievodca.' );
-			}
-			$ma  = mytn_sprievodca_ma( $komu );
-			$eur = mytn_pol_odmena( $uid, $d, 'spr', 'h' . $komu, 'Policajná kontrola sprievodcu', 1, $now );
-			mytn_spol_sprava( $uid, $komu, 'polkontrola', 'spr', -1, $now );
-			return $hot( array( 'meno' => mytn_meno( $komu ), 'vycvik' => $ma ? 1 : 0, 'eur' => $eur ) );
-		}
-		$r = mytn_cestujuci_rest( $uid, array( 'akcia' => 'ceskontrola', 'komu' => $komu ), $now );
-		if ( is_wp_error( $r ) ) {
-			return $r;
-		}
-		$eur = mytn_pol_odmena( $uid, $d, 'cest', 'h' . $komu, 'Policajná kontrola cestujúceho', 1, $now );
-		return $hot( array( 'meno' => mytn_meno( $komu ), 'listok' => $r['listok'], 'uz' => (int) ( $r['uz'] ?? 0 ), 'pok' => (int) ( $r['eur'] ?? 0 ), 'eur' => $eur ) );
+		$z        = mytn_pp_zistenie( $komu, $kto, $V, $now );
+		$d['kon'] = array( $komu => $z );
+		$dr       = 'sprievodca' === $kto ? 'spr' : 'cest';
+		$eur      = mytn_pol_odmena( $uid, $d, $dr, 'h' . $komu, 'spr' === $dr ? 'Policajná kontrola sprievodcu' : 'Policajná kontrola cestujúceho', 1, $now );
+		return $hot( array( 'kto' => $kto, 'meno' => mytn_meno( $komu ), 'ma' => $z['ma'] ? 1 : 0, 'pok' => mytn_pp_sumy(), 'eur' => $eur ) );
 	}
 	if ( 'vlak' === $a ) { // posádka a cestujúci vlaku z cestovného poriadku
-		$co = in_array( $in['co'] ?? '', array( 'vodic', 'spr', 'cest' ), true ) ? $in['co'] : '';
+		$co = in_array( $in['co'] ?? '', array( 'vodic', 'spr' ), true ) ? $in['co'] : '';
 		$ja = mytn_vezie_kde( $uid, $V, $now );
 		if ( ! $co || ! $ja || 'g' !== $ja[0][0] ) {
 			return $zle( 'Skontrolovať ich môžeš, len keď sa v tom vlaku vezieš.' );
 		}
-		$eur = mytn_pol_odmena( $uid, $d, $co, $ja[0], array( 'vodic' => 'Policajná kontrola rušňovodiča', 'spr' => 'Policajná kontrola sprievodcu', 'cest' => 'Policajná kontrola cestujúceho' )[ $co ], 1, $now );
+		$eur = mytn_pol_odmena( $uid, $d, $co, $ja[0], array( 'vodic' => 'Policajná kontrola rušňovodiča', 'spr' => 'Policajná kontrola sprievodcu' )[ $co ], 1, $now );
 		return $hot( array( 'eur' => $eur ) );
 	}
 	if ( 'konflikt' === $a ) {

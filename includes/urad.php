@@ -245,4 +245,5 @@ function mytn_admin_urad() {
 		</form>
 	<?php
 	mytn_admin_pol_zbran();
+	mytn_admin_pol_pokuty();
 }

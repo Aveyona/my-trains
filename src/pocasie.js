@@ -4,7 +4,8 @@ import { POC, obdobie, DEN } from './rocne.js';
 import { Luce, SVIETI } from './luce.js';
 import { Burka } from './burka.js';
 import { Prasenie } from './prasenie.js';
-import { TMA } from './tma.js';
+import { TMA, tmaV } from './tma.js';
+import { Strecha, STRECHA, strechaU } from './strecha.js';
 
 export const ROKY = [['teraz', 'Skutočné'], ['jar', 'Jar'], ['leto', 'Leto'], ['jesen', 'Jeseň'], ['zima', 'Zima']];
 export const TYPY = { teraz: ['Skutočné'], jasno: ['Jasno', 0.3, 0, 40000], oblacno: ['Oblačno', 0.55, 0.15, 30000], zamracene: ['Zamračené', 1, 0.85, 16000], dazd: ['Dážď', 1, 0.95, 7000, 0.8, 0], sneh: ['Sneženie', 1, 0.9, 2600, 0, 0.8], hmla: ['Hmla', 1, 0.9, 420], burka: ['Búrka', 1, 1, 7000, 1, 0] };
@@ -14,19 +15,21 @@ export class Pocasie {
   constructor(scene, sky, url) {
     this.sky = sky; this.url = url; this.volba = { rok: 'teraz', typ: 'teraz' }; this.real = false; this.mis = ''; /* počasie, ktoré určuje misia */ this.data = null; this.cas = 0; this.kde = null; this.a = null; this.tS = 0;
     const box = [46, 26, 46], u = this.u = { uC: { value: new THREE.Vector3() }, uT: { value: 0 }, uW: { value: new THREE.Vector2(1, 0.4) }, uO: { value: new THREE.Vector2() }, uF: { value: 1 }, uP: { value: 900 } }, B = `vec3(${box.map((v) => v.toFixed(1)).join(',')})`, N = this.N = 14000, r = new Float32Array(N * 3); for (let i = 0; i < r.length; i++) r[i] = Math.random();
-    const tail = '#include <tonemapping_fragment>\n#include <colorspace_fragment>', gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.BufferAttribute(r, 3));
-    this.sn = new THREE.Points(gs, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: `uniform vec3 uC; uniform vec2 uO; uniform float uT,uP; varying float vA; varying vec3 vL; ${SVIETI} void main(){ vec3 b=${B}, p=position*b; float k=0.75+0.5*fract(position.x*37.0); p.y-=uT*1.35*k; p.xz+=uO*k+vec2(sin(uT*1.1+position.y*40.0),cos(uT*0.9+position.x*50.0))*0.35; p=mod(p-uC,b)-b*0.5+uC; vec4 m=viewMatrix*vec4(p,1.0); float d=length(m.xyz); vA=smoothstep(2.2,4.0,d)*smoothstep(23.0,15.0,d); vL=svieti(p); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uP*0.034*(0.7+0.7*fract(position.z*53.0))/max(0.5,-m.z),1.6,13.0); }`, fragmentShader: `uniform float uF; varying float vA; varying vec3 vL; void main(){ float d=length(gl_PointCoord-0.5); gl_FragColor=vec4(vec3(0.92,0.95,1.0)*uF+vL,vA*smoothstep(0.5,0.18,d)*0.9); ${'\n' + tail} }` }));
+    strechaU(u); const tail = '#include <tonemapping_fragment>\n#include <colorspace_fragment>', gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.BufferAttribute(r, 3));
+    this.sn = new THREE.Points(gs, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: `uniform vec3 uC; uniform vec2 uO; uniform float uT,uP; varying float vA; varying vec3 vL; ${SVIETI} ${STRECHA} void main(){ vec3 b=${B}, p=position*b; float k=0.75+0.5*fract(position.x*37.0); p.y-=uT*1.35*k; p.xz+=uO*k+vec2(sin(uT*1.1+position.y*40.0),cos(uT*0.9+position.x*50.0))*0.35; p=mod(p-uC,b)-b*0.5+uC; vec4 m=viewMatrix*vec4(p,1.0); float d=length(m.xyz); vA=smoothstep(2.2,4.0,d)*smoothstep(23.0,15.0,d); if(vA>0.0) vA*=volno(p); vL=svieti(p); gl_Position=projectionMatrix*m; gl_PointSize=clamp(uP*0.034*(0.7+0.7*fract(position.z*53.0))/max(0.5,-m.z),1.6,13.0); }`, fragmentShader: `uniform float uF; varying float vA; varying vec3 vL; void main(){ float d=length(gl_PointCoord-0.5); gl_FragColor=vec4(vec3(0.92,0.95,1.0)*uF+vL,vA*smoothstep(0.5,0.18,d)*0.9); ${'\n' + tail} }` }));
     const q = new Float32Array(N * 3), e = new Float32Array(N); for (let i = 0; i < N; i++) { const k = i >> 1; for (let j = 0; j < 3; j++) q[3 * i + j] = r[3 * k + j]; e[i] = i & 1; } const gd = new THREE.BufferGeometry(); gd.setAttribute('position', new THREE.BufferAttribute(q, 3)); gd.setAttribute('e', new THREE.BufferAttribute(e, 1));
-    this.dz = new THREE.LineSegments(gd, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: `attribute float e; uniform vec3 uC; uniform vec2 uW,uO; uniform float uT; varying float vA; varying vec3 vL; ${SVIETI} void main(){ vec3 b=${B}, p=position*b, v=vec3(uW.x*1.6,-9.5,uW.y*1.6); p+=vec3(uO.x*1.6,-9.5*uT,uO.y*1.6); p=mod(p-uC,b)-b*0.5+uC; float d=distance(p,uC); p-=v*0.05*e; vA=smoothstep(2.2,4.0,d)*smoothstep(23.0,13.0,d)*(1.0-e*0.7); vL=svieti(p); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0); }`, fragmentShader: `uniform float uF; varying float vA; varying vec3 vL; void main(){ gl_FragColor=vec4(vec3(0.72,0.78,0.85)*uF+vL,vA*min(0.9,0.42+vL.r*0.35)); ${'\n' + tail} }` }));
+    this.dz = new THREE.LineSegments(gd, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, vertexShader: `attribute float e; uniform vec3 uC; uniform vec2 uW,uO; uniform float uT; varying float vA; varying vec3 vL; ${SVIETI} ${STRECHA} void main(){ vec3 b=${B}, p=position*b, v=vec3(uW.x*1.6,-9.5,uW.y*1.6); p+=vec3(uO.x*1.6,-9.5*uT,uO.y*1.6); p=mod(p-uC,b)-b*0.5+uC; float d=distance(p,uC); p-=v*0.05*e; vA=smoothstep(2.2,4.0,d)*smoothstep(23.0,13.0,d)*(1.0-e*0.7); if(vA>0.0) vA*=volno(p); vL=svieti(p); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.0); }`, fragmentShader: `uniform float uF; varying float vA; varying vec3 vL; void main(){ gl_FragColor=vec4(vec3(0.72,0.78,0.85)*uF+vL,vA*min(0.9,0.42+vL.r*0.35)); ${'\n' + tail} }` }));
     this.luce = new Luce(scene, u); this.prasenie = new Prasenie(scene, u); this.popras = null; this.vlaky = null; /* () => [{ o: teleso, l: dĺžka, prvy }], dá ho hra */ for (const o of [this.sn, this.dz]) { o.frustumCulled = false; o.visible = false; o.renderOrder = 5; scene.add(o); }
-    this.mokro = 0; this.fuk = 1; this.burka = new Burka(scene, sky);
+    this.mokro = 0; this.fuk = 1; this.burka = new Burka(scene, sky); this.strecha = new Strecha(scene); this.R = null; /* dá ho hra */
   }
-  rok() { return this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
-  den() { if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
-  skut() { return this.real || this.volba.typ === 'teraz'; }
+  /** režim lietania (src/choc.js): leto, jasno a stály vietor [východ, juh] len pre tohto hráča; null = vypnuté */
+  get let() { return this.let_ || null; }
+  rok() { return this.let_ ? 'leto' : this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
+  den() { if (this.let_) return DEN.leto; if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
+  skut() { return !this.let_ && ( this.real || this.volba.typ === 'teraz'); }
   /** cieľový stav: oblačnosť, sivosť, dohľadnosť, dážď, sneženie, hranica a pokrytie snehom, vietor */
   ciel() {
-    const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
+    if (this.let_) { const [, obl, sivo, vis] = TYPY.jasno; return { obl, sivo, vis, dazd: 0, sneh: 0, w: this.let_, burka: 0, ...this.snehRoka('leto', 'jasno') }; } const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
     Object.assign(o, { obl: sn[1], sivo: sn[2], vis: sn[3], dazd: sn[4] || 0, sneh: sn[5] || 0, burka: this.mis === 'burka' ? 1 : 0 }); if (o.sneh) Object.assign(o, { hr: -500, pok: 1 }); if (o.burka) o.w = [6, 3.2]; return o;
   }
   zaklad() {
@@ -50,14 +53,16 @@ export class Pocasie {
   }
   /** mokro na koľajach a cestách: namokne asi za pol minúty, schne podľa teploty a vetra 4 až 18 minút */
   vlhko(dt, s) { const c = Math.min(1, s.dazd * 1.4), t = this.skut() && this.data ? this.data.t || 0 : { zima: 2, jar: 12, leto: 23, jesen: 9 }[this.rok()]; this.mokro = c > this.mokro ? Math.min(c, this.mokro + dt / 25) : Math.max(c, this.mokro - dt / Math.max(240, Math.min(1080, 1000 / (1 + Math.max(0, t) / 12 + Math.hypot(...s.w) / 8)))); }
+  /** 0–1: nakoľko je kamera krytá pred dažďom (tunel, strecha, most) */
+  kryte(p) { return Math.max(tmaV(p) > 0.05 ? 1 : 0, this.strecha.k); }
   /** vráti true, keď treba prepočítať oblohu */
   update(dt, cam, vys, tunel) {
     const c = this.ciel(), a = this.a, now = performance.now(); let zm = false; if (!a) { this.a = c; this.mokro = Math.min(1, c.dazd * 1.4); zm = true; } else { const k = 1 - Math.exp(-dt / 7); for (const q of ['obl', 'sivo', 'dazd', 'sneh', 'pok', 'burka']) a[q] += (c[q] - a[q]) * k; a.vis = Math.exp(Math.log(a.vis) + (Math.log(c.vis) - Math.log(a.vis)) * k); a.hr += (c.hr - a.hr) * (c.pok < 0.01 || a.pok < 0.01 ? 1 : k); a.w = a.w.map((v, i) => v + (c.w[i] - v) * k); }
     const s = this.a, sum = s.obl + s.sivo + s.burka * 2 + Math.log(s.vis) + s.pok * 0.5; if (zm || (Math.abs(sum - (this.sum ?? -9)) > 0.05 && now - this.tS > 1500 && !this.burka.z)) { this.sum = sum; this.tS = now; zm = true; Object.assign(this.sky, { obl: s.obl, sivo: s.sivo, vis: s.vis, tma: s.burka }); }
-    POC.uSn.value.set(s.hr, s.pok); this.vlhko(dt, s); POC.uMok.value = this.mokro; POC.uPrsi.value = s.dazd < 0.05 ? 0 : Math.min(1, 0.25 + s.dazd * 0.75); this.sky.biela = s.pok * Math.min(1, Math.max(0, (vys - s.hr + 110) / 250));
+    POC.uSn.value.set(s.hr, s.pok); this.vlhko(dt, s); POC.uMok.value = this.mokro; POC.uPrsi.value = s.dazd < 0.05 || this.kryte(cam.position) ? 0 : Math.min(1, 0.25 + s.dazd * 0.75); this.sky.biela = s.pok * Math.min(1, Math.max(0, (vys - s.hr + 110) / 250));
     const n = this.sky.night; this.u.uT.value = (this.u.uT.value + dt) % 3600; this.u.uC.value.copy(cam.position); const T = (this.tV = (this.tV || 0) + dt); this.fuk = 1 + s.burka * (0.45 + 0.8 * Math.sin(T * 0.61) * Math.sin(T * 0.23 + 1)); this.u.uW.value.set(s.w[0] * this.fuk, s.w[1] * this.fuk); this.u.uO.value.addScaledVector(this.u.uW.value, dt); this.sky.vietor = this.u.uW.value; this.burka.update(dt, cam, s, tunel); this.luce.krok(dt, cam, s, n, tunel, this.sky.hmla.d); this.u.uF.value = (0.75 - s.sivo * 0.12) * (1 - n * 0.86); this.u.uP.value = innerHeight * Math.min(2, devicePixelRatio) / Math.tan(cam.fov * Math.PI / 360) / 2;
     const B = this.sky.biela, pc = POC.uLesk.value < 0.5 ? 0 : B * (s.sneh > 0.05 ? 1 : 0.62) * (1 - Math.min(1, this.mokro * 1.6)); /* poprašok na strechách: pri snežení pribudne asi za minútu */ this.popras = this.popras === null || zm && !a ? pc : this.popras + Math.max(-dt / 90, Math.min(dt / 60, pc - this.popras)); if (TMA.t) { TMA.t.popras = this.popras; this.prasenie.tma = TMA.t; } this.prasenie.krok(dt, cam, s, this.u.uW.value, B, tunel, this.vlaky);
-    this.sn.visible = s.sneh > 0.03; this.sn.geometry.setDrawRange(0, Math.round(this.N * Math.min(1, s.sneh))); this.dz.visible = s.dazd > 0.03; this.dz.geometry.setDrawRange(0, Math.round(this.N * Math.min(1, s.dazd) / 2) * 2); return zm;
+    this.strecha.krok(this.R, cam, s.sneh > 0.03 || s.dazd > 0.03, this.vlaky && this.vlaky()); const hlb = tmaV(cam.position) > 0.99; /* hlboko v tuneli sa zrážky ani nekreslia */ this.sn.visible = s.sneh > 0.03 && !hlb; this.sn.geometry.setDrawRange(0, Math.round(this.N * Math.min(1, s.sneh))); this.dz.visible = s.dazd > 0.03 && !hlb; this.dz.geometry.setDrawRange(0, Math.round(this.N * Math.min(1, s.dazd) / 2) * 2); return zm;
   }
 }
 export { lum };

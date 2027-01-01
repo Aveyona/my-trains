@@ -3,9 +3,14 @@
     ["1971", "1. júla vznikli Bratislavské automobilové závody."],
     ["1976", "Závod v Devínskej Novej Vsi sa ešte staval."],
     ["1982", "Začala sa vyrábať Škoda Garde, prvé sériovo vyrábané auto na Slovensku. Za tri roky ich bolo vyše 3 700."],
-    ["1991", "30. mája vznikla nová spoločnosť s nemeckým koncernom, ktorá závod prevzala."]
+    ["1991", "30. mája vznikla nová spoločnosť s nemeckým koncernom, ktorá závod prevzala."],
+    ["2002", "Nové autá začala z montáže na skúšobnú dráhu voziť lanovka dlhá asi 450 metrov, mala osem kabín. Podľa správ ju už rozobrali."]
   ],
+  "vlak": "Vlečka závodu má koľaje dlhé spolu 19 209 metrov. V roku 2012 sem denne chodilo asi desať vlakov s dielmi a zhruba 70 percent nových áut odchádzalo po koľaji.",
   "zdroje": [
+    ["TASR, lanovka v automobilke, 2002"],
+    ["Zoznam vlečiek ŽSR"],
+    ["Wikipedia, Volkswagen Bratislava", "https://en.wikipedia.org/wiki/Volkswagen_Bratislava"],
     ["TASR, profil BAZ", "https://www.teraz.sk/ekonomika/profil-baz-automobilka-priemysel/43164-clanok.html"]
   ]
 }

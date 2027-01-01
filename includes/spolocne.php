@@ -7,10 +7,11 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/listky.php'; // odmena za odhalené neplatné lístky
 
 const MYTN_SPOL_MS   = 10800000;
 const MYTN_SPOL_VOZ  = 3; // toľko pripravených vozňov je celá práca posunovača
-const MYTN_SPOL_ROLE = array( 'pomocnik', 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'banik', 'taxikar', 'policajt', 'vapenkar', 'agent', 'stopar' ); // taxikar: includes/letiska-jazdy.php, banik: includes/bana-misie.php, sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
+const MYTN_SPOL_ROLE = array( 'pomocnik', 'vypravca', 'posunovac', 'sprievodca', 'domino', 'pumpar', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'banik', 'taxikar', 'policajt', 'druhyvlak', 'postrk', 'vapenkar', 'agent', 'stopar', 'dozorca' ); // taxikar: includes/letiska-jazdy.php, banik: includes/bana-misie.php, sprievodca: includes/dvaja.php, domino, vozmajster, veterinar a strazca: includes/karci.php, pumpar: includes/drezina-misie.php
 
 function mytn_spol_meta( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mytn_spol', true ), true );
@@ -22,6 +23,17 @@ function mytn_spol( $uid, $now ) {
 	$d = mytn_spol_meta( $uid );
 	$e = $d && $d['od'] > $now - MYTN_SPOL_MS ? mytn_spol_meta( $d['s'] ) : null;
 	return $e && $e['s'] === $uid && $e['cis'] === $d['cis'] ? $d : null;
+}
+
+/** Ide vlak vodiča $vodic v misii, ktorú už hrajú dvaja, a $uid medzi nich nepatrí? Tretí hráč sa do takého vlaku nepridá, môže ho len pozerať. */
+function mytn_misia_plna( $vodic, $uid, $now ) {
+	global $wpdb;
+	$d = (int) $vodic === (int) $uid ? null : mytn_spol( (int) $vodic, $now );
+	if ( ! $d || (int) $d['s'] === (int) $uid || (int) $d['vodic'] !== (int) $vodic ) {
+		return false;
+	}
+	$h = json_decode( (string) $wpdb->get_var( $wpdb->prepare( "SELECT data FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $vodic, $now - 40000 ) ), true ); // phpcs:ignore WordPress.DB
+	return is_array( $h ) && '' !== (string) ( $h['misia'] ?? '' );
 }
 
 /** Drží dvojica s týmto hráčom na práci vo vlaku? Výpravcu a posunovača na diaľku pozývajú už len staršie hry. Ponuka misií pre dvoch platí pre každú inú dvojicu, prácu pomocníka určí misia. */
@@ -36,6 +48,9 @@ function mytn_spol_rola_misie( $id, $druh = '' ) {
 			if ( in_array( $id, $L, true ) ) {
 				return $r;
 			}
+		}
+		if ( function_exists( 'mytn_kv_rola' ) && mytn_kv_rola( $id ) ) {
+			return mytn_kv_rola( $id );
 		}
 		if ( defined( 'MYTN_DREZ' ) && in_array( $id, MYTN_DREZ, true ) ) {
 			return 'pumpar';
@@ -91,7 +106,8 @@ function mytn_bez_vlaku( $uid, $now ) {
 		cache_users( $L ); // mená naraz: pýta sa to každá hra raz za 3 až 20 sekúnd, po jednom by to boli dva dotazy na hráča
 	}
 	foreach ( $L as $id ) {
-		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) );
+		$d   = mytn_spol( $id, $now );
+		$o[] = array( 'id' => $id, 'meno' => mytn_meno( $id ) ) + ( $d ? array( 'dvo' => $d['s'] ) : array() ); // dvo = s kým práve hrá
 	}
 	return $o;
 }
@@ -145,12 +161,12 @@ function mytn_som_rest( WP_REST_Request $q ) {
 /** Pre hru: s kým, kto vedie, akú prácu má pomocník a čo je hotové. */
 function mytn_spol_stav( $uid, $now ) {
 	$d = mytn_spol( $uid, $now );
-	if ( ! $d ) {
+	if ( ! $d || mytn_spol_over( $uid, $d, $now ) ) {
 		return null;
 	}
 	$v = $d['vodic'] === $uid ? $d : mytn_spol_meta( $d['vodic'] );
 	$j = json_decode( (string) get_user_meta( $d['s'], 'mytn_vezie', true ), true ); // pomocník vo vlaku vodiča nie je v zozname vlakov
-	return array( 'vovlaku' => is_array( $j ) && 'h' . $d['vodic'] === ( $j['k'] ?? '' ) && ( $j['cas'] ?? 0 ) > $now - 40000 ? 1 : 0, 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( function_exists( 'mytn_pomoc_stav' ) ? mytn_pomoc_stav( $v ) : array() ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( isset( mytn_praca_roly()[ $d['rola'] ] ) ? mytn_karci_uloha( $v ) : array() ) + array( 'hr' => $d['vodic'] === $uid && is_array( $j ) && ( $j['cas'] ?? 0 ) > $now - 12000 ? ( $j['hr'] ?? null ) : null ) + ( 'vozmajster' === $d['rola'] && $d['vodic'] === $uid && function_exists( 'mytn_zilina_hlasenie' ) ? array( 'znav' => mytn_zilina_hlasenie( (int) $d['s'], $now ) ) : array() ) + ( in_array( $d['rola'], array( 'domino', 'vozmajster' ), true ) ? array( 'kur' => mytn_kuric_kolko( $d['vodic'] ) ) : array() ) + ( 'policajt' === $d['rola'] ? array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karn' => 3 ) : array() ) + ( 'pumpar' === $d['rola'] ? mytn_drez_uloha( $v, $now ) : array() ) + array( 'vyk' => function_exists( 'mytn_vykres_spol' ) ? mytn_vykres_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0, 'para' => function_exists( 'mytn_para_spol' ) ? mytn_para_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0 ) + array( 'kocka' => function_exists( 'mytn_kocka_spol' ) ? mytn_kocka_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0 ) + ( 'taxikar' === $d['rola'] ? array( 'let' => (int) ( $v['let'] ?? 0 ), 'lid' => empty( $v['lid'] ) ? 0 : 1 ) : array() );
+	return array( 'vovlaku' => is_array( $j ) && 'h' . $d['vodic'] === ( $j['k'] ?? '' ) && ( $j['cas'] ?? 0 ) > $now - 40000 ? 1 : 0, 's' => $d['s'], 'meno' => mytn_meno( $d['s'] ), 'vediem' => $d['vodic'] === $uid ? 1 : 0, 'rola' => $d['rola'], 'odchody' => count( $v['st'] ?? array() ), 'posl' => $v['st'] ? end( $v['st'] ) : -1, 'voz' => (int) ( $v['voz'] ?? 0 ) ) + ( function_exists( 'mytn_pomoc_stav' ) ? mytn_pomoc_stav( $v ) : array() ) + ( 'sprievodca' === $d['rola'] ? mytn_dvaja_stav( $v, $now ) : array() ) + ( isset( mytn_praca_roly()[ $d['rola'] ] ) ? mytn_karci_uloha( $v ) : array() ) + ( $d['vodic'] !== $uid && ! empty( $v['lsd'] ) && in_array( $d['rola'], MYTN_LISTKY_ROLE, true ) ? array( 'lsd' => (int) $v['lsd'], 'lisn' => (int) ( $v['lisp']['n'] ?? 0 ) ) : array() ) + array( 'hr' => $d['vodic'] === $uid && is_array( $j ) && ( $j['cas'] ?? 0 ) > $now - 12000 ? ( $j['hr'] ?? null ) : null ) + ( 'vozmajster' === $d['rola'] && $d['vodic'] === $uid && function_exists( 'mytn_zilina_hlasenie' ) ? array( 'znav' => mytn_zilina_hlasenie( (int) $d['s'], $now ) ) : array() ) + ( in_array( $d['rola'], array( 'domino', 'vozmajster' ), true ) ? array( 'kur' => mytn_kuric_kolko( $d['vodic'] ) ) : array() ) + ( 'policajt' === $d['rola'] ? array( 'kar' => (int) ( $v['kar'] ?? 0 ), 'karn' => 3 ) : array() ) + ( 'pumpar' === $d['rola'] ? mytn_drez_uloha( $v, $now ) : array() ) + array( 'vyk' => function_exists( 'mytn_vykres_spol' ) ? mytn_vykres_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0, 'para' => function_exists( 'mytn_para_spol' ) ? mytn_para_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0 ) + array( 'kocka' => function_exists( 'mytn_kocka_spol' ) ? mytn_kocka_spol( $d['vodic'], $uid === $d['vodic'] ? $d['s'] : $uid, $now ) : 0 ) + ( 'taxikar' === $d['rola'] ? array( 'let' => (int) ( $v['let'] ?? 0 ), 'lid' => empty( $v['lid'] ) ? 0 : 1 ) : array() );
 }
 
 function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) {
@@ -158,12 +174,61 @@ function mytn_spol_sprava( $od, $komu, $typ, $text, $ciel, $now ) {
 	$wpdb->insert( $wpdb->prefix . 'mytn_spravy', array( 'od' => $od, 'komu' => $komu, 'typ' => $typ, 'text' => $text, 'ciel' => $ciel, 'cas' => $now ), array( '%d', '%d', '%s', '%s', '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 }
 
-function mytn_spol_koniec( $uid, $now ) {
+/** Rozpustí dvojicu. $preco: prázdne = ukončil ju hráč, preč = zavrel hru, sám = začal vlastnú misiu, nič = vo vlaku už neboli spolu. Pri „preč“ je $uid ten, kto odišiel. */
+function mytn_spol_koniec( $uid, $now, $preco = '' ) {
 	$d = mytn_spol( $uid, $now );
 	delete_user_meta( $uid, 'mytn_spol' );
 	if ( $d ) {
 		delete_user_meta( $d['s'], 'mytn_spol' );
-		mytn_spol_sprava( $uid, $d['s'], 'spolkoniec', '', -1, $now );
+		mytn_spol_sprava( $uid, $d['s'], 'spolkoniec', $preco, -1, $now );
+	}
+	delete_user_meta( $uid, 'mytn_spol_nie' );
+}
+
+const MYTN_SPOL_NIE = 300000; // po toľkých ms bez spojenia je hráč preč a dvojica sa rozpustí; F5 a krátky výpadok ju nezrušia
+
+/** Je hráč v hre? Otvorená hra sa hlási raz za minútu, jazda a miesto vo vlaku častejšie. */
+function mytn_spol_v_hre( $uid, $now ) {
+	global $wpdb;
+	$j = json_decode( (string) get_user_meta( $uid, 'mytn_vezie', true ), true );
+	return ( is_array( $j ) && ( $j['cas'] ?? 0 ) > $now - 90000 )
+		|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}mytn_hraci WHERE user_id = %d AND cas > %d", $uid, $now - 90000 ) ) // phpcs:ignore WordPress.DB
+		|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}mytn_tu WHERE kto = %s AND cas > %d", 'u' . $uid, $now - 150000 ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Je pomocník práve vo vlaku vodiča? */
+function mytn_spol_vo_vlaku( $d, $now ) {
+	$j = json_decode( (string) get_user_meta( $d['s'], 'mytn_vezie', true ), true );
+	return is_array( $j ) && 'h' . $d['vodic'] === ( $j['k'] ?? '' ) && ( $j['cas'] ?? 0 ) > $now - 60000;
+}
+
+/** Kto hru zavrel alebo mu vypadla, ostal vo dvojici až 3 hodiny a nedal sa pozvať inam. Pri spojení druhého hráča sa raz za pol minúty overí, či je ešte v hre. true = dvojica sa rozpustila. */
+function mytn_spol_over( $uid, $d, $now ) {
+	$n = get_user_meta( $uid, 'mytn_spol_nie', true ); // array( číslo dvojice, od kedy druhý hráč chýba alebo 0, posledné overenie )
+	$n = is_array( $n ) && ( $n[0] ?? 0 ) === $d['cis'] ? $n : array( $d['cis'], 0, 0 );
+	if ( $n[2] > $now - 30000 ) {
+		return false;
+	}
+	$od = mytn_spol_v_hre( $d['s'], $now ) ? 0 : ( $n[1] && $n[2] > $now - 120000 ? $n[1] : $now ); // keď som bol dlho preč ja, čaká sa na druhého odznova
+	if ( $od && $od <= $now - MYTN_SPOL_NIE ) {
+		mytn_spol_koniec( $d['s'], $now, 'preč' );
+		delete_user_meta( $uid, 'mytn_spol_nie' );
+		return true;
+	}
+	update_user_meta( $uid, 'mytn_spol_nie', array( $d['cis'], $od, $now ) );
+	return false;
+}
+
+/** Vodič misiu zrušil alebo dokončil: rozrobená práca pomocníka sa zahodí. Kto vo vlaku nie je, je hneď voľný; kto v ňom sedí, môže ísť aj ďalšiu misiu. */
+function mytn_spol_po_misii( $uid, $now, $robil = 0 ) {
+	$d = mytn_spol( $uid, $now );
+	if ( ! $d || $d['vodic'] !== $uid || ! mytn_spol_volna( $d ) ) {
+		return;
+	}
+	mytn_spol_misia( $uid, $now );
+	if ( ! $robil && $d['od'] < $now - 180000 && isset( mytn_praca_roly()[ $d['rola'] ] ) && ! mytn_spol_vo_vlaku( $d, $now ) ) {
+		mytn_spol_koniec( $uid, $now, 'nič' );
+		mytn_spol_sprava( $d['s'], $uid, 'spolkoniec', 'nič', -1, $now );
 	}
 }
 
@@ -201,7 +266,7 @@ function mytn_spol_rest( $uid, $in, $now ) {
 				return $zle( $ch );
 			}
 		}
-		mytn_spol_sprava( $uid, $komu, 'spolpozvi', $rola . ( $H ? '|' . $mis . '|' . mb_substr( (string) $H['nazov'], 0, 80 ) : '' ), empty( $in['pomaham'] ) ? 0 : 1, $now );
+		mytn_spol_sprava( $uid, $komu, 'spolpozvi', $rola . ( $H ? '|' . $mis . '|' . mb_substr( str_replace( '|', ' ', (string) $H['nazov'] ), 0, 80 ) . '|' . (int) mytn_spol_cela( $rola, $mis ) : '' ), empty( $in['pomaham'] ) ? 0 : 1, $now );
 		if ( $mimo ) {
 			mytn_push_pozvanka( $uid, $komu, (int) $wpdb->insert_id, $rola . ( $H ? '||' . $H['nazov'] : '' ), ! empty( $in['pomaham'] ) );
 		}
@@ -210,7 +275,7 @@ function mytn_spol_rest( $uid, $in, $now ) {
 	if ( 'spolano' === $a || 'spolnie' === $a || 'spolpozvanka' === $a ) {
 		$p = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mytn_spravy WHERE id = %d AND komu = %d AND typ IN ( 'spolpozvi', %s, %s ) AND cas > %d", (int) ( $in['pozvanka'] ?? 0 ), $uid, 'spolpozvanka' === $a ? 'vezpozvi' : 'spolpozvi', 'spolpozvanka' === $a ? 'herpozvi' : 'spolpozvi', $now - 900000 ) ); // phpcs:ignore WordPress.DB
 		if ( $p && 'spolpozvanka' === $a ) {
-			return array( 'ok' => true, 'meno' => mytn_meno( (int) $p->od ), 'rola' => array( 'vezpozvi' => 'cestujuci', 'herpozvi' => 'herna' )[ $p->typ ] ?? explode( '|', $p->text )[0], 'misia' => 'spolpozvi' === $p->typ ? explode( '|', $p->text )[2] ?? '' : '', 'pomaham' => (int) $p->ciel );
+			return array( 'ok' => true, 'cela' => 'spolpozvi' === $p->typ ? (int) ( explode( '|', $p->text )[3] ?? 0 ) : 0, 'meno' => mytn_meno( (int) $p->od ), 'rola' => array( 'vezpozvi' => 'cestujuci', 'herpozvi' => 'herna' )[ $p->typ ] ?? explode( '|', $p->text )[0], 'misia' => 'spolpozvi' === $p->typ ? explode( '|', $p->text )[2] ?? '' : '', 'pomaham' => (int) $p->ciel );
 		}
 		if ( ! $p || 1 !== (int) $wpdb->delete( $wpdb->prefix . 'mytn_spravy', array( 'id' => (int) $p->id ), array( '%d' ) ) ) { // phpcs:ignore WordPress.DB
 			return $zle( 'Pozvánka už neplatí.' );
@@ -253,13 +318,18 @@ function mytn_spol_rest( $uid, $in, $now ) {
 /** Nová misia vodiča: odchody sa počítajú od začiatku, pripravené vozne ostávajú. */
 function mytn_spol_misia( $uid, $now, $id = '' ) {
 	$d = mytn_spol( $uid, $now );
+	if ( $d && $d['vodic'] !== $uid && isset( mytn_praca_roly()[ $d['rola'] ] ) && '' === ( function_exists( 'mytn_kv_rola' ) ? mytn_kv_rola( $id ) : '' ) ) { // pomocník si vzal vlastnú jazdu, vodič naňho nemá čakať
+		mytn_spol_koniec( $uid, $now, 'sám' );
+		return;
+	}
 	if ( $d && $d['vodic'] === $uid && ( $d['st'] || mytn_spol_volna( $d ) ) ) {
 		$d       = mytn_drez_nova( mytn_dvaja_nova( $d ), $id );
 		unset( $d['karv'], $d['kar'], $d['karc'], $d['kark'], $d['karn'], $d['karp'], $d['karx'], $d['karh'], $d['let'], $d['lid'], $d['pom'], $d['pomn'], $d['pomv'], $d['poml'] );
 		if ( 'taxikar' === $d['rola'] && defined( 'MYTN_LEJ_DVAJA' ) && MYTN_LEJ_DVAJA === $id ) {
 			$d['lid'] = $now; // odkedy vlak čaká na taxík
 		}
-		$d['st'] = array();
+		$d['st']  = array();
+		$d['lsd'] = random_int( 1, 999999999 ); // podľa neho sú rozdelené chybné lístky (includes/listky.php)
 		mytn_spol_uloz( $uid, $d );
 	}
 }
@@ -298,10 +368,16 @@ function mytn_spol_podiel( $d, $zast ) {
 	return 'vypravca' === $d['rola'] ? min( 1, count( $d['st'] ) / max( 1, min( 60, $zast ) ) ) : min( 1, $d['voz'] / MYTN_SPOL_VOZ );
 }
 
+/** Dostane druhý hráč celú odmenu za misiu? Inak najviac polovicu. Podľa toho sa vypláca aj píše pozvánka. */
+function mytn_spol_cela( $rola, $vl = '' ) {
+	return in_array( $rola, array( 'pumpar', 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar', 'policajt', 'vapenkar', 'agent', 'stopar', 'dozorca', 'banik', 'druhyvlak', 'postrk' ), true )
+		|| ( 'domino' === $rola && in_array( $vl, array_merge( defined( 'MYTN_LAZNICKY' ) ? MYTN_LAZNICKY : array(), defined( 'MYTN_ZACHRANA' ) ? MYTN_ZACHRANA : array() ), true ) );
+}
+
 /** Po splnenej misii: príplatok vodičovi a odmena pomocníkovi. Vráti údaje na kartu alebo null. */
 function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 	$d = mytn_spol( $uid, $now );
-	if ( ! $d || $d['vodic'] !== $uid ) {
+	if ( ! $d || $d['vodic'] !== $uid || in_array( $d['rola'], array( 'druhyvlak', 'postrk' ), true ) ) { // kde vedú vlak obaja, má každý vlastnú odmenu
 		return null;
 	}
 	$p = mytn_spol_podiel( $d, $zast );
@@ -311,20 +387,26 @@ function mytn_spol_odmena( $uid, $eur, $xp, $zast, $now, $vl = '' ) {
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => mytn_drez_jeho( $d ) ) + $o;
 		$pol = $o['jeho'] ? 1 : 0;
 	}
-	if ( in_array( $d['rola'], array( 'vozmajster', 'strelec', 'usporiadatel', 'tunelar', 'taxikar', 'policajt', 'vapenkar', 'agent', 'stopar' ), true ) || ( 'domino' === $d['rola'] && in_array( $vl, array_merge( MYTN_LAZNICKY, MYTN_ZACHRANA ), true ) ) ) { // záchranná elektráreň, lazníčky, opravárske, vojenské a futbalové misie a misie z Handlovej pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
+	if ( ! in_array( $d['rola'], array( 'pumpar', 'banik' ), true ) && mytn_spol_cela( $d['rola'], $vl ) ) { // záchranná elektráreň, lazníčky, opravárske, vojenské a futbalové misie a misie z Handlovej pre dvoch: vodič má celú odmenu za misiu a pomocník rovnakú
 		$pol = 1;
 		$o   = array( 'eur' => 0, 'xp' => 0, 'jeho' => (int) round( $eur * $p ) ) + $o;
+	}
+	$lis = defined( 'MYTN_LISTKY_ROLE' ) && in_array( $d['rola'], MYTN_LISTKY_ROLE, true ) ? mytn_listky_suma( $d ) : array( 'n' => 0, 'eur' => 0, 'vodic' => 0 );
+	if ( $lis['n'] || $lis['eur'] ) { // odhalené neplatné lístky, neprávom obvinený cestujúci odmenu zníži
+		$lis['eur']   = max( -$o['jeho'], $lis['eur'] );
+		$lis['vodic'] = mytn_cheat( $uid ) ? 0 : $lis['vodic'];
+		$o['lis']     = $lis;
 	}
 	$d        = mytn_drez_nova( mytn_dvaja_nova( $d ) );
 	unset( $d['karv'], $d['kar'], $d['karc'], $d['kark'], $d['karn'], $d['karp'], $d['karx'], $d['karh'], $d['drj'], $d['let'], $d['lid'], $d['pom'], $d['pomn'], $d['pomv'], $d['poml'] );
 	$d['st']  = array();
 	$d['voz'] = 0;
 	mytn_spol_uloz( $uid, $d );
-	if ( $p > 0 && ! mytn_cheat( $d['s'] ) ) {
+	if ( ( $p > 0 || $lis['n'] ) && ! mytn_cheat( $d['s'] ) ) {
 		$jxp = (int) round( $xp * $pol * $p );
-		mytn_pripis( $uid, $o['xp'], $o['eur'], 0, false, 'spolu', false );
-		mytn_pripis( $d['s'], $jxp, $o['jeho'], 0, false, 'spolu', false );
-		mytn_spol_sprava( $uid, $d['s'], 'spolodmena', $o['jeho'] . ' € a ' . $jxp . ' XP', -1, $now );
+		mytn_pripis( $uid, $o['xp'], $o['eur'] + $lis['vodic'], 0, false, 'spolu', false );
+		mytn_pripis( $d['s'], $jxp, $o['jeho'] + $lis['eur'], 0, false, 'spolu', false );
+		mytn_spol_sprava( $uid, $d['s'], 'spolodmena', ( $o['jeho'] + $lis['eur'] ) . ' € a ' . $jxp . ' XP' . ( $lis['n'] ? ', z toho ' . $lis['eur'] . ' € za neplatné lístky' : '' ), -1, $now );
 	}
 	return $o;
 }

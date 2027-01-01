@@ -7,7 +7,7 @@ import { drevo } from './mondi-areal.js';
 import { novy, kv } from './svit-areal.js';
 
 /** všetky kopy v dvoch sieťach (kôra, čelá kmeňov); kopa sa hore zužuje, preto nie je kváder; [u, v, dĺžka radu, dĺžka kmeňov, smer, výška] */
-function kopy(K) {
+export function kopy(K) {
   const V = [[], []], T = [[], []], KM = 3.4; // jeden obrázok čiel = 10 kmeňov na 3,4 m
   const stvor = (s, [a, b, c, d], uv) => { for (const i of [0, 1, 2, 0, 2, 3]) { V[s].push(...[a, b, c, d][i]); T[s].push(...uv[i]); } };
   for (const [u, v, L, l, r, h] of K) {

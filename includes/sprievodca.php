@@ -6,6 +6,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+require_once __DIR__ . '/listky.php'; // odmena za odhalené neplatné lístky
 
 const MYTN_SPR = array( 'listok_eur' => 25, 'listok_xp' => 3, 'chyba_eur' => 20, 'stan_eur' => 150, 'stan_xp' => 15, 'strop' => 6000, 'na_listok' => 5000, 'na_stan' => 45000, 'uloha_eur' => 100, 'uloha_xp' => 12, 'na_ulohu' => 80000 );
 /** Hodnosti sprievodcu: od koľkých bodov a príplatok k odmene v %. Názvy a úlohy sú v src/sprievodca-ulohy.js. */
@@ -117,7 +118,9 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 	}
 	// sprkoniec
 	$hodn = mytn_spr_hodnost( $body );
-	list( $eur, $xp, $bod ) = mytn_spr_odmena( $in['ok'] ?? 0, $in['zle'] ?? 0, $in['stan'] ?? 0, $now - $d['od'], $in['ul'] ?? 0, $hodn );
+	list( $eur, $xp, $bod ) = mytn_spr_odmena( $in['ok'] ?? 0, (int) ( $in['zle'] ?? 0 ) - (int) ( $d['lisp']['z'] ?? 0 ), $in['stan'] ?? 0, $now - $d['od'], $in['ul'] ?? 0, $hodn );
+	$lis = mytn_listky_suma( $d ); // odhalené neplatné lístky (includes/listky.php), v spoločnej misii sa platia s ňou
+	$eur = max( 0, $eur + $lis['eur'] );
 	$body = mytn_cheat( $uid ) ? $body : max( MYTN_SPR_HOD[ $hodn ][0], $body + $bod );
 	$hod = intdiv( $now, 3600000 );
 	$dal = (int) ( ( $d['hod'] ?? 0 ) === $hod ? $d['dal'] : 0 );
@@ -128,5 +131,5 @@ function mytn_sprievodca_rest( $uid, $in, $now ) {
 	} elseif ( $eur || $xp ) {
 		mytn_pripis( $uid, $xp, $eur, 0, false, 'sprievodca', false );
 	}
-	return array( 'ok' => true, 'eur' => $eur, 'xp' => $xp, 'nova' => mytn_spr_hodnost( $body ) > $hodn ) + mytn_spr_stav( $body );
+	return array( 'ok' => true, 'eur' => $eur, 'xp' => $xp, 'pod' => $lis['n'], 'nova' => mytn_spr_hodnost( $body ) > $hodn ) + mytn_spr_stav( $body );
 }

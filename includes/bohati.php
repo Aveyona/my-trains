@@ -49,6 +49,9 @@ function mytn_boh_majetok( $len = 0 ) {
 	foreach ( mytn_kpa_prehlad() as $r ) {
 		$daj( $r->user_id, 'kupalisko', MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? $r->kupalisko, $r->kupalisko, 0, $r->plat, $r->zar, $r->cas );
 	}
+	foreach ( mytn_psych_prehlad() as $r ) {
+		$daj( $r->user_id, 'psych', MYTN_PSYCH[ $r->budova ]['n'] ?? $r->budova, $r->budova, 0, $r->plat, $r->zar, $r->cas );
+	}
 	foreach ( mytn_ur_prehlad() as $r ) {
 		$daj( $r->user_id, 'urad', MYTN_URAD[ $r->urad ]['n'] ?? $r->urad, $r->urad, 0, $r->plat, $r->zar, $r->cas );
 	}
