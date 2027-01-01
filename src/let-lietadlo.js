@@ -17,7 +17,7 @@ export class LetLietadlo extends Let {
   /** klapky: zasunuté, na vzlet, na pristátie. Vysunuté znižujú pádovú rýchlosť, lietadlo s nimi letí pomalšie a klesá strmšie. */
   vgPrepni() { if (this.caka || !this.Lh.klapky) return; this.kl = ((this.kl || 0) + 0.5) % 1.5; this.L = letoveLietadla(this.Lh, this.kl); this.h.toast(['Klapky sú zasunuté.', 'Klapky sú vysunuté na vzlet.', 'Klapky sú vysunuté naplno, na pristátie.'][this.kl * 2]); this.panel(); }
   vgTlacidlo() { return this.Lh.klapky ? [{ t: ['Vysunúť klapky', 'Klapky naplno', 'Zasunúť klapky'][(this.kl || 0) * 2] + (this.h.touch ? '' : ` (${this.h.klaves('rev')})`), f: () => this.vgPrepni() }] : []; }
-  krok(dt, f, r) { const T = this.T, hore = this.Lh.podvozok === 'zatahovaci' && this.let && this.ag > 25 && !(f < -0.2 && this.ag < 250); this.pod += ((hore ? 0 : 1) - this.pod) * Math.min(1, dt * 0.7); T.pod = this.pod; T.kl = this.kl || 0; T.br = 0; super.krok(dt, f, r); }
+  krok(dt, f, r) { const T = this.T, hore = this.Lh.podvozok === 'zatahovaci' && this.let && this.ag > 25 && !(f < -0.2 && this.ag < 250); this.pod += ((hore ? 0 : 1) - this.pod) * Math.min(1, dt * 0.7); T.pod = this.pod; T.kl = this.kl || 0; T.br = 0; { const M = this.mo.L; if (this.Lh.ostroha && M && M.postoj) M.postoj(!this.let && T.v < this.L.vz * 0.45 ? 1 : 0); } /* lietadlo s ostrohou stojí na chvoste, pri rozbehu ho zdvihne */ super.krok(dt, f, r); }
   von() { if (this.let || this.T.v > 0.6 || this.caka) return super.von(); this.spat('Vystúpil si, lietadlo odtiahli na stojisko.'); }
   popis() { return [this.meno, this.let ? '' : this.T.v < 0.6 ? 'Vystúpiť' : '']; }
   teraz() {
