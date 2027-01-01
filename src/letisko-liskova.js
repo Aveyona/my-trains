@@ -12,6 +12,7 @@ import { RogaloModel } from './rogalo-model.js';
 import { Stupaky } from './stupaky.js';
 import { Choc } from './choc.js';
 import { LetV } from './aerovlek.js';
+import { eura } from './startoviska.js';
 import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
 import { ZavesModel } from './zaves-model.js';
@@ -42,14 +43,16 @@ export class LetiskoLiskova {
   /** rogalo smie obsluhovať len majiteľ letiska (majiteľ hry 31. 12.); server polohu cudzieho rogala nezapíše */
   majitel() { return !!(this.misie.D && this.misie.D.ma); }
   /** smie hráč viesť motorové rogalo? */
-  moj() { return this.majitel() || (planes() && !!this.h.uid); }
+  moj() { return this.majitel() || planes(); }
+  /** hráč bez prihlásenia v My Planes: lieta sám a zadarmo, server sa nevolá */
+  sam() { return planes() && !this.h.uid; }
   /** rogalo, ku ktorému hráč pešo prišiel */
   pri(x, z, y) { const p = this.h.peso(); if (this.J || !this.moj() || !p.on || p.vo || !this.miesta() || this.h.zamknute()) return null; const n = this.nechane && Math.hypot(x - this.nechane.x, z - this.nechane.z) < 3.2, s = !n && Math.hypot(x - this.sx, z - this.sz) < 3.4; return (n || s) && Math.abs(this.h.land.y(x, z, y) - y) < 2.5 ? { meno: 'Motorové rogalo', co: 'Sadnúť si a letieť', vojdi: () => this.sadni() } : this.choc.pri(x, z, y); }
   /** letiská s aerovlekom (menu My Planes) */
   get vleky() { return planes() ? Object.keys(LETISKA).filter((q) => LETISKA[q].vlek) : []; }
   /** cena vleku v €: 0 = zadarmo pre majiteľa tohto letiska, null = ešte nevieme */
-  vlekCena() { const D = this.misie.D; return !D || !D.vlek ? null : (D.moje || []).includes(this.id) ? 0 : D.vlek; }
-  vlekTlacidlo() { const c = this.vlekCena(); return this.vleky.includes(this.id) && this.h.uid && c !== null ? [{ t: `Závesné rogalo s vlekom${c ? `, ${c} €` : ''}`, f: () => this.vlekom() }] : []; }
+  vlekCena() { const D = this.misie.D; if (this.sam()) return 0; return !D || !D.vlek ? null : (D.moje || []).includes(this.id) ? 0 : D.vlek; }
+  vlekTlacidlo() { const c = this.vlekCena(); return this.vleky.includes(this.id) && c !== null ? [{ t: `Závesné rogalo s vlekom${c ? `, ${c} €` : ''}`, f: () => this.vlekom() }] : []; }
   /** závesné rogalo za motorovým: hráč stojí na začiatku trávnatej dráhy, lano je zapnuté */
   async vlekom() {
     const p = this.h.peso(), { land, net, look, online, toast } = this.h, c = this.vlekCena(), v = this.A.vlek; if (this.J || !this.vleky.includes(this.id) || c === null || !p.on || p.vo) return null; if (c && this.misie.D.eur < c) return toast(`Vlek stojí ${c} € a toľko na účte nemáš.`, 'bad'); if (this.ideVlek) return; this.ideVlek = 1; const id = this.id, c0 = Math.cos(v.smer), s0 = Math.sin(v.smer);
@@ -62,7 +65,7 @@ export class LetiskoLiskova {
     if (this.choc.pesi(p)) { this.pan = 1; return; }
     const { volby, S, touch, klaves } = this.h, D = Math.hypot(p.x - this.sx, p.z - this.sz), tu = S.run && p.on && !p.vo && !p.auto && this.blizko && D < 260 && !this.h.zamknute(); if (!tu) { if (this.pan) { this.pan = 0; volby.ukaz('rogalo', null); } return; } this.pan = 1; const pri = D < 3.4, V = this.misie.vysledok(); if (V) return volby.ukaz('rogalo', V);
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => p.naPeron() }] : [];
-    const A = this.A, naChoc = this.id === 'liskova' ? [{ t: 'Na Predný Choč k rogalistom', f: () => this.choc.letiet() }] : [];
+    const A = this.A, naChoc = this.id === 'liskova' ? (planes() ? this.choc.miesta_.map((M) => ({ t: M.n + (M.cena ? ', ' + eura(M.cena) : ''), f: () => this.choc.letiet(M.id) })) : [{ t: 'Na Predný Choč k rogalistom', f: () => this.choc.letiet() }]) : [];
     if (!this.moj()) return volby.ukaz('rogalo', { nadpis: 'Letisko Lisková', text: this.h.uid && !this.misie.D ? 'Overujem, či je letisko tvoje…' : 'Lietať na rogale môže len majiteľ letiska. Letisko si kúpiš v časti Moje impérium, na mape klikni na Letisko Lisková.', volby: [...naChoc, ...spat] });
     volby.ukaz('rogalo', { nadpis: A.n, text: `<b>Teraz:</b> ${pri ? `Sadni si do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a leť.${A.dr ? ' ' + A.dr : ''}${this.id === 'liskova' ? this.misie.veta() : ''}` : `Choď k motorovému rogalu ${A.kde}, je ${km(Math.max(10, D))} od teba.`}`, volby: [...(pri ? [{ t: 'Letieť', main: 1, f: () => this.sadni() }, ...(this.id === 'liskova' ? this.misie.tlacidla() : [])] : [{ t: 'Prejsť k rogalu', f: () => this.naLetisko() }]), ...this.vlekTlacidlo(), ...naChoc, ...spat] });
   }
