@@ -5,7 +5,7 @@ export const VYSKA = 300, REZERVA = 30;
 const S = { on: false, k: false };
 /** „scéna“ pre triedy blízkej krajiny: čo do nej pridajú, ostane v skutočnej scéne, len sa z výšky nekreslí */
 export function blizkaScena(scene) {
-  const p = Object.create(scene);
+  const p = Object.create(scene); p.skutocna = scene; // vzdialená krajina (src/land.js) ide do skutočnej scény, tá sa kreslí vždy
   p.add = (...O) => { for (const o of O) if (!o.zVysky) { o.zVysky = 1; let v = o.visible; Object.defineProperty(o, 'visible', { get: () => v && !S.k, set: (q) => { v = q; }, configurable: true, enumerable: true }); } scene.add(...O); return p; };
   p.remove = (...O) => { scene.remove(...O); return p; };
   return p;
