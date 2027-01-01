@@ -10,7 +10,7 @@ export const silaOblaku = (u, r) => (1 - hl(u.r * 0.7, u.r, r)) * (u.kr / 100);
 export function stupPod(u, r, m, zem) {
   const D = druhOblaku(u.q), W = D.uc.stup; if (!W || r >= u.r) return 0;
   if (D.tvar === 'veza') return m > u.vrch ? 0 : W * (1 - hl(u.r * 0.25, u.r * 0.7, r)) * hl(zem, u.dno, m);
-  if (m > u.dno + 80) return 0; const n = Math.max(0, m - zem), jadro = 1 - hl(u.r * 0.2, u.r * 0.75, r), pole = u.r > 900 ? 0.5 + 0.5 * Math.sin(r / 260 + (u.p[0] % 7)) : 1; // vo veľkom poli kôp sa stúpanie strieda s klesaním
+  if (m > u.dno + 80) return 0; const n = Math.max(0, m - zem), jadro = 1 - hl(u.r * 0.2, u.r * 0.75, r), pole = u.r >= 700 ? 0.5 + 0.5 * Math.sin(r / 260 + (u.p[0] % 7)) : 1; // vo veľkom poli kôp sa stúpanie strieda s klesaním
   return W * mnozstvo(u) * (u.kr / 100) * jadro * Math.max(-0.3, pole) * hl(120, 450, n) * (1 - hl(u.dno - 60, u.dno + 80, m));
 }
 
@@ -25,7 +25,7 @@ export function kusy(q, { r, v, mn = 1, s = 1 }) {
   };
   const uhol = n(0, 9) * 3.1416;
   if (D.tvar === 'kopa') {
-    const poc = r > 900 ? med(Math.round(mn * (r / 650) ** 2 * 0.45), 1, 7) : 1;
+    const poc = r >= 700 ? med(Math.round(mn * (r / 650) ** 2 * 0.45), 1, 7) : 1;
     if (poc === 1) kopa(0, 0, r * Math.min(1, 0.55 + 0.45 * mn), v, 14, 10);
     else for (let c = 0; c < poc; c++) { const u = n(c, 20) * 6.283, dd = Math.sqrt((c + 0.5) / poc) * r * 0.85, R = (260 + 300 * n(c, 21)) * Math.min(1.6, r / 1500 + 0.6); kopa(Math.cos(u + c * 2.4) * dd, Math.sin(u + c * 2.4) * dd, R, v * (0.45 + 0.55 * n(c, 22)), 4, 30 + c * 10); }
   } else if (D.tvar === 'veza') {

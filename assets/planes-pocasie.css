@@ -25,3 +25,8 @@ html,body{background:#041a1e}
 .p-dra{margin-top:12px}.p-dra b{display:block}.p-dra small{display:block;margin-top:2px}
 .poc #mytn-enac,.poc+#mytn-enac{background:#041a1e}.poc input[type=number],.poc select{background:#0a2a2e!important;color:#eefaf6!important}
 #mytn-editor.poc .e-st [aria-current]{background:rgba(127,227,196,.16)}
+.p-ds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:8px}#mytn-editor .p-ds button{padding:4px 2px;min-height:34px;font-weight:700}
+.p-nh{display:block;width:100%;height:86px;border-radius:8px}.p-dk{display:grid;gap:4px;margin-bottom:6px}.p-dk b,.p-kt b{display:block;font-size:15px}.poc .e-ob .p-dk p,.poc .e-ob .p-kat p{margin:0;font-size:13px}.poc .e-ob p.p-let{color:#a9f0d9!important}
+.p-kat{list-style:none;margin:0;padding:0;display:grid;gap:10px}.p-kat li{display:grid;gap:5px;padding:8px;border:1px solid var(--ln);border-radius:10px;background:rgba(255,255,255,.04)}#mytn-editor .p-kat button{justify-self:start;min-height:34px}
+.e-st i.p-sk{width:auto;height:auto;min-width:24px;padding:0 4px;border:1px solid #7f99a5;border-radius:6px;background:#dfeaf5;color:#04211d;font-style:normal;font-weight:700;font-size:11.5px;line-height:17px;text-align:center}
+.p-zle button{margin-top:4px}
