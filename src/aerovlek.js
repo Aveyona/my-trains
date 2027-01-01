@@ -50,5 +50,5 @@ export class LetV extends LetZ {
     const { touch } = this.h, h = touch ? 'kruh vľavo hore' : 'W'; if (this.nac) return 'Pripravuje sa krajina…'; if (!this.vlecie) return !this.let && !this.vzlet ? 'Odlož rogalo a skús to znova.' : super.teraz(); if (!this.V.faza) return `Lano je zapnuté. Stlač ${h} a ťahač sa rozbehne.`; if (!this.let) return 'Bež za ťahačom, krídlo ťa samo zdvihne.';
     return this.ag < OD ? 'Stúpaš za ťahačom.' : `Ťahač ťa nesie hore, máš ${Math.round(this.ag)} zo ${HORE} m. Odpojiť sa môžeš hocikedy.`;
   }
-  tlacidla() { return [...(this.vlecie && this.let ? [{ t: 'Odpojiť sa', main: 1, f: () => this.odpoj() }] : []), ...(this.let || this.T.v > 0.6 ? [] : [{ t: this.pristal ? 'Zbaliť rogalo' : 'Odložiť rogalo', f: () => this.von() }]), ...this.l.dymTlacidlo(), { t: 'Na letisko', f: () => this.spat('Si späť na letisku.') }, { t: 'Rádio', f: () => this.h.radio() }]; }
+  tlacidla() { return [...(this.vlecie && this.let ? [{ t: 'Odpojiť sa', main: 1, f: () => this.odpoj() }] : []), ...(this.let || this.T.v > 0.6 ? [] : [{ t: this.pristal ? 'Zbaliť rogalo' : 'Odložiť rogalo', f: () => this.von() }]), ...this.l.dymTlacidlo(), ...this.vgTlacidlo(), { t: 'Na letisko', f: () => this.spat('Si späť na letisku.') }, { t: 'Rádio', f: () => this.h.radio() }]; }
 }
