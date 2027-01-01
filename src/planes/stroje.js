@@ -32,4 +32,4 @@ for (const [L, Hi, Vy, p] of [[PADAKY, HIST_P, VYROBCA_P, ''], [VETRONE, HIST_V,
   Object.assign(HIST, Hi); for (const k in Vy) VYROBCA[p + k] = { kde: Vy[k].web || '', t: [], ...Vy[k] };
 }
 /** letové údaje vetroňa, lietadla a vrtuľníka pre MYTN_HRA.stroj() (docs/engine.md), jednotky ako v zázname */
-export const letoveS = (r) => Object.fromEntries(['pad', 'let', 'vne', 'sto', 'kles', 'klz', 'kg', 'mtow', 'hp', 'kw', 'klapky', 'podvozok', 'brzdy'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
+export const letoveS = (r) => ({ ...(r.kw && !r.hp ? { hp: Math.round(r.kw * (r.motory || 1) * 1.341) } : {}), ...Object.fromEntries(['pad', 'let', 'vne', 'sto', 'kles', 'klz', 'kg', 'mtow', 'hp', 'kw', 'klapky', 'podvozok', 'brzdy'].filter((k) => r[k] !== undefined).map((k) => [k, r[k]])) });
