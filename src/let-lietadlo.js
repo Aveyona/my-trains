@@ -1,5 +1,6 @@
 // Malé lietadlo a vrtuľník z hangára (window.MYTN_HRA.stroj(), docs/engine.md). Ovládanie je rovnaké ako pri motorovom rogale (Let v src/rogalo-let.js):
 // hore plyn a stúpanie, dole klesanie a brzda, do strán zatáčanie. Kláves „smer“ (R) vysúva klapky lietadla a prepína vrtuľník medzi visením a letom vpred.
+import { tvrde } from './let-havaria.js';
 import { Let, stroj, stred, uhol, km } from './rogalo-let.js';
 import { RogaloModel } from './rogalo-model.js';
 
@@ -17,7 +18,7 @@ export class LetLietadlo extends Let {
   /** klapky: zasunuté, na vzlet, na pristátie. Vysunuté znižujú pádovú rýchlosť, lietadlo s nimi letí pomalšie a klesá strmšie. */
   vgPrepni() { if (this.caka || !this.Lh.klapky) return; this.kl = ((this.kl || 0) + 0.5) % 1.5; this.L = letoveLietadla(this.Lh, this.kl); this.h.toast(['Klapky sú zasunuté.', 'Klapky sú vysunuté na vzlet.', 'Klapky sú vysunuté naplno, na pristátie.'][this.kl * 2]); this.panel(); }
   vgTlacidlo() { return this.Lh.klapky ? [{ t: ['Vysunúť klapky', 'Klapky naplno', 'Zasunúť klapky'][(this.kl || 0) * 2] + (this.h.touch ? '' : ` (${this.h.klaves('rev')})`), f: () => this.vgPrepni() }] : []; }
-  krok(dt, f, r) { const T = this.T, hore = this.Lh.podvozok === 'zatahovaci' && this.let && this.ag > 25 && !(f < -0.2 && this.ag < 250); this.pod += ((hore ? 0 : 1) - this.pod) * Math.min(1, dt * 0.7); T.pod = this.pod; T.kl = this.kl || 0; T.br = 0; super.krok(dt, f, r); }
+  krok(dt, f, r) { const T = this.T, hore = this.Lh.podvozok === 'zatahovaci' && this.let && this.ag > 25 && !(f < -0.2 && this.ag < 250); this.pod += ((hore ? 0 : 1) - this.pod) * Math.min(1, dt * 0.7); T.pod = this.pod; T.kl = this.kl || 0; T.br = 0; { const M = this.mo.L; if (this.Lh.ostroha && M && M.postoj) M.postoj(!this.let && T.v < this.L.vz * 0.45 ? 1 : 0); } /* lietadlo s ostrohou stojí na chvoste, pri rozbehu ho zdvihne */ super.krok(dt, f, r); }
   von() { if (this.let || this.T.v > 0.6 || this.caka) return super.von(); this.spat('Vystúpil si, lietadlo odtiahli na stojisko.'); }
   popis() { return [this.meno, this.let ? '' : this.T.v < 0.6 ? 'Vystúpiť' : '']; }
   teraz() {
@@ -48,7 +49,7 @@ export class LetVrtulnik extends Let {
     const v0 = T.v; T.v += stred((this.vp ? L.vl : 0) - T.v, -3 * dt, 2.4 * dt); const k = stred(T.v / 12, 0, 1); /* vo visení sa otáča na mieste, v lete vpred náklonom */ T.r += (r * 0.45 * k - T.r) * Math.min(1, dt * 2); T.a -= (9.81 * Math.tan(T.r) / Math.max(12, T.v) * 1.1 * k + r * 0.8 * (1 - k)) * dt; T.p += (stred(-(T.v - v0) / Math.max(dt, 1e-3) * 0.05 - T.v / L.vl * 0.07, -0.25, 0.2) - T.p) * Math.min(1, dt * 2.5);
     let vc = f > 0.2 ? L.sto * f : dolu ? -Math.min(5, Math.max(0.8, H * 0.35)) : 0; const sx = -Math.sin(T.a), sz = -Math.cos(T.a), g1 = T.v > 3 ? this.zem(T.x + sx * T.v * 3, T.z + sz * T.v * 3) ?? g : g, H1 = T.y - Math.max(g, g1), min = T.v > 6 ? 18 : 2.5; if (!dolu && H1 < min) vc = Math.max(vc, Math.min(8, 1 + (min - H1) * 0.6)); /* pred svahom a nad zemou si výšku drží sám */
     const vt = this.vetry(H, g), vk = stred((H - 8) / 30, 0, 1); this.vt = vt && vt.w; this.up = 0; if (vt) { T.x += vt.w[0] * vk * dt; T.z += vt.w[1] * vk * dt; } if (H > L.strop && vc > 0) vc = 0; this.vz += stred(vc - this.vz, -4 * dt, 4 * dt); const d = T.v * dt; T.x += sx * d; T.z += sz * d; T.y += this.vz * dt; this.km += d; const z = this.zem(T.x, T.z) ?? g;
-    if (this.zrazka(this.cas - this.tV)) return; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w && w !== 'svah') return void this.nudzove(w); if (T.y <= z + 0.05 && this.vz <= 0 && this.cas - this.tV > 1) { const tvrdo = T.v > 5 || this.vz < -3; T.y = z; this.let = 0; this.vz = 0; T.v = 0; this.vp = 0; this.pristal = 1; this.h.snd.hit(tvrdo ? 0.6 : 0.25, 70); if (tvrdo) this.h.toast('Tvrdé pristátie! Vrtuľník má dosadať zvislo a pomaly, najprv zavisni.', 'bad'); }
+    if (this.zrazka(this.cas - this.tV)) return; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w && w !== 'svah') return void this.nudzove(w); if (T.y <= z + 0.05 && this.vz <= 0 && this.cas - this.tV > 1) { const tvrdo = T.v > 5 || this.vz < -3; T.y = z; if (tvrdo && tvrde(this, -1, 'na letisko')) { this.vz = 0; this.vp = 0; return; } this.let = 0; this.vz = 0; T.v = 0; this.vp = 0; this.pristal = 1; this.h.snd.hit(tvrdo ? 0.6 : 0.25, 70); if (tvrdo) this.h.toast('Tvrdé pristátie! Vrtuľník má dosadať zvislo a pomaly, najprv zavisni.', 'bad'); }
   }
   von() { if (this.let || this.caka) return super.von(); if (this.rot > 0.05) return this.h.toast('Počkaj, kým sa rotor zastaví.'); return super.von(); }
   popis() { return [this.meno, this.let ? '' : this.rot < 0.05 ? 'Vystúpiť' : '']; }

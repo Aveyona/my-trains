@@ -1,0 +1,21 @@
+{
+ "miesto": "Letisko Nemčice-Topoľčany",
+ "zdroj": "letecká snímka 2017",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "stromy",
+   "sirka": 6,
+   "body": [
+    [
+     48.54913,
+     18.14058
+    ],
+    [
+     48.54754,
+     18.14111
+    ]
+   ]
+  }
+ ]
+}

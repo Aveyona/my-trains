@@ -14,6 +14,7 @@ import { bezHala } from './svetla.js';
 import { sleduj } from './online.js';
 import { Dym, kolajePri } from './havarie.js';
 import { Nicenie, podlaHmotnosti } from './nicenie.js';
+import { silaVlakov } from './naraz-model.js';
 import { navrhni, pouzi, smeryKolaji } from './obchadzka.js';
 import { teraz } from './hodiny.js';
 import { NAKLADY, supravaVlaku } from './misie.js';
@@ -195,7 +196,7 @@ export class AiVlaky {
   rozrusene(id, o, of) { return !o.T || o.vrak || of > 15000 || (this.off.get(o.id) || 0) > 15000; }
   /** automatický vlak do niečoho narazil: vlak a to, do čoho narazil, ostanú stáť ako vraky, hra nehodu zapíše */
   narazAi(T, g, q, vr, now, of) {
-    const o = q.o, sila = +Math.max(0.3, Math.min(1, 0.2 + vr / 22)).toFixed(2), strana = Math.random() < 0.5 ? 1 : -1, mA = g.V.mass, mB = this.hmota(o) || mA, stav = { [T.id]: { zad: false, strana, s: +podlaHmotnosti(vr, mA, mB).toFixed(2) } }, h = { id: 'l' + now + T.id, cas: now, koniec: now + 25000, sila, prace: 0, typ: q.oproti ? 'oproti' : 'zozadu', stav, vlaky: [T.id], tp: { [T.id]: now - of }, hraci: [] }; this.doc.set(T.id, h);
+    const o = q.o, sila = +silaVlakov(vr).toFixed(2), strana = Math.random() < 0.5 ? 1 : -1, mA = g.V.mass, mB = this.hmota(o) || mA, stav = { [T.id]: { zad: false, strana, s: +podlaHmotnosti(vr, mA, mB).toFixed(2) } }, h = { id: 'l' + now + T.id, cas: now, koniec: now + 25000, sila, prace: 0, typ: q.oproti ? 'oproti' : 'zozadu', stav, vlaky: [T.id], tp: { [T.id]: now - of }, hraci: [] }; this.doc.set(T.id, h);
     if (o.T && !o.vrak) { stav[o.T.id] = { zad: !q.oproti, strana: -strana, s: +podlaHmotnosti(vr, mB, mA).toFixed(2) }; h.vlaky.push(o.T.id); h.tp[o.T.id] = now - (this.off.get(o.T.id) || 0); this.doc.set(o.T.id, h); }
     this.nehoda(h, { T, o, vr, miesto: g.L.body.position.clone() });
   }

@@ -7,6 +7,8 @@ import { Prasenie } from './prasenie.js';
 import { TMA, tmaV } from './tma.js';
 import { Strecha, STRECHA, strechaU } from './strecha.js';
 import { pocasieLetu, slovHodina } from './planes/pocasie-let.js';
+import { druhyZo } from './oblaky.js';
+import { skladba } from './oblaky-zive.js';
 
 export const ROKY = [['teraz', 'Skutočné'], ['jar', 'Jar'], ['leto', 'Leto'], ['jesen', 'Jeseň'], ['zima', 'Zima']];
 export const TYPY = { teraz: ['Skutočné'], jasno: ['Jasno', 0.3, 0, 40000], oblacno: ['Oblačno', 0.55, 0.15, 30000], zamracene: ['Zamračené', 1, 0.85, 16000], dazd: ['Dážď', 1, 0.95, 7000, 0.8, 0], sneh: ['Sneženie', 1, 0.9, 2600, 0, 0.8], hmla: ['Hmla', 1, 0.9, 420], burka: ['Búrka', 1, 1, 7000, 1, 0] };
@@ -68,6 +70,7 @@ export class Pocasie {
   kryte(p) { return Math.max(tmaV(p) > 0.05 ? 1 : 0, this.strecha.k); }
   /** vráti true, keď treba prepočítať oblohu */
   update(dt, cam, vys, tunel) {
+    if ((this.tDr = (this.tDr || 0) - dt) <= 0) { this.tDr = 3; const d = this.skut() && !this.mis && this.data; druhyZo(d ? skladba(d, 1 - this.sky.night, { leto: 1, jar: 0.85, jesen: 0.5, zima: 0.12 }[this.rok()] ?? 0.5) : null); } // druhy oblakov zo živej predpovede aj pri jazde vlakom; pri zvolenom počasí a v misii s vlastným počasím obloha ako doteraz
     const c = this.ciel(), a = this.a, now = performance.now(); this.sky.dohlad = !!((this.let_ ? this.ed : this.hra && !this.pred && this.edVid) && Math.min(c.vis, a ? a.vis : c.vis) < 30000); /* dohľad zadaný v editore platí presne */ let zm = false; if (!a) { this.a = c; this.mokro = Math.min(1, c.dazd * 1.4); zm = true; } else { const k = 1 - Math.exp(-dt / 7); for (const q of ['obl', 'sivo', 'dazd', 'sneh', 'pok', 'burka']) a[q] += (c[q] - a[q]) * k; a.vis = Math.exp(Math.log(a.vis) + (Math.log(c.vis) - Math.log(a.vis)) * k); a.hr += (c.hr - a.hr) * (c.pok < 0.01 || a.pok < 0.01 ? 1 : k); a.w = a.w.map((v, i) => v + (c.w[i] - v) * k); }
     const s = this.a, sum = s.obl + s.sivo + s.burka * 2 + Math.log(s.vis) + s.pok * 0.5; if (zm || (Math.abs(sum - (this.sum ?? -9)) > 0.05 && now - this.tS > 1500 && !this.burka.z)) { this.sum = sum; this.tS = now; zm = true; Object.assign(this.sky, { obl: s.obl, sivo: s.sivo, vis: s.vis, tma: s.burka }); }
     POC.uSn.value.set(s.hr, s.pok); this.vlhko(dt, s); POC.uMok.value = this.mokro; POC.uPrsi.value = s.dazd < 0.05 || this.kryte(cam.position) ? 0 : Math.min(1, 0.25 + s.dazd * 0.75); this.sky.biela = s.pok * Math.min(1, Math.max(0, (vys - s.hr + 110) / 250));

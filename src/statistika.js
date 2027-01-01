@@ -30,6 +30,7 @@ function jazdyHtml(d, h) {
 
 /** vloží do obrazovky Hrať trojicu najlepších a najaktívnejších; naj = CFG.naj zo servera */
 export function najPas(menu, naj, esc) {
-  const L = naj ? [['Najlepší rušňovodiči', naj.naj, (q) => c(q.xp) + ' XP', 'podľa XP'], ['Najaktívnejší rušňovodiči', naj.akt, (q) => tvar(q.n, 'jazda', 'jazdy', 'jázd'), 'za 30 dní']].filter((q) => q[1] && q[1].length) : [], pred = menu.querySelector('[data-m=sut]'); if (!L.length || !pred) return;
-  const E = document.createElement('div'); E.className = 'naj'; E.innerHTML = L.map(([n, R, f, p]) => `<div><b>${n}</b><small>${p}</small><ol>${R.map((q) => `<li><span>${esc(q.meno)}</span><em>${f(q)}</em></li>`).join('')}</ol></div>`).join(''); pred.before(E);
+  // naj.piloti = My Planes: piloti podľa zápisu letov, a kým nikto nelietal, ostane pás s výzvou (vo vlakoch sa prázdny zoznam neukáže)
+  const P = naj && naj.piloti, L = naj ? (P ? [['Najlepší piloti', naj.naj, (q) => c(q.xp) + ' skúseností', 'podľa skúseností', 'Zatiaľ nikto neletel. Prvý zapísaný let ťa sem dostane.'], ['Najaktívnejší piloti', naj.akt, (q) => tvar(q.n, 'let', 'lety', 'letov'), 'za 30 dní', 'Za posledných 30 dní nikto neletel.']] : [['Najlepší rušňovodiči', naj.naj, (q) => c(q.xp) + ' XP', 'podľa XP'], ['Najaktívnejší rušňovodiči', naj.akt, (q) => tvar(q.n, 'jazda', 'jazdy', 'jázd'), 'za 30 dní']]).filter((q) => P || (q[1] && q[1].length)) : [], pred = menu.querySelector('[data-m=sut]'); if (!L.length || !pred) return;
+  const E = document.createElement('div'); E.className = 'naj'; E.innerHTML = L.map(([n, R, f, p, nic]) => `<div><b>${n}</b><small>${p}</small>${R && R.length ? `<ol>${R.map((q) => `<li><span>${esc(q.meno)}</span><em>${f(q)}</em></li>`).join('')}</ol>` : `<p class="naj-nic">${nic}</p>`}</div>`).join(''); pred.before(E);
 }

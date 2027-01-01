@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.21
+ * Version: 1.0.22
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.21';
+const MYTN_VERSION = '1.0.22';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -48,6 +48,7 @@ require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
 is_file( MYTN_DIR . 'includes/planes-let.php' ) && require_once MYTN_DIR . 'includes/planes-let.php'; // My Planes: lietanie bez vlastníctva letiska, vyvezenie na Choč
+is_file( MYTN_DIR . 'includes/planes-pocasie-dna.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie-dna.php'; // My Planes: denné a skutočné počasie pre hlásenia v chate
 require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
@@ -194,6 +195,7 @@ require_once MYTN_DIR . 'includes/tester.php';
 require_once MYTN_DIR . 'includes/hermes-ai.php'; // spoločný mesačný strop na AI
 require_once MYTN_DIR . 'includes/hermes-stav.php';
 require_once MYTN_DIR . 'includes/hermes-chat.php'; // výpravca v chate, miestnosti Stanica a Misie
+require_once MYTN_DIR . 'includes/hermes-letisko.php'; // Hermes pre pilotov, miestnosti Letisko a Misie v skupine Lietadlá
 require_once MYTN_DIR . 'includes/editor.php';
 require_once MYTN_DIR . 'includes/editor-misie.php';
 require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hráčov

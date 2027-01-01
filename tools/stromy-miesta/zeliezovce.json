@@ -1,0 +1,25 @@
+{
+ "miesto": "Letisko Želiezovce",
+ "zdroj": "letecká snímka 2017",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "kry",
+   "sirka": 5,
+   "body": [
+    [
+     48.04837,
+     18.59398
+    ],
+    [
+     48.04641,
+     18.59583
+    ],
+    [
+     48.04486,
+     18.59715
+    ]
+   ]
+  }
+ ]
+}

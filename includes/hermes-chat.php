@@ -45,12 +45,17 @@ function mytn_hc_miestnosti() {
 	return is_array( $o ) ? $o : array();
 }
 
+/** Všetky miestnosti, kde odpovedá Hermes z hry: vlakové aj letecké (includes/hermes-letisko.php). */
+function mytn_hc_vsetky() {
+	return array_map( 'intval', array_merge( array_values( mytn_hc_miestnosti() ), array_values( (array) get_option( 'mytn_hc_lietadla', array() ) ) ) );
+}
+
 function mytn_hc_je( $rid ) {
-	return in_array( (int) $rid, array_map( 'intval', mytn_hc_miestnosti() ), true );
+	return in_array( (int) $rid, mytn_hc_vsetky(), true );
 }
 
 function mytn_hc_ide() {
-	return mytn_hc_nast()['zap'] && mytn_hc_miestnosti() && function_exists( 'mhr_chat_ready' ) && mhr_chat_ready();
+	return mytn_hc_nast()['zap'] && mytn_hc_vsetky() && function_exists( 'mhr_chat_ready' ) && mhr_chat_ready();
 }
 
 add_action( 'init', function () { // založia sa raz, keď ich správca v chate zmaže, znova nevzniknú
@@ -67,7 +72,7 @@ add_action( 'init', function () { // založia sa raz, keď ich správca v chate 
 }, 40 );
 
 add_filter( 'option_mhr_rooms_cfg', function ( $c ) { // v našich miestnostiach odpovedá výpravca, bežný asistent nie
-	return is_array( $c ) ? array_diff_key( $c, array_flip( array_map( 'intval', mytn_hc_miestnosti() ) ) ) : $c;
+	return is_array( $c ) ? array_diff_key( $c, array_flip( mytn_hc_vsetky() ) ) : $c;
 } );
 add_filter( 'myc_room_admin_opts', function ( $o, $room ) {
 	return is_array( $room ) && mytn_hc_je( $room['id'] ?? 0 ) ? array_values( array_filter( (array) $o, fn( $q ) => 0 !== strpos( (string) ( $q['key'] ?? '' ), 'mhr_' ) ) ) : $o;
@@ -83,8 +88,8 @@ add_filter( 'myc_mention_users', function ( $ids, $me, $room = null ) {
 }, 20, 3 );
 add_filter( 'myc_ext_scripts', function ( $s ) {
 	$m = mytn_hc_miestnosti();
-	if ( $m ) {
-		$s[] = add_query_arg( array( 'v' => MYTN_VERSION, 's' => $m['stanica'], 'm' => $m['misie'], 'hra' => rawurlencode( mytn_url() ) ), MYTN_URL . 'assets/hermes-chat.js' );
+	if ( mytn_hc_vsetky() ) { // l = letecké miestnosti, rámčeky majú rovnaké
+		$s[] = add_query_arg( array( 'v' => MYTN_VERSION, 's' => (int) ( $m['stanica'] ?? 0 ), 'm' => (int) ( $m['misie'] ?? 0 ), 'l' => implode( '.', array_map( 'intval', (array) get_option( 'mytn_hc_lietadla', array() ) ) ), 'hra' => rawurlencode( mytn_url() ) ), MYTN_URL . 'assets/hermes-chat.js' );
 	}
 	return $s;
 } );
@@ -255,6 +260,10 @@ add_action( 'myc_sent', function ( $id, $room, $me, $text, $e2e, $reply, $name )
 }, 15, 7 );
 
 function mytn_hc_odpovedz( $id, $rid, $me, $text ) {
+	if ( function_exists( 'mytn_hl_je' ) && mytn_hl_je( $rid ) ) {
+		mytn_hl_odpovedz( $id, $rid, $me, $text ); // miestnosti lietadiel majú vlastné odpovede
+		return;
+	}
 	$t = mytn_hc_holy( $text );
 	$s = user_can( $me, 'manage_options' ); // jediné miesto, kde sa rozhoduje o práve správcu pri správe
 	$p = mytn_hc_prikaz( $t );
@@ -538,7 +547,7 @@ add_filter( 'cron_schedules', function ( $s ) { // phpcs:ignore WordPress.WP.Cro
 	return $s;
 } );
 add_action( 'init', function () {
-	if ( mytn_hc_miestnosti() && ! wp_next_scheduled( 'mytn_hc_tik' ) ) {
+	if ( mytn_hc_vsetky() && ! wp_next_scheduled( 'mytn_hc_tik' ) ) {
 		wp_schedule_event( time() + 60, 'mytn_5min', 'mytn_hc_tik' );
 	}
 }, 41 );

@@ -31,5 +31,8 @@
 "kamzik":{"n":"Kamzík","sk":"zver","hry":["vlaky","lietadla"],"kde":"Čriedy vysoko v Tatrách nad hranicou lesa."},
 "svist":{"n":"Svišť","sk":"zver","hry":["vlaky","lietadla"],"kde":"Od jari do jesene na holiach nad 1 500 m."},
 "zlna":{"n":"Žlna zelená","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Ďateľ, ktorý zbiera mravce na lúke pri lese."},
-"lastovicka":{"n":"Lastovička","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Od jari do jesene cez deň lieta nízko nad lúkami."}
+"lastovicka":{"n":"Lastovička","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Od jari do jesene cez deň lieta nízko nad lúkami."},
+"sokol":{"n":"Sokol myšiar","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň visí vo vzduchu nad poľom pri letisku Lisková a hľadá myši."},
+"mysiak":{"n":"Myšiak lesný","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň krúži vysoko nad letiskom Lisková."},
+"skovranok":{"n":"Škovránok poľný","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Na jar a v lete ho počuť spievať nad letiskom Lisková, vidieť ho nie je."}
 }

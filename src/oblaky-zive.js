@@ -7,13 +7,13 @@ const med = (x, a, b) => Math.min(b, Math.max(a, x)), nah = (a, b, c) => { const
 export function skladba(d, den = 1, leto = 0.5) {
   const ma = (x) => typeof x === 'number' && x > -50, h = d.h ?? 500, t = d.t ?? 10, rb = ma(d.rb) ? d.rb : t - 6, obl = d.obl ?? 40, ol = ma(d.ol) && d.ol >= 0 ? d.ol : obl * 0.6, om = ma(d.om) && d.om >= 0 ? d.om : obl * 0.4, oh = ma(d.oh) && d.oh >= 0 ? d.oh : obl * 0.3, cape = d.cape || 0, kod = d.kod || 0, zr = d.zr || 0, pre = d.pre || 0;
   const dno = Math.round(med(h + 125 * Math.max(0.5, t - rb), h + 300, 3800) / 50) * 50, burka = kod >= 95 ? (kod > 95 ? 1 : 0.75) : med((cape - 700) / 1500, 0, 0.6), prehanky = pre > 0.05 || (kod >= 80 && kod <= 86), trvalo = !prehanky && kod < 95 && (zr > 0.1 || (kod >= 51 && kod <= 77)), hmla = kod === 45 || kod === 48;
-  const konv = burka > 0 || prehanky || cape > 150 || (den > 0.35 && leto > 0.3 && ol < 70 && !trvalo), V = [], P = (q, mn, dn, vr, r, bunka, kr = 80) => { if (mn > 0.06) V.push({ q, mn: med(mn, 0.1, 1), dno: Math.round(dn), vrch: Math.round(vr), r, bunka, kr }); };
+  const konv = burka > 0 || prehanky || cape > 150 || (den > 0.35 && leto > 0.3 && ol >= 5 && ol < 70 && !trvalo) /* pri nulovej nízkej oblačnosti kopy z predpovede nie sú, ostanú len tie nad stupákmi */, V = [], P = (q, mn, dn, vr, r, bunka, kr = 80) => { if (mn > 0.06) V.push({ q, mn: med(mn, 0.1, 1), dno: Math.round(dn), vrch: Math.round(vr), r, bunka, kr }); };
   if (oh > 8) { if (oh >= 75) P(5, oh / 100, 8200, 9000, 9000, 14000, 60); else if (oh >= 40 && cape > 50) P(4, oh / 100, 7200, 7500, 6000, 12000, 70); else P(3, oh / 100, 8500, 9200, 8000, 13000, 60); }
   if (trvalo && om + ol > 120) P(8, 1, Math.max(h + 350, Math.min(dno, h + 900)), 4200, 9000, 11000, 95); // dažďová sloha spája nízke a stredné patro
   else {
     if (om > 10) { if (om >= 75) P(7, om / 100, 3400, 4600, 9000, 13000, 75); else P(6, om / 100, 3600, 4100, 6000, 11000, 75); }
     if (hmla) P(1, 1, h + 80, h + 350, 8000, 10000, 90);
-    else if (konv) { if (burka > 0) P(2, 0.25 + 0.5 * burka, dno, med((d.nula ?? 3000) + 5500, 6500, 11500), 3200, 12000, 100); P(0, med(Math.max(ol, burka || prehanky ? 45 : 12 + 25 * den) / 100, 0.12, 0.85), dno, dno + med(500 + cape * 1.2 + (prehanky ? 900 : 0), 400, 2800), 2600, 7000, 85); }
+    else if (konv) { if (burka > 0) P(2, 0.25 + 0.5 * burka, dno, med((d.nula ?? 3000) + 5500, 6500, 11500), 3200, 12000, 100); P(0, med(Math.max(ol, burka || prehanky ? 45 : 12) / 100, 0.12, 0.85), dno, dno + med(500 + cape * 1.2 + (prehanky ? 900 : 0), 400, 2800), 2600, 7000, 85); }
     else if (ol >= 80) P(1, ol / 100, Math.max(h + 200, Math.min(dno, h + 700)), Math.max(h + 200, Math.min(dno, h + 700)) + 350, 8000, 10000, 90);
     else if (ol > 12) P(9, ol / 100, Math.max(dno, h + 500), Math.max(dno, h + 500) + 400, 6000, 9000, 85);
   }

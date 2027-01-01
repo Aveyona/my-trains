@@ -13,7 +13,8 @@
 .mt-pl .pl-ovl{margin:0 0 18px}.mt-pl .pl-ovl h3{margin:14px 0 4px;font-size:17px;color:var(--zl)}
 /* načítacia obrazovka: rogalo letí nad dráhou a stúpa s tým, koľko je hotové; pri hangári sa otvárajú jeho vráta */
 #mytn-nac.pl-nac{background:radial-gradient(ellipse at 50% 112%,#1f6b62 0,#0b2f33 38%,#041a1e 72%)}#mytn-nac.pl-nac::after{content:"";position:absolute;inset:auto 0 0;height:30vh;z-index:-1;background:#0a2a2c;clip-path:polygon(0 72%,9% 52%,17% 64%,28% 30%,35% 46%,44% 14%,50% 38%,59% 24%,70% 58%,80% 40%,90% 62%,100% 46%,100% 100%,0 100%)}#mytn-nac.pl-nac p{color:#7fe3c4}
-#mytn-nac.pl-nac .nk{height:134px}#mytn-nac.pl-nac .nk::before{background:#55716d}#mytn-nac.pl-nac .nk::after{height:4px;background:repeating-linear-gradient(90deg,#f4f1e8 0 26px,transparent 26px 46px)}#mytn-nac.pl-nac .nk i{background:#7fe3c4}
+#mytn-nac.pl-nac .nk{height:134px}#mytn-nac.pl-nac .nk::before{background:#55716d}/* namiesto podvalov pod ukazovateľom sú obláčiky, ponad ktoré rogalo letí; ukazovateľ ostáva pod nimi */
+#mytn-nac.pl-nac .nk::after{bottom:14px;height:26px;opacity:.55;background:radial-gradient(circle at 22px 28px,#dfeee9 15px,transparent 15.5px),radial-gradient(circle at 44px 24px,#f4f1e8 19px,transparent 19.5px),radial-gradient(circle at 68px 29px,#dfeee9 14px,transparent 14.5px),radial-gradient(circle at 128px 30px,#cfe3dd 11px,transparent 11.5px),radial-gradient(circle at 144px 27px,#dfeee9 14px,transparent 14.5px);background-size:210px 26px;background-repeat:repeat-x;animation:plo 26s linear infinite}@keyframes plo{to{background-position:-210px 0}}@media (prefers-reduced-motion:reduce){#mytn-nac.pl-nac .nk::after{animation:none}}#mytn-nac.pl-vr .nk::after{display:none}#mytn-nac.pl-nac .nk i{background:#7fe3c4}
 #mytn-nac.pl-nac .nk svg{width:190px;height:70px;transform:translate(calc((min(720px,100vw - 48px) - 190px)*var(--p)),calc(-48px*var(--p))) rotate(calc(-5deg*(1 - var(--p))))}.pl-nac .nk .kr{fill:#f4f1e8}#mytn-nac.pl-nac .pa{fill:#2fa98c}.pl-nac .la{fill:none;stroke:#a9bdb8;stroke-width:1}.pl-nac .po{fill:#1f5fa8}#mytn-nac.pl-nac .hl{fill:#f2b21c;stroke:none}
 #mytn-nac.pl-nac:not(.js) .nk svg{animation:plv 9s cubic-bezier(.1,.6,.4,1) forwards}@keyframes plv{from{transform:translate(0,0) rotate(-5deg)}to{transform:translate(calc((min(720px,100vw - 48px) - 190px)*.26),-13px) rotate(-3.7deg)}}
 .pl-ha{display:none}.pl-vr .pl-ha{display:block;margin-top:26px}#mytn-nac.pl-vr .pl-ha svg{position:static;width:100%;height:min(300px,36vh);transform:none;transition:none;overflow:hidden}#mytn-nac.pl-vr .nk{height:13px;margin-top:0}#mytn-nac.pl-vr .nk svg{display:none}#mytn-nac.pl-vr .nc b{font-size:clamp(34px,6vw,54px)}
@@ -69,3 +70,6 @@
 
 /* novinky a denník zmien sú na úvode menu rovnako ako v My Trains */
 @media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-pl[data-str=""] section[data-s=hrat]>.nov{display:grid!important}}
+
+/* rebríčky pilotov na hlavnej obrazovke, kým ešte nikto neletel */
+.mt-hm .naj .naj-nic{margin:10px 0 2px;font-size:14px;line-height:1.35;opacity:.75}

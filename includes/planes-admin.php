@@ -330,8 +330,8 @@ function mypl_admin_letiska() {
 	echo '</div>';
 }
 
-/** Zápis cien je vypnutý, kým hangár neberie ceny strojov z mypl_cena(). Stránka Ceny je dovtedy len na čítanie. */
-const MYPL_CENY_ZAPIS = false;
+/** Zápis cien na stránke Ceny. Hangár berie ceny z mypl_cena(), preto je zapnutý; false spraví stránku len na čítanie. */
+const MYPL_CENY_ZAPIS = true;
 
 add_action( 'admin_post_mypl_admin_ceny', function () {
 	if ( ! MYPL_CENY_ZAPIS ) {
