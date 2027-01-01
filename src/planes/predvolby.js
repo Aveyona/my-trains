@@ -6,6 +6,7 @@
 //   ter = sila termiky v %, dno = spodok oblakov m n. m., turb = nárazy v %, veze = 1: búrkové mraky na obzore
 //   vie = vietor v 300, 1 000, 2 000 a 3 500 m n. m.: [o koľko stupňov je stočený od smeru dňa, m/s]
 //   hmla = { nad, hust }: hmla v doline, koľko metrov nad jej dnom končí a hustota 0–1
+// Smer vetra platí celý deň a premenlivé počasie ho nemení, mení len silu. Denné počasie pre hlásenia v chate dáva mytn_planes_pocasie_dna() v includes/planes-pocasie-dna.php, tabuľka vetra tam musí sedieť s PREDVOLBY (stráži tools/skusky/planes-predvolby.mjs).
 // Smer vetra: na každý deň ho náhodne vyberá server (mytn_planes_vetry v includes/planes.php) a je rovnaký pre všetkých. Živé počasie má skutočný smer. Platí aj na Prednom Choči: keď tam fúka do chrbta, pilot sa to dozvie pred štartom (Choc.vietorStart).
 export const PREDVOLBY = [
   { id: 'zive', n: 'Živé počasie', p: 'Skutočné počasie a hodina, rovnaké ako vo vlakoch.', info: [['Vietor', 'skutočný'], ['Hodina', 'skutočná']] },
@@ -106,7 +107,7 @@ function usek(q, S, n) {
 /** počasie jednej fázy ako čísla */
 function hodnoty(q, f, vetry) {
   const p = PRIEBEH[q.id][f.id], v = (k, d = 0) => p[k] ?? q[k] ?? d, h = p.hmla || q.hmla || { nad: 0, hust: 0 };
-  return { obl: v('obl'), sivo: v('sivo'), tma: v('tma'), vis: v('vis'), dazd: v('dazd'), sneh: v('sneh'), ter: v('ter'), turb: v('turb'), veze: v('veze'), nad: h.nad, hust: h.hust, vk: (p.vk ?? 1) * f.r, sm: smerDna(vetry, f.od) + (p.sk || 0) + f.u };
+  return { obl: v('obl'), sivo: v('sivo'), tma: v('tma'), vis: v('vis'), dazd: v('dazd'), sneh: v('sneh'), ter: v('ter'), turb: v('turb'), veze: v('veze'), nad: h.nad, hust: h.hust, vk: (p.vk ?? 1) * f.r, sm: smerDna(vetry, f.od) }; /* majiteľ 1. 1. 2027: smer vetra vyberá server na celý deň, premenlivé počasie mení len silu (sk a u sa už nepoužívajú) */
 }
 const kam = (q, h) => STRANY[Math.round((((h.sm + q.vie[1][0]) % 360 + 360) % 360) / 45) % 8], sila = (q, h) => q.vie[1][1] * h.vk;
 

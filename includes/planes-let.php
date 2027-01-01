@@ -28,7 +28,10 @@ function mytn_planes_rogalo( $uid, $d, $now ) {
 	if ( ! empty( $d['b'] ) && ! empty( $d['z'] ) && (int) get_user_meta( $uid, 'mytn_choc_vyvoz', true ) < intdiv( $now, 1000 ) - 6 * HOUR_IN_SECONDS ) {
 		return false; // za vyvezenie nezaplatil
 	}
-	foreach ( empty( $d['b'] ) ? MYTN_PLANES_LETISKA : MYTN_VLEKY as $l ) {
+	if ( ! empty( $d['b'] ) ) {
+		return true; // bez motora sa lieta po celom Slovensku, hranicu 20 km let z Choča nemá
+	}
+	foreach ( MYTN_PLANES_LETISKA as $l ) {
 		if ( mytn_vzd( (float) $d['x'], (float) $d['y'], MYTN_LETISKA[ $l ]['lo'], MYTN_LETISKA[ $l ]['la'] ) < MYTN_PLANES_KM ) {
 			return true;
 		}
