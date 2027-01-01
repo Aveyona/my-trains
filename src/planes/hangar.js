@@ -15,8 +15,9 @@ import { DRUHY, druhStroja } from './stroje.js';
 import { Padak3D } from './padak3d.js';
 import { Vetron3D } from './vetron3d.js';
 import { Lietadlo3D } from './lietadlo3d.js';
+import { Vrtulnik3D } from './vrtulnik3d.js';
 /** modely do haly pre druhy strojov zo src/planes/stroje.js: new M({ id, d, op }) s G, daj(), uprac(), nepovinne krok(dt) */
-const MODELY = { padak: Padak3D, vetron: Vetron3D, lietadlo: Lietadlo3D };
+const MODELY = { padak: Padak3D, vetron: Vetron3D, lietadlo: Lietadlo3D, vrtulnik: Vrtulnik3D };
 import { Pohyb, KLAVESY } from './hangar-peso.js';
 
 const kopia = (o) => JSON.parse(JSON.stringify(o || {})), cis = (n, d = 0) => n.toLocaleString('sk-SK', { maximumFractionDigits: d }), stred = (x, a, b) => Math.max(a, Math.min(b, x));

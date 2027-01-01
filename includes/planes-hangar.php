@@ -7,7 +7,8 @@ defined( 'ABSPATH' ) || exit;
 
 const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ), 'skypper' => array( 'Skypper', 24000, 'motor' ), 'gt450' => array( 'Quik GT450', 35000, 'motor' ), 'quikr' => array( 'QuikR', 48000, 'motor' ), 'pulsr' => array( 'PulsR', 65000, 'motor' ), 'quantum' => array( 'Quantum 912', 30000, 'motor' ),
 	'alpha7' => array( 'Alpha 7', 3000, 'padak' ), 'ion7' => array( 'Ion 7', 4500, 'padak' ), 'delta4' => array( 'Delta 4', 6500, 'padak' ), 'zeno2' => array( 'Zeno 2', 9000, 'padak' ), 'enzo3' => array( 'Enzo 3', 12000, 'padak' ), 'randonneuse' => array( 'Randonneuse', 2500, 'padak' ),
-	'blanik' => array( 'L-13 Blaník', 20000, 'vetron' ), 'vso10' => array( 'VSO-10 Gradient', 35000, 'vetron' ), 'discus2' => array( 'Discus-2b', 70000, 'vetron' ), 'asg29' => array( 'ASG 29', 130000, 'vetron' ), 'nimbus4' => array( 'Nimbus-4', 220000, 'vetron' ), 'lunak' => array( 'LF-107 Luňák', 90000, 'vetron' ), 'wt9' => array( 'Aerospool WT9 Dynamic', 90000, 'lietadlo' ), 'c172' => array( 'Cessna 172S Skyhawk', 150000, 'lietadlo' ), 'sr22' => array( 'Cirrus SR22', 320000, 'lietadlo' ), 'z50' => array( 'Zlín Z-50L', 400000, 'lietadlo' ), 'pc12' => array( 'Pilatus PC-12 NG', 2500000, 'lietadlo' ), 'z37' => array( 'Zlín Z-37A Čmelák', 180000, 'lietadlo' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
+	'blanik' => array( 'L-13 Blaník', 20000, 'vetron' ), 'vso10' => array( 'VSO-10 Gradient', 35000, 'vetron' ), 'discus2' => array( 'Discus-2b', 70000, 'vetron' ), 'asg29' => array( 'ASG 29', 130000, 'vetron' ), 'nimbus4' => array( 'Nimbus-4', 220000, 'vetron' ), 'lunak' => array( 'LF-107 Luňák', 90000, 'vetron' ), 'wt9' => array( 'Aerospool WT9 Dynamic', 90000, 'lietadlo' ), 'c172' => array( 'Cessna 172S Skyhawk', 150000, 'lietadlo' ), 'sr22' => array( 'Cirrus SR22', 320000, 'lietadlo' ), 'z50' => array( 'Zlín Z-50L', 400000, 'lietadlo' ), 'pc12' => array( 'Pilatus PC-12 NG', 2500000, 'lietadlo' ), 'z37' => array( 'Zlín Z-37A Čmelák', 180000, 'lietadlo' ) ,
+	'r22' => array( 'Robinson R22', 250000, 'vrtulnik' ), 'r44' => array( 'Robinson R44 Raven II', 450000, 'vrtulnik' ), 'h125' => array( 'Airbus H125', 2000000, 'vrtulnik' ), 'b429' => array( 'Bell 429 GlobalRanger', 5000000, 'vrtulnik' ), 'mi17' => array( 'Mil Mi-17', 12000000, 'vrtulnik' ), 'mi2' => array( 'Mil Mi-2', 900000, 'vrtulnik' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
 /** pôvodné farby plôch, aby sa za ne pri návrate neplatilo inak ako v hre */
 const MYPL_HG_FARBY = array(
 	'alpha'     => array( 'nab' => '#d8362a', 'str' => '#f3f2ea', 'kon' => '#f2b21c', 'spo' => '#f3f2ea', 'prk' => '#1f5fa8', 'pos' => '#1f5fa8', 'pri' => '#f0f0ea' ),
@@ -40,6 +41,12 @@ const MYPL_HG_FARBY = array(
 	'z50' => array( 'trup' => '#f4f4f0', 'kridlo' => '#f4f4f0', 'pruh' => '#c21f2a', 'prk' => '#1d3f8a', 'kabina' => '#1c2a33' ),
 	'pc12' => array( 'trup' => '#f4f4f1', 'kridlo' => '#f4f4f1', 'pruh' => '#1b2d4f', 'prk' => '#b3873a', 'kabina' => '#1c2a33' ),
 	'z37' => array( 'trup' => '#e8b81c', 'kridlo' => '#e8b81c', 'pruh' => '#1c1c1c', 'prk' => '#f2f2ee', 'kabina' => '#1c2a33' ),
+	'r22' => array( 'trup' => '#f2f2ee', 'pruh' => '#c2202a', 'prk' => '#2b2f36', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'r44' => array( 'trup' => '#20242b', 'pruh' => '#d9a520', 'prk' => '#d9a520', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'h125' => array( 'trup' => '#c2202a', 'pruh' => '#f2f2ee', 'prk' => '#f2f2ee', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
+	'b429' => array( 'trup' => '#f2f2ee', 'pruh' => '#1f4f9a', 'prk' => '#d9a520', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'mi17' => array( 'trup' => '#f2f2ee', 'pruh' => '#1f4f9a', 'prk' => '#c2202a', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
+	'mi2' => array( 'trup' => '#e8a91c', 'pruh' => '#1f3f77', 'prk' => '#1f3f77', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );

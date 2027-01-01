@@ -6,7 +6,8 @@ import { letPadak } from '../padak-let.js';
 import { Padak3D } from './padak3d.js';
 import { VetronLet } from './vetron3d.js';
 import { LietadloLet } from './lietadlo3d.js';
+import { VrtulnikLet } from './vrtulnik3d.js';
 import { nastavZnacky } from '../vlastne-znacky.js';
 const CFG = window.MYTN_CONFIG || {}; nastavZnacky((CFG.vzhladUrl || '').replace(/vzhlad(?=$|[?&])/, 'znacka/'), () => (CFG.hrac && CFG.hrac.nonce) || '');
 /* padák: padak(moje) vráti záznam pre MYTN_HRA.rogalo() = { padak, id, n, letove, model, let }; moje = { id, d, op } z Hangára, bez neho školský padák */
-window.MYPL_HANGAR = { Hangar, RogaloLet, TrikeLet, Padak3D, LETY: { vetron: VetronLet, lietadlo: LietadloLet }, padak: (moje) => ({ ...padakStroj(moje), let: letPadak }) };
+window.MYPL_HANGAR = { Hangar, RogaloLet, TrikeLet, Padak3D, LETY: { vetron: VetronLet, lietadlo: LietadloLet, vrtulnik: VrtulnikLet }, padak: (moje) => ({ ...padakStroj(moje), let: letPadak }) };
