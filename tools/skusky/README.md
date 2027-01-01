@@ -579,3 +579,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `php tools/skusky/my-planes-doplnok.php`: doplnok My Planes a poistka v my-trains.php (zapnutý, vypnutý, pred oddelením, starý My Trains). Potrebuje vedľa seba kópiu hedlajner-my alebo cestu k my-planes.php.
 - `okolie.php`: menšia odpoveď /sync pre hru s novým serverom premávky (len hráči do 30 km).
 - `naraz-model.mjs`: spoločný výpočet nárazu pre rogalo, stroje s trupom (motorové rogalo, vetroň, lietadlo, vrtuľník) a vlaky, sekunda. Hranice nového stroja sú v `STROJE` v `src/naraz-model.js`.
+- `pristroje-obraz.mjs [id] [priečinok]`: obrázok prístrojovej dosky lietadla My Planes z očí pilota s pevnými údajmi letu (180 km/h, 1 350 m, stúpanie 3 m/s, kurz 060, náklon 15° vpravo). FOV=30 priblíži dosku. Hru netreba zostaviť.
