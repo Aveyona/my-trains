@@ -1,5 +1,5 @@
 // Letisko Lisková naživo: vetrový rukáv, tabule „POZOR LETISKO!“, rogalo na stojisku a let hráča s ním. Každý majiteľ letiska má svoje rogalo, preto ho nikto nemôže obsadiť.
-// Areál je v src/modely/stavby/letisko-liskova.js, Cessna a vírnik v src/letisko-lety.js, misie v src/rogalo-misie.js. Lietať smie len majiteľ letiska.
+// Areál je v src/modely/stavby/letisko-liskova.js, vírnik v src/letisko-lety.js, misie v src/rogalo-misie.js. Lietať smie len majiteľ letiska.
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { textMat } from './world.js';
