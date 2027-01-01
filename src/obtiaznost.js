@@ -6,7 +6,7 @@ import { najhorsiaCast, riziko } from './stav.js';
 export const OBTIAZNOSTI = {
   lahka: { n: 'Ľahká', t: 'Na trati nie sú prekážky, chodci ani autá, zver ujde sama. Rušeň je pripravený na jazdu.' },
   normalna: { n: 'Normálna', t: 'Na trati môžu byť prekážky, chodci, autá a zver. Rušeň je pripravený na jazdu.' },
-  narocna: { n: 'Náročná', t: 'Rušeň spúšťaš kľúčom, potvrdzuješ bdelosť a opotrebovaný vlak sa môže pokaziť.' },
+  narocna: { n: 'Náročná', t: 'Rušeň spúšťaš kľúčom, potvrdzuješ bdelosť (kde ju vozidlo má) a opotrebovaný vlak sa môže pokaziť.' },
 };
 /** obtiažnosť misie, ktorá práve beží, alebo '' */
 export const obtiaznost = (cp) => (cp && cp.misia && !cp.misia.koniec && cp.misia.ob) || '';
