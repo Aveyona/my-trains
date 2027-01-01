@@ -15,7 +15,7 @@ window.MYTN_HRA = {
 
 - `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
 - `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
-- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu.
+- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu. Let ho zatiaľ nečíta, preto sa dym v hangári nepredáva (`dymVlete` v `src/planes/vstup.js`, `MYPL_HG_DYM_VLETE` v `includes/planes-hangar.php`).
 
 - `vopred()`: volá sa pri každej snímke v hlavnom menu, keď sa nič nenačítava. Hra si tu po malých krokoch pripraví vlastnú halu alebo obraz; kedy a ako často, rozhoduje sama. Keď chýba, pripravuje sa vlakové depo.
 - `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `naraz` = prečo sa let skončil núdzovo (`'strom'`, `'les'`, `'dom'`, `'voda'`, `'kolaj'`, `'svah'`, `'rogalo'`) alebo `''`, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let.
