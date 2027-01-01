@@ -1,6 +1,6 @@
 <?php
 // Hangár na serveri: rovnaké ceny, farby a cena úprav ako v hre, kúpa, úprava, výber, predaj, vrátenie peňazí pri neuloženom zápise. Databáza je len napodobnená. php tools/skusky/hangar.php (treba aj node)
-define( 'ABSPATH', 'x' ); define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' ); $META = ''; $EUR = 100000; $ZAPIS = true;
+define( 'ABSPATH', 'x' ); define( 'MYPL_HG_DYM_VLETE', true ); /* v ostrom kóde false, kým let dym nevie */ define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' ); $META = ''; $EUR = 100000; $ZAPIS = true;
 function add_action() {} function get_current_user_id() { return 1; } function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function wp_slash( $v ) { return addslashes( $v ); } function is_wp_error( $e ) { return $e instanceof WP_Error; }
 function get_user_meta() { return $GLOBALS['META']; } function update_user_meta( $u, $k, $v ) { if ( ! $GLOBALS['ZAPIS'] || $GLOBALS['META'] === stripslashes( $v ) ) { return false; } $GLOBALS['META'] = stripslashes( $v ); return true; }
 function mytn_profil() { return array( 'peniaze' => $GLOBALS['EUR'] ); } function mytn_farba_ok( $f ) { return is_string( $f ) && 1 === preg_match( '/^#[0-9a-f]{6}$/i', $f ); } function mytn_text_von( $t, $n ) { return is_string( $t ) ? mb_substr( strip_tags( $t ), 0, $n ) : ''; } function mytn_text_slusny( $t ) { return false === strpos( $t, 'FUJ' ); }
