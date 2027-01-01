@@ -33,13 +33,15 @@ export function vrhaTien(fr, o) {
   if (!o.frustumCulled) return true; if (!fr.intersectsObject(o)) return false; if (o.kusy || o.isBatchedMesh) return true;
   gula.copy(o.boundingSphere || o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); const c = gula.center, d = Math.hypot(c.x - OCI.x, c.y - OCI.y, c.z - OCI.z) - gula.radius; return d < 20 || gula.radius * OCI.k > 2.5 * d;
 }
-const hromada = (R, fr, o, cam, e) => { const t = R.getRenderTarget(); return maKus(fr, o, e[12], e[13], e[14], cam.projectionMatrix.elements[5] * (t ? t.height : R.domElement.height) * 0.5, R.dosah ? 5 : t ? 2.5 : 0.8); };
+/** pomocný obraz, do ktorého sa práve kreslí (zrkadlo, odraz vo vode); obraz dokončovaný v src/obraz.js sa ráta ako plátno */
+const ciel = (R) => { const t = R.getRenderTarget(); return t && !t.hlavny ? t : null; };
+const hromada = (R, fr, o, cam, e) => { const t = ciel(R); return maKus(fr, o, e[12], e[13], e[14], cam.projectionMatrix.elements[5] * (t ? t.height : R.domElement.height) * 0.5, R.dosah ? 5 : t ? 2.5 : 0.8); };
 /** je objekt v zábere a dosť veľký, aby ho bolo vidno? Veci pod pár bodov obrazu sa nekreslia: každé kreslenie stojí procesor rovnako, nech je akokoľvek malé */
 export function vidno(R, fr, o, cam) {
   if (o.kusy) return o.kusy.vyber(fr, cam, R); // balík krajiny: každý štvorec sa skúša zvlášť
   if (o.isInstancedMesh && !o.count) return false; // prázdna hromada stojí procesor rovnako ako plná
   const g = o.geometry, el = cam.matrixWorld.elements, hr = o.isInstancedMesh; if (hr && !o.frustumCulled) return hromada(R, fr, o, cam, el); let s = o.boundingSphere; if (s === undefined) { if (g.boundingSphere === null) g.computeBoundingSphere(); s = g.boundingSphere; } else if (s === null) { o.computeBoundingSphere(); s = o.boundingSphere; }
-  gula.copy(s).applyMatrix4(o.matrixWorld); if (!fr.intersectsSphere(gula)) return false; const t = R.getRenderTarget(), e = cam.matrixWorld.elements, c = gula.center, d = Math.hypot(c.x - e[12], c.y - e[13], c.z - e[14]) - gula.radius; if (d < 20) return !hr || hromada(R, fr, o, cam, el);
+  gula.copy(s).applyMatrix4(o.matrixWorld); if (!fr.intersectsSphere(gula)) return false; const t = ciel(R), e = cam.matrixWorld.elements, c = gula.center, d = Math.hypot(c.x - e[12], c.y - e[13], c.z - e[14]) - gula.radius; if (d < 20) return !hr || hromada(R, fr, o, cam, el);
   const px = gula.radius / d * cam.projectionMatrix.elements[5] * (t ? t.height : R.domElement.height) * 0.5, m = o.material; if (R.dosah && t && o.isInstancedMesh && o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 4 && o.geometry.boundingSphere.radius / R.dosahV * cam.projectionMatrix.elements[5] * t.height * 0.5 < 6) return false; /* v odraze vo vode (t = obraz odrazu, jednoduchý pohľad na stanicu má dosah tiež, ale kreslí rovno na plátno): rad malých vecí (autá, zvieratá), každá by mala menej než pár bodov */ const min = R.dosah ? 5 : t ? 2.5 : m.transparent && m.map && gula.radius < 1.5 ? 4 : 1.1; if (t) return px > min && (!hr || hromada(R, fr, o, cam, el)); return o.bolVidno = px > (o.bolVidno ? min * 0.75 : min) && (!hr || hromada(R, fr, o, cam, el)); // čo už vidno, zmizne až keď je o štvrtinu menšie, inak by na hranici preblikávalo
   // nápisy na vozňoch sú čitateľné až zblízka
 }

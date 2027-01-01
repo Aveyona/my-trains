@@ -1,0 +1,12 @@
+// Dážď a dohľad z editora počasia My Planes v obraze hry; v My Trains sa počasie nesmie zmeniť. node tools/skusky/planes-dazd-dohlad.mjs (bez prehliadača, sekunda)
+const { Pocasie } = await import('../../src/pocasie.js'), { MapaPocasia, prazdne } = await import('../../src/planes/pocasie-mapa.js'), { pocasieLetu } = await import('../../src/planes/pocasie-let.js'), { Hmla } = await import('../../src/hmla.js');
+let zle = 0; const ok = (n, v, x) => { if (!v) zle++; console.log(v ? 'ok  ' : 'ZLE ', n, x === undefined ? '' : JSON.stringify(x)); };
+const LO = 19.33, LA = 49.12, u = (o) => ({ k: 'aaaa', p: [LO * 1e7, LA * 1e7], od: 0, do: 24, ...o }), mapa = (o, z = {}) => { const d = prazdne(); Object.assign(d.z, z); d.o = o; return new MapaPocasia(d); };
+const ciel = (m, poz = [LO, LA], let_ = [0, -5]) => Object.assign(Object.create(Pocasie.prototype), { volba: { rok: 'leto', typ: 'oblacno' }, real: false, data: null, let_, poz, ed: null, mapa: typeof m === 'function' ? m : () => m }).ciel(), r = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const jasno = { obl: 0.3, sivo: 0, vis: 40000, dazd: 0, sneh: 0, w: [0, -5], burka: 0, hr: 9999, pok: 0 };
+ok('v My Trains je pri lete leto a jasno ako doteraz', r(ciel(pocasieLetu), jasno)); ok('prázdny editor nič nezmení', r(ciel(mapa([])), jasno), ciel(mapa([])));
+const D = mapa([u({ t: 'zrazky', r: 5000, dazd: 80, vid: 2 })]), a = ciel(D), b = ciel(D, [LO + 0.2, LA]); ok('v oblasti dažďa prší, je sivo a vidno 2 km', a.dazd === 0.8 && Math.round(a.vis) === 2000 && a.sivo > 0.8, a); ok('mimo oblasti je jasno', r(b, jasno));
+const c = ciel(mapa([], { rezim: 'vlastne', obl: 90, vid: 0.5, dazd: 0 })); ok('hmla 500 m pre celé Slovensko', c.vis === 500 && c.dazd === 0 && c.obl === 0.9 && c.sivo > 0.5, c); ok('búrkový oblak prináša dážď', ciel(mapa([u({ t: 'oblak', q: 2, r: 4000, dno: 1500, vrch: 8000, kr: 100 })])).dazd === 1);
+ok('mimo letu sa editor nepoužije', r(ciel(D, [LO, LA], null), ciel(null, [LO, LA], null)));
+const h = new Hmla(0), s = { vis: 500, E: 30, h: 12, den: 180, sivo: 1, prsi: 1, mokro: 1, efekt: true }, p = { x: 0, y: 900, z: 0 }; h.krok(p, { ...s, presne: true }); const v = 1.73 / -h.f.near; ok('zadaný dohľad platí presne a bez vrstvy v doline', Math.round(v) === 500 && h.d === 0, v); const q = new Hmla(0); q.krok(p, s); ok('obyčajná hmla My Trains ostala: pol hustoty a vrstva pri zemi', Math.abs(1.73 / -q.f.near - 1000) < 1 && q.d > 0.005, q.d);
+process.exit(zle ? 1 : 0);

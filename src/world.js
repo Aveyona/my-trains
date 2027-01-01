@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
 import { osadKominy } from './vystrazne.js';
+import { jemnyPovrch } from './jemne.js';
 import { Stavbar as Builder, TYCE, drobneNaKoniec } from './build.js';
 import { obnovTvary } from './trolej.js';
 import { navestiPrudu } from './napatie.js';
@@ -97,6 +98,7 @@ export class World {
       mast: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 }),
     };
     zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW, 'smoothstep(0.965,0.995,vSy)*(1.0-sneh(vSw,vSy))');
+    jemnyPovrch(this.m.ballast, 'strk'); jemnyPovrch(this.m.sleeper, 'podval'); jemnyPovrch(this.m.stat, 'stanica'); // len PC Ultra
     this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
     this.mastG = this.mast(); this.mastG2 = this.mast(2); this.mastG2.userData.spol = 1; this.mastM = [this.mast(1, true), this.mast(2, true)]; for (const g of this.mastM) g.userData.spol = 1; // 25 kV má dlhšie izolátory
     this.reset();

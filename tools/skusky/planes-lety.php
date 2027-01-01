@@ -10,6 +10,10 @@ $let = function ( $bolo, $u, $od = null, $stroj = 'zaves' ) use ( $q, $K, $L ) {
 	$uid = get_current_user_id(); $d = json_decode( get_user_meta( $uid, 'mypl_let', true ), true ); $d['k'] -= $bolo * 1000; update_user_meta( $uid, 'mypl_let', json_encode( $d ) );
 	return $q( $u + array( 'akcia' => 'koniec', 'k' => $d['k'], 'lo' => $L[0], 'la' => $L[1], 's' => $bolo, 'm' => 5000, 'nm' => 1300, 'pristal' => 1 ) );
 };
+if ( isset( $argv[1] ) ) { // prehrá lety zo súboru [ [ start, koniec ], … ] a vypíše odpoveď na posledný, používa ho planes-let.mjs CAST=zapis
+	foreach ( json_decode( file_get_contents( $argv[1] ), true ) as $d ) { $s = $q( $d[0] ); if ( is_wp_error( $s ) ) { echo json_encode( array( 'zle' => $s->m ) ); exit; } $m = json_decode( get_user_meta( 1, 'mypl_let', true ), true ); $m['k'] -= (int) $d[1]['s'] * 1000; update_user_meta( 1, 'mypl_let', json_encode( $m ) ); $r = $q( array( 'k' => $m['k'] ) + $d[1] ); }
+	echo json_encode( is_wp_error( $r ) ? array( 'zle' => $r->m ) : $r ); exit;
+}
 $p = mypl_lety_pilot( 1 ); je( 'nový pilot', array( $p['uroven'], $p['n'], $p['odznaky'], $p['do'] ), array( 1, 0, array(), 100 ) );
 $r = $let( 600, array() ); je( 'riadny let', $r['let'] ?? $r, array( 's' => 600, 'm' => 5000, 'nm' => 1300, 'pristal' => 1, 'xp' => 40 ) ); je( 'prvý odznak', $r['nove'] ?? 0, array( 'prvy' ) );
 je( 'štart z Choča spoznal server', $wpdb->get_var( 'SELECT miesto FROM wp_mypl_lety' ), 'choc' ); je( 'ten istý let druhýkrát neprejde', is_wp_error( $q( array( 'akcia' => 'koniec', 'k' => 1, 'lo' => 19.3, 'la' => 49.1 ) ) ), true );

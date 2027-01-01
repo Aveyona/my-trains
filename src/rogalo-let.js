@@ -19,7 +19,7 @@ export class Let {
     const e = (this.hud = document.createElement('div')); e.className = 'mt-rog'; e.innerHTML = '<div class="r"><span><b></b><small>km/h</small></span><span><b></b><small>m nad zemou</small></span><span><b></b><small>m/s zvislo</small></span><span><b></b><small>m n. m.</small></span></div><div class="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg><span></span></div>'; this.h.ui.append(e); this.mo = this.model(); this.zvukZap();
   }
   model() { return new RogaloModel(this.h.scene); }
-  uprac() { this.uz = 1; this.hud.remove(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
+  uprac() { this.uz = 1; this.ohlas(); this.hud.remove(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
   dnu() { return !this.tret; }
   vidno() { return false; }
   // ------------------------------------------------------------ zvuk dvojtaktného motora
@@ -41,10 +41,15 @@ export class Let {
   zrazka(od) {
     if (od < 6) return false; if (narazStrom(this.T, (x, z, R) => this.stromy(x, z, R))) { this.nudzove('strom'); return true; } const n = blizko(this.T, this.l.voVzduchu()); this.pri = n && n.D < 90 ? n.D : 0; if (n && n.naraz) { this.nudzove('rogalo'); return true; } return false;
   }
+  /** ohlási iné hre (My Planes) začiatok a koniec letu; v My Trains sa nestane nič */
+  ohlas() {
+    const H = window.MYTN_HRA; if (!H || !H.let) return; const T = this.T, r = this.h.net.raw, l = this.let && !this.uz && !this.caka, nm = T.y + r.h0, m = { lo: +(r.lon + T.x / r.kx).toFixed(6), la: +(r.lat - T.z / r.ky).toFixed(6), nm: Math.round(nm) }, z = this.zaz; if (z) z.max = Math.max(z.max, nm);
+    try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.nazov ? 'zaves' : 'motor', miesto: this.miesto || (this.nazov ? 'choc' : this.l.id), ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka ? 0 : 1, naraz: this.naraz || '', ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
+  }
   krok(dt, f, r) {
     const T = this.T, p = this.h.peso(), { look } = this.h; dt = Math.min(dt, 0.1); this.cas += dt; if (this.caka) f = r = 0; const a0 = T.a, g = this.zem(T.x, T.z), dal = Math.max(20, T.v * 3), g1 = this.zem(T.x - Math.sin(T.a) * dal, T.z - Math.cos(T.a) * dal);
     if (g === null || (!this.let && g1 === null)) { this.nac = 1; if (g !== null) T.v *= Math.exp(-dt * 5); } else { this.nac = 0; if (this.let) this.vzduch(dt, f, r, g, g1 ?? g); else this.poZemi(dt, f, r, g); }
-    if (this.uz) return; const mo = this.let ? (f > 0 ? 1 : f < 0 ? 0.3 : 0.66) : f > 0 ? 1 : 0.08; this.zv += (mo - this.zv) * Math.min(1, dt * 2.5); T.ot = 0.35 + this.zv; this.zvuk(); T.let = this.let; this.mo.G.visible = true; this.mo.daj(T, dt, g); this.mo.telo.visible = this.mo.di.visible = !!this.tret; if (!this.tret) this.mo.vr.visible = false; this.ag = g === null ? this.ag : T.y - g; this.naj = Math.max(this.naj, this.ag);
+    this.ohlas(); if (this.uz) return; const mo = this.let ? (f > 0 ? 1 : f < 0 ? 0.3 : 0.66) : f > 0 ? 1 : 0.08; this.zv += (mo - this.zv) * Math.min(1, dt * 2.5); T.ot = 0.35 + this.zv; this.zvuk(); T.let = this.let; this.mo.G.visible = true; this.mo.daj(T, dt, g); this.mo.telo.visible = this.mo.di.visible = !!this.tret; if (!this.tret) this.mo.vr.visible = false; this.ag = g === null ? this.ag : T.y - g; this.naj = Math.max(this.naj, this.ag);
     Object.assign(p, { x: T.x, y: T.y, z: T.z, oko: T.y, px: T.x, pz: T.z, vy: 0 });
     if (Math.abs(look.yaw - this.ly) + Math.abs(look.pitch - this.lp) > 1e-4) this.mys = 0; else this.mys += dt; look.yaw += uhol(T.a - a0); if (this.mys > 2.2 && T.v > 2) { const j = Math.min(1, dt * 1.6); look.yaw += uhol(T.a - look.yaw) * j; look.pitch += ((this.let ? -0.2 : -0.13) - look.pitch) * j; } this.ly = look.yaw; this.lp = look.pitch;
     if ((this.tM += dt) > 0.2) { this.tM = 0; const W = []; for (let n = 0; n < 4500; n += 150) W.push([T.x - Math.sin(T.a) * n, T.z - Math.cos(T.a) * n, n]); p.way = W; if (this.m) this.m.krok(this); if (!this.uz) this.panel(); }
@@ -69,7 +74,7 @@ export class Let {
   kLetisku() { return this.k(this.l.sx, this.l.sz); }
   k(x, z) { return Math.atan2(-(x - this.T.x), -(z - this.T.z)); }
   /** pristátie tam, kde sa nedá: nikomu sa nič nestane, hráč je späť na letisku */
-  nudzove(w) { const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
+  nudzove(w) { this.naraz = w; const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
   /** koniec letu a návrat pešo na letisko */
   async spat(t, c = 'ok') { if (this.caka) return; this.caka = 1; const { l, h } = this; if (this.m) this.m.prerus(c === 'bad' ? 'nudz' : 'spat'); l.koniec(); try { await l.naLetisko(); h.toast(t, c); } catch { h.toast('Letisko sa nepodarilo načítať, skús to znova.', 'bad'); } }
   von() {

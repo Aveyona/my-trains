@@ -30,11 +30,11 @@ export const BLESK = 2.6;
 export class Sky {
   constructor(renderer, scene) {
     this.scene = scene; this.renderer = renderer;
-    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk }; this.oblaky = new Oblaky(renderer); Object.assign(this.u, this.oblaky.u); this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
+    this.u = { zen: { value: C('#2767b8') }, hor: { value: C('#bcd3e6') }, sunC: { value: C('#fff') }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, night: { value: 0 }, cloud: { value: 0.5 }, sivo: { value: 0 }, blesk: { value: new THREE.Vector4(0, 0.3, 1, 0) }, tma: { value: 0 }, zor: { value: 0 }, zs: { value: new THREE.Vector2(0, 1) }, uVo: { value: new THREE.Vector2() }, uSl: { value: new THREE.Vector3(0, 1, 0) }, uMe: { value: new THREE.Vector3(0, -1, 0) }, uMf: { value: 0 }, uHv: { value: new THREE.Matrix3() }, uL: POC.uLesk, uHm: { value: 0 } /* hustota hmly pri zadanom dohľade (My Planes), inak 0 */ }; this.oblaky = new Oblaky(renderer); Object.assign(this.u, this.oblaky.u); this.tma = 0; this.blesk = 0; this.den = 172; this.obl = 0.5; this.sivo = 0; this.vis = 40000; this.biela = 0;
     const mat = new THREE.ShaderMaterial({
       uniforms: this.u, side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform vec3 uSl,uMe; uniform mat3 uHv; uniform float uPz;
+      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunC,sun; uniform float t,night,cloud,sivo; uniform vec4 blesk; uniform float tma,zor,uMf,uL; uniform vec2 zs,uVo; uniform vec3 uSl,uMe; uniform mat3 uHv; uniform float uPz,uHm;
       ${OBLAKY}
       ${PAN}
       // hviezdy v mriežke na kocke okolo hráča, otáčajú sa s oblohou; Mliečna cesta je pás hustejších a slabších
@@ -86,6 +86,7 @@ export class Sky {
         }
         if(blesk.w>0.001) c+=vec3(0.62,0.70,0.95)*blesk.w*(0.16+1.1*pow(max(0.0,dot(normalize(v),blesk.xyz)),9.0))*smoothstep(-0.05,0.1,v.y);
         if(uL<0.5&&night>0.3){ vec2 g=v.xz/(v.y+0.4)*220.0; float st=step(0.9975,h(floor(g)))*smoothstep(0.5,0.0,length(fract(g)-0.5)); c+=vec3(st)*night*(1.0-sivo)*smoothstep(0.05,0.3,v.y)*0.8; }
+        if(uHm>0.0) c=mix(c,hor,uHm*smoothstep(0.55,0.02,v.y)); // obloha nad obzorom splynie s hmlou
         gl_FragColor=vec4(c,1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -144,7 +145,7 @@ ${PAN}
     if (this.znova && this.env) { this.pmrem.volny = e; return; } if (this.env) this.pmrem.volny = this.env; /* dva obrazy sa striedajú */ this.env = e; this.scene.environment = e.texture; this.scene.environmentIntensity = 0.45 + this.night * (1.6 + 6 * (1 - Math.max(this.sivo, this.obl * 0.6))); /* v noci slabé svetlo z okolia, aby rušne a vozne neboli čierne; zem a stromy to nemení, tie odraz oblohy nemajú; jasná nočná obloha je tmavšia ako mraky, treba viac */
   }
 
-  update(cam, dt, vonku = true) { POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5 }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
+  update(cam, dt, vonku = true) { this.u.uHm.value = this.dohlad ? 1 - THREE.MathUtils.smoothstep(this.vis, 1000, 12000) : this.inv ? this.hmla.hore(cam.position.y) : 0; POC.uMt.value = this.u.t.value % 3600; POC.uMn.value = this.night; if (!dt) this.hmla.krok(cam.position, { vis: this.vis, E: this.E ?? 30, h: this.hour ?? 12, den: this.den, sivo: this.sivo, inv: this.inv, prsi: POC.uPrsi.value, mokro: POC.uMok.value, efekt: POC.uLesk.value > 0.5, presne: this.dohlad }); if (TMA.t && !dt) TMA.t.krok(cam, this.night, this.biela);
     this.u.t.value += dt; if (dt) { const w = this.vietor; this.u.uVo.value.x += dt * (w ? w.x : -2) * 0.0022; this.u.uVo.value.y += dt * (w ? w.y : -0.8) * 0.0022; this.oblaky.posun(dt, (w ? w.x : -2) * 2, (w ? w.y : -0.8) * 2); } else { this.oblaky.krok(cam, this); this.sun.intensity = this.sila * TIEN_OBL.uObK.value; if (this.oblaky.novy) { this.oblaky.novy = false; if (this.oblaky.skok) this.znova = 1; } } /* oblak pred slnkom zoslabí svetlo pri hráčovi */ if (!dt) { this.hv.visible = this.night > 0.35 && this.sivo < 0.95 && POC.uLesk.value > 0.5; this.hv.material.uniforms.uPx.value = Math.max(1, this.renderer.domElement.height / 760) * Math.min(2, 50 / (cam.fov || 50)); } if (this.znova && !--this.znova) this.obloha();
     this.sun.target.position.copy(cam.position); this.sun.position.copy(this.dir).multiplyScalar(350).add(cam.position); this.tiene.krok(cam, this.dir, vonku);
   }

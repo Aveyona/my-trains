@@ -1,12 +1,13 @@
 // Grafika má tri stupne: Mobil, PC a PC Ultra. Stupeň mení len spôsob vykresľovania a koľko vecí hra drží v pamäti.
 // Vzdialenosť generovania, počet stromov, ľudí, áut a ostatných objektov, dohľadnosť stromov a tiene sú samostatné nastavenia hráča a prepnutie stupňa ich nemení.
+// Jediná výnimka: PC Ultra zvolenú vzdialenosť pri kreslení predĺži (dl). Uložená hodnota ostáva rovnaká pre všetky stupne aj hry.
 import * as THREE from 'three';
 
-/** pr = najväčšie rozlíšenie, grass a gr = tráva, tn a td = dosah a detail podrobných stromov, ai = vlakov naraz, ah = ako ďaleko vopred sa stavia trať, aa = vyhladenie hrán */
+/** pr = najväčšie rozlíšenie, grass a gr = tráva, tn a td = dosah a detail podrobných stromov, ai = vlakov naraz, ah = ako ďaleko vopred sa stavia trať, aa = vyhladenie hrán, dl = koľkokrát ďalej než zvolená vzdialenosť sa kreslí */
 export const QUAL = {
   low: { name: 'Mobil', pr: 1, grass: 0, gr: 2, tn: 45, td: 0.45, ai: 2, ah: 1400, aa: false },
   full: { name: 'PC', pr: 2, grass: 12, gr: 3, tn: 185, td: 1, ai: 8, ah: 4200, aa: true },
-  ultra: { name: 'PC Ultra', pr: 2, grass: 12, gr: 3, tn: 350, td: 1, ai: 12, ah: 5600, aa: true },
+  ultra: { name: 'PC Ultra', pr: 2, grass: 12, gr: 3, tn: 350, td: 1, ai: 12, ah: 5600, aa: true, dl: 1.6 },
 };
 /** prvé nastavenie podľa zariadenia (telefón, slabší počítač, počítač): q = stupeň, d = vzdialenosť v m, s = počet stromov, l = ľudí, a = áut, o = ostatných objektov v %, t = tiene */
 export const ZAKLAD = { low: { q: 'low', d: 800, s: 55, l: 40, a: 30, o: 30, t: 'vyp' }, mid: { q: 'low', d: 1300, s: 90, l: 60, a: 50, o: 50, t: 'norm' }, full: { q: 'full', d: 2600, s: 125, l: 100, a: 100, o: 100, t: 'norm' } };
@@ -33,6 +34,9 @@ export function nacitajStupen(store, zar) {
 export const ulozPocty = (store, { d, s, l, a, o }) => store.set('vlastne', { on: 1, d, s, l, a, o });
 /** V pretekoch jazdí na cestách u všetkých hráčov rovnako veľa áut, nech má každý na priecestiach rovnaké podmienky. */
 export const AUTA_PRETEKY = 30;
+/** Vzdialenosť, do akej sa naozaj kreslí: d = posuvník hráča, q = stupeň. Hra postavená na tomto engine ju môže zväčšiť poľom MYTN_HRA.vzdialenost (docs/engine.md). Len sa počíta, nikdy sa neukladá. Strop: ďalej už nesiaha podrobná mapa okolia. */
+export const DOHLAD_NAJ = 7000;
+export function dohladStupna(d, q, hra = globalThis.MYTN_HRA) { const h = +(hra && hra.vzdialenost) || 1; return Math.max(d, Math.min(DOHLAD_NAJ, Math.round(d * (QUAL[q].dl || 1) * Math.max(1, Math.min(4, h)) / 10) * 10)); }
 /** dokiaľ sa stavia trať a stanice: závisí len od vzdialenosti, ktorú si hráč zvolil */
 export const dohladTrate = (d) => Math.min(d + 200, Math.max(1700, d * 0.65));
 

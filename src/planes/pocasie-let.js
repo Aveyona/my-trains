@@ -10,5 +10,7 @@ export class PocasieLetu {
   daj() { const n = performance.now(); if (n > this.t) { this.t = n + PLATI; this.nacitaj().catch(() => { this.t = performance.now() + ZNOVA; }); } return this.M; }
 }
 let spolocne = null;
+/** počasie z editora patrí k živému počasiu; keď si hráč pred štartom zvolil predvoľbu, platí namiesto neho ona (src/planes/predvolby.js) */
+let predD = null, predM = null;
 /** MapaPocasia alebo null */
-export function pocasieLetu() { const H = globalThis.MYTN_HRA; if (!H || H.id !== 'planes') return null; spolocne ||= new PocasieLetu(H.pocasie || '/wp-json/my-planes/v1/pocasie'); return spolocne.daj(); }
+export function pocasieLetu() { const H = globalThis.MYTN_HRA; if (!H || H.id !== 'planes') return null; const d = H.predvolbaLet ? H.predvolbaLet() : null; if (d) { if (d !== predD) { predD = d; predM = new MapaPocasia(d); } return predM; } spolocne ||= new PocasieLetu(H.pocasie || '/wp-json/my-planes/v1/pocasie'); return spolocne.daj(); }
