@@ -53,6 +53,7 @@ function mytn_my_planes_render() {
 		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
+		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
 		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
 		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,

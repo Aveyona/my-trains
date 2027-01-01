@@ -1,6 +1,6 @@
 <?php
 // Vykreslí stránku /my-planes skutočným súborom includes/planes.php s náhradami funkcií WordPressu. php tools/skusky/my-planes.php [hrac] [obsadene] [cesta] [host]
-error_reporting( E_ALL ); $A = array_slice( $argv, 1 ); define( 'ABSPATH', '/' ); define( 'MYTN_VERSION', 't' ); define( 'MYTN_URL', '/' );
+error_reporting( E_ALL ); $A = array_slice( $argv, 1 ); define( 'ABSPATH', '/' ); define( 'MYTN_VERSION', 't' ); define( 'MYTN_URL', '/' ); define( 'MYTN_DIR', dirname( __DIR__, 2 ) . '/' );
 $_SERVER['REQUEST_URI'] = $A[2] ?? '/my-planes/'; $_SERVER['HTTP_HOST'] = $A[3] ?? 'hra.test'; $HOOK = null;
 $wpdb = new class( ! empty( $A[1] ) ) { public $posts = 'wp_posts'; private $o; function __construct( $o ) { $this->o = $o; } function get_var( $q ) { return $this->o ? 5 : null; } };
 function add_action( $n, $f ) { global $HOOK; $HOOK = $f; } function is_admin() { return false; } function wp_doing_ajax() { return false; } function wp_doing_cron() { return false; } function wp_parse_url( $u, $c ) { return parse_url( $u, $c ); }

@@ -13,7 +13,7 @@ window.MYTN_HRA = {
 - `nacitanie(nac)`: úprava načítacej obrazovky (trieda `Nacitanie` v `src/nacitanie.js`).
 - `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
 
-- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+- `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`. Engine ju zatiaľ nevolá, zapojí ju úprava letu.
 
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
 
@@ -40,7 +40,7 @@ Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokraču
 | `peniaze(profil)` | prepíše profil hráča a kartu s eurami v menu |
 | `suma(eur)` | eurá ako text |
 | `snd` | zvuky, platí až po načítaní hry |
-| `obraz({ krok(dt), kresli() })`, `obraz(null)` | hra preberie celý obraz, engine dovtedy nič nekreslí, neposúva a nečíta klávesy; `null` ho vráti |
+| `obraz({ krok(dt), kresli(), zavri() })`, `obraz(null)` | `dt` je najviac 0,1 s; pri chybe engine zavolá nepovinné `zavri()` a vráti hráča do menu; hra preberie celý obraz, engine dovtedy nič nekreslí, neposúva a nečíta klávesy; `null` ho vráti |
 
 ## Pravidlá
 
