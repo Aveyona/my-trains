@@ -300,7 +300,7 @@ export class Premavka {
 
   /** auto stojí na štyroch kolesách: výška, sklon do kopca aj bočný náklon presne podľa cesty pod ním */
   poloz(c, p, y, cam, j, dt) {
-    const blizko = Math.hypot(c.x - cam.x, c.z - cam.z) < 600; if (!blizko) { c.y += (y - c.y) * j; c.p = c.r = 0; c.kol = 0; return; }
+    const blizko = Math.hypot(c.x - cam.x, c.z - cam.z) < 600; if (!blizko) { const q = this._q || (this._q = {}); q.x = c.x; q.z = c.z; c.y = this.ground(c, q, p) ?? y; c.p = c.r = 0; c.kol = 0; return; } // bez tlmenia: v kopci by auto zaostávalo aj o dva metre pod cestou
     if (c.kol && (c.vd & 3) && !c.maj && Math.hypot(c.x - cam.x, c.z - cam.z) > 130) { c.y += (y - c.y) * (1 - Math.exp(-dt * 18)); return; } // ďalej od hráča sa náklon počíta len v každej štvrtej snímke
     const B = DRUHY[c.k].l * 0.31, S = c.k === BIC ? 0.12 : 0.78, sx = -Math.sin(c.a), sz = -Math.cos(c.a), q = this._q || (this._q = {}), h = (a, b) => { q.x = c.x + sx * a - sz * b; q.z = c.z + sz * a + sx * b; return this.ground(c, q, p) ?? y; };
     const A = h(B, -S), D = h(B, S), E = h(-B, -S), F = h(-B, S), Y = (A + D + E + F) / 4, P = Math.atan2((A + D - E - F) / 2, 2 * B), R = Math.atan2((D + F - A - E) / 2, 2 * S), k = c.kol ? 1 - Math.exp(-dt * 18) : 1; c.kol = 1; // krátke tlmenie ako pruženie

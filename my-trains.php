@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.9
+ * Version: 1.0.17
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.9';
+const MYTN_VERSION = '1.0.17';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -36,6 +36,7 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+is_file( MYTN_DIR . 'includes/planes-letiska.php' ) && require_once MYTN_DIR . 'includes/planes-letiska.php'; // My Planes: ostatné letiská Slovenska na kúpu
 require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
 require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
@@ -46,6 +47,7 @@ require_once MYTN_DIR . 'includes/stadiony.php'; // futbalové štadióny hráč
 require_once MYTN_DIR . 'includes/stavky.php'; // stávky majiteľov štadiónov na zápasy
 require_once MYTN_DIR . 'includes/fanusikovia.php'; // misie s futbalovými fanúšikmi, otvorí ich štadión
 require_once MYTN_DIR . 'includes/letiska-jazdy.php'; // taxíkom medzi stanicou a letiskom, misie letísk
+is_file( MYTN_DIR . 'includes/planes-let.php' ) && require_once MYTN_DIR . 'includes/planes-let.php'; // My Planes: lietanie bez vlastníctva letiska, vyvezenie na Choč
 require_once MYTN_DIR . 'includes/letisko-liskova.php'; // letisko Lisková: denná dotácia a misie s rogalom
 require_once MYTN_DIR . 'includes/letiska-vlak.php'; // vlakové misie letísk, príchod pred odletom
 require_once MYTN_DIR . 'includes/bana-misie.php'; // misie zlatej bane pod zemou
@@ -72,6 +74,7 @@ require_once MYTN_DIR . 'includes/udalosti.php';
 require_once MYTN_DIR . 'includes/misie-editor.php';
 require_once MYTN_DIR . 'includes/misie-dna.php'; // misie dňa podľa podujatí a správ
 require_once MYTN_DIR . 'includes/pocasie.php';
+require_once MYTN_DIR . 'includes/vietor.php'; // vietor po výškach pre lietanie, SHMÚ
 require_once MYTN_DIR . 'includes/lietadla.php';
 require_once MYTN_DIR . 'includes/grafikony.php';
 require_once MYTN_DIR . 'includes/havarie.php';
@@ -197,6 +200,10 @@ require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hr
 require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
 require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
+is_file( MYTN_DIR . 'includes/planes.php' ) && require_once MYTN_DIR . 'includes/planes.php'; // hedlajner.sk/my-planes
+is_file( MYTN_DIR . 'includes/planes-hangar.php' ) && require_once MYTN_DIR . 'includes/planes-hangar.php'; // rogalá hráčov
+is_file( MYTN_DIR . 'includes/planes-lety.php' ) && require_once MYTN_DIR . 'includes/planes-lety.php'; // My Planes: záznam letov a karta pilota
+is_file( MYTN_DIR . 'includes/planes-pocasie.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie.php'; // My Planes: editor počasia
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';

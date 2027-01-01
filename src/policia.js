@@ -13,6 +13,8 @@ const VLAK = { vodic: ['Skontrolovať rušňovodiča', 'Rušňovodič má platn�
 export class Policia {
   /** h = { S, net, prihl, cestO, peso(), sofer, online(), kamarat(), volby, toast, esc, snd, api(telo), cestStart(stanica, vlak), nastupZ(vlak, rola), misia() = PoliciaMisie, profil(p), kupit() } */
   constructor(h) { this.h = h; this.ma = 0; this.D = null; this.N = []; this.t = 0; this.otv = 0; this.P = new PoliciaPokuty(h); if (h.prihl) this.nacitaj(); h.sofer.tlPol = () => (this.ma ? [{ t: 'Polícia', f: () => this.ponuka() }] : []); }
+  /** v službe je, kým nemá zákaz práce; vtedy nosí uniformu */
+  get sluzba() { return !!this.ma && !this.h.zbran().zakaz(); }
   async nacitaj() { try { this.D = await this.h.api({ akcia: 'stav' }); this.ma = this.D.ma; this.h.zbran().stav(this.D.zb); } catch { /* bez spojenia: skúsi sa pri otvorení ponuky */ } return this.D; }
   /** tlačidlo do panela cestujúceho, na nástupišti aj vo vlaku */
   tlacidlo() { return this.ma ? { t: 'Polícia', f: () => this.ponuka() } : null; }

@@ -21,6 +21,10 @@ while ( $r = fgets( STDIN ) ) {
 	} elseif ( 'vozne' === ( $b['sk'] ?? '' ) ) {
 		$wpdb->insert( 'wp_mytn_vozne', array( 'user_id' => 2, 'cas' => $now - 200000, 'data' => json_encode( $b['d'] + array( 'ver' => $VER ) ) ) );
 		$o = array( 'id' => (int) $wpdb->insert_id );
+	} elseif ( 'starni' === ( $b['sk'] ?? '' ) ) { // vozne sú o toľko sekúnd staršie a posunovač smie hneď konať
+		$wpdb->query( 'UPDATE wp_mytn_vozne SET cas = cas - ' . 1000 * (int) $b['s'] );
+		set_transient( 'mytn_posunovac', 0, 1 );
+		$o = array( 'ok' => 1 );
 	} elseif ( 'nehoda' === ( $b['sk'] ?? '' ) ) {
 		$wpdb->insert( 'wp_mytn_havarie', array( 'cas' => $now - 60000, 'a' => 2, 'b' => 0, 'stav' => 'hotova', 'data' => json_encode( $b['d'] + array( 'verdikt' => 'Vinu má Os 7301.', 'useky' => array(), 'vlaky' => array(), 'zrusene' => array(), 'hraci' => array( array( 'id' => 2, 'vinny' => true, 'cislo' => 'Os 7301' ) ) ) ) ) );
 		$o = array( 'id' => (int) $wpdb->insert_id );

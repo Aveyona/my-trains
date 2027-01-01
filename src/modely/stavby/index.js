@@ -23,7 +23,9 @@ import { centralnaBanka } from './centralna-banka.js';
 import { dopravnyUrad } from './dopravny-urad.js';
 import { pyramida } from './pyramida.js';
 import { letiskoLiskova, letiskoBudy, letiskoStanok } from './letisko-liskova.js';
-import { startChoc } from './choc.js';
+import { startChoc, startKopec, startVelky } from './choc.js';
+import { VELKY_CHOC } from './velky-choc.js';
+import { drahyKosice, drahyPoprad } from './letiska-drahy.js';
 import { OCELIARNE } from './oceliarne.js';
 import { SVIT_AREAL } from './svit-areal.js';
 import { CUKROVAR } from './cukrovar.js';
@@ -65,6 +67,7 @@ import { PEZINOK_AREAL } from './pezinok-areal.js';
 import { NOVE_MESTO_AREAL } from './nove-mesto-areal.js';
 import { DEVINSKA_AREAL } from './devinska-areal.js';
 import { PSYCHIATRIA } from './psychiatria.js';
+import { LETISKO_AREAL } from './letisko-areal.js';
 
-export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, piliny, kominTexicom,
-  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...MENIAREN_LEHOTA, vlachySilo, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, ...PSYCHIATRIA, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, letiskoBudy, letiskoStanok, startChoc, ...OCELIARNE, ...PIESTANY_SKLAD, ...MAGNEZITKA, ...SVIT_AREAL, ...VARIN_AREAL, ...MONDI_AREAL, ...CUKROVAR, ...NOVE_MESTO_AREAL, ...LADCE_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL, srotoviskoBytca, ...STROJARNE_AREAL, ...PREKLADISKO_ZILINA, SKLAD_DREVA_PB, ...TRNAVA_SLADOVNA, ...AUTOMOBILKA_AREAL, ZLATOVCE_SILO, ZLATOVCE_LIEHOVAR, ZLATOVCE_SKLADY, ...PUCHOV_AREAL, ...RACA_AREAL, ...TURANY_AREAL, ...SUCANY_AREAL, ...RACA_TRAFO, ...TRNAVA_SKLADY, ...VKOSTOLANY_AREAL , ...PEZINOK_AREAL, ...TRNAVA_AREAL, ...DEVINSKA_AREAL, ...DYNAMITKA_AREAL];
+export const STAVBY = [besenova, maraHradza, maraElektraren, kupalisko, ulozisko, mnich, komin204, komin120, piliny, kominTexicom, ...VELKY_CHOC,
+  skladTepla, obchodTepla, stanovisteTepla, zdravotneTepla, halaLiskova, halaLiskova2, meniaren, skladRuzomberok, bytovkaRuzomberok, obchodRuzomberok, kolnaRuzomberok, energetika, ...MENIAREN_LEHOTA, vlachySilo, ...DEPA_STAVBY, ...TOCNE_STAVBY, ...NASYPKY, ...HRADY_STAVBY, ...FILM_STAVBY, ...KUPALISKA_STAVBY, ...PSYCHIATRIA, centralnaBanka, dopravnyUrad, pyramida, letiskoLiskova, ...LETISKO_AREAL, letiskoBudy, letiskoStanok, startChoc, startKopec, startVelky, drahyKosice, drahyPoprad, ...OCELIARNE, ...PIESTANY_SKLAD, ...MAGNEZITKA, ...SVIT_AREAL, ...VARIN_AREAL, ...MONDI_AREAL, ...CUKROVAR, ...NOVE_MESTO_AREAL, ...LADCE_AREAL, ...KORYTNICA_STAVBY, ...TATRY_STAVBY, ...TEPLAREN_KOSICE, ...MESTO_STAVBY, ...HRICOV_AREAL, ...VRUTKY_OPRAVOVNE, KYSAK_AREAL, ...KOSTOLANY_AREAL, ...KROMPACHY_AREAL, ...RAMPOVA_AREAL, ...TRNAVA_OPRAVOVNA, ...KOSICE_NAKLADNA, ...ZILINA_AREAL, srotoviskoBytca, ...STROJARNE_AREAL, ...PREKLADISKO_ZILINA, SKLAD_DREVA_PB, ...TRNAVA_SLADOVNA, ...AUTOMOBILKA_AREAL, ZLATOVCE_SILO, ZLATOVCE_LIEHOVAR, ZLATOVCE_SKLADY, ...PUCHOV_AREAL, ...RACA_AREAL, ...TURANY_AREAL, ...SUCANY_AREAL, ...RACA_TRAFO, ...TRNAVA_SKLADY, ...VKOSTOLANY_AREAL , ...PEZINOK_AREAL, ...TRNAVA_AREAL, ...DEVINSKA_AREAL, ...DYNAMITKA_AREAL];

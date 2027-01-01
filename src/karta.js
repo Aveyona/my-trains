@@ -2,6 +2,7 @@
 import { znamka } from './hodnotenie.js';
 import { statHtml } from './statistika.js';
 import { majHtml } from './majetok.js';
+import { Pretah } from './pretah.js';
 import { domovHtml, domovZmena } from './domov.js';
 import { DRUHY, ODZNAKY, suma, preukaz, TB_MAX } from './misie.js';
 
@@ -11,9 +12,9 @@ const HODNOST = [[1, 'Nováčik'], [2, 'Učeň rušňovodiča'], [4, 'Pomocník 
 export const hodnost = (u) => HODNOST.filter((q) => u >= q[0]).pop()[1];
 
 export class Karta {
-  /** h = { hrac, S, posli(url, telo), esc, toast, stanica(i), rusen(), menoRusna(id), stav(), login } */
+  /** h = { hrac, S, posli(url, telo), esc, toast, stanica(i), rusen(), vmax() = najvyššia rýchlosť rušňa alebo 0, menoRusna(id), stav(), login } */
   constructor(app, h) {
-    this.h = h; this.nula(); this.d0 = null; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Karta rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; app.append(E); this.K = E.firstChild;
+    this.h = h; this.pret = new Pretah((t, c) => this.h.moje().length && h.toast && h.toast(t, c)); this.nula(); this.d0 = null; const E = (this.el = document.createElement('div')); E.className = 'mt-menu mt-karta'; E.hidden = true; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Karta rušňovodiča'); E.innerHTML = '<div class="mt-card"></div>'; app.append(E); this.K = E.firstChild;
     E.addEventListener('click', (e) => { if (e.target === E || e.target.closest('[data-x]')) this.zavri(); const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; this.reb = 0; if (k === 'reb') this.rebricek(); else if (k === 'spj') this.h.spolujazdci(this.K, this.zal('spj')); else if (!this.d) this.otvor(); else if (k === 'sta') this.kresliSta(); else if (k === 'kar') this.kresliKar(); else if (k === 'vyz') this.kresliVyz(); else this.kresli(); } const dz = e.target.closest('[data-domz]'); if (dz) domovZmena(dz.closest('[data-dom]'), { esc: h.esc, st: () => h.stanice(), meno: () => h.domov(), uloz: (i) => h.ulozDomov(i) }); const q = e.target.closest('[data-kedy]'); if (q) { this.kedy = q.dataset.kedy; this.kresliReb(); } const zz = e.target.closest('[data-zaz]'); if (zz) { this.zavri(); this.h.zaznamy.otvor(+zz.dataset.zaz); } const v = e.target.closest('[data-viac]'); if (v) { this.vsetko = 1; this.kresli(); } }); E.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.zavri(); });
     E.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.matches('.kod')) this.kod(e.target); });
     if (h.hrac) { setInterval(() => this.odosli(), 60000); addEventListener('pagehide', () => this.odosli()); }
@@ -23,13 +24,13 @@ export class Karta {
     const p = f.querySelector('p'), b = f.querySelector('button'), k = f.kod.value.trim(); if (!k || b.disabled) return; b.disabled = true; p.className = ''; p.textContent = 'Overujem kód…';
     try { const r = await this.h.posli(this.h.hrac.kartaUrl, { kod: k }), s = this.K.scrollTop; this.d = r.karta; this.h.hrac.profil = r.karta.profil; this.kodT = r.text; this.kresli(); this.kodT = ''; this.K.scrollTop = s; const m = document.querySelector('.mt-hm .mt-prof span:nth-of-type(3)'); if (m) m.textContent = suma(r.karta.profil.peniaze); } catch (x) { p.className = 'zle'; p.textContent = x.message; b.disabled = false; }
   }
-  nula() { this.o = { b: 0, s: 0, e: 0 }; this.s = { sek: 0, m: 0, max: 0, cheatmax: 0, jazdy: 0, cheat: 0 }; }
+  nula() { this.o = { b: 0, s: 0, e: 0, r: 0 }; this.s = { sek: 0, m: 0, max: 0, cheatmax: 0, jazdy: 0, cheat: 0 }; }
   /** každý krok hry počas jazdy */
-  krok(dt, turbo) { const { S } = this.h, s = this.s, d = this.d0 === null ? 0 : S.dist - this.d0; this.d0 = S.dist; if (this.turbo !== turbo || this.rus !== this.h.rusen()) { if (s.sek > 1) this.odosli(); this.turbo = turbo; this.rus = this.h.rusen(); } s.sek += dt; if (d > 0 && d < 60 + 200 * dt) s.m += d; const v = Math.abs(S.v) * 3.6; if (turbo) s.cheatmax = Math.max(s.cheatmax, v); else s.max = Math.max(s.max, Math.min(270, v)); const o = this.o; if (S.cyl > 0.5 && v < this.v0 && this.v0 - v < 5) o.b += this.v0 - v; this.v0 = v; if (this.h.smyk() > 0.25 && S.tract > 0.05) o.s += dt; if (S.emerg && !this.em && v > 10) o.e++; this.em = S.emerg; }
+  krok(dt, turbo) { const { S } = this.h, s = this.s, d = this.d0 === null ? 0 : S.dist - this.d0; this.d0 = S.dist; if (this.turbo !== turbo || this.rus !== this.h.rusen()) { if (s.sek > 1) this.odosli(); this.turbo = turbo; this.rus = this.h.rusen(); } s.sek += dt; if (d > 0 && d < 60 + 200 * dt) s.m += d; const v = Math.abs(S.v) * 3.6; if (turbo) s.cheatmax = Math.max(s.cheatmax, v); else s.max = Math.max(s.max, Math.min(270, v)); const o = this.o; if (S.cyl > 0.5 && v < this.v0 && this.v0 - v < 5) o.b += this.v0 - v; this.v0 = v; if (this.h.smyk() > 0.25 && S.tract > 0.05) o.s += dt; o.r += this.pret.krok(dt, d > 0 && d < 60 + 200 * dt ? d : 0, v, turbo || !this.h.vmax ? 0 : this.h.vmax()); if (S.emerg && !this.em && v > 10) o.e++; this.em = S.emerg; }
   stoj() { this.d0 = null; }
-  jazda() { this.s.jazdy++; this.d0 = null; }
+  jazda() { this.pret.nova(); this.s.jazdy++; this.d0 = null; }
   cheat() { this.s.cheat++; this.odosli(); }
-  telo() { const s = this.s; if (!s.jazdy && !s.cheat && s.sek < 3) return null; const V = this.h.moje(), o = this.o; this.nula(); return { ...(V.length ? { op: { voz: V, b: Math.round(o.b), s: Math.round(o.s), e: o.e } } : {}), ...s, sek: +s.sek.toFixed(1), m: Math.round(s.m), turbo: this.turbo ? 1 : 0, rus: this.rus || this.h.rusen() }; }
+  telo() { const s = this.s; if (!s.jazdy && !s.cheat && s.sek < 3) return null; const V = this.h.moje(), o = this.o; this.nula(); return { ...(V.length ? { op: { voz: V, b: Math.round(o.b), s: Math.round(o.s), e: o.e, r: +o.r.toFixed(2) } } : {}), ...s, sek: +s.sek.toFixed(1), m: Math.round(s.m), turbo: this.turbo ? 1 : 0, rus: this.rus || this.h.rusen() }; }
   vrat(t) { for (const k of ['sek', 'm', 'jazdy', 'cheat']) this.s[k] += t[k]; for (const k of ['max', 'cheatmax']) this.s[k] = Math.max(this.s[k], t[k]); }
   async odosli() { if (!this.h.hrac) return; const t = this.telo(); if (t) try { const r = await this.h.posli(this.h.hrac.kartaUrl, { stat: t }); if (r && r.op) this.h.opot(r.op); } catch (e) { this.vrat(t); } }
   async otvor() {

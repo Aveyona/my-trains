@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
 import { osadKominy } from './vystrazne.js';
+import { jemnyPovrch } from './jemne.js';
 import { Stavbar as Builder, TYCE, drobneNaKoniec } from './build.js';
 import { obnovTvary } from './trolej.js';
 import { navestiPrudu } from './napatie.js';
@@ -18,7 +19,8 @@ import { nacitajZastavenia } from './zastavenie.js';
 import { Cisla, cisloMat, znacka, vybava, kryte } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { uzka, uzkeKolaje } from './uzke.js';
-import { zasnez } from './rocne.js';
+import { zasnez, POC, SNEH } from './rocne.js';
+import { splyn } from './hlbka.js';
 import { mur } from './tunel.js';
 import { trolej, stoziarTrate } from './trolej.js';
 import { vchody } from './modely/stanice/stavebnica.js';
@@ -97,6 +99,8 @@ export class World {
       mast: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 }),
     };
     zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW, 'smoothstep(0.965,0.995,vSy)*(1.0-sneh(vSw,vSy))');
+    jemnyPovrch(this.m.ballast, 'strk'); jemnyPovrch(this.m.sleeper, 'podval'); jemnyPovrch(this.m.stat, 'stanica'); // len PC Ultra
+    { const q = { u: POC, hlava: MEADOW + SNEH }; splyn(this.m.sleeper, 0.27, false, q); splyn(this.m.top, 0.072, true, q); splyn(this.m.side, 0.1, true, q); } // z diaľky splynú so štrkom, inak z výšky blikajú
     this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
     this.mastG = this.mast(); this.mastG2 = this.mast(2); this.mastG2.userData.spol = 1; this.mastM = [this.mast(1, true), this.mast(2, true)]; for (const g of this.mastM) g.userData.spol = 1; // 25 kV má dlhšie izolátory
     this.reset();
@@ -496,7 +500,7 @@ export class World {
     for (const [x, z, R] of this.domin) if (Math.hypot(x - cam.x, z - cam.z) < R) { const k = Math.floor(x / C) + ',' + Math.floor(z / C); pre.add(k); if (this.pieces.has(k) && !this.loaded.has(k) && !todo.some((q) => q[1] === k)) todo.push([5000, k]); } // veže a iné dominanty vidno z diaľky
     todo.sort((a, b) => a[0] - b[0]);
     this.opravStoziare(); this.opravMosty(); this.opravHaly(); this.opravLampy();
-    const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); this.scene.add(g); };
+    const hotovo = (k, g) => { const st = this.loaded.get(k); if (st) this.dispose(st); this.loaded.set(k, g); g.stala = true; this.scene.add(g); };
     const tS = performance.now(); this.stavalo = false; if (davky && !this.vrstvy) {
       const lim = todo.length && todo[0][0] < 320 ? 5 : todo.length && todo[0][0] < 900 ? 2.5 : 1.2; if (!this.robS && todo.length) { this.robS = { k: todo[0][1], G: null }; this.robS.it = this.stavaj(todo[0][1]); }
       if (this.robS) { this.stavalo = true; let q; do q = this.robS.it.next(); while (!q.done && performance.now() - tS < lim); if (q.done) { const k = this.robS.k; this.robS = null; if (this.loaded.has(k) && !this.loaded.get(k).userData.znova) this.dispose(q.value); else hotovo(k, q.value); } }

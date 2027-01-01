@@ -126,6 +126,7 @@ function mytn_znacka_zloz( $uid, $id, $vrat ) {
 			break;
 		}
 	}
+	do_action( 'mytn_znacka_zloz', $uid, $id, $vrat ); // iné hry ju odoberú zo svojich strojov (includes/planes-hangar.php)
 	if ( $n ) {
 		mytn_garaz_zmena( $uid );
 	}

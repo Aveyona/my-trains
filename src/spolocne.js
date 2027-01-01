@@ -2,6 +2,8 @@
 // Dvojicu, prácu pomocníka aj odmenu overuje server (includes/spolocne.php), tu je panel, pozvánky a čakanie na odchod.
 export const ROLE = { pomocnik: { n: 'pomocník', t: 'chystá vlak na odchod, prehadzuje výhybky a stará sa oň celú cestu' }, vypravca: { n: 'výpravca', t: 'dáva odchod zo staníc' }, posunovac: { n: 'posunovač', t: 'pripraví vozne' }, sprievodca: { n: 'sprievodca', t: 'kontroluje lístky a rieši udalosti vo vlaku' }, domino: { n: 'strojník Domino', t: 'pumpuje benzín k motoru elektrárne a na zastávkach robí prácu elektrikára' }, vozmajster: { n: 'vozmajster', t: 'hľadá a opravuje chyby vo vlaku' }, veterinar: { n: 'veterinár', t: 'kontroluje náklad a stará sa o zvieratá' }, strazca: { n: 'strážca zlata', t: 'stráži plomby, váži a drží spojenie' }, strelec: { n: 'strelec', t: 'strieľa z kanóna pancierového vlaku' }, usporiadatel: { n: 'usporiadateľ', t: 'stará sa o fanúšikov vo vozňoch' }, tunelar: { n: 'pomocník z Handlovej', t: 'čistí odtoky v tuneli a stará sa o ľudí vo vlaku' }, vapenkar: { n: 'vápenkár', t: 'otvára strechy vozňov a sype do nich vápno' }, agent: { n: 'tajný agent', t: 'hľadá vo vlaku muža s topánkami bielymi od vápna' }, stopar: { n: 'stopár', t: 'odpája vozne a hľadá biele stopy' }, dozorca: { n: 'dozorca', t: 'počíta a stráži väzňov pri vlaku' }, banik: { n: 'baník', t: 'ide s vodičom do zlatej bane' }, taxikar: { n: 'taxikár', t: 'dovezie cestujúcich z letiska k vlaku' }, druhyvlak: { n: 'rušňovodič zadného vlaku', t: 'vedie druhý vlak s krehkým nákladom' }, postrk: { n: 'rušňovodič postrku', t: 'tlačí vlak do kopca druhým rušňom' }, policajt: { n: 'policajt', t: 'ide policajným autom pred vlakom a zabezpečuje priecestia' }, pumpar: { n: 'parťák na drezine', t: 'pumpuje s vodičom a robí prácu okolo dreziny' } };
 const VEZIE = ['pomocnik', 'sprievodca', 'domino', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'vapenkar', 'agent', 'stopar', 'dozorca', 'pumpar', 'taxikar', 'postrk'], PRI_VLAKU = ['pomocnik', 'domino', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'vapenkar', 'agent', 'stopar', 'dozorca', 'pumpar', 'banik', 'taxikar', 'policajt', 'druhyvlak', 'postrk']; /* nedávajú odchod, robia prácu pri zastávkach */ // pomocníci, ktorí sa vezú vo vlaku vodiča
+/** práca priamo vo vlaku vodiča: kto v ňom nie je, nepracuje */
+const PRI_NOM = new Set(['domino', 'vozmajster', 'veterinar', 'strazca', 'strelec', 'usporiadatel', 'tunelar', 'vapenkar', 'agent', 'stopar', 'dozorca']);
 const CAKA_TAXIK = 1800000; // ms, po ktorých vlak odíde aj bez cestujúcich z letiska
 /** v týchto misiách dostanú obaja celú odmenu */
 /** odmena druhého hráča do pozvánky: rozhoduje úloha a misia, tú pozná server (mytn_spol_cela); bez vybranej misie sa ešte nevie */
@@ -42,7 +44,9 @@ export class Spolocne {
   taxik() { this.h.taxik(); }
   policia() { this.h.policia(); }
   /** druhý hráč, kým je v hre. Kto sa vezie vo vlaku vodiča, nie je v zozname vlakov, vodičovi to preto povie server (vovlaku) */
-  druhy() { const d = this.d; return d && (this.h.on().hraci.find((x) => x.id === d.s) || (d.vediem && d.vovlaku ? { id: d.s, meno: d.meno, vezie: 1, d: { v: 0, stoji: -1 } } : undefined)); }
+  druhy() { const d = this.d; if (this.nepracuje(d)) return undefined; return d && (this.h.on().hraci.find((x) => x.id === d.s) || (d.vediem && d.vovlaku ? { id: d.s, meno: d.meno, vezie: 1, d: { v: 0, stoji: -1 } } : undefined)); }
+  /** vodič: pomocník, ktorý má prácu pri vlaku, v ňom nie je (zavrel hru, vystúpil, jazdí inde). Vlak naňho nečaká a úlohy robí hra. Prvé 2 minúty misie má na nástup. */
+  nepracuje(d) { if (!d || !d.vediem || d.vovlaku !== 0 || !PRI_NOM.has(d.rola)) return false; const c = this.h.on() && this.h.on().cp, id = c && c.misia ? c.misia.id : 0; if (id !== this.mId) { this.mId = id; this.mOd = Date.now(); } return Date.now() - this.mOd > 120000; }
   /** správy medzi hráčmi; true = spracovaná */
   sprava(m) {
     if (!/^spol/.test(m.typ)) return false; const { esc, toast, snd } = this.h, on = this.h.on(), kto = m.meno;
@@ -53,7 +57,7 @@ export class Spolocne {
     else if (m.typ === 'spolano') { snd.beep(990, 0.2); toast(`<b>${esc(kto)}</b> súhlasí, jazdíte spolu.`); this.nas = 1; }
     else if (m.typ === 'spolbana') { snd.radio(0.7); on.radio(kto, 'Misia v zlatej bani sa začína, poď za mnou dole.', () => this.h.bana(m.text), () => {}); }
     else if (m.typ === 'spolnie') toast(`<b>${esc(kto)}</b> teraz nemôže.`, 'bad');
-    else if (m.typ === 'spolkoniec') { this.d = null; toast(`<b>${esc(kto)}</b> ukončil spoločnú jazdu.`); }
+    else if (m.typ === 'spolkoniec') { this.d = null; toast({ preč: `<b>${esc(kto)}</b> už nie je v hre, spoločná jazda sa skončila. Môžeš pozvať iného hráča.`, sám: `<b>${esc(kto)}</b> začal vlastnú misiu, spoločná jazda sa skončila.`, nič: 'Spoločná jazda sa skončila, vo vlaku ste už neboli spolu. Môžete sa pozvať znova.' }[m.text] || `<b>${esc(kto)}</b> ukončil spoločnú jazdu.`); }
     else if (m.typ === 'spolodchod') { this.ok = m.ciel; snd.radio(0.6); }
     else if (m.typ === 'spolvozne') toast(`<b>${esc(kto)}</b> si vzal tvoje vozne: ${esc(m.text)}.`);
     else if (m.typ === 'spolnic') toast('<b>Misia sa nezapísala.</b> Neurobil si v nej ani jednu úlohu. Môžete ju ísť hneď znova.', 'bad');

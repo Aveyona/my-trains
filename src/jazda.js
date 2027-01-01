@@ -50,5 +50,5 @@ export class Jazda {
     const n = Math.ceil(dt / 0.02), d = dt / n; for (const p of Object.values(P)) for (let i = 0; i < n; i++) { p.v += (-p.w * p.w * p.x - 2 * p.z * p.w * p.v) * d; p.x += p.v * d; }
   }
   /** posun hlavy a náklon pohľadu: x do boku, y zvislo, z proti smeru jazdy, p = záklon, r = naklonenie do boku */
-  kam(o) { const k = this.h.zap() ? 1 : 0, P = this.P; o.x = P.bok.x * k; o.y = P.zvis.x * k; o.z = (P.kyv.x + this.ry * 0.012) * k; o.p = (P.kyv.x * 0.28 + this.ry * 0.0035) * k; o.r = P.naklon.x * k; return o; }
+  kam(o) { const k = +this.h.zap() || 0, P = this.P; o.x = P.bok.x * k; o.y = P.zvis.x * k; o.z = (P.kyv.x + this.ry * 0.012) * k; o.p = (P.kyv.x * 0.28 + this.ry * 0.0035) * k; o.r = P.naklon.x * k; return o; }
 }

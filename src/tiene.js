@@ -53,9 +53,9 @@ const FUNKCIA = /* glsl */`
 	float mytnS = 1.0;
 	#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
 	if ( receiveShadow ) {
-		vec3 tC0 = vDirectionalShadowCoord[ 0 ].xyz; vec2 tG0 = mytnSklon( tC0 ); float tK = smoothstep( 0.0, 0.07, mytnKraj( tC0.xy ) );
+		vec3 tC0 = vDirectionalShadowCoord[ 0 ].xyz; vec2 tG0 = mytnSklon( tC0 ); float tK = smoothstep( 0.0, 0.07, mytnKraj( tC0.xy ) ) * step( tC0.z, 0.999 ); /* z výšky je zem za koncom pásma pri kamere, tieň dá ďalšie pásmo */
 		#if NUM_DIR_LIGHT_SHADOWS > 1
-		vec3 tC1 = vDirectionalShadowCoord[ 1 ].xyz; vec2 tG1 = mytnSklon( tC1 ); float tL = smoothstep( 0.0, 0.07, mytnKraj( tC1.xy ) );
+		vec3 tC1 = vDirectionalShadowCoord[ 1 ].xyz; vec2 tG1 = mytnSklon( tC1 ); float tL = smoothstep( 0.0, 0.07, mytnKraj( tC1.xy ) ) * step( tC1.z, 0.999 );
 		#if NUM_DIR_LIGHT_SHADOWS > 2
 		vec3 tC2 = vDirectionalShadowCoord[ 2 ].xyz; vec2 tG2 = mytnSklon( tC2 );
 		if ( tL < 1.0 ) mytnS = mix( 1.0, ${S(2)}, smoothstep( 0.0, 0.1, mytnKraj( tC2.xy ) ) );
@@ -76,7 +76,7 @@ const PASMA = {
 /** ms medzi obnoveniami pásiem: z kabíny a pri pohľade zvonka (tam blízky tieň vlaku v každej snímke) */
 const DNU = [14, 42, 110], VONKU = [0, 25, 80];
 export class Tiene {
-  constructor(scene, sun) { this.sun = sun; this.scene = scene; this.L = [sun]; this.sila = 1; this.mesiac = false; this.P = []; this.v = new THREE.Vector3(); this.r = new THREE.Vector3(); this.u = new THREE.Vector3(); this.f = new THREE.Vector3(); }
+  constructor(scene, sun) { this.sun = sun; this.scene = scene; this.L = [sun]; this.sila = 1; this.mesiac = false; this.P = []; this.v = new THREE.Vector3(); this.r = new THREE.Vector3(); this.u = new THREE.Vector3(); this.f = new THREE.Vector3(); this.g = new THREE.Vector3(); this.zem = null; }
   /** rezim = vyp, niz alebo norm; kval = low až full */
   nastav(rezim, kval, naj = 4096) {
     const [P, r] = rezim === 'vyp' ? [[], 0] : PASMA[rezim][kval] || PASMA[rezim].full; this.P = P.map(([h, m]) => ({ h, m: Math.min(m, naj), d: DALEKO * Math.max(1, h / 330) })); /* d = hĺbka, širšie pásmo potrebuje svetlo ďalej */ while (this.L.length < P.length) { const l = new THREE.DirectionalLight(0xffffff, 0); this.L.push(l); }
@@ -85,13 +85,18 @@ export class Tiene {
       s.mapSize.set(p.m, p.m); c.left = c.bottom = -p.h; c.right = c.top = p.h; c.near = 1; c.far = p.d; c.updateProjectionMatrix(); s.radius = r === 1 ? SLNKO * (p.d - 1) / (2 * p.h) : r === 2 ? 1 : 0; s.bias = -(0.02 + t * (r === 1 ? 0.5 : 1.2)) / (p.d - 1); s.normalBias = 0.01 + t * (r === 1 ? 1 : 1.6); s.autoUpdate = false; s.needsUpdate = true;
     });
   }
+  /** z výšky vidno väčší kus zeme, posledné pásmo sa preto rozšíri */
+  sirka(p, s, k) { const h0 = p.h0 || (p.h0 = p.h), m = k * h0 / p.h, c = s.camera; p.sk = k; p.h = h0 * k; p.t *= m; c.left = c.bottom = -p.h; c.right = c.top = p.h; c.updateProjectionMatrix(); if (s.radius > 0 && s.radius < 1) s.radius /= m; s.bias *= m; s.normalBias *= m; p.cas = 0; }
+  /** výška kamery nad zemou v m; zem(x, z) nastaví hra */
+  nadZemou(p) { const y = this.zem ? this.zem(p.x, p.z) : null; return y === null || y === undefined ? 0 : p.y - y; }
   get zap() { return this.P.length > 0; }
   /** každý snímok: pásma idú s kamerou po celých bodoch mapy, aby sa okraje nechveli; vonku = pohľad na vlak zvonka */
   krok(cam, dir, vonku) {
     if (!this.P.length) return; oci(cam); const { v, r, u } = this, f = cam.getWorldDirection(this.f).setY(0).normalize(); r.set(0, 1, 0).cross(dir).normalize(); u.copy(dir).cross(r); const t = performance.now(), D = vonku ? VONKU : DNU, m = this.mesiac ? 2.4 : 1; /* slabé tiene od mesiaca stačí obnovovať redšie */ let raz = false; // najviac jedno vzdialené pásmo v jednej snímke, inak by každá ôsma bola dvakrát dlhšia
+    const nad = this.nadZemou(cam.position), sk = nad > 300 ? 1.7 : nad > 150 ? 1.35 : 1; const dn = (i) => i && nad > 60 ? Math.max(D[i], 130) : D[i]; /* z výšky stačia tiene na zemi obnoviť 7-krát za sekundu, ušetrí to kreslenia */
     this.P.forEach((p, i) => {
-      const l = this.L[i], s = l.shadow; s.intensity = this.sila; if (this.sila <= 0) return; if (s.map && p.cas && t - p.cas < D[i] * m * (this.setri && i ? 2 : 1) - 2) return; if (i && s.map) { if (raz && t - p.cas < D[i] * m * 2) return; raz = true; } p.cas = t; /* podľa času, nie podľa snímok: pri 120 FPS netreba tiene kresliť štyrikrát častejšie ako pri 30 */
-      v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(p.d / 2).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
+      const l = this.L[i], s = l.shadow; if (i && i === this.P.length - 1 && (p.sk || 1) !== sk) this.sirka(p, s, sk); s.intensity = this.sila; if (this.sila <= 0) return; if (s.map && p.cas && t - p.cas < dn(i) * m * (this.setri && i ? 2 : 1) - 2) return; if (i && s.map) { if (raz && t - p.cas < dn(i) * m * 2) return; raz = true; } p.cas = t; /* podľa času, nie podľa snímok: pri 120 FPS netreba tiene kresliť štyrikrát častejšie ako pri 30 */
+      if (i && nad > 60) { /* let a pohľad z diaľky: pásmo leží na zemi tam, kam kamera hľadí, inak by domy dolu nemali tiene */ const g = cam.getWorldDirection(this.g), dole = Math.max(0.05, -g.y), vpred = Math.min(p.h * 0.9, nad * Math.hypot(g.x, g.z) / dole); v.copy(cam.position).addScaledVector(f, vpred); v.y -= nad; } else { v.copy(cam.position).addScaledVector(f, p.h * 0.62); v.y -= 2; } const a = Math.round(v.dot(r) / p.t) * p.t, b = Math.round(v.dot(u) / p.t) * p.t, c = Math.round(v.dot(dir)); l.target.position.copy(r).multiplyScalar(a).addScaledVector(u, b).addScaledVector(dir, c); l.position.copy(dir).multiplyScalar(p.d / 2).add(l.target.position); l.updateMatrixWorld(); l.target.updateMatrixWorld(); s.needsUpdate = true;
     });
   }
 }

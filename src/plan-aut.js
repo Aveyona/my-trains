@@ -1,6 +1,7 @@
 // Spoločný plán áut: všetci hráči vidia na tom istom mieste tie isté autá bez toho, aby si o nich čokoľvek posielali.
 // Z čísla cesty v mape a zo spoločného času servera sa vypočíta, kde a kedy auto vyrazí, aké je a kadiaľ pôjde. Kto príde neskôr, dopočíta si, kde je práve teraz.
 import { DRUHY } from './vozidla.js';
+import { zRetazca } from './retazec.js';
 
 const mix = (h, v) => { h = Math.imul(h ^ (v | 0), 0x9E3779B1); h ^= h >>> 15; h = Math.imul(h, 0x85EBCA77); return h ^ (h >>> 13); };
 /** číslo z celých čísel, u každého hráča rovnaké */
@@ -17,7 +18,7 @@ export const HUST = 1.4 / 260;
 export const stupne = (p) => (p >= 1 ? 1 : 0.8 ** Math.ceil(Math.log(Math.max(1e-6, p)) / Math.log(0.8) - 1e-9));
 
 /** retazec na číslo */
-export const zRetazca = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h, 31) + t.charCodeAt(i) | 0; return h; };
+export { zRetazca };
 /** rad „náhod“ z jedného čísla, u každého hráča rovnaký */
 export const rad = (h) => { let i = 0; return () => nah(h, ++i); };
 
