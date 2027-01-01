@@ -2,6 +2,7 @@
 // Každé lietadlo je jedna sieť s farbou vrcholov (jedno kreslenie), svetlá kreslí naraz src/lietadla.js.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+export { druhTypu } from './lietadla-snimky.js';
 
 const BIELA = 0xf3f4f2, SIVA = 0xaeb4b8, TMAVA = 0x2a2e33, SKLO = 0x18222c, MOTOR = 0x8d9499;
 export const LAK = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -124,20 +125,3 @@ const SPOL = { RYR: { chvost: 0x10275c, spodok: BIELA, konce: 0xf1c933 }, RYS: {
 const INE = [V, { chvost: 0xb3262b }, { chvost: 0x1f7a63 }, { chvost: 0x39424c }, { chvost: 0x2f7fc1 }, { chvost: 0xd9822b }];
 export const farbySpol = (let_, h) => SPOL[(let_ || '').slice(0, 3)] || INE[h % INE.length];
 
-/** druh modelu podľa kódu typu ICAO; null = nekresliť (balóny a pozemné) */
-export function druhTypu(t, vys, kmh) {
-  t = (t || '').toUpperCase();
-  if (/^(BALL|DRON|GND|TWR|SHIP|ULTR)/.test(t)) return null; if (/^(GYRO|MTO|CAVA|CALI)/.test(t)) return 'mg';
-  if (/^(R22|R44|R66|G2CA|H269|B06|B47|EN28|EN48|EXEC|ALO2|H500)$/.test(t)) return 'v1'; if (/^(MI\d|A139|A149|A169|A189|H60|S70|S76|UH60|S92|AS32|EC25|EC75|B412|B212|UH1|NH90|H47|KA\d)/.test(t)) return 'v3'; if (/^(EC\d|H1[2346]\d|AS\d\d$|A109|A119|B407|B429|B430|B505|B222|BK11|ALO3|GAZL|MD\d\d$|MD60|LAMA)/.test(t)) return 'v2';
-  if (/^(A321|A21N|B739|B39M|B3XM|B752|B753)$/.test(t)) return 'uzkyDlhy';
-  if (/^(A318|A319|A320|A19N|A20N|B73\d|B37M|B38M|B73|BCS1|BCS3|MD8|MD9|C919)/.test(t)) return 'uzky';
-  if (/^(A30|A31|A33|A35|A3ST|A337|B76|B77|B78)/.test(t)) return 'siroky';
-  if (/^(A34|A38|B74|A124|A225|IL96|IL76|IL62)/.test(t)) return 'stvormotorovy';
-  if (/^(E170|E75|E190|E195|E290|E295|SU95|A148|A158)/.test(t)) return 'regionalny';
-  if (/^(CRJ|E135|E145|E35L|F70|F100|B712)/.test(t)) return 'vzadu';
-  if (/^(AT4|AT7|DH8|SF34|SB20|F50|L410|JS|D328|E120|AN2|AN3|C295|C30J|C130)/.test(t)) return 'turbovrtulovy';
-  if (/^(C25|C5|C6|C7|LJ|GL|F2TH|F9|FA|H25|CL|E5|E45|E50|E55|PRM|HDJT|PC24|BE4|G15|G28|ASTR|GA[4-8])/.test(t)) return 'sukromny';
-  if (/^(GLID|AS2|AS3|DISC|DG|LS\d|VENT|JANU|DUOD|ARCU|NIMB)/.test(t)) return 'mk';
-  if (/^(C1[4-8]|C2[01]|P28|PA|DA\d|DV2|SR2|SR1|BE[1-3]|Z[1-5]|ZL|M20|RV|AA|TB|DR4|P92|P20|TEC|VIPE|SAVG|WT9|BRI|CRUZ|EV97|CTLS|ULAC|SHRK|PIVI|TL|PC6|PC7|P68|C4|MOR|S10|TOBA|YK|L13|L200)/.test(t)) return /^(C1|C2|PC6|P92|CTLS|SAVG|ULAC|P68)/.test(t) ? 'mh' : 'md';
-  return vys > 7500 || kmh > 560 ? 'uzky' : kmh > 330 ? 'sukromny' : kmh > 40 ? 'md' : null;
-}
