@@ -12,6 +12,7 @@ import { RogaloModel } from './rogalo-model.js';
 import { Stupaky } from './stupaky.js';
 import { Choc } from './choc.js';
 import { LetV } from './aerovlek.js';
+import { LetVetron, stroj } from './let-vetron.js';
 import { eura } from './startoviska.js';
 import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
@@ -58,7 +59,7 @@ export class LetiskoLiskova {
     const p = this.h.peso(), { land, net, look, online, toast } = this.h, c = this.vlekCena(), v = this.A.vlek; if (this.J || !this.vleky.includes(this.id) || c === null || !p.on || p.vo) return null; if (c && this.misie.D.eur < c) return toast(`Vlek stojí ${c} € a toľko na účte nemáš.`, 'bad'); if (this.ideVlek) return; this.ideVlek = 1; const id = this.id, c0 = Math.cos(v.smer), s0 = Math.sin(v.smer);
     try { await this.naMiesto(v.lo + (2 * c0 + s0) / KX, v.la + (2 * s0 - c0) / KY, () => [net.X(v.lo * 1e7), net.Z(v.la * 1e7)]); } catch (e) { return toast(this.h.esc(e.message || 'Skús to znova.'), 'bad'); } finally { this.ideVlek = 0; }
     const x = net.X(v.lo * 1e7), z = net.Z(v.la * 1e7); if (this.J || this.id !== id || !p.on || p.vo || Math.hypot(p.x - x, p.z - z) > 30) return; if (!land.at(x, z)) return toast('Dráha sa ešte načítava, skús to o chvíľu.');
-    this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new LetV(this, { x, z, y: land.y(x, z), a: v.smer, v: 0, p: 0, r: 0 }); look.yaw = v.smer; look.pitch = -0.1; this.h.zmena(); if (online()) online().skor(); if (c) toast(`Vlek stojí ${c} €, zaplatíš ho až po odlepení.`); return this.J;
+    this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new (stroj('vetron') ? LetVetron : LetV)(this, { x, z, y: land.y(x, z), a: v.smer, v: 0, p: 0, r: 0 }); look.yaw = v.smer; look.pitch = -0.1; this.h.zmena(); if (online()) online().skor(); if (c) toast(`Vlek stojí ${c} €, zaplatíš ho až po odlepení.`); return this.J;
   }
   /** chodec na letisku: čo má urobiť, aby letel */
   pesi(p) {
