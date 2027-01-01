@@ -1,7 +1,7 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
-import { vybrana, priebeh, teraz } from './predvolby.js';
+import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
 import { najdiRogalo, KLUBOVE, letove, maKolieska, treba } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
@@ -16,13 +16,15 @@ window.MYTN_HRA = {
   id: 'planes',
   /** Voľné lietanie je pre jedného hráča ako Voľná jazda vo vlakoch, skutoční piloti budú až v režime Lietať online */
   sam: () => true,
+  /** za hlavným menu krúži kamera okolo Predného Choča a štartujú rogalisti (src/choc-menu.js) */
+  pohladMenu: 'choc',
   /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
   vzdialenost: 1.5,
   /** zverejnené počasie z editora, číta ho let */
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
   /** počasie, ktoré si hráč vybral pred štartom (src/planes/predvolby.js); null = živé počasie ako v My Trains */
   predvolba() {
-    const run = !!(this.stav && this.stav.run); if (!run) { pocV = null; this.tR = 0; } const q = pocasieV(), P = priebeh(q, CFG); if (!P) return null; const ms = this.cas ? this.cas() * 1000 : Date.now(); P.krok(ms);
+    const run = !!(this.stav && this.stav.run); if (!run) { pocV = null; this.tR = 0; } const q = pocasieV(); if (!run && !q.rok) return (this.menuP ||= preEngine(PREDVOLBY.find((p) => p.id === 'termika'))); /* za menu je pri živom počasí vždy letný deň, v noci by nebolo nič vidno */ const P = priebeh(q, CFG); if (!P) return null; const ms = this.cas ? this.cas() * 1000 : Date.now(); P.krok(ms);
     if (run && this.toast) { const n = performance.now(); if (!this.tR) { this.tR = n; this.uvod = 1; } /* prvé sekundy patria hláškam o príchode */ if (n - this.tR > 9000 && !(n < this.tH)) { this.tH = n + 1000; const h = P.hlasenie(ms); if (h) this.toast(h.t, h.zle ? 'bad' : ''); else if (this.uvod && P.stav(ms).id !== 'zaklad') this.toast(`${teraz(q, CFG, ms)}. ${P.stav(ms).zle}`.trim(), P.stav(ms).zle ? 'bad' : ''); this.uvod = 0; } }
     return P.engine;
   },
