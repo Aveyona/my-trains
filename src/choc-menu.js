@@ -7,7 +7,7 @@ const med = (x, a, b) => Math.max(a, Math.min(b, x)), uhol = (a) => Math.atan2(M
 /** stanica, pri ktorej sa načíta krajina */
 export const STANICA = 'Lisková zastávka';
 /** sekúnd medzi štartmi; sekúnd na jeden obeh kamery; od stredu čistiny v m; koľko m nad zemou býva les */
-export const KAZDYCH = 24, OBEH = 168; const R = 135, LES = 24, N = 72, KONIEC = 160, DT = 0.25;
+export const KAZDYCH = 24, OBEH = 168; const R = 115, LES = 19, N = 72, KONIEC = 160, DT = 0.25;
 
 /** dráha jedného letu po štvrťsekundách [x východ, z juh, výška nad miestom štartu, uhol, náklon, rýchlosť]: rozbeh dolu svahom, potom po bodoch B popri svahu a nad dolinu */
 function draha(B, stup) {
@@ -34,7 +34,7 @@ export class ChocMenu {
   kamera(cam, dt) {
     const { land, otaca } = this.h, [x, z] = this.stred(), y = land.y(x, z, 0); if (otaca()) this.u = (this.u + dt * Math.PI * 2 / OBEH) % (Math.PI * 2);
     if ((this.tP -= dt) <= 0 || !this.p) { const q = this.profil(x, z, y); this.ciel = q; this.p ||= q.slice(); this.tP = 2; } const k = 1 - Math.exp(-dt * 0.8); for (let i = 0; i < N; i++) this.p[i] += (this.ciel[i] - this.p[i]) * k;
-    const f = this.u / (Math.PI * 2) * N, i = Math.floor(f) % N, H = this.p[i] + (this.p[(i + 1) % N] - this.p[i]) * (f - Math.floor(f)); cam.position.set(x + Math.sin(this.u) * R, H, z + Math.cos(this.u) * R); cam.lookAt(x, y + 7, z + 14);
+    const f = this.u / (Math.PI * 2) * N, i = Math.floor(f) % N, H = this.p[i] + (this.p[(i + 1) % N] - this.p[i]) * (f - Math.floor(f)); cam.position.set(x + Math.sin(this.u) * R, H, z + Math.cos(this.u) * R); cam.lookAt(x, y + 13, z + 14);
   }
   /** t = spoločný čas v sekundách */
   krok(t, dt) {
