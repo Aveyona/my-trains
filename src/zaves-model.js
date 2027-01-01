@@ -16,9 +16,9 @@ const tien = () => [GEO.t ||= new THREE.CircleGeometry(1, 20).rotateX(-Math.PI /
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), NIC = { y: 0, p: 0, a: 0, r: 0 };
 const daj = (k, f) => (GEO[k] ||= f());
 
-/** plachta sa prehýba podľa zaťaženia a pri veľkej rýchlosti sa jej odtoková hrana chveje; U = { uO: prehnutie, uV: chvenie, uT: čas } */
-export const ohyb = () => ({ uO: { value: 0 }, uV: { value: 0 }, uT: { value: 0 } });
-const PREHNI = (sh) => { sh.vertexShader = 'uniform float uO, uV, uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += uO * position.x * position.x + uV * sin( uT * 46.0 + position.x * 5.0 ) * smoothstep( 0.1, 1.0, position.z ) * smoothstep( 0.3, 1.2, abs( position.x ) ) * step( - 0.5, position.y );'); };
+/** plachta sa prehýba podľa zaťaženia, pri veľkej rýchlosti sa jej odtoková hrana chveje a v zákrute sa vydutie presunie: na strane, kam pilot preniesol váhu, sa plachta napne a odtoková hrana klesne, na druhej sa vyduje a zdvihne; U = { uO: prehnutie, uV: chvenie, uT: čas, uR: presun vydutia } */
+export const ohyb = () => ({ uO: { value: 0 }, uV: { value: 0 }, uT: { value: 0 }, uR: { value: 0 } });
+const PREHNI = (sh) => { sh.vertexShader = 'uniform float uO, uV, uT, uR;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += uO * position.x * position.x - uR * position.x * smoothstep( - 0.2, 1.3, position.z ) * step( - 0.5, position.y ) + uV * sin( uT * 46.0 + position.x * 5.0 ) * smoothstep( 0.1, 1.0, position.z ) * smoothstep( 0.3, 1.2, abs( position.x ) ) * step( - 0.5, position.y );'); };
 export function prehybne(mat, U) { mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); PREHNI(sh); }; mat.customProgramCacheKey = () => 'krídlo'; mat.userData.ohyb = 1; return mat; }
 
 /** rogalo bez motora; rozhranie ako RogaloModel: daj({ x, y, z, a, p, r, let, v, po }, dt, zem). po = výpočet z src/let-pocit.js (len rogalo hráča), bez neho si model vystačí s polohou a náklonom. */
@@ -30,8 +30,8 @@ export class ZavesModel {
   daj(T, dt, zem) {
     const l = !!(T.let || T.brucho), P = T.po, v = T.v || 0, h = zem === null || zem === undefined ? 1e9 : T.y - zem; if (this.y0 !== undefined && dt > 0) this.vy += (med((T.y - this.y0) / dt, -9, 9) - this.vy) * Math.min(1, dt * 3); this.y0 = T.y; if (l && !this.bol) this.cl = this.cl0 === undefined ? 9 : 0; this.cl0 = 1; this.bol = l; if (l) this.cl += dt;
     const o = P || NIC; this.G.visible = true; this.G.position.set(T.x, T.y + o.y, T.z); this.G.rotation.set((T.p || 0) * 0.7 + o.p, T.a + o.a, -(T.r || 0) - o.r);
-    const pris = l && !T.lezi && !T.brucho && this.cl > 3 && h < 9 && this.vy < -0.1, dosad = pris && h < 2.6 ? 1 - med(h / 2.6, 0, 1) : 0, rs = P ? P.ri : med((T.r || 0) * 1.6, -1, 1); this.pris = pris; this.pilot.krok(Math.min(dt, 0.1), { lez: l && this.cl > 0.7 && !pris ? 1 : 0, v: l ? 0 : v, kmit: l && this.cl < 1.5 ? 1 : pris ? 0.35 + dosad * 0.5 : 0, vzduch: l, f: P ? P.fi : 0, r: l ? rs : 0, flare: dosad, hup: o.r * 3, ...this.hr });
-    this.kr.position.y = 1.95 + this.pilot.hop * 0.7; const U = this.U; U.uO.value = l ? 0.0035 * (o.n ?? 1 / Math.cos(T.r || 0)) : -0.0025 + Math.min(1, v / 9) * 0.003; U.uV.value = l ? med((v - 13) / 12, 0, 1) * 0.016 : 0; U.uT.value = (U.uT.value + dt) % 100;
+    const brzdi = P ? P.fi < -0.2 : false, pris = l && !T.lezi && !T.brucho && this.cl > 3 && (h < 9 || (brzdi && h < 18)) /* kto brzdí na pristátie, vzpriami sa skôr, ako naozaj */ && this.vy < -0.1, dosad = pris && h < 2.6 ? 1 - med(h / 2.6, 0, 1) : 0, rs = P ? P.ri : med((T.r || 0) * 1.6, -1, 1); this.pris = pris; this.pilot.krok(Math.min(dt, 0.1), { lez: l && this.cl > 0.7 && !pris ? 1 : 0, v: l ? 0 : v, kmit: l && this.cl < 1.5 ? 1 : pris ? 0.35 + dosad * 0.5 : 0, vzduch: l, f: P ? P.fi : 0, r: l ? rs : 0, flare: dosad, hup: o.r * 3, ...this.hr });
+    this.kr.position.y = 1.95 + this.pilot.hop * 0.7; const U = this.U; U.uR.value += ((l ? rs * 0.022 : 0) - U.uR.value) * Math.min(1, dt * 3); U.uO.value = l ? 0.0035 * (o.n ?? 1 / Math.cos(T.r || 0)) : -0.0025 + Math.min(1, v / 9) * 0.003; U.uV.value = l ? med((v - 13) / 12, 0, 1) * 0.016 : 0; U.uT.value = (U.uT.value + dt) % 100;
     this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 2.6 + h * 0.01; this.tien.scale.set(s, 1, s); }
   }
   /** bez pilota: krídlo odložené na zemi, nos dole proti vetru */
