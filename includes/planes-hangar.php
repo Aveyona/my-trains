@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ) );
+const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
 /** pôvodné farby plôch, aby sa za ne pri návrate neplatilo inak ako v hre */
 const MYPL_HG_FARBY = array(
 	'alpha'     => array( 'nab' => '#d8362a', 'str' => '#f3f2ea', 'kon' => '#f2b21c', 'spo' => '#f3f2ea', 'prk' => '#1f5fa8', 'pos' => '#1f5fa8', 'pri' => '#f0f0ea' ),
@@ -14,6 +14,7 @@ const MYPL_HG_FARBY = array(
 	'litesport' => array( 'nab' => '#1d7f5c', 'str' => '#f4f4ee', 'kon' => '#b8d433', 'spo' => '#f0f1ea', 'prk' => '#12352b', 'pos' => '#12352b', 'pri' => '#b8d433' ),
 	'litespeed' => array( 'nab' => '#23262b', 'str' => '#e9ebec', 'kon' => '#c3202f', 'spo' => '#23262b', 'prk' => '#c3202f', 'pos' => '#23262b', 'pri' => '#c3202f' ),
 	'magic'     => array( 'nab' => '#5b2a8c', 'str' => '#fbf6e6', 'kon' => '#f0427a', 'spo' => '#fbf6e6', 'prk' => '#f7a21b', 'pos' => '#5b2a8c', 'pri' => '#f7a21b' ),
+	'xt582'     => array( 'nab' => '#c62828', 'str' => '#f4f4ef', 'kon' => '#1f3f77', 'spo' => '#f1f1ec', 'prk' => '#1f3f77', 'pos' => '#c62828', 'pri' => '#f0f0ea' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
@@ -61,19 +62,26 @@ function mypl_hangar_casti( $r ) {
 }
 
 /**
- * Opotrebenie vybraného rogala po lete, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
+ * Opotrebenie vybraného rogala po lete, po tvrdom pristátí a po havárii, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
  * Vráti nový hangár pre hru, alebo prázdne pole, keď hráč letel na požičanom stroji.
  */
-function mypl_hangar_let( $uid, $s, $pristal, $naraz ) {
+function mypl_hangar_let( $uid, $s, $pristal, $naraz, $stroj = 'zaves', $sk = null ) {
+	// $sk = škoda po častiach 0 až 100 zo spoločného modelu nárazu (src/naraz-model.js): 40 je náraz ako doteraz, ľahký odrie menej, ťažký až 2,5-krát viac
+	$kn = array_fill( 0, count( MYPL_HG_OPRAVA ), $naraz ? 1 : 0 );
+	if ( is_array( $sk ) && count( $sk ) === count( $kn ) ) {
+		foreach ( $kn as $i => $v ) {
+			$kn[ $i ] = max( $naraz ? 0.25 : 0, min( 2.5, (int) $sk[ $i ] / 40 ) );
+		}
+	}
 	$D = mypl_hangar_data( $uid );
 	$k = $D['vyb'];
-	if ( ! isset( $D['r'][ $k ] ) ) {
+	if ( ! isset( $D['r'][ $k ] ) || ( MYPL_HG_ROGALA[ $D['r'][ $k ]['id'] ][2] ?? 'zaves' ) !== $stroj ) { // letel na inom druhu stroja, než má vybraný
 		return array();
 	}
 	$op = mypl_hangar_op( $D['r'][ $k ] );
 	$n  = $op[5] >= 10000 ? 1.5 : 1; // po termíne kontroly sa všetko opotrebúva rýchlejšie
 	foreach ( $op as $i => $v ) {
-		$op[ $i ] = (int) min( 10000, round( $v + $n * ( MYPL_HG_OPOT['min'][ $i ] * $s / 60 + ( $pristal ? MYPL_HG_OPOT['pristatie'][ $i ] : 0 ) + ( $naraz ? MYPL_HG_OPOT['naraz'][ $i ] : 0 ) ) ) );
+		$op[ $i ] = (int) min( 10000, round( $v + $n * ( MYPL_HG_OPOT['min'][ $i ] * $s / 60 + ( $pristal ? MYPL_HG_OPOT['pristatie'][ $i ] : 0 ) + $kn[ $i ] * MYPL_HG_OPOT['naraz'][ $i ] ) ) );
 	}
 	$D['r'][ $k ]['op'] = $op;
 	return mypl_hangar_uloz( $uid, $D ) ? array( 'hangar' => mypl_hangar_stav( $uid ) ) : array();
@@ -121,6 +129,7 @@ function mypl_hangar_clean( $in, $id ) {
 		$o['v'] = $v;
 	}
 	$x = array_values( array_intersect( array_keys( MYPL_HG_VYL ), is_array( $in['x'] ?? null ) ? array_filter( $in['x'], 'is_string' ) : array() ) );
+	$x = isset( MYPL_HG_ROGALA[ $id ][2] ) ? array() : $x; // motorové rogalá zatiaľ vylepšenia nemajú
 	$x = 'alpha' === $id ? array_values( array_diff( $x, array( 'kol' ) ) ) : $x; // školské rogalo má kolieska od výroby (maKolieska v rogala.js)
 	return $x ? $o + array( 'x' => $x ) : $o;
 }

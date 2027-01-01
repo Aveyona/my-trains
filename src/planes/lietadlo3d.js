@@ -1,0 +1,138 @@
+// Modely malých lietadiel podľa skutočných rozmerov (src/planes/lietadla.js). Počiatok je na zemi pod ťažiskom, nos smeruje k −z, +x je pravé krídlo, jednotka meter.
+// Trup je ťahaný cez rezy, krídla a chvost cez profily NACA, všetko s hladkými normálami a farbou vrcholov. Používa ho Hangár aj let. Pomocné funkcie berie aj vrtulnik3d.js.
+import * as THREE from 'three';
+import { Builder } from '../build.js';
+import { najdiLietadlo } from './lietadla.js';
+
+const _f = new THREE.Color(), RAD = Math.PI / 180, GUMA = 0x17181a, TMAVA = 0x24272b, HLINIK = 0xb4b9be;
+const krat = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], mimo = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const lin = (a, b, f) => a + (b - a) * f;
+
+/** Sieť bodov P[i][j] premení na trojuholníky s hladkými normálami. kam(i, j) vráti [skladačka, farba] pre štvorec medzi bodmi i, i+1 a j, j+1, alebo nič (diera).
+ *  obal = posledný stĺpec nadväzuje na prvý, naopak = líce je na opačnej strane. */
+export function mriezka(P, kam, obal, naopak) {
+  const n = P.length, m = P[0].length, N = [], k = naopak ? -1 : 1;
+  for (let i = 0; i < n; i++) { N.push([]); for (let j = 0; j < m; j++) { const u = mimo(P[Math.min(n - 1, i + 1)][j], P[Math.max(0, i - 1)][j]), v = mimo(P[i][obal ? (j + 1) % m : Math.min(m - 1, j + 1)], P[i][obal ? (j - 1 + m) % m : Math.max(0, j - 1)]), c = krat(u, v), l = Math.hypot(...c); N[i].push(l > 1e-9 ? [c[0] / l * k, c[1] / l * k, c[2] / l * k] : null); } }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < (obal ? m : m - 1); j++) {
+    const q = kam(i, j); if (!q) continue; const [b, col] = q, J = (j + 1) % m, A = [[i, j], [i + 1, j], [i + 1, J], [i, J]], T = naopak ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]; _f.set(col);
+    for (let t = 0; t < 6; t += 3) { const a = P[A[T[t]][0]][A[T[t]][1]], e = P[A[T[t + 1]][0]][A[T[t + 1]][1]], c = P[A[T[t + 2]][0]][A[T[t + 2]][1]], pl = krat(mimo(e, a), mimo(c, a)), l = Math.hypot(...pl); if (l < 1e-12) continue;
+      for (const s of [T[t], T[t + 1], T[t + 2]]) { const p = P[A[s][0]][A[s][1]], nn = N[A[s][0]][A[s][1]] || [pl[0] / l, pl[1] / l, pl[2] / l]; b.p.push(p[0], p[1], p[2]); b.n.push(nn[0], nn[1], nn[2]); b.c.push(_f.r, _f.g, _f.b); } }
+  }
+}
+/** Rezy trupu na body. Rez: z, y0 = spodok, y1 = vrch, w = polovica šírky, n = hranatosť (2 elipsa, viac = hranatejší), m = v akej výške je najširší (0 až 1),
+ *  sk = sklon rezu (z rastie s výškou), ob = o koľko je rez na bokoch ďalej vzadu než v strede. K bodov po obvode, prvý je hore v strede, ďalej cez pravý bok. T = premena bodu. */
+export function rezy(R, K, T) {
+  return R.map((r) => { const yc = r.y0 + (r.y1 - r.y0) * (r.m === undefined ? 0.5 : r.m), e = 2 / (r.n || 2.5), o = []; for (let j = 0; j < K; j++) { const a = j / K * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), x = r.w * Math.sign(s) * Math.abs(s) ** e, y = yc + (c > 0 ? r.y1 - yc : yc - r.y0) * Math.sign(c) * Math.abs(c) ** e, p = [x, y, r.z + (r.sk || 0) * (y - yc) + (r.ob || 0) * (x / r.w) ** 2]; o.push(T ? T(p) : p); } return o; });
+}
+/** veko na konci trupu: vejár z bodov rezu do stredu */
+export function veko(b, O, col, dopredu) { const s = [0, 0, 0]; for (const p of O) for (let q = 0; q < 3; q++) s[q] += p[q] / O.length; for (let j = 0; j < O.length; j++) { const a = O[j], e = O[(j + 1) % O.length]; if (dopredu) b.tri(s, e, a, col); else b.tri(s, a, e, col); } }
+/** profil NACA so štyrmi číslicami: hrúbka t a prehnutie m (najviac v 40 % hĺbky); vráti body [u, y] od odtokovej hrany vrchom k nábežnej a spodkom späť */
+function profil(U, t, m) {
+  const p = 0.4, h = (u) => 5 * t * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1036 * u ** 4), s = (u) => (u < p ? m / (p * p) * (2 * p * u - u * u) : m / ((1 - p) ** 2) * (1 - 2 * p + 2 * p * u - u * u)), o = [];
+  for (let j = U.length - 1; j >= 0; j--) o.push([U[j], s(U[j]) + h(U[j]), 1]); for (let j = 1; j < U.length; j++) o.push([U[j], s(U[j]) - h(U[j]), 0]); return o;
+}
+/** Nosná plocha z rezov S: s = poloha pozdĺž rozpätia, zle = nábežná hrana, c = hĺbka, y = výška, tw = nastavenie v stupňoch, t = hrúbka, m = prehnutie.
+ *  M(s, z, y, rez) dá bod v priestore, kam(i, u, vrch) farbu pásu medzi rezmi i a i+1 v hĺbke u. */
+export function plocha(S, U, M, kam, naopak) {
+  const B = S.map((r) => profil(U, r.t === undefined ? 0.12 : r.t, r.m || 0)), P = S.map((r, i) => B[i].map(([u, y]) => M(r.s, r.zle + u * r.c, (r.y || 0) + y * r.c + (0.25 - u) * r.c * Math.sin((r.tw || 0) * RAD), r)));
+  mriezka(P, (i, j) => { const a = B[0][j], e = B[0][j + 1]; return kam(i, (a[0] + e[0]) / 2, j < U.length - 1); }, false, naopak);
+}
+/** sploštená tyč medzi dvoma bodmi: hl = rozmer v smere letu, hr = hrúbka (vzpery, nohy podvozku) */
+export function vzpera(b, A, E, hl, hr, col, seg = 12) { const a = new THREE.Vector3(...A), e = new THREE.Vector3(...E), y = e.clone().sub(a), l = y.length(); y.normalize(); const x = new THREE.Vector3().crossVectors(y, new THREE.Vector3(0, 0, 1)).normalize(), z = new THREE.Vector3().crossVectors(x, y); b.geo(new THREE.CylinderGeometry(1, 1, 1, seg), col, new THREE.Matrix4().makeBasis(x.multiplyScalar(hr / 2), y.multiplyScalar(l), z.multiplyScalar(hl / 2)).setPosition(a.add(e).multiplyScalar(0.5))); }
+/** koleso s diskom, os je vodorovná naprieč */
+export function koleso(b, [x, y, z], r, sir, disk = HLINIK) { b.rod([x - sir / 2, y, z], [x + sir / 2, y, z], r, GUMA, 22).rod([x - sir / 2 - 0.004, y, z], [x + sir / 2 + 0.004, y, z], r * 0.52, disk, 14); }
+/** kryt kolesa v tvare kvapky */
+export function kryt(b, [x, y, z], r, sir, col, K = 16) { const R = [[-1.75, 0.03, 0.2], [-1.55, 0.45, 0.62], [-0.9, 0.85, 0.92], [0, 1, 1], [1, 0.9, 0.9], [2, 0.55, 0.6], [2.75, 0.03, 0.12]].map(([dz, w, h]) => ({ z: z + dz * r, y0: y - r * 0.5 * h, y1: y + r * (0.45 + 0.75 * h), w: sir * w, n: 2.3 })), P = rezy(R, K, (p) => [p[0] + x, p[1], p[2]]); mriezka(P, () => [b, col], true); }
+/** list vrtule: polomer R, najväčšia hĺbka c; os otáčania je z, list mieri hore. k = 1 alebo -1 otočí list o pol otáčky */
+export function list(b, R, c, k, col, konc) {
+  const S = [[0.1, 0.6, 58, 0.55], [0.22, 0.85, 42, 0.24], [0.4, 1, 30, 0.13], [0.6, 0.98, 23, 0.09], [0.8, 0.85, 17, 0.07], [0.93, 0.62, 14, 0.06], [0.985, 0.38, 13, 0.05], [1, 0.12, 13, 0.04]].map(([s, h, be, t]) => ({ s: s * R, c: c * h, zle: -c * h / 2, t, be: be * RAD }));
+  plocha(S, [0, 0.03, 0.1, 0.25, 0.45, 0.7, 0.9, 1], (s, q, y, r) => { const C = Math.cos(r.be), Si = Math.sin(r.be); return [k * (q * C - y * Si), k * s, -(q * Si + y * C)]; }, (i) => [b, i >= 5 ? konc : col], true);
+}
+
+// ---------------------------------------------------------------- Cessna 172S
+/** Rozmery z údajov výrobcu: rozpätie 11,00 m, dĺžka 8,28 m, výška 2,72 m, plocha 16,17 m², vrtuľa 1,91 m, profil NACA 2412. Rozchod 2,53 m a rázvor 1,65 m podľa letovej príručky.
+ *  Tvar trupu, okien, krytov a chvosta je odhad podľa trojpohľadového výkresu a fotografií. */
+function c172(F, lod) {
+  const lak = new Builder(), sklo = new Builder(), mat = new Builder(), kov = new Builder(), vr = new Builder(), kl = [], K = lod ? 20 : 40, q = K / 40, J = (j) => Math.round(j * q);
+  const kab = { w: 0.56, y0: 0.68, y1: 2.12, m: 0.42, n: 3 };
+  const R = [{ z: -1.99, y0: 1.02, y1: 1.47, w: 0.3, n: 3, m: 0.5 }, { z: -1.95, y0: 0.95, y1: 1.52, w: 0.38, n: 3, m: 0.52 }, { z: -1.82, y0: 0.88, y1: 1.57, w: 0.45, n: 3, m: 0.54 }, { z: -1.45, y0: 0.78, y1: 1.64, w: 0.52, n: 3, m: 0.57 }, { z: -1.05, y0: 0.71, y1: 1.68, w: 0.545, n: 3.1, m: 0.593, ob: 0.32 },
+    { ...kab, z: -0.6, sk: 0.42 }, { ...kab, z: 0.5 }, { ...kab, z: 0.58 }, { ...kab, z: 1.18, y0: 0.72, w: 0.54 }, { ...kab, z: 1.27, y0: 0.73, y1: 2.08, w: 0.53 },
+    { z: 2.15, y0: 0.86, y1: 1.72, w: 0.4, n: 2.8, m: 0.45 }, { z: 2.3, y0: 0.88, y1: 1.7, w: 0.385, n: 2.7, m: 0.45 }, { z: 3.5, y0: 1.03, y1: 1.62, w: 0.26, n: 2.5 }, { z: 4.8, y0: 1.18, y1: 1.55, w: 0.13, n: 2.4 }, { z: 5.78, y0: 1.28, y1: 1.5, w: 0.03, n: 2.2 }];
+  const P = rezy(R, K), zr = (j) => Math.min(j, K - 1 - j); // zr = poradie štvorca od vrchu, rovnaké na oboch bokoch
+  mriezka(P, (i, j) => { const o = zr(j);
+    if (i === 4 && o < J(9)) return [sklo, F.kabina]; // čelné sklo
+    if ((i === 5 || i === 7) && o >= J(5) && o < J(9)) return [sklo, F.kabina]; // okná dverí a zadné bočné
+    if (i === 9 && o < J(7)) return [sklo, F.kabina]; // zadné okno
+    if (i >= 2 && o === J(10)) return [lak, F.pruh]; if (i >= 2 && o === J(11) && !lod) return [lak, F.prk];
+    return [lak, F.trup]; }, true);
+  veko(lak, P[0], F.trup, true); veko(lak, P[P.length - 1], F.trup);
+  for (const k of [-1, 1]) mat.box(k * 0.17, 1.33, -1.992, 0.16, 0.1, 0.01, 0x0c0d0e); mat.box(0, 1.08, -1.992, 0.2, 0.07, 0.01, 0x0c0d0e); // vstupy vzduchu v kapote
+  // krídlo: obdĺžniková stredná časť po vzperu, lichobežníkový koniec, vzopätie 1,73°, zvrat 3°
+  const VZ = Math.tan(1.73 * RAD), kr = (s, f) => ({ s, zle: lin(-0.42, -0.29, f), c: lin(1.63, 1.13, f), y: 2.055 + s * VZ, tw: lin(1.5, -1.5, f), t: 0.12, m: 0.02 }), ko = (s) => kr(s, Math.max(0, (s - 2.54) / (5.38 - 2.54)));
+  const SK = [ko(0), ko(0.56), ko(2.54), ko(5.2), ko(5.38), { ...ko(5.38), s: 5.46, zle: -0.2, c: 0.98, t: 0.08 }, { ...ko(5.38), s: 5.5, zle: -0.02, c: 0.66, t: 0.03 }], UK = lod ? [0, 0.03, 0.1, 0.24, 0.45, 0.7, 0.71, 1] : [0, 0.0125, 0.03, 0.06, 0.1, 0.16, 0.24, 0.33, 0.43, 0.53, 0.62, 0.7, 0.71, 0.8, 0.9, 1];
+  for (const k of [-1, 1]) { const b = new Builder(), zav = (s) => [k * s, 2.085 + s * VZ, 0.729]; kl.push({ b, a: zav(0.56), e: zav(2.54), k }); // klapka sa sklápa okolo závesu pri hornom poťahu
+    plocha(SK, UK, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.7 && u < 0.71 && i >= 1 && i <= 3 ? [mat, 0x2a2d30] : [i === 1 && u > 0.71 ? b : lak, i >= 4 ? F.pruh : i === 3 ? F.prk : F.kridlo]), k < 0); }
+  for (const k of [-1, 1]) { vzpera(lak, [k * 0.5, 0.8, 0.08], [k * 2.5, 2.02, 0.05], 0.13, 0.045, F.trup); lak.geo(new THREE.SphereGeometry(0.035, 10, 8), k < 0 ? 0xd32020 : 0x1fa84a, new THREE.Matrix4().makeTranslation(k * 5.465, 2.055 + 5.465 * VZ, 0.2)); }
+  // chvostové plochy so súmerným profilom
+  const UC = lod ? [0, 0.05, 0.25, 0.6, 0.61, 1] : [0, 0.02, 0.06, 0.14, 0.26, 0.42, 0.6, 0.61, 0.8, 1];
+  for (const k of [-1, 1]) plocha([{ s: 0, zle: 4.42, c: 1.36, y: 1.46, t: 0.08 }, { s: 1.66, zle: 4.8, c: 0.82, y: 1.46, t: 0.08 }, { s: 1.725, zle: 4.95, c: 0.58, y: 1.46, t: 0.03 }], UC, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.6 && u < 0.61 && i < 1 ? [mat, 0x2a2d30] : [lak, i >= 1 ? F.pruh : F.trup]), k < 0);
+  plocha([{ s: 1.42, zle: 4.22, c: 1.74, t: 0.07 }, { s: 2.3, zle: 5.04, c: 0.97, t: 0.07 }, { s: 2.58, zle: 5.3, c: 0.73, t: 0.07 }, { s: 2.66, zle: 5.48, c: 0.5, t: 0.025 }], UC, (s, z, y) => [y, s, z], (i, u) => (u > 0.6 && u < 0.61 && i < 2 ? [mat, 0x2a2d30] : [lak, i >= 1 ? F.pruh : F.trup]), true);
+  for (const [a, e, c] of [[[0, 1.64, 3.2], [0, 1.66, 4.3], [0, 2.0, 4.78]]]) { lak.tri(a, e, c, F.trup, [1, 0, 0]); lak.tri(a, c, e, F.trup, [-1, 0, 0]); } // prechod trupu do kýlu
+  lak.geo(new THREE.SphereGeometry(0.045, 10, 8), 0xd32020, new THREE.Matrix4().makeTranslation(0, 2.675, 5.72));
+  // podvozok: hlavné kolesá 6.00-6 na pružných nohách, predné 5.00-5 na tlmiči
+  for (const k of [-1, 1]) { const W = [k * 1.265, 0.22, 0.42]; koleso(mat, W, 0.22, 0.15); kryt(lak, W, 0.22, 0.11, F.trup, lod ? 10 : 16); vzpera(lak, [k * 0.46, 0.76, 0.42], [k * 1.19, 0.3, 0.42], 0.16, 0.05, F.trup); }
+  koleso(mat, [0, 0.18, -1.23], 0.18, 0.12); kryt(lak, [0, 0.18, -1.23], 0.18, 0.09, F.trup, lod ? 10 : 16); kov.rod([0, 0.95, -1.36], [0, 0.34, -1.25], 0.028, HLINIK, 10);
+  if (!lod) { mat.rod([0.2, 0.86, -1.3], [0.2, 0.74, -1.22], 0.03, 0x3a3b3d, 10); for (const z of [0.25, 0.95]) lak.box(0.2 * (z > 0.5 ? -1 : 1), 2.27, z, 0.012, 0.22, 0.12, 0xf0f0ec, 0, -0.5); kov.rod([-2.6, 1.98 + 2.6 * VZ, -0.2], [-2.6, 1.9 + 2.6 * VZ, -0.2], 0.012, HLINIK, 6).rod([-2.6, 1.9 + 2.6 * VZ, -0.2], [-2.6, 1.9 + 2.6 * VZ, -0.42], 0.01, HLINIK, 6); for (const k of [-1, 1]) mat.rod([k * 1.25, 2.185 + 1.25 * VZ, 0.1], [k * 1.25, 2.195 + 1.25 * VZ, 0.1], 0.04, 0x8d2a20, 12); }
+  if (!lod) { // vnútro kabíny: podlaha, prístrojová doska, dve sedadlá vpredu a lavica vzadu
+    const KOZ = 0xa39279; mat.box(0, 0.92, 0.3, 0.84, 0.04, 2.2, 0x35383b).box(0, 1.2, -0.8, 0.9, 0.6, 0.05, 0x1b1c1e).box(0, 1.52, -0.84, 0.78, 0.03, 0.18, 0x141516).box(0, 1.0, 1.0, 0.92, 0.12, 0.42, KOZ).box(0, 1.33, 1.22, 0.92, 0.56, 0.09, KOZ, 0, -0.12);
+    for (const k of [-1, 1]) { mat.box(k * 0.26, 1.02, 0.12, 0.42, 0.11, 0.44, KOZ).box(k * 0.26, 1.38, 0.37, 0.42, 0.64, 0.09, KOZ, 0, -0.14).box(k * 0.26, 1.76, 0.42, 0.24, 0.16, 0.08, KOZ); kov.rod([k * 0.26, 1.36, -0.8], [k * 0.26, 1.36, -0.55], 0.014, 0x2a2c2f, 6); mat.box(k * 0.26, 1.38, -0.54, 0.26, 0.12, 0.025, 0x17181a); } }
+  // vrtuľa: dva pevné listy, priemer 1,91 m
+  const KU = rezy([[0, 0.012], [0.05, 0.07], [0.13, 0.115], [0.22, 0.14], [0.3, 0.15]].map(([z, r]) => ({ z: z - 0.3, y0: -r, y1: r, w: r, n: 2 })), lod ? 10 : 18); mriezka(KU, () => [vr, F.prk], true); veko(vr, KU[0], F.prk, true);
+  for (const k of [-1, 1]) list(vr, 0.955, 0.16, k, 0x1d1f22, 0xe8e8e4);
+  return { b: { lak, sklo, mat, kov }, vr, os: [0, 1.27, -1.97], kl, klUhol: 30 * RAD, tien: 4.6 };
+}
+const TVARY = { c172 };
+/** má lietadlo hotový model? */
+export const maModel = (id) => !!TVARY[id];
+
+const _os = new THREE.Vector3();
+export class Lietadlo3D {
+  /** i = { id, d: { f: zmenené farby }, op: opotrebenie, lod: 1 = úsporný model do diaľky a na telefón } */
+  constructor(i) {
+    this.G = new THREE.Group(); this.lod = i.lod ? 1 : 0; this.M = []; this.K = []; this.kp = 0; const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o });
+    this.mat = { lak: S({ roughness: 0.34, metalness: 0.12, side: THREE.DoubleSide }), sklo: S({ roughness: 0.06, metalness: 0.75, transparent: true, opacity: 0.55, depthWrite: false }), mat: S({ roughness: 0.86 }), kov: S({ roughness: 0.32, metalness: 0.85 }) }; this.daj(i);
+  }
+  /** prestavia model, len keď sa zmenil typ alebo farby */
+  daj({ id, d = {}, op = [] }) {
+    const r = najdiLietadlo(id), F = { ...r.far, ...(d.f || {}) }, k = r.id + JSON.stringify(F); this.i = { id, d, op }; if (k === this.k) return; this.k = k; this.r = r; const u = this.vr ? this.vr.rotation.z : 0; this.zmaz();
+    const T = (this.T = (TVARY[r.id] || c172)(F, this.lod)), pridaj = (b, m) => { const o = new THREE.Mesh(b.build(), m); o.castShadow = o.receiveShadow = true; this.G.add(o); this.M.push(o); return o; };
+    for (const [n, b] of Object.entries(T.b)) if (!b.empty) { const o = pridaj(b, this.mat[n]); if (n === 'sklo') { o.castShadow = false; o.renderOrder = 1; } } this.vr = pridaj(T.vr, this.mat.lak); this.vr.position.set(...T.os); this.vr.rotation.z = u;
+    for (const q of T.kl || []) { const o = pridaj(q.b, this.mat.lak); o.geometry.translate(-q.a[0], -q.a[1], -q.a[2]); o.position.set(...q.a); this.K.push({ o, os: new THREE.Vector3(q.e[0] - q.a[0], q.e[1] - q.a[1], q.e[2] - q.a[2]).multiplyScalar(q.k).normalize() }); } this.klapky(this.kp);
+  }
+  /** natočí vrtuľu na uhol v radiánoch */
+  toc(u) { this.vr.rotation.z = u; }
+  /** vysunie klapky: 0 = zasunuté, 1 = naplno */
+  klapky(k) { this.kp = k; for (const q of this.K) q.o.quaternion.setFromAxisAngle(_os.copy(q.os), k * this.T.klUhol); }
+  zmaz() { for (const o of this.M) { this.G.remove(o); o.geometry.dispose(); } this.M = []; this.K = []; this.vr = null; }
+  uprac() { this.zmaz(); for (const m of Object.values(this.mat)) m.dispose(); }
+}
+
+let KRUH = null;
+/** Lietadlo za letu: rovnaké rozhranie ako RogaloModel (src/rogalo-model.js). T = { x, y, z, a = kurz, p = sklon nosa, r = náklon, ot = otáčky 0 až 1,35, kl = klapky 0 až 1, pod = podvozok }, zem = výška terénu pod strojom.
+ *  Pri vyšších otáčkach nahradí listy vrtule priesvitný kotúč. */
+export class LietadloLet {
+  constructor(scene, i) {
+    this.scene = scene; this.trieda = 'lietadlo'; this.L = new Lietadlo3D(i); this.G = this.L.G; this.G.rotation.order = 'YXZ'; this.f = 0; if (!KRUH) KRUH = { g: new THREE.CircleGeometry(1, 28), t: new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2) };
+    this.mD = new THREE.MeshBasicMaterial({ color: 0x20242a, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }); this.di = new THREE.Mesh(KRUH.g, this.mD); this.G.add(this.di);
+    this.mT = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); this.tien = new THREE.Mesh(KRUH.t, this.mT); this.tien.renderOrder = 2; scene.add(this.G, this.tien); this.nastav();
+  }
+  nastav() { const T = this.L.T, R = this.L.r.vrt || 0.95; this.di.position.set(T.os[0], T.os[1], T.os[2] - 0.02); this.di.scale.setScalar(R); }
+  /** iný stroj alebo farby */
+  zmen(i) { this.L.daj(i); this.nastav(); }
+  daj(T, dt, zem) {
+    const { G, L } = this; G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.p || 0, T.a || 0, -(T.r || 0)); const ot = T.ot || 0; this.f += dt * ot * 42; L.toc(this.f); L.vr.visible = ot < 0.55; this.di.visible = ot > 0.22; this.mD.opacity = 0.07 + 0.1 * Math.min(1, ot); if (T.kl !== undefined && T.kl !== L.kp) L.klapky(T.kl);
+    const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 400; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = L.T.tien + h * 0.01; this.tien.scale.set(s, 1, s); }
+  }
+  skry() { this.G.visible = this.tien.visible = false; }
+  uprac() { this.scene.remove(this.G, this.tien); this.L.uprac(); this.mD.dispose(); this.mT.dispose(); }
+}

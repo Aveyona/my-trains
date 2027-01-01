@@ -211,7 +211,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	delete_user_meta( $uid, 'mypl_let' );
 	delete_transient( 'mypl_lety_reb' );
 	$je = mypl_lety_pilot( $uid );
-	$hg = 'zaves' === $d['stroj'] && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ) ) : array(); // opotrebenie vlastného rogala
+	$hg = in_array( $d['stroj'], array( 'zaves', 'motor' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
 	return $hg + array( 'let' => array( 's' => $s, 'm' => $m, 'nm' => $nm, 'pristal' => $pr, 'xp' => $xp ), 'vyssie' => $je['uroven'] > $bol['uroven'] ? 1 : 0, 'nove' => array_values( array_diff( $je['odznaky'], $bol['odznaky'] ) ), 'pilot' => $je, 'piloti' => mypl_lety_rebricek( $uid ) );
 }
 
