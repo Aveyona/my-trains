@@ -49,7 +49,9 @@ const MYPL_HG_FARBY = array(
 	'mi2' => array( 'trup' => '#e8a91c', 'pruh' => '#1f3f77', 'prk' => '#1f3f77', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
-const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
+const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250, 'mkry' => 1200, 'mvrt' => 2400, 'ppos' => 1500, 'psnu' => 900, 'vwin' => 6000, 'vtes' => 2500, 'lkry' => 4000, 'lvrt' => 12000, 'hlis' => 15000, 'hfil' => 9000 );
+/** vylepšenia iných druhov strojov než závesné rogalo: kód => druh (VYL v src/planes/rogala.js) */
+const MYPL_HG_VYL_DRUH = array( 'mkry' => 'motor', 'mvrt' => 'motor', 'ppos' => 'padak', 'psnu' => 'padak', 'vwin' => 'vetron', 'vtes' => 'vetron', 'lkry' => 'lietadlo', 'lvrt' => 'lietadlo', 'hlis' => 'vrtulnik', 'hfil' => 'vrtulnik' );
 const MYPL_HG_CENY   = array( 'plocha' => 150, 'kresba' => 600, 'napis' => 200, 'text' => 200, 'graf' => 300, 'pruh' => 150, 'sprej' => 250, 'znak' => 300, 'obr' => 600 ); // od text ďalej vrstvy na krídle
 defined( 'MYPL_HG_DYM_VLETE' ) || define( 'MYPL_HG_DYM_VLETE', true ); // dym sa dá zapnúť v lete, preto sa predáva (v hre dymVlete v src/planes/vstup.js)
 const MYPL_HG_DYM    = 1500; // akrobatický dym, kupuje sa raz a platí pre všetky stroje pilota, zmena farby je zadarmo
@@ -168,7 +170,7 @@ function mypl_hangar_clean( $in, $id ) {
 		}
 	}
 	if ( ! in_array( MYPL_HG_ROGALA[ $id ][2] ?? '', array( '', 'motor' ), true ) ) { // vzory, nápisy a vrstvy sú len na krídle rogala
-		$in = array( 'm' => $in['m'] ?? '' );
+		$in = array( 'm' => $in['m'] ?? '', 'x' => $in['x'] ?? null );
 	}
 	if ( in_array( $in['k'] ?? '', MYPL_HG_KRESBY, true ) ) {
 		$o['k'] = $in['k'];
@@ -184,7 +186,8 @@ function mypl_hangar_clean( $in, $id ) {
 		$o['v'] = $v;
 	}
 	$x = array_values( array_intersect( array_keys( MYPL_HG_VYL ), is_array( $in['x'] ?? null ) ? array_filter( $in['x'], 'is_string' ) : array() ) );
-	$x = isset( MYPL_HG_ROGALA[ $id ][2] ) ? array() : $x; // motorové rogalá zatiaľ vylepšenia nemajú
+	$dr = MYPL_HG_ROGALA[ $id ][2] ?? '';
+	$x  = array_values( array_filter( $x, fn( $k ) => ( MYPL_HG_VYL_DRUH[ $k ] ?? '' ) === $dr ) ); // každý druh stroja má svoje vylepšenia
 	$x = 'alpha' === $id ? array_values( array_diff( $x, array( 'kol' ) ) ) : $x; // školské rogalo má kolieska od výroby (maKolieska v rogala.js)
 	return $x ? $o + array( 'x' => $x ) : $o;
 }
