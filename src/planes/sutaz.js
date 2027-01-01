@@ -4,9 +4,17 @@
 import { dlzka } from './lety.js';
 /** výsledok slovom podľa druhu súťaže; nový druh = nový riadok */
 const VYSLEDOK = { dolet: dlzka };
+/** časť karty pilota: poháre a ocenenia hráča, rebríčky terajšieho kola a víťazi minulého; D = CFG.hrac.sutaz, esc = ošetrenie textu */
+export function kartaSutazi(D, esc) {
+  if (!D || !D.zoznam) return ''; const P = D.pohare || [], K = D.kolo || { n: '', do: '', min: '' };
+  const poh = `<h3>Poháre a ocenenia</h3>${P.length ? `<div class="pl-odz">${P.map((c) => `<div class="ma"><b>${esc(c.co)}</b>${esc(c.n.slice(c.co.length + 2))}, ${(VYSLEDOK[(D.zoznam[c.sut] || {}).druh] || String)(c.m)}</div>`).join('')}</div>` : '<p class="popis">Zatiaľ žiadne. Víťaz každej kategórie dostane po skončení mesačného kola zlatý pohár, druhý a tretí ocenenie.</p>'}`;
+  const sut = Object.entries(D.zoznam).filter(([, q]) => q.bezi).map(([id, q]) => { const f = VYSLEDOK[q.druh] || String, V = (D.vitazi || []).filter((v) => v.sut === id);
+    return `<h3>Súťaž ${esc(q.n)}${K.n ? `, kolo ${esc(K.n)}` : ''}</h3><p class="popis">Prihlásiš sa na štarte. Kolo sa končí ${esc(K.do)}, potom sa rozdajú poháre a začne nové.${V.length ? ` Kolo ${esc(K.min)} vyhrali: ${V.map((v) => `${esc(v.meno)} (${esc(q.kat[v.kat] || '')}, ${f(v.m)})`).join(', ')}.` : ''}</p><div class="pl-rebs">${Object.keys(q.kat).map((k) => { const L = ((D.reb || {})[id] || {})[k] || []; return `<div><h3>${esc(q.kat[k])}</h3>${L.length ? `<ol class="pl-reb">${L.map((r) => `<li${r.ja ? ' class="ja"' : ''}><span>${r.por}.</span><b>${esc(r.meno)}</b><span>${r.n}×</span><span>${f(r.m)}</span></li>`).join('')}</ol>` : '<p class="popis">V tomto kole ešte nikto neletel.</p>'}</div>`; }).join('')}</div>`; }).join('');
+  return poh + sut;
+}
 
 export class Sutaz {
-  /** h = { data() = CFG.hrac.sutaz { url, reg: 'súťaž:kategória', reb, zoznam } alebo null, zmen(údaje zo servera), posli(url, telo), toast, esc, pocasie() = id zvolenej predvoľby } */
+  /** h = { data() = CFG.hrac.sutaz { url, reg: 'súťaž:kategória', reb = rebríčky terajšieho kola, zoznam, kolo, pohare, vitazi } alebo null, zmen(údaje zo servera), posli(url, telo), toast, esc, pocasie() = id zvolenej predvoľby } */
   constructor(h) { this.h = h; this.viac = 0; this.ide = 0; }
   /** súťaž, ktorá štartuje zo štartoviska id a práve beží: [id súťaže, záznam] */
   naStarte(id) { const D = this.h.data(); return (D && Object.entries(D.zoznam || {}).find(([, q]) => q.start === id && q.bezi)) || null; }
@@ -22,11 +30,11 @@ export class Sutaz {
   riadky(id, q, k, n) { const D = this.h.data(), L = ((D.reb && D.reb[id] && D.reb[id][k]) || []).filter((r, i) => i < n || r.ja), f = VYSLEDOK[q.druh] || String; return L.length ? L.map((r) => `${r.por}. ${r.ja ? '<b>' : ''}${this.h.esc(r.meno)}${r.ja ? '</b>' : ''} ${f(r.m)}`).join(', ') : 'zatiaľ nikto'; }
   /** doplnok panela na štarte: { text, volby }; kde nie je súťaž a bez prihlásenia prázdny */
   panel(start) {
-    const S = this.naStarte(start); if (!S) return { text: '', volby: [] }; const [id, q] = S, k = this.kat(q), N = Object.values(q.kat), R = { t: this.viac ? 'Skryť rebríček' : 'Rebríček súťaže', f: () => { this.viac = !this.viac; } };
+    const S = this.naStarte(start), D = this.h.data(); if (!S) return { text: '', volby: [] }; const [id, q] = S, k = this.kat(q), N = Object.values(q.kat), R = { t: this.viac ? 'Skryť rebríček' : 'Rebríček súťaže', f: () => { this.viac = !this.viac; } };
     const reb = this.viac ? Object.keys(q.kat).map((c) => `<br><b>${q.kat[c]}:</b> ${this.riadky(id, q, c, 10)}.`).join('') : k ? ` Vedie: ${this.riadky(id, q, k, 1)}.` : '', H = `<br><b>Súťaž ${q.n}:</b> `;
     if (!k) return { text: `${H}lieta sa len v počasí ${N.join(' alebo ')}. Počasie si vyberieš v menu pred štartom.${reb}`, volby: [R] };
     if (this.platna() === id + ':' + k) return { text: `${H}si prihlásený, kategória ${q.kat[k]}. Ráta sa priama vzdialenosť odtiaľto po miesto, kde riadne pristaneš.${reb}`, volby: [{ t: 'Odhlásiť zo súťaže', f: () => this.odhlas() }, R] };
-    return { text: `${H}kto doletí najďalej. Teraz sa letí kategória ${q.kat[k]}.${reb}`, volby: [{ t: 'Prihlásiť sa do súťaže', f: () => this.prihlas(id, q) }, R] };
+    return { text: `${H}kto doletí najďalej${D.kolo ? ` v kole ${D.kolo.n}, víťaz získa zlatý pohár` : ''}. Teraz sa letí kategória ${q.kat[k]}.${reb}`, volby: [{ t: 'Prihlásiť sa do súťaže', f: () => this.prihlas(id, q) }, R] };
   }
   /** odpoveď servera po súťažnom lete */
   zapis(s) {

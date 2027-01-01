@@ -345,7 +345,7 @@ function mytn_cb_stav( $uid ) {
 		'poplatok' => $n['poplatok'],
 		'vykupp'   => $n['vykup'],
 		'volne'    => 100 - (int) array_sum( $V ),
-		'v'        => array_map( fn( $u, $k ) => array( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', $u === (int) $uid, $k ), array_keys( $V ), $V ),
+		'v'        => array_map( fn( $u, $k ) => array( mytn_biz_tajne( $uid ) && $u !== (int) $uid ? MYTN_BIZ_INY : ( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč' ), $u === (int) $uid, $k ), array_keys( $V ), $V ),
 		'ja'       => count( $M ) * 25,
 		'cas'      => $M ? (int) min( array_column( $M, 'cas' ) ) : 0,
 		'plat'     => (int) array_sum( array_column( $M, 'plat' ) ),

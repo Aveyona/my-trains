@@ -1019,6 +1019,11 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-prib{border-top-color:#d9b26a}.mt-prib .hl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.mt-prib .hl span{color:#d9b26a}.mt-prib p{margin:6px 0 0;line-height:1.4}#mytn-app .mt-prib button{margin-top:8px;min-height:36px;padding:4px 12px;font-size:13px}.mt-inmenu .mt-prib,.mt-vdepe .mt-prib,.mt-sled .mt-prib{display:none}
 .prib-k{margin:14px 0;padding:12px 0 0;border-top:1px solid var(--ln);text-align:left}.prib-k h3{margin:0 0 4px;font-size:17px}.prib-k p{margin:0 0 8px;line-height:1.45}.prib-k summary{cursor:pointer;min-height:36px;display:flex;align-items:center;text-decoration:underline}
 
+/* malé prepojenie na druhú hru v hlavnom menu, vo farbe tej hry (My Planes mätová, My Trains zlatá) */
+@media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-hm nav .hra2{align-self:flex-start;min-height:34px;margin:10px 0 0 32px;padding:0 13px;gap:8px;border:1px solid currentColor;border-radius:17px;font-size:17px;font-weight:600;letter-spacing:.01em;opacity:.92}#mytn-app .mt-hm nav .hra2 .mi{display:block;position:static;width:17px;height:17px}#mytn-app .mt-hm nav .hra2:hover{opacity:1;background:rgba(255,255,255,.07)}}
+#mytn-app .mt-hm nav button.h2-li,#mytn-app .mt-hm nav button.h2-li:hover{color:#7fe3c4!important}#mytn-app .mt-hm nav button.h2-vl,#mytn-app .mt-hm nav button.h2-vl:hover{color:#7fe3c4!important}
+@media (max-width:900px),(max-height:500px),(pointer:coarse){.mt-hm nav .hra2 span{display:none}}
+
 /* ---- My Planes: letové menu (src/planes/menu.js). Tento súbor sa pri zostavení pripojí za prefarbený trains.css do assets/planes.css. ---- */
 #mytn-app .pl-skry{display:none!important}
 .pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}
