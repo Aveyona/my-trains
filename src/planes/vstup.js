@@ -21,6 +21,8 @@ window.MYTN_HRA = {
   rogalo() { const v = moje(), K = window.MYPL_HANGAR; return v && K ? { letove: letove(v), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
+  /** let vie dym zapnúť; kým nie, obchod ho neponúka (na serveri MYPL_HG_DYM_VLETE) */
+  dymVlete: false,
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
