@@ -11,11 +11,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** kod = kód ICAO, cena, let = zisk za prílet alebo odlet, letov = za bežný deň, meraj = predáva sa až po týždni počítania. Čísla schválil majiteľ 30. 12. 2026. */
 const MYTN_LETISKA = array(
-	'bratislava' => array( 'n' => 'Letisko Bratislava', 'kod' => 'LZIB', 'st' => 'Bratislava hlavná stanica', 'lo' => 17.2127, 'la' => 48.1702, 'cena' => 4000000, 'let' => 400, 'letov' => 78, 'meraj' => 0 ),
-	'kosice'     => array( 'n' => 'Letisko Košice', 'kod' => 'LZKZ', 'st' => 'Košice', 'lo' => 21.2411, 'la' => 48.6631, 'cena' => 1600000, 'let' => 700, 'letov' => 18, 'meraj' => 0 ),
-	'poprad'     => array( 'n' => 'Letisko Poprad', 'kod' => 'LZTT', 'st' => 'Poprad-Tatry', 'lo' => 20.2411, 'la' => 49.0736, 'cena' => 800000, 'let' => 240, 'letov' => 27, 'meraj' => 1 ),
+	'bratislava' => array( 'n' => 'Letisko Bratislava', 'kod' => 'LZIB', 'st' => 'Bratislava hlavná stanica', 'lo' => 17.2127, 'la' => 48.1702, 'cena' => 12000000, 'let' => 1200, 'letov' => 78, 'meraj' => 0 ),
+	'kosice'     => array( 'n' => 'Letisko Košice', 'kod' => 'LZKZ', 'st' => 'Košice', 'lo' => 21.2411, 'la' => 48.6631, 'cena' => 8000000, 'let' => 3500, 'letov' => 18, 'meraj' => 0 ),
+	'poprad'     => array( 'n' => 'Letisko Poprad', 'kod' => 'LZTT', 'st' => 'Poprad-Tatry', 'lo' => 20.2411, 'la' => 49.0736, 'cena' => 6000000, 'let' => 1800, 'letov' => 27, 'meraj' => 1 ),
 	'liskova'    => array( 'n' => 'Letisko Lisková', 'kod' => '', 'st' => 'Lisková zastávka', 'lo' => 19.3686, 'la' => 49.0855, 'cena' => 400000, 'let' => 0, 'letov' => 0, 'meraj' => 0, 'dot' => 2500 ), // športové letisko: nezarába, majiteľ platí dennú dotáciu (includes/letisko-liskova.php), 2 500 € určil majiteľ 31. 12. 2026
 );
+/**
+ * Veľké letiská stoja od 1. 1. 2027 nad 5 000 000 € (rozhodnutie majiteľa): 12, 8 a 6 miliónov. Zisk za let je zvýšený tak, aby sa cena vrátila za rovnaký čas ako predtým (asi 128 dní bežnej prevádzky).
+ * Tu sú čísla spred zmeny. Kde ich má správca v nastaveniach nezmenené, platia nové; čo si zmenil sám, ostáva.
+ * Kto kúpil letisko za starú cenu, ostáva majiteľom bez doplatku a dostáva zo zisku taký diel, aký diel dnešnej ceny zaplatil (mytn_let_podiel): zarába presne toľko ako predtým. Rozdiel môže doplatiť (akcia doplat) a brať celý zisk.
+ */
+const MYTN_LET_STARE = array( 'cena_bratislava' => 4000000, 'let_bratislava' => 400, 'cena_kosice' => 1600000, 'let_kosice' => 700, 'cena_poprad' => 800000, 'let_poprad' => 240 );
 /** spoločné nastavenia: kľúč => názov, najmenej, najviac, základ */
 const MYTN_LET_CISLA  = array(
 	'min'   => array( 'Najmenej za deň (% bežného dňa)', 0, 100, 50 ),
@@ -93,7 +99,14 @@ function mytn_let_nast() {
 	$o = is_array( $o ) ? $o : array();
 	$n = array( 'zap' => (int) ( $o['zap'] ?? 1 ) );
 	foreach ( mytn_let_polia() as $k => $q ) {
-		$n[ $k ] = mytn_cele( $o[ $k ] ?? $q[3], $q[1], $q[2], $q[3] );
+		$n[ $k ] = mytn_cele( isset( MYTN_LET_STARE[ $k ] ) && (int) ( $o[ $k ] ?? 0 ) === MYTN_LET_STARE[ $k ] ? $q[3] : ( $o[ $k ] ?? $q[3] ), $q[1], $q[2], $q[3] );
+	}
+	foreach ( MYTN_LETISKA as $id => $b ) { // letisko, ktorému hra po týždni merania sama doladila zisk za let na starý bežný deň (Poprad): doladí sa na nový
+		$l = (int) ( $o[ 'let_' . $id ] ?? 0 );
+		$x = (int) ( $o[ 'letov_' . $id ] ?? 0 );
+		if ( ! empty( $b['meraj'] ) && $l > 0 && $x > 0 && $l !== MYTN_LET_STARE[ 'let_' . $id ] && abs( $l * $x - MYTN_LET_STARE[ 'let_' . $id ] * $b['letov'] ) <= $x ) {
+			$n[ 'let_' . $id ] = (int) round( $b['let'] * $b['letov'] / $x );
+		}
 	}
 	return $n;
 }
@@ -130,6 +143,12 @@ function mytn_let_priemer( $L ) {
 function mytn_let_tyzden( $id ) {
 	global $wpdb;
 	return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT den, pril, odl FROM ' . mytn_let_tab() . '_dni WHERE letisko = %s AND skut = 1 AND pril + odl > 0 ORDER BY den DESC LIMIT %d', $id, MYTN_LET_TYZDEN ) ); // phpcs:ignore WordPress.DB
+}
+
+/** Aký diel zisku majiteľ dostáva (0 až 1): koľko z dnešnej ceny veľkého letiska zaplatil. Kto kúpil za plnú cenu alebo drahšie, má 1. */
+function mytn_let_podiel( $r, $n ) {
+	$c = isset( MYTN_LETISKA[ $r->letisko ] ) && empty( MYTN_LETISKA[ $r->letisko ]['dot'] ) ? (int) $n[ 'cena_' . $r->letisko ] : 0;
+	return $c > 0 ? min( 1, max( 0, (int) $r->plat ) / $c ) : 1;
 }
 
 function mytn_let_vykup( $r, $n ) {
@@ -228,6 +247,12 @@ function mytn_let_dopln( $now ) {
 /** Vyplatí spočítané dni majiteľom. Deň sa platí tomu, kto letisko pred jeho koncom vlastnil; kľúč pohybu nedovolí vyplatiť ho dvakrát. */
 function mytn_let_vyplat( $now ) {
 	global $wpdb;
+	$n = mytn_let_nast();
+	$od = (string) get_option( 'mytn_let_zdrazenie', '' ); // prvý deň (UTC) s novým ziskom: deň, keď táto verzia prvýkrát vyplácala
+	if ( '' === $od ) {
+		$od = gmdate( 'Y-m-d', $now );
+		update_option( 'mytn_let_zdrazenie', $od, false );
+	}
 	$D = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mytn_let_tab() . '_dni WHERE den >= %s ORDER BY den', gmdate( 'Y-m-d', $now - MYTN_LET_DNI * DAY_IN_SECONDS ) ) ) as $d ) { // phpcs:ignore WordPress.DB
 		$D[ $d->letisko ][] = $d;
@@ -244,9 +269,10 @@ function mytn_let_vyplat( $now ) {
 		}
 		$uz = (array) $wpdb->get_col( $wpdb->prepare( "SELECT raz FROM {$wpdb->prefix}mytn_pohyby WHERE raz IN (" . implode( ',', array_fill( 0, count( $P ), '%s' ) ) . ')', ...array_keys( $P ) ) ); // phpcs:ignore WordPress.DB
 		foreach ( array_diff_key( $P, array_flip( $uz ) ) as $raz => $d ) {
-			$l = $d->pril + $d->odl;
-			if ( mytn_na_ucet( (int) $r->user_id, (int) $d->eur, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] . ', ' . gmdate( 'j. n.', strtotime( $d->den . ' UTC' ) ) . ': ' . ( $d->skut ? $l . ' ' . ( 1 === $l ? 'let' : ( $l > 1 && $l < 5 ? 'lety' : 'letov' ) ) : 'odhad ' . $l . ' letov' ), $raz ) ) {
-				$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_let_tab() . ' SET zar = zar + %d, dni = dni + 1 WHERE letisko = %s AND user_id = %d', $d->eur, $r->letisko, $r->user_id ) ); // phpcs:ignore WordPress.DB
+			$l   = $d->pril + $d->odl;
+			$eur = (int) round( (int) $d->eur * ( $d->den < $od ? 1 : mytn_let_podiel( $r, $n ) ) ); // kto kúpil za starú cenu, berie svoj diel; dni spočítané ešte za starý zisk sa platia celé
+			if ( mytn_na_ucet( (int) $r->user_id, $eur, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] . ', ' . gmdate( 'j. n.', strtotime( $d->den . ' UTC' ) ) . ': ' . ( $d->skut ? $l . ' ' . ( 1 === $l ? 'let' : ( $l > 1 && $l < 5 ? 'lety' : 'letov' ) ) : 'odhad ' . $l . ' letov' ), $raz ) ) {
+				$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_let_tab() . ' SET zar = zar + %d, dni = dni + 1 WHERE letisko = %s AND user_id = %d', $eur, $r->letisko, $r->user_id ) ); // phpcs:ignore WordPress.DB
 			}
 		}
 	}
@@ -286,7 +312,7 @@ function mytn_let_stav( $uid ) {
 		$o[] = array( 'id' => $id, 'n' => $b['n'], 'st' => $b['st'], 'lo' => $b['lo'], 'la' => $b['la'], 'cena' => $n[ 'cena_' . $id ], 'let' => $n[ 'let_' . $id ], 'letov' => $n[ 'letov_' . $id ], 'bezny' => $n[ 'let_' . $id ] * $n[ 'letov_' . $id ], 'taxi' => $n[ 'taxi_' . $id ] ?? 0, 'caka' => mytn_let_caka( $id ), 'ja' => (bool) $r, 'v' => mytn_biz_majitelia( array_column( $V, 'user_id' ), $uid ),
 			'd' => array_map( fn( $q ) => array( $q->den, (int) $q->pril, (int) $q->odl, (int) $q->eur, (int) $q->skut ), mytn_let_posledne( $id ) ) )
 			+ ( empty( $b['dot'] ) ? array() : array( 'lis' => 1, 'mis' => mytn_lis_stav( $uid )['m'] ) + ( function_exists( 'mypl_akcie_stav' ) ? array( 'akc' => mypl_akcie_stav( $id, $r ?: null, $V, $n ) ) : array() ) )
-			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) : array() );
+			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) + ( empty( $b['dot'] ) && mytn_let_podiel( $r, $n ) < 1 ? array( 'podiel' => (int) floor( 100 * mytn_let_podiel( $r, $n ) ), 'doplat' => $n[ 'cena_' . $id ] - (int) $r->plat ) : array() ) : array() );
 	}
 	$mp = array(); // letiská kúpené v My Planes, len hráčove
 	foreach ( array_diff_key( $K, MYTN_LETISKA ) as $id => $V ) {
@@ -368,6 +394,25 @@ function mytn_let_rest( WP_REST_Request $q ) {
 		if ( ! mytn_zaplat( $uid, $e, 'letisko', 'Kúpa: ' . $men ) ) {
 			mytn_let_zmaz( $r );
 			return $zle( 'Na účte nemáš dosť peňazí.' );
+		}
+		return $ok();
+	}
+	if ( 'doplat' === $a ) { // majiteľ spred zdraženia doplatí rozdiel do dnešnej ceny a berie celý zisk
+		$r = mytn_let_riadok( $id, $uid );
+		$c = isset( MYTN_LETISKA[ $id ] ) && empty( MYTN_LETISKA[ $id ]['dot'] ) ? mytn_let_cena( $id, $n ) : 0;
+		if ( ! $r || ! $c || (int) $r->plat >= $c ) {
+			return $zle( 'Tu nie je čo doplatiť.' );
+		}
+		$d = $c - (int) $r->plat;
+		if ( $e !== $d ) {
+			return $zle( 'Do plnej ceny chýba ' . $eur( $d ) . '. Potvrď doplatok znova.' );
+		}
+		if ( ! mytn_zaplat( $uid, $d, 'letisko', 'Doplatok do plnej ceny: ' . $men ) ) {
+			return $zle( 'Na účte nemáš dosť peňazí.' );
+		}
+		if ( 1 !== (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_let_tab() . ' SET plat = %d WHERE letisko = %s AND user_id = %d AND plat = %d', $c, $id, $uid, (int) $r->plat ) ) ) { // phpcs:ignore WordPress.DB
+			mytn_na_ucet( $uid, $d, 'letisko', 'Vrátené, doplatok sa neuložil: ' . $men );
+			return $zle( 'Doplatok sa nepodarilo uložiť, peniaze sme ti vrátili.', 500 );
 		}
 		return $ok();
 	}
