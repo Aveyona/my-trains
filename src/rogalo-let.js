@@ -46,7 +46,7 @@ export class Let {
   /** ohlási iné hre (My Planes) začiatok a koniec letu; v My Trains sa nestane nič */
   ohlas() {
     const H = window.MYTN_HRA; if (!H || !H.let) return; const T = this.T, r = this.h.net.raw, l = this.let && !this.uz && !this.caka, nm = T.y + r.h0, m = { lo: +(r.lon + T.x / r.kx).toFixed(6), la: +(r.lat - T.z / r.ky).toFixed(6), nm: Math.round(nm) }, z = this.zaz; if (z) z.max = Math.max(z.max, nm);
-    try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.nazov ? 'zaves' : 'motor', miesto: this.nazov ? 'choc' : this.l.id, ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka ? 0 : 1, ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
+    try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.nazov ? 'zaves' : 'motor', miesto: this.miesto || (this.nazov ? 'choc' : this.l.id), ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka ? 0 : 1, ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
   }
   krok(dt, f, r) {
     const T = this.T, p = this.h.peso(), { look } = this.h; dt = Math.min(dt, 0.1); this.cas += dt; if (this.caka) f = r = 0; const a0 = T.a, g = this.zem(T.x, T.z), dal = Math.max(20, T.v * 3), g1 = this.zem(T.x - Math.sin(T.a) * dal, T.z - Math.cos(T.a) * dal);

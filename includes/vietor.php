@@ -160,9 +160,12 @@ function mytn_vietor_mriezka( $g ) {
 		}
 	}
 	foreach ( $K as $k ) {
-		if ( empty( $g[ $k ] ) ) {
+		if ( empty( $g[ $k ] ) || count( $g[ $k ] ) !== $g['s']['nx'] * $g['s']['ny'] ) { // v poškodenom súbore môže mať časť polí inú sieť
 			return null;
 		}
+	}
+	if ( $g['s']['d'] < 100 || $g['s']['la0'] <= 0 || $g['s']['la0'] >= 90 || abs( $g['s']['la'] ) >= 90 ) {
+		return null;
 	}
 	list( $x0, $y0, $dx, $dy, $W, $H ) = MYTN_VIETOR_MR;
 	$zem = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/data/vietor-zem.json' ), true );

@@ -37,6 +37,8 @@ export const VYL = {
   kol: ['Kolieska na hrazde', 'Ako na školských rogalách. Menia len vzhľad.', 250, {}],
 };
 export const CENY = { plocha: 150, kresba: 600, napis: 200 };
+/** akrobatický dym: kúpi sa raz pre všetky stroje pilota, farba sa potom mení zadarmo */
+export const DYM = { cena: 1500, farby: [['#f4f4f0', 'Biela'], ['#e5322d', 'Červená'], ['#2f6fe0', 'Modrá'], ['#f2b21c', 'Žltá'], ['#2fa24f', 'Zelená'], ['#f0731c', 'Oranžová'], ['#8a4fd0', 'Fialová'], ['#f06aa8', 'Ružová']] };
 export const NAPIS_MAX = 14;
 
 /** cena zmien zo stare na nove, rovnako ju ráta server */
