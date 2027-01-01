@@ -110,7 +110,7 @@ function mytn_karta_majetok( $uid ) {
 	}
 	foreach ( function_exists( 'mytn_let_prehlad' ) ? mytn_let_prehlad() : array() as $r ) {
 		if ( (int) $r->user_id === (int) $uid ) {
-			$o['letiska'][] = array( MYTN_LETISKA[ $r->letisko ]['n'] ?? (string) $r->letisko, (int) $r->dni, (int) $r->zar );
+			$o['letiska'][] = array( mytn_let_vsetky()[ $r->letisko ]['n'] ?? (string) $r->letisko, (int) $r->dni, (int) $r->zar );
 		}
 	}
 	foreach ( function_exists( 'mytn_kpa_prehlad' ) ? mytn_kpa_prehlad() : array() as $r ) {

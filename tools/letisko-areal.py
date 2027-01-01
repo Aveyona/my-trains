@@ -137,7 +137,25 @@ RUCNE = {'bratislava': {'budova1': None, 'budova23': None, 'budova64': dict(s=A_
     'lzzi': {'budova4': dict(s=T_), 'budova6': dict(s=A_, f='2f5a92'), 'hangar1': dict(d='Z'), 'hangar2': dict(d='Z'), 'hangar3': dict(d='Z'), 'hangar4': dict(d='V'), 'hangar5': dict(d='V')},
     'lzpp': {'budova12': dict(s=T_), 'budova9': dict(s=A_, mx=16), 'budova1': dict(s=G_, mx=8), 'budova7': dict(s=G_, mx=8), 'budova6': dict(s=H_, d='S'), 'budova11': dict(s=H_, d='Z'), 'budova26': dict(s=A_, mx=13), 'budova59': dict(mx=5), 'budova48': dict(mx=5)},
     'lzsl': {'budova4': dict(s=T_), 'budova9': dict(s=A_), 'budova8': dict(s=H_, d='Z'), 'budova63': dict(s=H_, d='Z'), 'budova11': dict(s=H_, d='Z'), 'budova102': dict(h=3.4, t=0), 'budova37': dict(s=A_), 'budova10': dict(s=A_),
-        'budova36': dict(s=H_, d='Z'), **{'budova%d' % b: dict(s=H_, ob=1) for b in (41, 50, 29, 52, 28, 19, 49, 45, 18, 48, 38)}}}
+        'budova36': dict(s=H_, d='Z'), **{'budova%d' % b: dict(s=H_, ob=1) for b in (41, 50, 29, 52, 28, 19, 49, 45, 18, 48, 38)}},
+    'lzpw': {'hangar2': dict(ot=1), 'budova17': dict(s=6)},
+    'lztn': {'budova15': dict(h=3.2, t=0), 'budova74': dict(h=3.2, t=0), 'budova1': dict(s=A_)},
+    'lzdn': {'budova2': dict(hg=1)},
+    'lzjs': {'budova1': dict(hg=1)},
+    'lzkc': {'budova2': dict(hg=1)},
+    'lzni': {'budova2': dict(hg=1)},
+    'lznz': {'budova2': dict(s=6), 'budova3': dict(hg=1)},
+    'lzoc': {'budova3': dict(hg=1)},
+    'lzsv': {'budova2': dict(hg=1), 'budova3': dict(hg=1)},
+    'lzsk': {'budova2': dict(hg=1), 'budova3': dict(hg=1)},
+    'lztr': {'budova3': dict(hg=1), 'budova8': dict(hg=1)},
+    'lzlu': {'budova6': None, 'budova1': dict(s=A_), 'budova25': dict(h=3.2, t=0), 'budova2': dict(hg=1), 'budova4': dict(hg=1), 'budova5': dict(hg=1)},
+    'krakovany': {'budova1': dict(hg=1), 'budova2': dict(hg=1), 'budova3': dict(hg=1)},
+    'mirkovce': {'budova1': dict(hg=1)},
+    'kamennymost': {'budova1': dict(hg=1), 'budova3': dict(hg=1)},
+    'janovalehota': {'budova1': dict(hg=1)},
+    'tekovskyhrad': {'budova1': dict(hg=1)},
+    'lzmc': {'budova49': dict(s=A_, mx=12), 'budova14': dict(s=A_), 'budova57': dict(h=3.4, t=0), 'hangar2': dict(ob=1), 'hangar3': dict(ob=1), 'hangar4': dict(ob=1), 'budova23': dict(s=H_, ob=1)}}
 # ručne pridané časti automatických okien (v mape chýbajú): okno → [mnohouholník, vlastnosti]
 _ba = lambda e, j, a, b, **w: ([[e + x * .697 + y * .717, j - x * .717 + y * .697] for x, y in ((-a, -b), (a, -b), (a, b), (-a, b))], dict(s=T_, c='d9dcd9', **w))
 NAVYSE = {'bratislava-0': [_ba(264.5, 141.2, 66, 5, h=9.7), _ba(318.5, 79, 17, 2.2, h=9.9, od=5.2), _ba(297, 118, 9, 4.5, h=6.2), _ba(272, 144, 9, 4.5, h=6.2), _ba(246, 173, 9, 4.5, h=6.2), _ba(214, 194.5, 11, 6.5, h=6.2),
@@ -150,12 +168,12 @@ def automat(n, L, Q):
     for k in AUTO[n][4]:
         if k not in Q or k in U and U[k] is None: continue
         q = Q[k]; P = podorys(o, q); m = zmeraj(o, P); A = m['l'] * m['w']; v = float(np.median(o.vz(*body(P, .5, .5).T))) - m['g']; w = {}; men = (q.get('n') or '').lower()
-        if q['q'] == 3: dx, dy = smer(L, q); w = dict(s=H_, c='c6cdcf', d=('V' if dx > 0 else 'Z') if abs(dx) > abs(dy) else ('S' if dy > 0 else 'J'), vx=(dx, -dy))
+        if q['q'] == 3 or U.get(k, {}).get('hg'): dx, dy = smer(L, q); w = dict(s=H_, c='c6cdcf', d=('V' if dx > 0 else 'Z') if abs(dx) > abs(dy) else ('S' if dy > 0 else 'J'), vx=(dx, -dy))
         elif q['q'] == 5: w = dict(s=6, c='dcd8cd')
         elif 'termin' in men or 'odbav' in men: w = dict(s=T_, c='d9dcd9')
         elif v > 6 and 9 < m['w'] < 24: w = dict(s=A_)
         elif A > 380: w = dict(s=G_)
-        w.update(U.get(k, {})); B.append((k, q, P, m, w))
+        w.update({a: b for a, b in U.get(k, {}).items() if a != "hg"}); B.append((k, q, P, m, w))
     for co, w in NAVYSE.get(n, []): P = np.array(co); B.append((co, None, P, None, w))
     if not B: return o, []
     C = np.array([b[2].mean(0) for b in B]); cas = [list(range(len(B)))]
@@ -193,7 +211,7 @@ def zapis():
                 P = podorys(o, Q[co]) if isinstance(co, str) else np.array(co, float); m = zmeraj(o, P); zk = next((k for k in K if k.get('kl') == w.get('zk')), None) if 'zk' in w else None
                 if isinstance(co, str): hotove[L['id']].append(Q[co])
                 t = w.get('t', m['t']); obd = cv2.contourArea(P.astype(np.float32)) / (m['l'] * m['w']); g = zk['g'] if zk else m['g'] if 'od' not in w else min(k['g'] for k in K)
-                if (w.get('h') and 't' not in w and 'r' not in w) or (t and obd < .9 and t != 7): t = 0
+                if (w.get('h') and 't' not in w and 'r' not in w) or (t and obd < .9 and t != 7 and not w.get('ot')): t = 0
                 h = g + w['h'] if 'h' in w else m['h'] if t else float(np.median(o.vz(*body(P, .5, .8).T))); r = g + w['r'] if 'r' in w else m['r']
                 if t: P = np.array(m['R'])
                 # obdĺžnik: hrebeň alebo nižšia hrana pultu ide od rohu 0 k rohu 1
