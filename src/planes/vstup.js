@@ -33,7 +33,7 @@ window.MYTN_HRA = {
   predvolbaLet() { const P = priebeh(pocasieV(), CFG); return P && (P.t === undefined ? P.krok(Date.now()) : P).let; },
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
-  rogalo() { const v = moje(), K = window.MYPL_HANGAR; if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
+  rogalo() { const v = moje(), K = window.MYPL_HANGAR; if (K && K.padak && CFG.hrac && CFG.hrac.hangar && /^padak/.test(CFG.hrac.hangar.vyb || '')) return K.padak({ id: CFG.hrac.hangar.vyb.split(':')[1] }); /* padákový klzák, zatiaľ len na skúšku: v Hangári ešte nie je */ if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
   /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */
