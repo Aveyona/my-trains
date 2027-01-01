@@ -1,5 +1,6 @@
 // Aké stromy rastú v lese: drevinové zloženie a vegetačné stupne z Atlasu krajiny SR (assets/les, vytvára tools/les.py).
 import { hash2 } from './nature.js';
+import { porast, KOSO, LES, HOLO, RIEDKA } from './kosodrevina.js';
 export const VER = 1, ZL = 8, N = 1024;
 
 /** načíta dlaždicu: bajt na bod = trieda 1–19, +32 = les je priamo v zdroji (inak doplnený z okolia), 0 = bez údajov */
@@ -44,10 +45,12 @@ export function trieda(T, x, z, h, b = 90) {
 const vTatrach = (T, x, z) => { const u = T.tx(x, ZL), v = T.ty(z, ZL); return u > 142.187 && u < 142.478 && v > 87.6444 && v < 87.8293; };
 /** druh stromu na mieste s nadmorskou výškou m, −1 = mapa ho nepozná; naozaj = len tam, kde je les priamo v zdroji */
 export function drevina(T, x, z, m, naozaj) {
-  const h = hash2(Math.round(x * 7), Math.round(z * 7)), H = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; let k = trieda(T, x, z, H); if (!k || (naozaj && k < 32)) return -1; k &= 31;
-  if (m > 1560) k = 5; else if (k === 5 && m < 1250) k = 2; else if (m > 750 && k > 12 && k < 20 && vTatrach(T, x, z)) k = 20; if (!Z[k]) return -1;
+  const h = hash2(Math.round(x * 7), Math.round(z * 7)), H = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; let k = trieda(T, x, z, H); const ko = m > 1200 ? porast(T, x, z, H) : 0;
+  if (ko === KOSO || ko === HOLO) return 13; if (ko === RIEDKA) return H % 9 < 2 ? 7 : 13;
+  if (!k || (naozaj && k < 32)) return ko === LES ? 7 : -1; k &= 31;
+  if (ko === LES) k = m > 1300 || k === 5 ? 2 : k; else if (m > 1560) k = 5; else if (k === 5 && m < 1250) k = 2; else if (m > 750 && k > 12 && k < 20 && vTatrach(T, x, z)) k = 20; if (!Z[k]) return -1;
   // rovnaké druhy rastú v skupinkách: časť stromov sa riadi bunkou 34 m
   const g = hash2(Math.floor(x / 34 + (H >>> 16 & 7) / 9), Math.floor(z / 34)), q = (H >>> 20) % 100 < 45 ? (Math.imul(g ^ (g >>> 13), 3266489909) >>> 0) / 4294967296 : (Math.imul(H, 668265263) >>> 0) / 4294967296;
   let o = Z[k][0][0]; for (const [d, s] of Z[k]) if (q <= s) { o = d; break; }
-  return m > 1150 && !HORSKE.includes(o) ? (H & 3 ? 7 : 21) : o;
+  return m > 1150 && !HORSKE.includes(o) ? (H & 15 ? 7 : 21) : o; // jarabín je pri hranici lesa málo
 }
