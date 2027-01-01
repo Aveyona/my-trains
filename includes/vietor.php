@@ -76,7 +76,7 @@ function mytn_grib( $b ) {
 	while ( false !== ( $p = strpos( $b, 'GRIB', $p ) ) && $p + 16 < $n ) {
 		$dis = ord( $b[ $p + 6 ] );
 		$kon = $p + unpack( 'J', $b, $p + 8 )[1];
-		if ( 2 !== ord( $b[ $p + 7 ] ) || $kon > $n ) {
+		if ( 2 !== ord( $b[ $p + 7 ] ) || $kon > $n || $kon < $p + 20 ) { // aj poškodená dĺžka, napríklad 0
 			return array();
 		}
 		$q = $p + 16;
@@ -84,7 +84,7 @@ function mytn_grib( $b ) {
 		$m = null;
 		while ( $q + 5 < $kon && '7777' !== substr( $b, $q, 4 ) ) {
 			$l = $u4( $q );
-			if ( $l < 5 ) {
+			if ( $l < 5 || $l > $kon - $q || ( 7 === ord( $b[ $q + 4 ] ) && ( ! isset( $o['s'], $B ) || $B < 1 || $B > 24 ) ) ) {
 				return array();
 			}
 			switch ( ord( $b[ $q + 4 ] ) ) {
@@ -113,6 +113,9 @@ function mytn_grib( $b ) {
 					break;
 				case 7:
 					$N = $o['s']['nx'] * $o['s']['ny'];
+					if ( $N < 1 || $N > 100000 || ( null !== $m && strlen( $m ) * 8 < $N ) ) {
+						return array();
+					}
 					$V = array();
 					$c = $q + 5;
 					$z = 0;
@@ -124,6 +127,9 @@ function mytn_grib( $b ) {
 							continue;
 						}
 						while ( $zb < $B ) {
+							if ( $c >= $q + $l ) {
+								return array();
+							}
 							$z   = ( ( $z & 0xffff ) << 8 ) | ord( $b[ $c++ ] );
 							$zb += 8;
 						}
