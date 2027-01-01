@@ -74,7 +74,7 @@ export const VYBER = {
   /** odchod s motorovým vozíkom k nehode */
   async kNehode(b, q) {
     const e = this.h.esc, card = this.vyKarta, bez = this.h.store.get('jbezv', 0); b.disabled = true; if (this.h.S.havaria) this.h.koniecHavarie(); this.pustiVlak(b); this.vyKarta = null; if (this.h.S.run) this.h.koniecJazdy(); this.stop(); card.innerHTML = `<h2>Odstránenie nehody</h2><p>Pripravujem servisný vlak v stanici ${e(this.meno(q.st))}…</p>`;
-    if (this.h.sel.st !== q.st) await this.h.dostan(q.st); const r = rusenPre('servis', this.h.rusne().map((x) => x.id)); if (r) this.h.rusenAko(r); card.parentNode.hidden = true; await this.h.volnyStart(bez ? [] : ['UPN', 'UPK'], !!q.s); this.h.trasa(q.p.map((x) => x.k >> 1).slice(1)); this.h.nehoda(q.h.id); this.radio('Dispečer údržby', `Nehoda je ${q.h.stanica >= 0 ? 'pri stanici ' + this.meno(q.h.stanica) : 'na trati'}, asi ${km(q.d)} pred vami. Trať je zavretá, vlaky čakajú. Príďte k vrakom pomaly a zastavte pred nimi.`);
+    if (this.h.sel.st !== q.st) await this.h.dostan(q.st); const r = rusenPre('servis', this.h.rusne().map((x) => x.id)); if (r) this.h.rusenAko(r); card.parentNode.hidden = true; await this.h.volnyStart(bez ? [] : ['UPN', 'UPK'], !!q.s); this.h.trasa(q.p.map((x) => x.k >> 1).slice(1)); this.h.cielNehody(q.h.id); this.radio('Dispečer údržby', `Nehoda je ${q.h.stanica >= 0 ? 'pri stanici ' + this.meno(q.h.stanica) : 'na trati'}, asi ${km(q.d)} pred vami. Trať je zavretá, vlaky čakajú. Príďte k vrakom pomaly a zastavte pred nimi.`);
   },
   /** vozidlá z ponuky, ktoré majú rozchod koľají zvolenej stanice */
   mam(st) { const s = this.st[st]; return this.h.rusne().filter((r) => smie(r, s)).map((r) => r.id); },

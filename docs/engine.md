@@ -13,7 +13,11 @@ window.MYTN_HRA = {
 - `nacitanie(nac)`: úprava načítacej obrazovky (trieda `Nacitanie` v `src/nacitanie.js`).
 - `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
 
+- `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
 - `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu. Let ho zatiaľ nečíta, preto sa dym v hangári nepredáva (`dymVlete` v `src/planes/vstup.js`, `MYPL_HG_DYM_VLETE` v `includes/planes-hangar.php`).
+
+- `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let. Zapojí ju úprava letu.
 
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
 
@@ -40,7 +44,7 @@ Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokraču
 | `peniaze(profil)` | prepíše profil hráča a kartu s eurami v menu |
 | `suma(eur)` | eurá ako text |
 | `snd` | zvuky, platí až po načítaní hry |
-| `obraz({ krok(dt), kresli() })`, `obraz(null)` | hra preberie celý obraz, engine dovtedy nič nekreslí, neposúva a nečíta klávesy; `null` ho vráti |
+| `obraz({ krok(dt), kresli(), zavri() })`, `obraz(null)` | `dt` je najviac 0,1 s; pri chybe engine zavolá nepovinné `zavri()` a vráti hráča do menu; hra preberie celý obraz, engine dovtedy nič nekreslí, neposúva a nečíta klávesy; `null` ho vráti |
 
 ## Pravidlá
 

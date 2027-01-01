@@ -18,13 +18,25 @@ const MYPL_HG_FARBY = array(
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
 const MYPL_HG_CENY   = array( 'plocha' => 150, 'kresba' => 600, 'napis' => 200 );
+defined( 'MYPL_HG_DYM_VLETE' ) || define( 'MYPL_HG_DYM_VLETE', false ); // kým sa dym nedá zapnúť v lete, nepredáva sa (v hre dymVlete v src/planes/vstup.js)
+const MYPL_HG_DYM    = 1500; // akrobatický dym, kupuje sa raz a platí pre všetky stroje pilota, zmena farby je zadarmo
 const MYPL_HG_MAX    = 20; // rogál na hráča
 const MYPL_HG_VYKUP  = 0.7;
+
+/** Farba dymu v tvare #rrggbb, alebo prázdny text. Čierna sa vybrať nedá, 0 v mypl_dym() znamená, že hráč dym nemá. */
+function mypl_dym_farba( $f ) {
+	return is_string( $f ) && preg_match( '/^#[0-9a-f]{6}$/i', $f ) && '#000000' !== $f ? strtolower( $f ) : '';
+}
+
+/** Akrobatický dym hráča ako celé číslo 0xrrggbb, 0 = nemá ho kúpený. Číta ho let pri prenose ostatným hráčom. */
+function mypl_dym( $uid ) {
+	return (int) hexdec( ltrim( mypl_hangar_data( $uid )['dym'], '#' ) );
+}
 
 function mypl_hangar_data( $uid ) {
 	$d = json_decode( (string) get_user_meta( $uid, 'mypl_hangar', true ), true );
 	$d = is_array( $d ) ? $d : array();
-	return array( 'n' => (int) ( $d['n'] ?? 0 ), 'vyb' => (string) ( $d['vyb'] ?? 'klub' ), 'r' => is_array( $d['r'] ?? null ) ? $d['r'] : array() );
+	return array( 'n' => (int) ( $d['n'] ?? 0 ), 'vyb' => (string) ( $d['vyb'] ?? 'klub' ), 'dym' => mypl_dym_farba( $d['dym'] ?? '' ), 'r' => is_array( $d['r'] ?? null ) ? $d['r'] : array() );
 }
 
 /** Uloží hangár. False = databáza zápis neprijala a nič sa nezmenilo. */
@@ -42,7 +54,7 @@ function mypl_hangar_stav( $uid ) {
 			$L[] = array( 'kod' => (string) $k, 'id' => $r['id'], 'cena' => (int) $r['cena'], 'd' => (object) ( $r['d'] ?? array() ) );
 		}
 	}
-	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => MYPL_HG_VYKUP );
+	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => MYPL_HG_VYKUP, 'dym' => $D['dym'] );
 }
 
 /** Doplní hangár do údajov hráča pre hru. */
@@ -134,6 +146,30 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 		$D['vyb'] = $kod;
 		return mypl_hangar_uloz( $uid, $D ) ? $ok() : $zle( 'Výber sa neuložil, skús to znova.', 500 );
 	}
+	if ( 'dym' === $a ) {
+		$f   = mypl_dym_farba( $in['farba'] ?? '' );
+		$eur = '' === $D['dym'] ? MYPL_HG_DYM : 0;
+		if ( $eur && ! MYPL_HG_DYM_VLETE ) {
+			return $zle( 'Akrobatický dym ešte pripravujeme.', 409 );
+		}
+		if ( '' === $f ) {
+			return $zle( 'Túto farbu dymu zvoliť nemôžeš, vyber inú.' );
+		}
+		if ( (int) ( $in['cena'] ?? -1 ) !== $eur ) {
+			return $zle( 'Cena sa medzitým zmenila, obnov stránku.', 409 );
+		}
+		if ( $eur && ! mytn_zaplat( $uid, $eur, 'uprava', 'Akrobatický dym' ) ) {
+			return $zle( 'Na účte nemáš dosť peňazí.', 409 );
+		}
+		$D['dym'] = $f;
+		if ( ! mypl_hangar_uloz( $uid, $D ) ) {
+			if ( $eur ) {
+				mytn_na_ucet( $uid, $eur, 'uprava', 'Vrátené, dym sa neuložil' );
+			}
+			return $zle( $eur ? 'Dym sa nepodarilo uložiť, peniaze sú späť na účte. Skús to znova.' : 'Farba sa neuložila, skús to znova.', 500 );
+		}
+		return $ok( array( 'eur' => $eur ) );
+	}
 	$r = $D['r'][ $kod ] ?? null;
 	if ( in_array( $a, array( 'predaj', 'uprav' ), true ) && ( ! $r || ! isset( MYPL_HG_ROGALA[ $r['id'] ] ) ) ) {
 		return $zle( 'Toto rogalo nemáš v hangári.', 404 );
@@ -178,7 +214,7 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-planes/v1', '/hangar', array(
 		'methods'             => 'POST',
-		'permission_callback' => 'is_user_logged_in',
+		'permission_callback' => fn() => is_user_logged_in() && function_exists( 'mytn_planes_smie' ) && mytn_planes_smie(), // kým je hra zavretá, nakupuje len správca
 		'callback'            => fn( $q ) => function_exists( 'mytn_rest_po_jednom' ) && function_exists( 'mytn_zaplat' ) ? mytn_rest_po_jednom( $q, 'mypl_hangar_rest' ) : new WP_Error( 'hangar', 'Hangár potrebuje doplnok My Trains.', array( 'status' => 503 ) ), // kúpy a predaje jedného hráča idú po jednej
 	) );
 } );
