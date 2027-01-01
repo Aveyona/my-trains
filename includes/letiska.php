@@ -54,6 +54,7 @@ function mytn_letiska_install() {
   cas bigint(20) unsigned NOT NULL DEFAULT 0,
   zar bigint(20) NOT NULL DEFAULT 0,
   dni int(11) NOT NULL DEFAULT 0,
+  ks int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY  (letisko,user_id),
   KEY hrac (user_id)
 ) $c;" );
@@ -329,6 +330,10 @@ function mytn_let_rest( WP_REST_Request $q ) {
 		return $zle( 'Toto letisko nie je v ponuke.', 400 );
 	}
 	$men = mytn_let_vsetky()[ $id ]['n'];
+	if ( ! isset( MYTN_LETISKA[ $id ] ) && function_exists( 'mypl_akcie_rest' ) && in_array( $a, array( 'kup', 'predaj' ), true ) ) { // malé letiská sa kupujú po akciách (includes/planes-letiska.php)
+		$r = mypl_akcie_rest( $uid, $id, $a, $in, $n );
+		return is_wp_error( $r ) ? $r : $ok();
+	}
 	if ( 'kup' === $a ) {
 		if ( ! isset( MYTN_LETISKA[ $id ] ) && ! ( function_exists( 'mytn_planes_smie' ) && mytn_planes_smie() ) ) { // kým je My Planes zavretá, kupuje jej letiská len správca
 			return $zle( 'Toto letisko zatiaľ nie je v ponuke.', 403 );
