@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
-		array( 's' => 'my-planes-otvorena', 'v' => '1.0.21', 'h' => 'planes', 't' => 'My Planes je otvorená pre všetkých', 'p' => 'Druhá hra na tej istej mape Slovenska: namiesto rušňa krídlo. Lietať môže každý, aj bez prihlásenia.', 'i' => array( 'my-planes-otvorena', 'Hlavné menu My Planes, v pozadí rogalo nad Predným Chočom.' ), 'o' => array(
+		array( 's' => 'my-planes-otvorena', 'v' => '1.0.21', 'h' => 'planes', 't' => 'My Planes je otvorená pre všetkých', 'p' => 'Druhá hra na tej istej mape Slovenska: namiesto rušňa krídlo. Lietať môže každý, aj bez prihlásenia.', 'i' => array( 'my-planes-otvorena', 'Závesné rogalo nad svahom Predného Choča.' ), 'o' => array(
 			'My Planes beží na tej istej mape ako My Trains. Pod tebou sú tie isté stanice, trate a mestá a hráči vlakov ťa vidia na oblohe.',
 			'Štartuje sa z letísk alebo z kopca. Závesné rogalo vyvezú na Predný Choč, na Jakubcovú za 40 € alebo až na vrchol Veľkého Choča za 1 200 €. Platí sa až po odlepení od zeme.',
 			'Bez prihlásenia sa lieta zadarmo. Prihlásený pilot má kartu pilota s letmi, rekordmi a odznakmi a eurá má spoločné s vlakmi.',
