@@ -1,0 +1,10 @@
+{
+ "co": "Letové zóny pre leteckú mapu, číta ich tools/letiska-mapa.mjs. Výšky a polomery zakázaných priestorov a ATZ sú podľa učebného textu LF TUKE 7_Vzdusny-priestor.pdf (pr = 1: tvar alebo stred je odhad). Presné hranice CTR, TMA a LZR chýbajú, zdroj musí mať licenciu pre verejnú hru (napr. openflightmaps.org). Presná zóna sa zapíše ako b = [dĺžka, šírka, …] v stupňoch.",
+ "ctr": { "polomer": 9, "pozdlz": 15, "strop": { "bratislava": 5000, "lzpp": 5000, "lzzi": 5000, "lzsl": 5000, "kosice": 5000, "poprad": 8000, "lzmc": 5000 } },
+ "atz": { "polomer": 5.5, "strop": 4000 },
+ "zakazane": [
+  { "n": "LZP1 Mochovce", "p": [18.45694, 48.26389], "r": 2, "strop": 5000 },
+  { "n": "LZP23 Šaľa", "p": [17.94, 48.18], "r": 2, "strop": 4000 },
+  { "n": "LZP29 Jaslovské Bohunice", "p": [17.68194, 48.49444], "r": 2, "strop": 5000 }
+ ]
+}
