@@ -1,7 +1,9 @@
 <?php
 /**
- * Adresa /my-planes. Kto smie hru vidieť (mytn_planes_smie), toho hedlajner.sk/my-planes prenesie na subdoménu My Trains, kde hra beží:
- * tam majú obe hry v prehliadači jedny nastavenia. Ostatní dostanú len hlavné menu bez hry (src/planes/uvod.js). Stará adresa /planes len presmeruje.
+ * Adresy hry My Planes. Vlastná adresa je myplanes.<hlavný web> (obdoba mytrains…): hra v koreni, editor na /editor. Platí, až keď na nej
+ * WordPress naozaj odpovedal cez https (voľba mypl_subdomain_ok), dovtedy hra beží na /my-planes subdomény My Trains ako doteraz.
+ * Staré adresy /my-planes a /planes na hlavnom webe aj na subdoméne My Trains potom na novú adresu len presmerujú (302, nikdy 301).
+ * Nastavenia grafiky sú v prehliadači podľa adresy, medzi vlakmi a lietadlami ich prenáša mostík /my-planes/most (src/planes/most.js).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -11,16 +13,125 @@ function mytn_my_planes_obsadene() {
 	return (bool) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('page','post') AND post_status IN ('publish','draft','pending','private','future') AND ( post_name = 'my-planes' OR ( post_name = '' AND post_title = 'My Planes' ) ) LIMIT 1" ); // phpcs:ignore WordPress.DB
 }
 
+/** Vlastná adresa hry My Planes. */
+function mypl_host() {
+	return 'myplanes.' . mytn_base_host();
+}
+
+/** Vlastná adresa, ak už naozaj funguje (WordPress na nej odpovedal cez https), inak prázdna. */
+function mypl_domena() {
+	return mypl_host() === (string) get_option( 'mypl_subdomain_ok' ) ? mypl_host() : '';
+}
+
+/** Verejná adresa hry My Planes. */
+function mypl_url() {
+	if ( mypl_domena() ) {
+		return 'https://' . mypl_domena() . '/';
+	}
+	return ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ? mytn_url() : 'https://' . mytn_base_host() . '/' ) . 'my-planes/';
+}
+
+/** Nastavenia z karty Nastavenia, ktoré majú obe hry spoločné (grafika zvlášť pre mobil, hlasitosť, klávesy). */
+function mypl_most_kluce() {
+	$g = array( 'detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke' );
+	return array_merge( $g, array_map( fn( $k ) => 'mob_' . $k, $g ), array( 'vol', 'hudba', 'zvuky', 'klavesy' ) );
+}
+
+/** Mostík na spoločné nastavenia: stránka na adrese vlakov, ktorú si hra na vlastnej adrese otvorí v skrytom rámci (src/planes/most.js). Inde ho netreba, preto null. */
+function mypl_most_cfg() {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+	return mypl_host() === $host && mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ? array( 'url' => 'https://' . mytn_hosts()[0] . '/my-planes/most', 'kluce' => mypl_most_kluce() ) : null;
+}
+
+/** Mostík: číta a zapisuje len vymenované nastavenia a počúva len hru na vlastnej adrese My Planes. */
+function mypl_most_stranka() {
+	nocache_headers();
+	header_remove( 'X-Frame-Options' );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	header( 'X-Robots-Tag: noindex' );
+	header( 'Content-Security-Policy: frame-ancestors https://' . mypl_host() );
+	$js = 'var P=' . wp_json_encode( 'https://' . mypl_host() ) . ',K=' . wp_json_encode( mypl_most_kluce() ) . ';addEventListener("message",function(e){if(e.origin!==P||!e.data)return;try{'
+		. 'if(e.data.t==="daj"){var o={};K.forEach(function(k){var v=localStorage.getItem("mytn_"+k);if(v!==null)o[k]=v});e.source.postMessage({t:"mam",o:o},P)}'
+		. 'else if(e.data.t==="uloz"&&e.data.o&&typeof e.data.o==="object"){K.forEach(function(k){var v=e.data.o[k];if(v===null)localStorage.removeItem("mytn_"+k);else if(typeof v==="string"&&v.length<4000){JSON.parse(v);localStorage.setItem("mytn_"+k,v)}})}}catch(x){}});parent.postMessage({t:"most"},P);';
+	echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>My Planes</title></head><body><script>' . $js . '</script></body></html>'; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+
+add_filter( 'allowed_redirect_hosts', function ( $hosts ) {
+	return array_unique( array_merge( (array) $hosts, array( mypl_host() ) ) );
+} );
+
+/** Po prihlásení (aj po chybe) späť do hry aj na vlastnej adrese. */
+foreach ( array( 'my_users_back_app', 'my_users_back_err' ) as $mypl_f ) {
+	add_filter( $mypl_f, function ( $app, $url ) {
+		return $app || mypl_host() === strtolower( (string) wp_parse_url( (string) $url, PHP_URL_HOST ) );
+	}, 10, 2 );
+}
+unset( $mypl_f );
+
+/** Adresa, na ktorú sa hráč vráti po prihlásení a odhlásení: tá, na ktorej My Planes práve hrá. */
+add_filter( 'mytn_hra_url', function ( $url ) {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+	$path = untrailingslashit( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ) ); // phpcs:ignore
+	if ( mypl_host() === $host ) {
+		return 'https://' . $host . '/';
+	}
+	return '/my-planes' === $path && ( in_array( $host, mytn_hosts(), true ) || preg_replace( '/^www\./', '', $host ) === mytn_base_host() ) ? 'https://' . $host . '/my-planes/' : $url;
+} );
+
 add_action( 'wp_loaded', function () {
-	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 		return;
 	}
 	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/', PHP_URL_PATH ); // phpcs:ignore
 	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( preg_replace( '/:\d+$/', '', (string) $_SERVER['HTTP_HOST'] ) ) : ''; // phpcs:ignore
+	if ( mypl_host() === $host ) { // vlastná adresa hry
+		if ( is_ssl() && ! mypl_domena() ) {
+			update_option( 'mypl_subdomain_ok', $host, true ); // adresa funguje, odteraz je hlavnou adresou My Planes
+		}
+		if ( 0 === strpos( $path, '/wp-' ) || 0 === strpos( untrailingslashit( $path ), '/editor' ) ) {
+			return; // súbory, rozhranie a prihlásenie WordPressu; editor má includes/planes-pocasie.php
+		}
+		if ( in_array( $path, array( '', '/', '/index.php' ), true ) ) {
+			if ( mytn_planes_smie() ) {
+				mytn_render( true );
+			} else {
+				mytn_my_planes_render( 'https://' . $host . '/' );
+			}
+			exit;
+		}
+		if ( '/prihlasenie' === untrailingslashit( $path ) && function_exists( 'my_users_render_auth' ) && function_exists( 'mytn_prihlasenie_stranka' ) ) {
+			mytn_prihlasenie_stranka();
+			exit;
+		}
+		if ( '/sw.js' === $path ) { // služba na upozornenia musí byť v koreni adresy
+			header( 'Content-Type: text/javascript; charset=utf-8' );
+			header( 'Cache-Control: no-cache' );
+			readfile( MYTN_DIR . 'assets/sw.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			exit;
+		}
+		nocache_headers();
+		$p = untrailingslashit( $path );
+		if ( 0 === strpos( $p . '/', '/my-planes/' ) && '/my-planes/most' !== $p || 0 === strpos( $p . '/', '/planes/' ) ) { // staré adresy hry a editora vedú sem, inde by sa presmerovanie točilo dookola
+			$p = preg_replace( '#^/(my-planes|planes)#', '', $p );
+			wp_redirect( 'https://' . $host . ( '/pocasie' === $p ? '/editor/pocasie' : $p ) . '/', 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná adresa
+			exit;
+		}
+		wp_redirect( ( mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ? 'https://' . mytn_hosts()[0] : 'https://' . mytn_base_host() ) . $path, 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- novinky, grafikony a ostatné stránky má adresa vlakov, zvyšok hlavný web
+		exit;
+	}
 	$path = untrailingslashit( $path );
 	$web  = preg_replace( '/^www\./', '', $host ) === mytn_base_host();
+	if ( '/my-planes/most' === $path && mytn_hosts()[0] === $host ) {
+		mypl_most_stranka();
+		exit;
+	}
 	if ( ! in_array( $path, array( '/my-planes', '/planes' ), true ) || ( ! $web && ! in_array( $host, mytn_hosts(), true ) ) || ( $web && mytn_my_planes_obsadene() ) ) {
 		return;
+	}
+	if ( mypl_domena() ) { // vlastná adresa funguje: staré adresy na ňu len prenesú
+		nocache_headers();
+		wp_redirect( mypl_url(), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- vlastná adresa
+		exit;
 	}
 	$sub  = mytn_hosts()[0] === get_option( 'mytn_subdomain_ok' ) ? mytn_hosts()[0] : '';
 	$smie = mytn_planes_smie();
@@ -98,7 +209,7 @@ function mytn_my_planes_render( $sem ) {
 	nocache_headers();
 	status_header( 200 );
 	header( 'Content-Type: text/html; charset=utf-8' );
-	$url   = 'https://' . mytn_base_host() . '/my-planes/';
+	$url   = mypl_url();
 	$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
 	$desc  = 'Pripravujeme hru My Planes: rogalá, motorové rogalá a padákové klzáky nad skutočnou krajinou Slovenska.';
 	$uid   = get_current_user_id();

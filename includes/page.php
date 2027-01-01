@@ -174,7 +174,7 @@ function mytn_nacitavac( $hudba, $hra ) {
 		b.onclick = function () { d.remove(); nac.classList.remove('js', 'sp'); napis('Sťahujem hru…'); spusti(); }; d.appendChild(t); d.appendChild(b); c.appendChild(d); b.focus();
 	}
 	function spusti() { skript(hra, 4, function () {}, koniec); }
-	skript(hudba, 1, spusti, spusti);
+	(window.MYTN_PRED || function (f) { f(); })(function () { skript(hudba, 1, spusti, spusti); }); // hra nad enginom môže štart chvíľu podržať (docs/engine.md)
 	// štýl
 	function styl(n) { var o = document.querySelector('link[rel=stylesheet]'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = znova(o.href, n); l.onload = function () { o.remove(); }; l.onerror = function () { l.remove(); if (n < 4) setTimeout(function () { styl(n + 1); }, POKUSY[n]); }; o.after(l); }
 	window.MYTN_STYL = styl; if (window.MYTN_BEZ_STYLU) styl(1); // chyba mohla prísť pred týmto skriptom aj po ňom
@@ -244,7 +244,7 @@ function mytn_render( $planes = false ) {
 	if ( $planes ) {
 		$title = 'My Planes – lietanie nad Slovenskom · Hedlajner';
 		$desc  = 'Lietaj na rogale nad skutočnou krajinou Slovenska. 3D hra priamo v prehliadači, aj na mobile.';
-		$url   = 'https://' . mytn_base_host() . '/my-planes/';
+		$url   = function_exists( 'mypl_url' ) ? mypl_url() : 'https://' . mytn_base_host() . '/my-planes/';
 	}
 	$cfg   = array(
 		'version' => MYTN_VERSION,
@@ -255,6 +255,7 @@ function mytn_render( $planes = false ) {
 		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,
 		'hangarJs' => $planes ? mytn_asset( 'planes-hangar.js' ) : '',
 		'trainsUrl' => $planes ? mytn_url() : '',
+		'most'    => $planes && function_exists( 'mypl_most_cfg' ) ? mypl_most_cfg() : null, // spoločné nastavenia s vlakmi na vlastnej adrese My Planes (src/planes/most.js)
 		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
 		'obce'     => mytn_data( 'obce.json' ),

@@ -1,10 +1,12 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
+import { zapniMost } from './most.js';
 import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
 import { letoveS } from './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba, udaje, ubytok } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
+{ const pred = zapniMost(CFG.most); if (pred) window.MYTN_PRED = pred; } // na vlastnej adrese My Planes sa pred štartom prevezmú nastavenia z My Trains
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
 let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) => { const s = document.createElement('script'); s.src = CFG.hangarJs || '/assets/planes-hangar.js'; s.onload = () => ok(window.MYPL_HANGAR); s.onerror = () => { subor = null; s.remove(); zle(new Error('Súbor hangára sa nestiahol, skontroluj pripojenie.')); }; document.head.append(s); }));
 /** vlastné rogalo vybrané v hangári { kod, id, d }, pri požičanom null */
