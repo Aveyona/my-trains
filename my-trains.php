@@ -205,7 +205,7 @@ require_once MYTN_DIR . 'includes/page.php';
  * (plugins/my-planes v hedlajner-my), ktorý zavolá túto funkciu. Súbory ostávajú tu, lebo sa zostavujú a skúšajú spolu s enginom.
  */
 function mytn_planes_nacitaj() {
-	foreach ( array_merge( array( 'planes', 'planes-hangar', 'planes-lety', 'planes-pocasie' ), is_admin() ? array( 'planes-admin' ) : array() ) as $f ) { // administrácia My Planes len v administrácii
+	foreach ( array_merge( array( 'planes-ceny', 'planes', 'planes-hangar', 'planes-lety', 'planes-pocasie' ), is_admin() ? array( 'planes-admin' ) : array() ) as $f ) { // administrácia My Planes len v administrácii
 		is_file( MYTN_DIR . "includes/$f.php" ) && require_once MYTN_DIR . "includes/$f.php";
 	}
 }
