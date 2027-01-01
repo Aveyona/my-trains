@@ -61,10 +61,17 @@ function mypl_hangar_casti( $r ) {
 }
 
 /**
- * Opotrebenie vybraného rogala po lete, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
+ * Opotrebenie vybraného rogala po lete, po tvrdom pristátí a po havárii, volá ho zápis letov (includes/planes-lety.php). $s = sekundy vo vzduchu overené serverom.
  * Vráti nový hangár pre hru, alebo prázdne pole, keď hráč letel na požičanom stroji.
  */
-function mypl_hangar_let( $uid, $s, $pristal, $naraz ) {
+function mypl_hangar_let( $uid, $s, $pristal, $naraz, $sk = null ) {
+	// $sk = škoda po častiach 0 až 100 zo spoločného modelu nárazu (src/naraz-model.js): 40 je náraz ako doteraz, ľahký odrie menej, ťažký až 2,5-krát viac
+	$kn = array_fill( 0, count( MYPL_HG_OPRAVA ), $naraz ? 1 : 0 );
+	if ( is_array( $sk ) && count( $sk ) === count( $kn ) ) {
+		foreach ( $kn as $i => $v ) {
+			$kn[ $i ] = max( $naraz ? 0.25 : 0, min( 2.5, (int) $sk[ $i ] / 40 ) );
+		}
+	}
 	$D = mypl_hangar_data( $uid );
 	$k = $D['vyb'];
 	if ( ! isset( $D['r'][ $k ] ) ) {
@@ -73,7 +80,7 @@ function mypl_hangar_let( $uid, $s, $pristal, $naraz ) {
 	$op = mypl_hangar_op( $D['r'][ $k ] );
 	$n  = $op[5] >= 10000 ? 1.5 : 1; // po termíne kontroly sa všetko opotrebúva rýchlejšie
 	foreach ( $op as $i => $v ) {
-		$op[ $i ] = (int) min( 10000, round( $v + $n * ( MYPL_HG_OPOT['min'][ $i ] * $s / 60 + ( $pristal ? MYPL_HG_OPOT['pristatie'][ $i ] : 0 ) + ( $naraz ? MYPL_HG_OPOT['naraz'][ $i ] : 0 ) ) ) );
+		$op[ $i ] = (int) min( 10000, round( $v + $n * ( MYPL_HG_OPOT['min'][ $i ] * $s / 60 + ( $pristal ? MYPL_HG_OPOT['pristatie'][ $i ] : 0 ) + $kn[ $i ] * MYPL_HG_OPOT['naraz'][ $i ] ) ) );
 	}
 	$D['r'][ $k ]['op'] = $op;
 	return mypl_hangar_uloz( $uid, $D ) ? array( 'hangar' => mypl_hangar_stav( $uid ) ) : array();
