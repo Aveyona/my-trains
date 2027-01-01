@@ -1,7 +1,7 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
-import { najdiRogalo, KLUBOVE, letove } from './rogala.js';
+import { najdiRogalo, KLUBOVE, letove, treba } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
 let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) => { const s = document.createElement('script'); s.src = CFG.hangarJs || '/assets/planes-hangar.js'; s.onload = () => ok(window.MYPL_HANGAR); s.onerror = () => { subor = null; s.remove(); zle(new Error('Súbor hangára sa nestiahol, skontroluj pripojenie.')); }; document.head.append(s); }));
@@ -16,7 +16,7 @@ window.MYTN_HRA = {
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, model(scene) } alebo null = predvolené */
-  rogalo() { const v = moje(), K = window.MYPL_HANGAR; return v && K ? { letove: letove(v), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
+  rogalo() { const v = moje(), K = window.MYPL_HANGAR; return v && K ? { letove: letove(v), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
   /** kúpený akrobatický dym '#rrggbb' alebo null, platí pre každý stroj; farba sa môže zmeniť, čítať ju pri zapnutí */
   dym,
   /** vzlet a koniec letu hlási engine, kým nie je menu alebo prihlásenie, nezapisuje sa nič */
@@ -46,7 +46,7 @@ window.MYTN_HRA = {
         e.zavriMenu(); await (stroj === 'zaves' ? L().choc.letiet() : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });
-    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); } });
+    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
     zmena(false); return { skonci: 'Skončiť lietanie' };
   },
 };
