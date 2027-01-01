@@ -1037,3 +1037,4 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-pl .rezm button:disabled{opacity:1;color:#b9c4bf;cursor:default}
 /* stránka /my-planes: menu bez hry */
 .pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
+.pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
