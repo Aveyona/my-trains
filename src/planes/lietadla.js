@@ -1,9 +1,11 @@
 // Malé lietadlá do Hangára My Planes: skutočné stroje, údaje výrobcu, ceny v herných eurách a farby. Bez Three.js, číta to hangár, menu aj let.
 // Model je v src/planes/lietadlo3d.js. Čo výrobca neuvádza, je v poli odhad a hráč to pri údaji vidí. História: len overené veci.
-// Zdroje údajov: Cessna 172S: cessna.txtav.com/en/piston/cessna-skyhawk (rozmery, hmotnosti, výkony), en.wikipedia.org/wiki/Cessna_172 (profil krídla, vrtuľa, história).
+// Zdroje údajov: WT9 Dynamic: lsa.aerospool.sk (verzia s osvedčením CS-LSA, pevný podvozok, Rotax 912 ULS2), en.wikipedia.org/wiki/Aerospool_WT9_Dynamic (prázdna hmotnosť, VNE, história). Cessna 172S: cessna.txtav.com/en/piston/cessna-skyhawk (rozmery, hmotnosti, výkony), en.wikipedia.org/wiki/Cessna_172 (profil krídla, vrtuľa, história).
 /** roz = rozpätie m, dlz = dĺžka m, vys = výška m, plo = plocha krídla m², kg = prázdna hmotnosť, mtow = najväčšia vzletová, nad = využiteľné palivo l, hp = výkon motora v koňoch,
  *  rýchlosti km/h: pad = pádová s klapkami, let = cestovná, vne = najviac; sto = stúpanie m/s, dolet km, strop m, vrt = polomer vrtule m, klapky, podvozok: 'pevny' alebo 'zatahovaci'. far: trup, kridlo, pruh (hlavný pruh), prk (tenký pruh, konce a kužeľ vrtule), kabina (sklá) */
 export const LIETADLA = [
+  { id: 'wt9', druh: 'lietadlo', n: 'Aerospool WT9 Dynamic', vyr: 'as', kat: 'Školské', stup: 1, cena: 90000, roz: 8.93, dlz: 6.46, vys: 1.85, plo: 10.5, kg: 350, mtow: 600, pilot: '2 osoby', mot: 'Rotax 912 ULS2', hp: 100, nad: 119, pad: 64, let: 223, vne: 280, sto: 5.5, dolet: 1411, strop: 0, vrt: 0.875, klapky: true, podvozok: 'pevny', odhad: ['kg', 'strop'],
+    p: 'Slovenské lietadlo z Prievidze. Ľahký dvojmiestny dolnoplošník z uhlíkových vlákien, rýchly a úsporný, vhodný na výcvik aj na vlečenie vetroňov.', far: { trup: '#f5f5f2', kridlo: '#f5f5f2', pruh: '#c2202a', prk: '#2b2f36', kabina: '#1c2a33' } },
   { id: 'c172', druh: 'lietadlo', n: 'Cessna 172S Skyhawk', vyr: 'ce', kat: 'Rekreačné', stup: 2, cena: 150000, roz: 11, dlz: 8.28, vys: 2.72, plo: 16.17, kg: 762, mtow: 1157, pilot: '4 osoby', mot: 'Lycoming IO-360-L2A', hp: 180, nad: 201, pad: 89, let: 230, vne: 302, sto: 3.7, dolet: 1185, strop: 4267, vrt: 0.955, klapky: true, podvozok: 'pevny', odhad: [],
     p: 'Najrozšírenejšie lietadlo sveta. Hornoplošník pre štyroch, z ktorého je dobre vidieť na zem, letí pokojne a odpustí veľa chýb.', far: { trup: '#f4f4f0', kridlo: '#f4f4f0', pruh: '#1d4f91', prk: '#c8a23a', kabina: '#1c2a33' } },
 ];
@@ -11,8 +13,10 @@ export const najdiLietadlo = (id) => LIETADLA.find((l) => l.id === id) || LIETAD
 
 /** história strojov: 'rok|text' alebo celý odsek */
 export const HIST_L = {
+  wt9: { od: 'od roku 2001', t: ['2001|V Prievidzi sa začína výroba. Lietadlo navrhla a vyrába slovenská firma Aerospool.', 'Trup aj krídlo sú zo sendviča z uhlíkových vlákien, preto je lietadlo ľahké a má hladký povrch.', 'Vyrába sa s pevným aj zaťahovacím podvozkom. Na želanie má vlečné zariadenie na vetrone.', 'Verzia Dynamic Club má európske osvedčenie pre ľahké športové lietadlá. Má pevný podvozok a motor Rotax 912 ULS2 a je v hre.', '2024|Do tohto roku vzniklo 950 kusov.', 'Z typu vychádza väčší WT10 Advantic pre troch až štyroch ľudí.'] },
   c172: { od: 'od roku 1956', t: ['1955|V júni prvýkrát letí upravená Cessna 170 s predným kolesom namiesto ostrohy. Z nej vzniká typ 172.', '1956|Začína sa výroba, už v prvom roku vzniká vyše 1 400 kusov.', '1958|Robert Timm a John Cook vzlietajú 4. decembra v Las Vegas a pristávajú až 7. februára 1959. Vo vzduchu ostali 64 dní, 22 hodín a 19 minút, palivo brali za letu z idúceho auta. Rekord platí dodnes.', '1960|Verzia 172A dostáva šikmú zvislú chvostovú plochu.', '1963|Verzia 172D má znížený chrbát trupu a zadné okno.', '1986|Výroba sa zastavuje pre vysoké náklady na ručenie za výrobok.', '1996|Výroba sa obnovuje verziou 172R v meste Independence v Kansase.', '1998|Prichádza verzia 172S s motorom 180 koní, ktorá je v hre.', 'Do roku 2015 vzniklo viac ako 44 000 kusov, viac ako pri ktoromkoľvek inom lietadle.'] },
 };
 export const VYROBCA_L = {
+  as: { n: 'Aerospool', kde: 'Prievidza, Slovensko', t: ['Slovenský výrobca ľahkých lietadiel z kompozitov so sídlom na letisku v Prievidzi.', '2001|Začína vyrábať dvojmiestny WT9 Dynamic, svoje najznámejšie lietadlo.'] },
   ce: { n: 'Cessna', kde: 'Wichita, Kansas, Spojené štáty americké', t: ['Americký výrobca malých lietadiel, dnes značka spoločnosti Textron Aviation.', '1956|Začína vyrábať typ 172, svoje najúspešnejšie lietadlo.', '1996|Po desaťročnej prestávke obnovuje výrobu jednomotorových piestových lietadiel v novom závode v Independence.'] },
 };
