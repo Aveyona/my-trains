@@ -1,10 +1,6 @@
 // Letisko Lisková naživo: vetrový rukáv, tabule „POZOR LETISKO!“, rogalo na stojisku a let hráča s ním. Každý majiteľ letiska má svoje rogalo, preto ho nikto nemôže obsadiť.
-<<<<<<< HEAD
 // Areál je v src/modely/stavby/letisko-liskova.js, vírnik v src/letisko-lety.js, misie v src/rogalo-misie.js. Lietať smie len majiteľ letiska.
-=======
-// Areál je v src/modely/stavby/letisko-liskova.js, Cessna a vírnik v src/letisko-lety.js, misie v src/rogalo-misie.js. Lietať smie len majiteľ letiska.
 import { Vlastnosti } from './planes/mapa-vlastnosti.js';
->>>>>>> 11fe1c48
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { textMat } from './world.js';
@@ -31,11 +27,7 @@ const RUKAV = [22.6, 4.85], TABULE = [[71, 109.3, 2.05], [113.1, -32.6, -1.05]];
 export class LetiskoLiskova {
   static Let = Let;
   /** h = rozhranie šoféra z main.js (src/sofer.js) a cas() = spoločný čas servera */
-<<<<<<< HEAD
-  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), obj: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.choc = new Choc(this); this.id = 'liskova'; }
-=======
-  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), sky: h.sky, vlast: () => (this.vlast ||= h.vietorCfg && h.vietorCfg.mapa ? new Vlastnosti({ url: h.vietorCfg.mapa.replace(/vietor\/?$/, 'termika/') }) : null), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.vetry.stab = () => 1 - Math.min(1, Math.max(0, (this.stup.S * (this.stup.ter ?? 1) - 0.1) / 0.35)); /* bez termiky je vzduch stabilný: zima, ráno, inverzia */ this.choc = new Choc(this); this.id = 'liskova'; }
->>>>>>> 11fe1c48
+  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), obj: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), sky: h.sky, vlast: () => (this.vlast ||= h.vietorCfg && h.vietorCfg.mapa ? new Vlastnosti({ url: h.vietorCfg.mapa.replace(/vietor\/?$/, 'termika/') }) : null), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.vetry.stab = () => 1 - Math.min(1, Math.max(0, (this.stup.S * (this.stup.ter ?? 1) - 0.1) / 0.35)); /* bez termiky je vzduch stabilný: zima, ráno, inverzia */ this.choc = new Choc(this); this.id = 'liskova'; }
   /** letisko, na ktorom hráč je */
   get A() { return LETISKA[this.id]; }
   /** letiská, z ktorých sa dá vzlietnuť (menu My Planes) */
