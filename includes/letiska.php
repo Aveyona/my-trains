@@ -248,6 +248,11 @@ function mytn_let_dopln( $now ) {
 function mytn_let_vyplat( $now ) {
 	global $wpdb;
 	$n = mytn_let_nast();
+	$od = (string) get_option( 'mytn_let_zdrazenie', '' ); // prvý deň (UTC) s novým ziskom: deň, keď táto verzia prvýkrát vyplácala
+	if ( '' === $od ) {
+		$od = gmdate( 'Y-m-d', $now );
+		update_option( 'mytn_let_zdrazenie', $od, false );
+	}
 	$D = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . mytn_let_tab() . '_dni WHERE den >= %s ORDER BY den', gmdate( 'Y-m-d', $now - MYTN_LET_DNI * DAY_IN_SECONDS ) ) ) as $d ) { // phpcs:ignore WordPress.DB
 		$D[ $d->letisko ][] = $d;
@@ -265,7 +270,7 @@ function mytn_let_vyplat( $now ) {
 		$uz = (array) $wpdb->get_col( $wpdb->prepare( "SELECT raz FROM {$wpdb->prefix}mytn_pohyby WHERE raz IN (" . implode( ',', array_fill( 0, count( $P ), '%s' ) ) . ')', ...array_keys( $P ) ) ); // phpcs:ignore WordPress.DB
 		foreach ( array_diff_key( $P, array_flip( $uz ) ) as $raz => $d ) {
 			$l   = $d->pril + $d->odl;
-			$eur = (int) round( (int) $d->eur * mytn_let_podiel( $r, $n ) ); // kto kúpil za starú cenu, berie svoj diel
+			$eur = (int) round( (int) $d->eur * ( $d->den < $od ? 1 : mytn_let_podiel( $r, $n ) ) ); // kto kúpil za starú cenu, berie svoj diel; dni spočítané ešte za starý zisk sa platia celé
 			if ( mytn_na_ucet( (int) $r->user_id, $eur, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] . ', ' . gmdate( 'j. n.', strtotime( $d->den . ' UTC' ) ) . ': ' . ( $d->skut ? $l . ' ' . ( 1 === $l ? 'let' : ( $l > 1 && $l < 5 ? 'lety' : 'letov' ) ) : 'odhad ' . $l . ' letov' ), $raz ) ) {
 				$wpdb->query( $wpdb->prepare( 'UPDATE ' . mytn_let_tab() . ' SET zar = zar + %d, dni = dni + 1 WHERE letisko = %s AND user_id = %d', $eur, $r->letisko, $r->user_id ) ); // phpcs:ignore WordPress.DB
 			}
