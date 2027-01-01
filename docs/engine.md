@@ -20,7 +20,7 @@ window.MYTN_HRA = {
 - `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu.
 
 - `vopred()`: volá sa pri každej snímke v hlavnom menu, keď sa nič nenačítava. Hra si tu po malých krokoch pripraví vlastnú halu alebo obraz; kedy a ako často, rozhoduje sama. Keď chýba, pripravuje sa vlakové depo.
-- `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `naraz` = prečo sa let skončil núdzovo (`'strom'`, `'les'`, `'dom'`, `'voda'`, `'kolaj'`, `'svah'`, `'rogalo'`) alebo `''`, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let. Zapojí ju úprava letu.
+- `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `naraz` = prečo sa let skončil núdzovo (`'strom'`, `'les'`, `'dom'`, `'voda'`, `'kolaj'`, `'svah'`, `'rogalo'`) alebo `''`, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let.
 
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
 
