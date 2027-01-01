@@ -32,7 +32,7 @@ export const PREKAZKY = { zem: 1, svah: 1.1, kolaj: 1.15, dom: 1.3, strom: 0.55,
  * Vráti { sila, stupen, casti: { nos, lave, prave, hrazda, kyl, plachta }, miesto, pilot: 'ok' | 'otraseny' | 'zraneny' | 'mrtvy', sk: [6 čísel 0 až 100 pre hangár: plachta, rúrky, laná, postroj, čistota, kontrola] }.
  */
 export function narazLietadla({ co = 'zem', v = 0, vz = 0, r = 0, brzda = false, kolesa = false, pristatie = false, strana = 0, s = 1, typ = 'zaves' }) {
-  if (typ !== 'zaves' && STROJE[typ]) return narazStroja(typ, { co, v, vz, r, pristatie, strana, s });
+  if (typ === 'padak') return narazPadaka({ co, v, vz, r, brzda, pristatie, strana, s }); if (typ !== 'zaves' && STROJE[typ]) return narazStroja(typ, { co, v, vz, r, pristatie, strana, s });
   const tv = PREKAZKY[co] || 1, bok = Math.abs(r) > 0.3 ? (r > 0 ? 1 : -1) : 0; let sila, miesto;
   if (pristatie || co === 'zem' || co === 'svah' || co === 'kolaj' || co === 'voda') {
     // nohami sa dá dobehnúť len malá rýchlosť, na kolieskach viac; čo je navyše, ide do nosa a hrazdy
@@ -71,7 +71,20 @@ function narazStroja(typ, { co, v, vz, r, pristatie, strana, s }) {
   const kr = Math.max(c.lave || 0, c.prave || 0), sk = [Math.max(kr * 0.8, (c.chvost || 0) * 0.5), Math.max(c.nos || 0, kr, c.podvozok || 0, c.chvost || 0, c.rotor || 0), Math.max(c.vrtula || 0, c.rotor || 0, 0.6 * (c.chvost || 0)), sila * 0.6, co === 'voda' ? 1 : 0.3 + sila * 0.7, 0].map((x) => Math.round(med(x, 0, 1) * 100));
   return { co, typ, sila: +sila.toFixed(3), stupen: st, casti: c, miesto, pilot: sila < 0.12 ? 'ok' : pilot, sk };
 }
-const CAST = { podvozok: ['ohnutý podvozok', 'zlomený podvozok'], chvost: ['pokrčený chvost', 'odlomený chvost'], vrtula: ['ohnutá vrtuľa', 'zlomená vrtuľa'], rotor: ['poškodené listy rotora', 'zničený rotor'], nos: ['ohnutý nos krídla', 'zlomená kýlová rúrka pri nose'], lave: ['ohnutá ľavá nábežná rúrka', 'zlomená ľavá nábežná rúrka'], prave: ['ohnutá pravá nábežná rúrka', 'zlomená pravá nábežná rúrka'], hrazda: ['ohnutá bočná rúrka hrazdy', 'zlomená bočná rúrka hrazdy'], kyl: ['ohnutý koniec kýlovej rúrky', 'zlomená kýlová rúrka'], plachta: ['natrhnutá plachta', 'roztrhnutá plachta'] };
+/** druhy strojov v poradí, v akom sa posielajú ostatným hráčom */
+export const TYPY = ['zaves', 'motor', 'vetron', 'lietadlo', 'vrtulnik', 'padak'];
+/**
+ * Padákový klzák nemá rúrky: plachta sa zaklopí alebo spadne, trhá sa o stromy, šnúry sa zamotajú a potrhajú, náraz berie sedačka s chráničom a nohy pilota.
+ * Nohami sa dá dobehnúť asi 6 m/s, klesanie nad 2,5 m/s (zaklopená plachta, prepadnutie) už bolí. sk: plachta, nič, šnúry, sedačka, čistota, kontrola.
+ */
+function narazPadaka({ co, v, vz, r, brzda, pristatie, strana, s }) {
+  const tv = PREKAZKY[co] || 1, zem = pristatie || co === 'zem' || co === 'svah' || co === 'kolaj' || co === 'voda', strom = co === 'strom' || co === 'les', rych = Math.hypot(v, vz); let sila;
+  if (zem) { const rn = Math.max(0, -vz - 2.5), rt = Math.max(0, v - (brzda ? 7 : 6)); sila = med((rn * 1.3 + rt * 0.5 + Math.max(0, Math.abs(r) - 0.5) * 3) / 8 * tv + (pristatie ? 0 : 0.14), 0, 1); } else sila = med(silaNarazu(rych, { tvrdost: tv, znic: 17 }) + 0.1, 0, 1);
+  const bok = (strana || (Math.abs(r) > 0.2 ? Math.sign(r) : nahoda(s) > 0.5 ? 1 : -1)) > 0 ? 'prave' : 'lave', c = { plachta: +med(strom ? 0.4 + sila * 0.7 : co === 'voda' ? 0.1 : sila * 0.3, 0, 1).toFixed(3), snury: +med(strom ? 0.3 + sila * 0.6 : co === 'rogalo' ? 0.5 + sila * 0.4 : sila * 0.35, 0, 1).toFixed(3), sedacka: +med(strom ? sila * 0.3 : sila * 0.85, 0, 1).toFixed(3) };
+  const st = stupen(sila), pilot = st < 2 || co === 'voda' ? (st ? 'otraseny' : 'ok') : strom ? (rych > 17 ? 'zraneny' : 'otraseny') : st < 3 ? (sila > 0.55 ? 'zraneny' : 'otraseny') : rych >= 15 ? 'mrtvy' : 'zraneny';
+  return { co, typ: 'padak', sila: +sila.toFixed(3), stupen: st, casti: c, miesto: bok, pilot: sila < 0.12 ? 'ok' : pilot, sk: [c.plachta, 0, c.snury, c.sedacka, co === 'voda' ? 1 : 0.3 + sila * 0.7, 0].map((x) => Math.round(med(x, 0, 1) * 100)) };
+}
+const CAST = { snury: ['zamotané šnúry', 'potrhané šnúry'], sedacka: ['odretá sedačka', 'zničený chránič sedačky'], podvozok: ['ohnutý podvozok', 'zlomený podvozok'], chvost: ['pokrčený chvost', 'odlomený chvost'], vrtula: ['ohnutá vrtuľa', 'zlomená vrtuľa'], rotor: ['poškodené listy rotora', 'zničený rotor'], nos: ['ohnutý nos krídla', 'zlomená kýlová rúrka pri nose'], lave: ['ohnutá ľavá nábežná rúrka', 'zlomená ľavá nábežná rúrka'], prave: ['ohnutá pravá nábežná rúrka', 'zlomená pravá nábežná rúrka'], hrazda: ['ohnutá bočná rúrka hrazdy', 'zlomená bočná rúrka hrazdy'], kyl: ['ohnutý koniec kýlovej rúrky', 'zlomená kýlová rúrka'], plachta: ['natrhnutá plachta', 'roztrhnutá plachta'] };
 /** zoznam škôd slovami, najhoršie prvé; prázdny, keď sa nič nestalo */
 export function opisSkod(res) { const T = res.typ && res.typ !== 'zaves' ? { ...CAST, nos: ['pokrčený nos trupu', 'rozbitý nos trupu'], lave: ['poškodené ľavé krídlo', 'zlomené ľavé krídlo'], prave: ['poškodené pravé krídlo', 'zlomené pravé krídlo'], ...(res.typ === 'vrtulnik' ? { lave: ['preliačený ľavý bok', 'rozbitý ľavý bok'], prave: ['preliačený pravý bok', 'rozbitý pravý bok'] } : {}) } : CAST; return Object.entries(res.casti).filter(([, x]) => x >= 0.2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, x]) => T[k][x >= 0.55 ? 1 : 0]); }
 /** veta o pilotovi: vecne, bez krvi */
