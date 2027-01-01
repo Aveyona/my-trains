@@ -30,7 +30,7 @@ const mob = process.argv.includes('mobil'); if (mob) await g.setViewportSize({ w
 const poh = (tret, dx = 0, p = -0.2, dl = 9) => g.evaluate(([t, dx, p, dl]) => { J().tret = t; J().dl = dl; MYTN.look.yaw = T().a + dx; MYTN.look.pitch = p; J().mys = 0; }, [tret, dx, p, dl]);
 await g.evaluate(() => { window.NL = 0; MYTN.letisko.choc.letiet().then(() => { window.NL = 1; }); }); ok('Choč sa načítal', await cakaj(() => window.NL && MYTN.letisko.choc.blizko && MYTN.letisko.choc.smie(), 170), await toast()); await krok(60); await cakaj(() => MYTN.letisko.choc.L && MYTN.letisko.choc.stoj, 40);
 const sadni = () => g.evaluate(() => { MYTN_CONFIG.hrac.hangar = { moje: [], vyb: 'padak' }; const c = MYTN.letisko.choc; if (c.stoj) { c.stoj.uprac(); c.stoj = null; } if (MYTN.letisko.J) MYTN.letisko.koniec(); c.sadni(); });
-const pad = () => g.evaluate(() => ({ pf: J().pf, n: +J().pad.n.toFixed(2), f: +J().pad.f.toFixed(2), k: +J().pad.k.toFixed(2), v: +T().v.toFixed(1), let: J().let }));
+const pad = () => g.evaluate(() => ({ pf: J().pf, n: +J().pk.n.toFixed(2), f: +J().pk.f.toFixed(2), k: +J().pk.k.toFixed(2), v: +T().v.toFixed(1), let: J().let }));
 /** drží W a plachtu vyrovnáva ako hráč; skončí, keď platí podmienka */
 const drz = async (kym, rovnaj = true, naj = 60) => { for (let i = 0; i < naj; i++) { const q = await pad(); if (kym(q)) return q; await krok(4, 1, rovnaj && Math.abs(q.k) > 0.08 ? Math.sign(q.k) : 0); } return pad(); };
 await sadni(); await krok(6); ok('letí sa padákom', await g.evaluate(() => J() && J().nazov === 'Padákový klzák' && J().mo.trieda === 2 && Math.abs(J().kridlo.vt - 10.3) < 0.01)); ok('panel hovorí o padáku', /Padákový klzák/.test(await panel()) && !/rogal/i.test(await panel()), await panel());

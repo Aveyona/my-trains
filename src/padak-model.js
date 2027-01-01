@@ -7,6 +7,8 @@ import { Ruky } from './pilot.js';
 
 /** letové vlastnosti podľa KRIDLO v src/lietanie.js (m/s). Školský padák: bez zásahu 37 km/h, najmenej 23, so speedom 48, klesanie 1,1 m/s, kĺzavosť 8,5 (naše odhady podľa bežných školských padákov). */
 export const PADAK = { id: 'padak', n: 'Padákový klzák', letove: { vt: 10.3, vmin: 6.4, vmax: 13.3, kles: 1.1, klz: 8.5, obrat: 0.8 }, far: [0xe8541e, 0xf4f4ef, 0x1f3f7a], odhad: ['vt', 'vmin', 'vmax', 'kles', 'klz'] };
+/** farby padákov cudzích hráčov, kým sa farba neposiela: [hlavná, pás, konce] */
+export const FARBY_PADAK = [[0xe8541e, 0xf4f4ef, 0x1f3f7a], [0x2a86c8, 0xf4f4ef, 0xd23a2a], [0x2f8f5a, 0xf0d040, 0x23262b], [0x7a3fa0, 0xf4f4ef, 0xe07a1e], [0xe8b21e, 0xf4f4ef, 0x1f5fa8]];
 /** záznam pre h.rogalo(): { letove, model(scene) } */
 export const padakStroj = (f = PADAK.far) => ({ padak: true, letove: { ...PADAK.letove }, model: (scene) => new PadakHrac(scene, f) });
 
@@ -29,7 +31,7 @@ export class PadakHrac {
     const mk = t.m(c), mt = t.m(0x23272d), mn = t.m(0x2a3444); this.trup = o(t.val, mk); this.sed = o(t.kv, mt); this.hlava = o(t.gula, t.m(0xf0f0ea)); this.hlava.scale.setScalar(0.15); this.nohy = [0, 1].map(() => [o(t.val, mn), o(t.val, mn)]); this.topky = [0, 1].map(() => { const m = o(t.kv, mt); m.scale.set(0.11, 0.09, 0.27); return m; }); this.pop = [0, 1].map(() => o(t.val, mt)); this.ruky = new Ruky(c, mk);
     this.telo.add(this.trup, this.sed, this.hlava, ...this.nohy.flat(), ...this.topky, ...this.pop, this.ruky.G); this.G.add(this.kr, this.telo); this.tien = new THREE.Mesh(t.tien, t.tm); this.tien.renderOrder = 2; scene.add(this.G, this.tien);
     const my = this; this.trieda = 2; this.farba = c; this.pilot = { hop: 0 }; this.hr = { bx: 0.3, get by() { return 0.52 - my.kr.position.y; }, bz: -0.2 }; /* kde má kokpit prístroj: na kolenách pilota */ this.di = this.vr = { visible: false };
-    Object.assign(this, { s: 0, n: 0, fz: 0, cl: 0, vy: 0, tur: 0, zak: 0, zs: 1, zt: 99, bl: 0, br: 0, f: 0, k: 0, tah: 0, mats: [mk, mt, mn, this.hlava.material] }); this.U.uN.value = 0;
+    Object.assign(this, { s: 0, n: 0, fz: 0, cl: 0, vy: 0, tur: 0, zak: 0, zs: 1, zt: 99, bl: 0, br: 0, f: 0, k: 0, tah: 0, kriz: 0, mats: [mk, mt, mn, this.hlava.material] }); this.U.uN.value = 0;
   }
   /** zaklopí stranu plachty (1 pravá, −1 ľavá) na pár sekúnd */
   zaklop(strana = Math.random() < 0.5 ? -1 : 1) { if (this.zt < 6) return; this.zt = 0; this.zs = strana; this.U.uZs.value = strana; }
@@ -38,16 +40,16 @@ export class PadakHrac {
     if (this.y0 !== undefined && dt > 0) { const vy = med((T.y - this.y0) / dt, -9, 9), zr = Math.abs(vy - this.vy0) / dt; this.vy0 = vy; this.vy += (vy - this.vy) * J(3); this.tur += ((l ? med((zr - 1.2) / 7, 0, 1) : 0) - this.tur) * J(zr > 4 ? 4 : 0.7); } else this.vy0 = 0; this.y0 = T.y; if (l && !this.bol) this.cl = this.cl0 === undefined ? 9 : 0; this.cl0 = 1; this.bol = l; if (l) this.cl += dt;
     const pris = l && this.cl > 3 && h < 8 && this.vy < -0.1, dosad = pris && h < 2.6 ? 1 - med(h / 2.6, 0, 1) : 0; this.pris = pris;
     this.s += ((l && this.cl > 1.3 && !pris ? 1 : 0) - this.s) * J(2.2);
-    // štart: T.pad = { n zdvihnutie, f naplnenie, k pád nabok (−1 až 1), tah: pilot ťahá, sklon zeme } dáva let; bez neho sa plachta dvíha podľa rýchlosti behu
-    const S = T.pad; if (l) { this.n += (1 - this.n) * J(4); this.f = 1; this.k = 0; } else if (S) { this.n = S.n; this.f = S.f; this.k = S.k || 0; } else { const c = hl(0.5, 3.2, v); this.n += (c - this.n) * J(v > 0.5 ? 1.5 : 0.8); this.f += ((v > 0.3 ? 1 : 0) - this.f) * J(1.2); this.k = 0; }
+    // štart: T.pk = { n zdvihnutie, f naplnenie, k pád nabok (−1 až 1), tah: pilot ťahá, sklon zeme } dáva let; bez neho sa plachta dvíha podľa rýchlosti behu
+    const S = T.pk; if (l) { this.n += (1 - this.n) * J(4); this.f = 1; this.k = 0; } else if (S) { this.n = S.n; this.f = S.f; this.k = S.k || 0; } else { const c = hl(0.5, 3.2, v); this.n += (c - this.n) * J(v > 0.5 ? 1.5 : 0.8); this.f += ((v > 0.3 ? 1 : 0) - this.f) * J(1.2); this.k = 0; }
     this.tah = !l && S ? S.tah || 0 : 0; U.uN.value = this.n; U.uF.value = this.f; U.uK.value = this.k; U.uG.value = l ? -1e3 : -this.kr.position.y; U.uS.value = S && !l ? S.sklon || 0 : 0;
     // zaklopenie: len u hráča, vysoko a v silnej turbulencii; na pár sekúnd krídlo stočí a prepadne sa
     this.zt += dt; if (P && l && h > 30 && this.tur > 0.5 && Math.random() < dt * 0.3) this.zaklop(); this.zak = this.zt < 3.2 ? hl(0, 0.5, this.zt) * (1 - hl(2.2, 3.2, this.zt)) : 0; U.uZ.value = this.zak * 0.58; if (this.zak > 0 && P && l) { T.r += this.zs * 0.9 * this.zak * dt; if (T.vz !== undefined) T.vz -= 2 * this.zak * dt; }
     // brzdy: pribrzdenie oboma, zatáčanie jednou, pri dosadnutí obe naplno
-    const fi = P ? P.fi : 0, ri = P ? P.ri : med((T.r || 0) * 1.6, -1, 1), zak = l ? Math.max(0, -fi) * 0.8 + dosad : 0, bl = med(zak + Math.max(0, -ri) * 0.75, 0, 1), br = med(zak + Math.max(0, ri) * 0.75, 0, 1); this.bl += (bl - this.bl) * J(5); this.br += (br - this.br) * J(5); U.uBL.value = this.bl * this.n; U.uBR.value = this.br * this.n;
-    U.uV.value = l ? 0.14 + this.tur * 0.95 + Math.max(0, fi) * 0.2 + this.zak * 0.5 : 0.25 + 1.1 * this.n * (1 - this.n) * 4 * this.f; U.uD.value = l ? 1 : 0.4; this.P.daj(dt);
+    const fi = P ? P.fi : 0, ri = P ? P.ri : med((T.r || 0) * 1.6, -1, 1), pd = l ? T.pad || 0 : 0 /* pretiahnutý padák: obe brzdy dole, plachta sa trepe */, zak = l ? Math.max(0, -fi) * 0.8 + dosad + pd : 0, bl = med(zak + Math.max(0, -ri) * 0.75, 0, 1), br = med(zak + Math.max(0, ri) * 0.75, 0, 1); this.bl += (bl - this.bl) * J(5); this.br += (br - this.br) * J(5); U.uBL.value = this.bl * this.n; U.uBR.value = this.br * this.n;
+    this.kriz += ((!l && S && S.kriz && this.n < 0.9 ? 1 : 0) - this.kriz) * J(3.5); U.uV.value = l ? 0.14 + pd * 0.9 + (T.pt || 0) * 0.4 + this.tur * 0.95 + Math.max(0, fi) * 0.2 + this.zak * 0.5 : 0.25 + 1.1 * this.n * (1 - this.n) * 4 * this.f; U.uD.value = l ? 1 : 0.4; this.P.daj(dt);
     this.G.visible = true; this.G.position.set(T.x, T.y + o.y, T.z); this.G.rotation.set((T.p || 0) * 0.35 + o.p * 0.6, T.a + o.a, -(T.r || 0) - o.r + this.zs * this.zak * 0.12); this.kr.position.y = KRY - 0.5 * this.s; 
-    this.postav(dt, l ? 0 : v, l && this.cl < 1.3 ? 1 : pris ? 0.3 + dosad * 0.5 : 0);
+    this.postav(dt, l ? 0 : v, l && this.cl < 1.3 ? 1 : pris ? 0.3 + dosad * 0.5 : 0); { const a = Math.PI * this.kriz, z = 0.33; this.telo.rotation.y = a; this.telo.position.set(-z * Math.sin(a), 0, z - z * Math.cos(a)); } // krížový štart: pilot stojí tvárou k plachte a otočí sa, keď je nad hlavou
     this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 3.4 + h * 0.012; this.tien.scale.set(s, 1, s * 0.5); this.tien.rotation.y = T.a; }
   }
   /** postava: s = 0 stojí a beží, 1 sedí v sedačke */
@@ -61,6 +63,8 @@ export class PadakHrac {
       const kar = V[2].set(k * 0.2, B.y + 0.34, B.z - 0.02), pop = V[3].set(k * 0.22, this.kr.position.y - 6.45, this.kr.position.z); kost(this.pop[i], kar, pop, 0.014); // popruh od sedačky k šnúram
       const ram = V[4].set(k * 0.2, K.y - 0.06, K.z), b = i ? this.br : this.bl, ruka = V[5].set(k * (0.3 - 0.04 * b), pop.y + 0.12 - 0.5 * b - 0.12 * (1 - this.n), pop.z - 0.12 + 0.05 * b); this.ruky.poloz(i, ram, ruka, V[6].set(k, -0.4, 0.5), 0.05); }
   }
+  /** pohľad z očí: kokpit sa pýta, kde má pilot ruky; drží brzdy pred sebou a ťahá ich dole. i = 0 ľavá, 1 pravá, D = dlaň (mení sa), E = oko */
+  rukyKok(i, R, D, E) { const k = i ? 1 : -1, b = i ? this.br : this.bl; D.set(E.x + k * (0.3 - 0.05 * b), E.y + 0.24 - 0.5 * b, E.z - 0.3 + 0.06 * b); }
   /** bez pilota: padák rozprestretý na zemi pred štartom */
   odlozene(x, y, z, a) { this.telo.visible = this.tien.visible = false; this.G.visible = true; this.G.position.set(x, y, z); this.G.rotation.set(0, a, 0); this.kr.position.y = KRY; this.n = this.f = 0; const U = this.U; U.uN.value = U.uF.value = U.uK.value = 0; U.uG.value = -KRY; U.uV.value = 0.25; this.P.daj(0.016); }
   skry() { this.G.visible = this.tien.visible = false; }
