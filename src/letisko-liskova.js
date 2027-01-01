@@ -94,6 +94,7 @@ export class LetiskoLiskova {
   dymFarba() { const H = window.MYTN_HRA; return (H && H.dym && H.dym()) || null; }
   /** kláves stieračov alebo tlačidlo v paneli: zapne a vypne dym */
   dymPrepni() { const J = this.J; if (!J || J.caka || !this.dymFarba()) return; J.dym = J.dym ? 0 : 1; this.h.toast(J.dym ? (J.let ? 'Dym je zapnutý.' : 'Dym je zapnutý, začne po odlepení.') : 'Dym je vypnutý.'); J.panel(); const o = this.h.online(); if (o) o.skor(); }
+  vgPrepni() { const J = this.J; if (J && J.vgPrepni) J.vgPrepni(); }
   dymTlacidlo() { const J = this.J; return J && this.dymFarba() ? [{ t: (J.dym ? 'Vypnúť dym' : 'Zapnúť dym') + (this.h.touch ? '' : ` (${this.h.klaves('wiper')})`), f: () => this.dymPrepni() }] : []; }
   pustDym(id, T, b, farba, zem) { this.dym ||= new AkroDym(this.h.scene, this.h.lahke()); const g = zem ?? T.y, q = this.vetry.daj(T, T.y - g, g, false); this.dym.pust(id, T, b ? ZDROJE.zaves : ZDROJE.motor, farba, q && q.w); }
   mojDym() { const J = this.J, f = J && J.dym && J.let && !J.uz && this.dymFarba(); if (!f) return; this.dym ||= new AkroDym(this.h.scene, this.h.lahke()); this.dym.pust('ja', J.T, J.nazov ? ZDROJE.zaves : ZDROJE.motor, parseInt(f.slice(1), 16), J.vt); }
