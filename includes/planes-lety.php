@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 const MYPL_LT_DB     = 1;
 /** stroj => najvyššia rýchlosť voči zemi aj s vetrom (m/s), najvyššia výška (m n. m.), najrýchlejšie stúpanie (m/s) */
-const MYPL_LT_STROJE = array( 'zaves' => array( 45, 2600, 8 ), 'motor' => array( 45, 3050, 8 ) );
+const MYPL_LT_STROJE = array( 'zaves' => array( 45, 2600, 8 ), 'motor' => array( 45, 3050, 8 ), 'vetron' => array( 80, 3200, 12 ), 'lietadlo' => array( 150, 4600, 20 ), 'vrtulnik' => array( 90, 3600, 15 ) );
 /** odkiaľ sa štartuje: dĺžka, šírka, okruh v km; vzlet inde je vzlet z lúky */
 const MYPL_LT_MIESTA = array( 'choc' => array( 19.32953, 49.11789, 1 ), 'liskova' => array( 19.3686, 49.0855, 2 ), 'kosice' => array( 21.2411, 48.6631, 4 ), 'poprad' => array( 20.2411, 49.0736, 4 ) );
 const MYPL_LT_NAJM   = 20;    // kratší let (s) sa nezapíše
@@ -211,7 +211,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	delete_user_meta( $uid, 'mypl_let' );
 	delete_transient( 'mypl_lety_reb' );
 	$je = mypl_lety_pilot( $uid );
-	$hg = in_array( $d['stroj'], array( 'zaves', 'motor' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
+	$hg = in_array( $d['stroj'], array( 'zaves', 'motor', 'vetron', 'lietadlo', 'vrtulnik' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
 	return $hg + array( 'let' => array( 's' => $s, 'm' => $m, 'nm' => $nm, 'pristal' => $pr, 'xp' => $xp ), 'vyssie' => $je['uroven'] > $bol['uroven'] ? 1 : 0, 'nove' => array_values( array_diff( $je['odznaky'], $bol['odznaky'] ) ), 'pilot' => $je, 'piloti' => mypl_lety_rebricek( $uid ) );
 }
 

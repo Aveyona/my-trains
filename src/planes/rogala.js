@@ -20,8 +20,23 @@ export const ROGALA = [
     p: 'Britská legenda z 80. rokov. S rogalom tohto typu padol v roku 1986 svetový rekord: prelet dlhý 321,5 kilometra.', far: { nab: '#5b2a8c', str: '#fbf6e6', kon: '#f0427a', spo: '#fbf6e6', prk: '#f7a21b', pos: '#5b2a8c', pri: '#f7a21b' } },
   // MOTOROVÉ ROGALÁ (druh: 'motor'): krídlo je rogalo, pod ním trojkolka s motorom. kg = prázdna hmotnosť, mtow = najvyššia vzletová, hp = výkon motora, sto = stúpanie m/s, nad = nádrž v litroch.
   // Zdroje XT-582: airborne.com.au (motor, nádrž, krídlo Cruze, cestovná rýchlosť 52 uzlov), en.wikipedia.org/wiki/Airborne_XT (rozmery a rýchlosti udáva pre verziu s motorom Rotax 912, preto sú v poli odhad).
-  { id: 'xt582', druh: 'motor', n: 'XT-582', vyr: 'ab', kat: 'Školské', stup: 1, cena: 15000, roz: 9.9, plo: 15, uhol: 125, kg: 216, mtow: 450, pilot: '2 osoby', pad: 56, let: 96, vne: 120, klz: 7, kles: 2.5, sto: 3, hp: 65, mot: 'Rotax 582, dvojtaktný dvojvalec', nad: 70, obrat: 1, odhad: ['roz', 'plo', 'uhol', 'kg', 'mtow', 'pad', 'vne', 'klz', 'sto'], ds: 0.45, vez: 1, zub: 0.32, lat: 9,
+  { id: 'xt582', druh: 'motor', n: 'XT-582', vyr: 'ab', kat: 'Školské', stup: 1, cena: 15000, roz: 9.9, plo: 15, uhol: 125, kg: 216, mtow: 450, pilot: '2 osoby', pad: 56, let: 96, vne: 120, klz: 7, kles: 2.5, sto: 3, hp: 65, mot: 'Rotax 582, dvojtaktný dvojvalec', nad: 70, obrat: 1, odhad: ['roz', 'plo', 'uhol', 'kg', 'mtow', 'pad', 'vne', 'klz', 'sto'], ds: 0.45, vez: 1, zub: 0.32, lat: 9, tr: { kap: 1, mot: 2 },
     p: 'Austrálska trojkolka do leteckých škôl. Jednoduchý dvojtaktný motor, pevný rám a krídlo, ktoré odpúšťa chyby.', far: { nab: '#c62828', str: '#f4f4ef', kon: '#1f3f77', spo: '#f1f1ec', prk: '#1f3f77', pos: '#c62828', pri: '#f0f0ea' } },
+  // Skypper: en.wikipedia.org/wiki/Air_Creation_Skypper, údaje platia pre motor Rotax 582 a krídlo NuviX. Cestovná rýchlosť je odhad.
+  { id: 'skypper', druh: 'motor', n: 'Skypper', vyr: 'ac', kat: 'Rekreačné', stup: 2, cena: 24000, roz: 9.55, plo: 15.2, uhol: 122, kg: 201, mtow: 462, pilot: '2 osoby', pad: 53, let: 90, vne: 125, klz: 7, kles: 2.5, sto: 3.5, hp: 64, mot: 'Rotax 582, dvojtaktný dvojvalec', nad: 55, obrat: 1.05, odhad: ['uhol', 'let', 'klz'], ds: 0.35, vez: 1, zub: 0.33, lat: 8, tr: { kap: 1, mot: 2, kol: 0.25 },
+    p: 'Ľahká francúzska trojkolka na výlety z trávnatých plôch. Veľké kolesá znesú aj hrboľatú lúku.', far: { nab: '#f2b21c', str: '#f6f5ef', kon: '#3a3f46', spo: '#f0f0ea', prk: '#3a3f46', pos: '#f2b21c', pri: '#3a3f46' } },
+  // Quik GT450: pmaviation.co.uk (plocha, hmotnosti, motor, rýchlosť vyváženia 55 až 80 míľ za hodinu), en.wikipedia.org/wiki/P%26M_GT450 (rozpätie, nádrž, rýchlosti, stúpanie). Najmenšia rýchlosť 38 míľ za hodinu.
+  { id: 'gt450', druh: 'motor', n: 'Quik GT450', vyr: 'pm', kat: 'Pokročilé', stup: 3, cena: 35000, roz: 9.25, plo: 13, uhol: 128, kg: 220, mtow: 450, pilot: '2 osoby', pad: 61, let: 130, vne: 152, klz: 9, kles: 2.5, sto: 5.5, hp: 100, mot: 'Rotax 912 ULS, štvortaktný štvorvalec', nad: 65, obrat: 1.05, odhad: ['uhol', 'klz'], ds: 0.7, vez: 1, zub: 0.3, lat: 10, tr: { kap: 2, mot: 4, spat: 1 },
+    p: 'Britská trojkolka na všetko: výcvik, výlety aj preteky. Silný štvortaktný motor a rýchle krídlo.', far: { nab: '#1f5fa8', str: '#f4f4ef', kon: '#1f5fa8', spo: '#eef1f2', prk: '#c3202f', pos: '#1f5fa8', pri: '#f4f4ef' } },
+  // QuikR: pmaviation.co.uk (rozpätie, plocha, hmotnosti, nádrž, pád 40, rýchla cestovná do 97, najvyššia vodorovná 110, dovolená 120 míľ za hodinu, stúpanie 1 150 stôp za minútu).
+  { id: 'quikr', druh: 'motor', n: 'QuikR', vyr: 'pm', kat: 'Výkonnostné', stup: 4, cena: 48000, roz: 8.45, plo: 11.43, uhol: 130, kg: 225, mtow: 450, pilot: '2 osoby', pad: 64, let: 156, vne: 193, klz: 10, kles: 2.5, sto: 5.8, hp: 100, mot: 'Rotax 912 ULS, štvortaktný štvorvalec', nad: 65, obrat: 1.1, odhad: ['uhol', 'klz'], ds: 0.85, vez: 0, vzp: 1, zub: 0.28, lat: 11, tr: { kap: 2, mot: 4, spat: 1 },
+    p: 'Jedno z najrýchlejších motorových rogál sveta. Malé krídlo bez stožiarika držia vzpery a cestuje rýchlosťou auta na diaľnici.', far: { nab: '#23262b', str: '#e9ebec', kon: '#c3202f', spo: '#23262b', prk: '#c3202f', pos: '#c3202f', pri: '#23262b' } },
+  // PulsR: pmaviation.co.uk (plocha, hmotnosti, nádrž, motor, karbónová škrupina), en.wikipedia.org/wiki/P%26M_PulsR (rozpätie, rýchlosti, stúpanie, konštruktér, roky).
+  { id: 'pulsr', druh: 'motor', n: 'PulsR', vyr: 'pm', kat: 'Profesionálne', stup: 5, cena: 65000, roz: 9.26, plo: 13, uhol: 130, kg: 251, mtow: 472.5, pilot: '2 osoby', pad: 63, let: 153, vne: 169, klz: 10, kles: 2.5, sto: 5.1, hp: 100, mot: 'Rotax 912 ULS, štvortaktný štvorvalec', nad: 78, obrat: 1, odhad: ['uhol', 'klz'], ds: 0.8, vez: 0, vzp: 1, zub: 0.29, lat: 11, tr: { kap: 3, mot: 4, spat: 1 },
+    p: 'Cestovné rogalo s karbónovou škrupinou a sklom nad hlavou. Posádka sedí v závetrí a nádrž stačí na dlhé prelety.', far: { nab: '#e0661a', str: '#eef0f1', kon: '#8f969c', spo: '#e9ebec', prk: '#23262b', pos: '#d9dcdf', pri: '#e0661a' } },
+  // Quantum 912: en.wikipedia.org/wiki/Pegasus_Quantum (údaje verzie 912, oblet sveta). Farby sú náš návrh, cena tiež.
+  { id: 'quantum', druh: 'motor', n: 'Quantum 912', vyr: 'pm', kat: 'Špeciálne', spec: 'Prvý oblet sveta', stup: 2, cena: 30000, roz: 10.4, plo: 15.6, uhol: 125, kg: 204, mtow: 409, pilot: '2 osoby', pad: 61, let: 97, vne: 145, klz: 8, kles: 2.5, sto: 5, hp: 80, mot: 'Rotax 912 UL, štvortaktný štvorvalec', nad: 49, obrat: 1, odhad: ['uhol', 'klz'], ds: 0.6, vez: 1, zub: 0.31, lat: 9, tr: { kap: 2, mot: 4, spat: 1 },
+    p: 'Britská trojkolka z 90. rokov. Stroj tohto typu v roku 1998 ako prvé ultraľahké lietadlo obletel svet.', far: { nab: '#f4f4ef', str: '#f4f4ef', kon: '#1f3f77', spo: '#eef1f2', prk: '#f2b21c', pos: '#f4f4ef', pri: '#1f3f77' } },
 ];
 export const najdiRogalo = (id) => ROGALA.find((r) => r.id === id);
 /** klubové rogalo, ktoré má každý pilot požičané zadarmo */
@@ -52,8 +67,8 @@ export const NAPIS_MAX = 14;
 
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
-  const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
+  const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const k in r.far) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
+  if (r.druh && r.druh !== 'motor') return e; /* vzory, nápisy a vrstvy sú len na krídle rogala */ if (nove.k && nove.k !== stare.k) e += CENY.kresba; /* plochy: každý druh stroja má svoje, sú to kľúče pôvodných farieb */ if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
   const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
 /** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
@@ -75,3 +90,5 @@ export function letove(moje) {
 }
 /** motorové rogalo pre let z letiska (src/rogalo-let.js): vz = rýchlosť odlepenia, vl = cestovná, sto = stúpanie na plný plyn, všetko v m/s; opotrebenie uberá zo stúpania */
 export function letoveM(moje) { const r = moje && najdiRogalo(moje.id); if (!r || r.druh !== 'motor') return null; const z = ubytok(moje.op); return { vz: +(r.pad * 1.1 / 3.6).toFixed(2), vl: +(r.let / 3.6).toFixed(2), sto: +(r.sto * z.klz).toFixed(2) }; }
+/** ceny, ktoré zmenil správca v administrácii (My Planes, Ceny); server ich posiela v údajoch hangára: { r: { id: € }, vyl, vzhlad, dym } */
+export function nastavCeny(c) { if (!c) return; for (const r of ROGALA) if (c.r && c.r[r.id] >= 0) r.cena = c.r[r.id]; for (const k in VYL) if (c.vyl && c.vyl[k] >= 0) VYL[k][2] = c.vyl[k]; for (const k in CENY) if (c.vzhlad && c.vzhlad[k] >= 0) CENY[k] = c.vzhlad[k]; if (c.dym >= 0) DYM.cena = c.dym; }
