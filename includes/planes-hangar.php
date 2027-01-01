@@ -214,7 +214,7 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'my-planes/v1', '/hangar', array(
 		'methods'             => 'POST',
-		'permission_callback' => 'is_user_logged_in',
+		'permission_callback' => fn() => is_user_logged_in() && function_exists( 'mytn_planes_smie' ) && mytn_planes_smie(), // kým je hra zavretá, nakupuje len správca
 		'callback'            => fn( $q ) => function_exists( 'mytn_rest_po_jednom' ) && function_exists( 'mytn_zaplat' ) ? mytn_rest_po_jednom( $q, 'mypl_hangar_rest' ) : new WP_Error( 'hangar', 'Hangár potrebuje doplnok My Trains.', array( 'status' => 503 ) ), // kúpy a predaje jedného hráča idú po jednej
 	) );
 } );
