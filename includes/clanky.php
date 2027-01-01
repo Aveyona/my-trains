@@ -59,7 +59,7 @@ function mytn_clanky() {
 			'Sklady pri Hornáde si môžeš kúpiť v časti Moje impérium za 200 000 €. Za vlak s kamenivom alebo drevom dostaneš 2 400 €. Kúpiť ich môže viac hráčov.',
 		), 'k' => 'Podnik kúpiš v časti Moje impérium. Potom otvor Hrať online, Príbehy staníc a vyber Košice.' ),
 		array( 's' => 'letisko-liskova', 'v' => '1.0.6', 't' => 'Letisko Lisková a let motorovým rogalom', 'p' => 'Pozri si trate okolo Ružomberka z výšky. Rogalo čaká na majiteľa letiska.', 'i' => array( 'letisko-liskova', 'Motorové rogalo nad letiskom Lisková.' ), 'o' => array(
-			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Vzlieta a pristáva na ňom Cessna s nápisom Chmelko a občas tam sadne aj vírnik Milan bez mapy.',
+			'Medzi Ružomberkom a Liskovou pribudlo športové letisko s trávnatými dráhami, hangárom a aeroklubom. Občas tam sadne vírnik Milan bez mapy.',
 			'Na stojisku čaká motorové rogalo, lietať na ňom môže len majiteľ letiska. Sadneš si doň, rozbehneš sa po tráve a pri 50 km/h sa samo zdvihne. Riadok Teraz ti vždy povie, čo robiť. Keď sa pristátie nepodarí, nikomu sa nič nestane a rogalo ťa čaká znova na letisku.',
 			'Letisko si môžeš kúpiť, ale nezarobí ani euro. Majiteľ zaň každý deň platí dotáciu 2 500 €. Odmenou je rogalo a tri misie:',
 			array( 'Obhliadka vlakov nad Mondi SCP: z výšky spočítaj vagóny s drevom na vlečke papierne.', 'Strom na trati: nájdi spadnutý strom skôr, než tadiaľ pôjde vlak, a povedz dispečerovi, kde leží.', 'Súčiastka pre rýchlik: dones náhradný ventil rušňovodičovi, ktorý stojí v Liptovskej Teplej.' ),

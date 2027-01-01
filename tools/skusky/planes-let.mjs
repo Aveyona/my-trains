@@ -1,5 +1,5 @@
 // Let v My Planes: hráč bez letiska odštartuje a pristane v Košiciach, Poprade a Liskovej, z Predného Choča letí so všetkými rogalami z Hangára, pristane a zaplatí raz.
-// node tools/skusky/planes-let.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 5 min, CAST=letiska, choc, vlek, dym, kopce, vietor, stromy (štart bez vetra), rozbeh (štart krok za krokom), online (Lietať online), kolieska (pristátie na brucho) alebo zapis (zápis letu od vzletu po kartu pilota skutočným includes/planes-lety.php), ROG=alpha,magic len niektoré rogalá, LET=kosice,poprad, BEZV=1 bez vylepšení, LET=kopec,velky,bez a SMERY=0,1,… časti pri CAST=kopce, DEN=1 letný deň na snímky, SNIM=1 uloží snímky do VYSTUP)
+// node tools/skusky/planes-let.mjs   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 5 min, CAST=letiska, choc, vlek, dym, kopce, vietor, stromy (štart bez vetra), rozbeh (štart krok za krokom), pristatie (pretiahnutie a dosadnutie), online (Lietať online), kolieska (pristátie na brucho) alebo zapis (zápis letu od vzletu po kartu pilota skutočným includes/planes-lety.php), ROG=alpha,magic len niektoré rogalá, LET=kosice,poprad, BEZV=1 bez vylepšení, LET=kopec,velky,bez a SMERY=0,1,… časti pri CAST=kopce, DEN=1 letný deň na snímky, SNIM=1 uloží snímky do VYSTUP)
 import http from 'node:http';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
@@ -92,6 +92,17 @@ if (!CAST || CAST === 'stromy') { // po štarte bez ovládania 45 s: hra vietor 
       ok(`${id}, ${rg}, ${n}`, r.every((q) => q[1] === 'ok'), r.map((q) => q.join(' ')));
     }
   }
+}
+if (!CAST || CAST === 'pristatie') { // pretiahnutie vo výške a pristátie podľa toho, kedy pilot odtlačí hrazdu; zem je v skúške rovná a bez lesa
+  EUR = 1000; await g.evaluate(() => { MYTN_CONFIG.hrac.hangar = { moje: [], vyb: 'klub' }; window.NL = 0; MYTN.letisko.choc.letiet().then(() => { window.NL = 1; }); }); ok('pristatie: je na Choči', await cakaj(() => window.NL && MYTN.letisko.choc.blizko && MYTN.letisko.choc.smie(), 170)); await krok(60);
+  const skus = (ako) => g.evaluate((ako) => { const c = MYTN.letisko.choc, L = MYTN.letisko; L.vetry.vo = () => [0, -3]; c.vS = null; c.sadni(); const q = J(), o = { t: [], pad: 0, pt: 0 }, S = MYTN.S; q.vetry = () => ({ w: [0, 0], up: 0 }); q.plat = () => {}; q.spat = (t) => { o.spat = t; q.let = 0; }; for (let i = 0; i < 300 && !q.let; i++) { S.tw = 1; S.tr = 0; MYTN.step(0.05); } for (let i = 0; i < 140; i++) { S.tw = 0; MYTN.step(0.05); }
+    let G = T().y - (ako === 'pad' ? 150 : ako === 'vcas' ? 2 : 0.6); q.zem = () => G; q.zrazka = () => false; q.zle = () => ''; q.h = Object.assign(Object.create(q.h), { land: { at: () => null, vDome: () => false, y: () => G } }); q.kol = 0;
+    if (ako === 'pad') { for (let i = 0; i < 120; i++) { S.tw = -1; MYTN.step(0.05); o.pad = Math.max(o.pad, T().pad || 0); o.pt = Math.max(o.pt, T().pt || 0); if (T().pad && o.t.length < 1) o.t.push(q.teraz()); } for (let i = 0; i < 80; i++) { S.tw = 0; MYTN.step(0.05); } o.po = T().pad || 0; o.let = q.let; }
+    else { for (let i = 0; i < 200 && q.let; i++) { S.tw = ako === 'vcas' ? -1 : 0; MYTN.step(0.05); } o.d = q.dosad; o.let = q.let; o.toast = document.querySelector('.mt-toast').textContent; }
+    S.tw = S.tr = 0; q.let = 0; T().v = 0; L.koniec(); c.po = 0; return o; }, ako);
+  let r = await skus('pad'); ok('pristatie: dlho odtlačená hrazda vo výške, krídlo prepadne, návod to povie a po pustení sa vyberie', r.pad > 0 && /prepadlo/.test(r.t[0] || '') && r.po === 0 && r.let === 1, r);
+  r = await skus('vcas'); ok('pristatie: hrazda odtlačená 2 m nad zemou, mäkké pristátie alebo dobeh', !!r.d && ['makke', 'dobeh'].includes(r.d.druh) && !r.let && !r.spat, r);
+  r = await skus('bez'); ok('pristatie: bez odtlačenia hrazdy v plnej rýchlosti, tvrdé pristátie alebo pád', !!r.d && ['tvrde', 'pad'].includes(r.d.druh) && !r.let, r);
 }
 if (!CAST || CAST === 'rozbeh') { // štart krok za krokom: zdvihnutie, vyrovnanie krídla v bočnom vetre, následky nakloneného krídla a slabého rozbehu
   EUR = 1000; await g.evaluate(() => { MYTN_CONFIG.hrac.hangar = { moje: [], vyb: 'klub' }; window.NL = 0; MYTN.letisko.choc.letiet().then(() => { window.NL = 1; }); }); ok('rozbeh: je na Choči', await cakaj(() => window.NL && MYTN.letisko.choc.blizko && MYTN.letisko.choc.smie(), 170)); await krok(60);

@@ -53,6 +53,10 @@ export const letiskoLiskova = blok({
     // záhrada za budovou: latkový plot, altánok, stoly s lavicami, betónový chodník
     latky(S, [[-18, -14.6], [-18, -30.5], [-11, -37.5], [16.5, -37.5], [22, -32], [22, -11.4]]); latky(S, [[-42, -23.6], [-23.5, -25.4]]); kv(S, 3.2, 14.6, -0.4, 0.07, -14.2, -13.2, 0xa39d90);
     for (const [x, z] of [[-14.6, -26.1], [-11, -26.1], [-14.6, -22.7], [-11, -22.7]]) b.box(x, 1, z, 0.14, 2.4, 0.14, 0x6d4a34); S.sedlo(0, -14.8, -10.8, -26.4, -22.4, 2, 3, { c: 0xb0452f, pe: 0.35, pr: 0.3, st: 0x8a5f3c }); for (const x of [-12.8, -11.4, -7.4, -3.4]) { const z = x === -12.8 ? -24.4 : -16.5; b.box(x, 0.72, z, 1.9, 0.06, 0.8, 0x7a5238).box(x, 0.35, z, 0.12, 0.7, 0.6, 0x5c4630); for (const e of [-0.75, 0.75]) b.box(x, 0.42, z + e, 1.9, 0.05, 0.3, 0x7a5238).box(x, 0.2, z + e, 1.5, 0.4, 0.08, 0x5c4630); }
+    // živý plot pri západnom plote záhrady, stožiar so zástavou pri vežičke a červený kontajner pri východnom okraji (fotografia z plochy 10/2021, pohľad z cesty 8/2026)
+    for (let z = -30; z < -15; z += 1.5) b.box(-18.75 + Math.sin(z * 2.3) * 0.12, 0.45 + Math.sin(z * 1.7) * 0.08, z + 0.75, 1.1, 1.9, 1.6, z % 3 ? 0x3e6a33 : 0x47743a);
+    b.rod([12.6, -0.3, -14.9], [12.6, 7.2, -14.9], 0.05, 0xd8dadb, 6); [0xf1f0ea, 0x2c4f9e, 0xc23a32].forEach((c, i) => b.box(13.25, 6.95 - i * 0.26, -14.9, 1.25, 0.26, 0.03, c));
+    kv(S, 53, 55.5, -0.3, 2.3, 15, 17.5, 0xb8352d); kv(S, 52.95, 55.55, 2.3, 2.38, 14.95, 17.55, 0x8e2a25);
     // karavan pri dvore, meteorologická búdka a dvojitá tabuľa pri ceste na východe
     kv(S, -28.6, -23.4, 0.15, 2.35, -23, -20.8, BIEL); kv(S, -28.62, -23.38, 1.2, 1.35, -23.02, -20.78, SIV); for (const x of [-27, -25]) b.box(x, 1.65, -20.78, 1, 0.5, 0.05, 0x33434b); b.rod([-26, 0.05, -23.03], [-26, 0.05, -20.77], 0.32, 0x26282a, 10);
     for (const [x, z] of [[59.6, 13.7], [60.4, 13.7], [59.6, 14.3], [60.4, 14.3]]) b.box(x, 0.4, z, 0.08, 2.2, 0.08, BIEL); b.box(60, 1.75, 14, 0.95, 0.7, 0.75, BIEL).box(60, 2.15, 14, 1.35, 0.08, 1.1, KRV); for (let y = 1.48; y < 2.05; y += 0.1) b.box(60, y, 14.39, 0.85, 0.02, 0.02, 0xb9b6ad);
@@ -67,14 +71,14 @@ export const letiskoBudy = blok({
   obrys: [[-59, -51.6], [-44.5, -51.6], [-44.5, 17.4], [-59, 17.4]], plochy: [[-60, -44, -52.5, 17.5, 0]],
   F: 0.05, st: { OM: 0xd9cfb8, SOK: 0x8d8a82, LEM: 0x4c4540, KR: 0x9aa3a6, RAM: 0x5c666b },
   D: [[-58.3, -46.6, -51.3, -44, 3.3, 's', { r: 0.25, bez: 'NSZV', kr: 0x7c4a45, pe: 0.25, pr: 0.2 }], // búda s hnedočervenou strechou
-    [-58.4, -44.8, -42.3, -22.8, 1.95, 's', { r: 2.2, c: 0xcbab74, cs: 0xcbab74, bez: 'NSZV', kr: 0xaab2b5, pe: 0.35, pr: 0.5 }], // hangár: hrebeň 4,2 m
+    [-58.4, -44.8, -42.3, -22.8, 3.2, 's', { r: 0.95, c: 0xdad9d2, cs: 0xdad9d2, bez: 'NSZV', kr: 0x9aa1a4, pe: 0.3, pr: 0.35 }], // hangár: biely plech, odkvap 3,2 m, hrebeň 4,2 m
     [-57.4, -51.1, -22.4, -15, 2.4, 'p', { c: 0xc3c8c8, bez: 'NSZV', lem: 0xc9cdcd, pe: 0.1, lh: 0.2 }], [-57, -51.6, -14.5, -11.6, 2.5, 'p', { c: 0xb9c2c6, bez: 'NSZV', lem: 0xb5bdc1, pe: 0.1, lh: 0.2 }],
     [-56.7, -48.4, -11.4, -4.1, 2.5, 's', { r: 0.6, c: 0xa9a08c, bez: 'NSZV', kr: 0x6f7678, pe: 0.2, pr: 0.2 }], [-54, -50, -3.8, -0.9, 2.4, 'p', { c: 0x8a7350, bez: 'NSZV', lem: 0x7a684c, pe: 0.1, lh: 0.2 }], [-54.8, -50, -0.2, 3.1, 2.2, 'p', { c: 0xb98a55, bez: 'NSZV', lem: 0xa88253, pe: 0.1, lh: 0.2 }],
     [-55, -49.4, 4, 10.4, 2.6, 'p', { c: 0xaeb4b5, bez: 'NSZV', lem: 0x8f979a, pe: 0.1, lh: 0.2 }], [-53, -49.4, 10.6, 17, 3.6, 'p', { c: 0x6e7679, bez: 'NSZV', lem: 0x50575a, pe: 0.1, lh: 0.2 }]],
   e: (S, { F }) => {
-    const b = S.b, H = -44.8, m = -32.55; // čelo hangára do letiska: okrové posuvné polia, nad nimi tmavé drevo
-    const W = (y) => (F + 4.1 - y) / 2.2 * 9.75; S.stit([[H + 0.06, 2.55, m - W(2.55)], [H + 0.06, 2.55, m + W(2.55)], [H + 0.06, 4.1, m]], 0x352b25); for (let z = m - 6.4; z < m + 6.5; z += 0.32) { const y = 4.08 - Math.abs(z - m) / 9.75 * 2.2; if (y > 2.7) b.box(H + 0.08, (2.55 + y) / 2, z, 0.03, y - 2.55, 0.04, 0x241d19); }
-    b.box(H + 0.1, 2.5, m, 0.12, 0.1, 15, 0x5c4630); for (let z = m - 6; z < m + 6.1; z += 3) b.box(H + 0.05, F + 1.2, z, 0.05, 2.4, 0.07, 0x9a7f50); b.box(H + 1, -0.45, m, 2.2, 1, 13, 0xa39d90);
+    const b = S.b, H = -44.8, m = -32.55; // čelo hangára do letiska: biele posuvné plechové vráta, stredné pole otvorené, nad nimi tmavý lem strechy
+    b.box(H + 0.03, F + 1.55, m - 1.5, 0.05, 3.1, 8.6, 0x2a2c2d); for (const [z, w] of [[m - 7.6, 3.6], [m + 4.6, 3.6], [m + 7.9, 3]]) { b.box(H + 0.1, F + 1.55, z, 0.07, 3.05, w, 0xe9e8e2); for (let k = -w / 2 + 0.3; k < w / 2; k += 0.45) b.box(H + 0.15, F + 1.55, z + k, 0.03, 3, 0.05, 0xcfcfc8); }
+    b.box(H + 0.12, F + 3.2, m, 0.16, 0.22, 19.4, 0x4b4f51).box(H + 0.12, F + 0.04, m, 0.1, 0.08, 19.4, 0x6b7073).box(H + 1, -0.45, m, 2.2, 1, 13, 0xa39d90);
     for (const [x0, x1, z0, z1, h, c] of [[-57.4, -51.1, -22.4, -15, 2.4, 0xc9cdcd], [-57, -51.6, -14.5, -11.6, 2.5, 0xb5bdc1], [-54, -50, -3.8, -0.9, 2.4, 0x7a684c], [-54.8, -50, -0.2, 3.1, 2.2, 0xa88253], [-55, -49.4, 4, 10.4, 2.6, 0x8f979a]]) kv(S, x0, x1, F + h + 0.2, F + h + 0.26, z0, z1, c); // plechové strechy
     const dv = (x, z, w, h, c) => { b.box(x + 0.04, F + h / 2 + 0.05, z, 0.08, h, w, c); b.box(x + 0.1, F + h / 2, z + w * 0.4, 0.05, 0.16, 0.05, 0x26282a); }; dv(-46.6, -47.6, 3, 2.6, 0xb7a98c); for (const [x, z, w, c] of [[-51.1, -20, 2.4, 0x9ba4a8], [-51.1, -17, 1, 0x9ba4a8], [-51.6, -13, 1, 0x7f898e], [-48.4, -7.8, 2.4, 0x7a5238], [-50, -2.3, 0.9, 0x5c4630], [-50, 1.5, 0.9, 0x7a5238], [-49.4, 7, 2.2, 0x848c8f], [-49.4, 14, 2.4, 0x565d60]]) dv(x, z, w, 2, c);
     { const x0 = -56.9, x1 = -48.2, y = (z) => F + 2.5 + 0.6 * (1 - (z + 7.75) / 3.65) + 0.15; b.quad([x0, y(-7.75), -7.75], [x0, y(-3.95), -3.95], [x1, y(-3.95), -3.95], [x1, y(-7.75), -7.75], 0xa8503c); } // južná polovica strechy skladu je červená
