@@ -25,6 +25,8 @@ window.MYTN_HRA = {
 
 - `vopred()`: volá sa pri každej snímke v hlavnom menu, keď sa nič nenačítava. Hra si tu po malých krokoch pripraví vlastnú halu alebo obraz; kedy a ako často, rozhoduje sama. Keď chýba, pripravuje sa vlakové depo.
 - `sutaz(id)`: doplnok panela chodca na štartovisku `id` ako `{ text, volby: [{ t, f }] }` alebo `null`. Engine ho pridá k panelu na štarte (src/choc.js, `pesi`). My Planes ním na Veľkom Choči ponúka prihlášku do súťaže o dolet a rebríček (src/planes/sutaz.js, server includes/planes-sutaz.php). Text musí byť ošetrený cez `esc`.
+- `poloha(m)`: engine za letu v každom kroku ohlási polohu `{ lo, la, nm }` (src/rogalo-let.js, `ohlas`). My Planes podľa nej potvrdzuje otočné body súťaže na trati.
+- `bezDoletu()`: pravda = let z letiska nemá hranicu doletu (súťažný prelet cez letiská), `odLetiska()` vtedy vracia 0.
 - `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `naraz` = prečo sa let skončil núdzovo (`'strom'`, `'les'`, `'dom'`, `'voda'`, `'kolaj'`, `'svah'`, `'rogalo'`) alebo `''`, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let.
 
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
