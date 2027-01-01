@@ -16,13 +16,14 @@ export class RogaloMisie {
   constructor(h, l) { Object.assign(this, { h, l, D: null, r: null, i: 0, V: null, ide: 0, O: null, tN: 0 }); }
   bod([lo, la]) { return [this.h.net.X(lo * 1e7), this.h.net.Z(la * 1e7)]; }
   /** či je letisko hráčovo a stav misií, načíta sa v okolí letiska aj stanice Lisková zastávka */
-  tik(dt) { const { S } = this.h; if (this.O && (!S.run || (this.O.t -= dt) <= 0)) this.O = null; if (!this.h.uid || !S.run || !this.l.okolie) { this.tN = 0; return; } if ((this.tN -= dt) <= 0) { this.tN = this.l.moj() ? 120 : 20; this.h.api({ akcia: 'rogalo' }).then((D) => { if (D && Array.isArray(D.m)) this.D = D; }).catch(() => {}); } }
+  tik(dt) { const { S } = this.h; if (this.O && (!S.run || (this.O.t -= dt) <= 0)) this.O = null; if (!this.h.uid || !S.run || !this.l.okolie) { this.tN = 0; return; } if ((this.tN -= dt) <= 0) { this.tN = this.l.moj() ? 120 : 20; this.nacitaj(); } }
+  async nacitaj() { try { const D = await this.h.api({ akcia: 'rogalo' }); if (D && Array.isArray(D.m)) this.D = D; } catch { /* skúsi sa znova */ } }
   /** tlačidlá na začatie misií; bez kúpy ani v zatvorenom letisku nie sú */
   tlacidla() { const { D } = this, { esc } = this.h; return !D || !D.ma || D.zatv || this.r || this.ide ? [] : D.m.filter((q) => !q.dnes).map((q) => ({ t: `${esc(q.n)}, ${suma(q.eur)}`, f: () => this.start(q.id) })); }
   veta() { const { D } = this; if (!D || !D.ma) return ''; if (D.zatv) return ' Misie sú zamknuté, lebo na dotáciu neboli peniaze. Letisko otvoríš v časti Moje impérium.'; return D.m.every((q) => q.dnes) ? ' Misie máš na dnes hotové, ďalšie budú zajtra.' : ' Alebo si vyber misiu.'; }
   async start(id) {
     const { h, l } = this; if (this.ide || this.r) return; this.ide = 1; this.O = null; try {
-      if (l.J && l.J.let) throw new Error('Misiu začneš na zemi pri hangári.'); const r = await h.api({ akcia: 'rzac', m: id }); if (l.J && Math.hypot(l.J.T.x - l.sx, l.J.T.z - l.sz) > 900) await l.naLetisko(); if (l.J) l.J.m = this; else if (!l.sadni(this)) { h.api({ akcia: 'rzrus' }).catch(() => {}); throw new Error('Najprv príď k rogalu.'); }
+      if (l.J && l.J.let) throw new Error('Misiu začneš na zemi pri hangári.'); const r = await h.api({ akcia: 'rzac', m: id }); if (l.J && Math.hypot(l.J.T.x - l.sx, l.J.T.z - l.sz) > 900) await l.naLetisko('liskova'); if (l.J) l.J.m = this; else if (!l.sadni(this)) { h.api({ akcia: 'rzrus' }).catch(() => {}); throw new Error('Najprv príď k rogalu.'); }
       Object.assign(this, { r, i: 0, od: performance.now(), hl: '', zle: new Set() }); h.snd.radio(0.6); h.toast(h.esc(r.t));
     } catch (e) { h.toast(h.esc(e.message), 'bad'); } finally { this.ide = 0; }
   }
@@ -32,7 +33,7 @@ export class RogaloMisie {
   async pokracuj(d, o) {
     const { h, l } = this, { net, land } = h; this.ide = 1; try {
       if (!l.moj()) { const D = await h.api({ akcia: 'rogalo' }); if (D && Array.isArray(D.m)) this.D = D; }
-      await l.naLetisko(); await h.presunBod(...d.m); const [x, z] = svetom(net, d.m); for (let i = 0; i < 200 && !land.at(x, z); i++) await pauza(100); if (!land.at(x, z)) throw new Error('Okolie sa nepodarilo načítať, skús to znova.');
+      await l.naLetisko('liskova'); await h.presunBod(...d.m); const [x, z] = svetom(net, d.m); for (let i = 0; i < 200 && !land.at(x, z); i++) await pauza(100); if (!land.at(x, z)) throw new Error('Okolie sa nepodarilo načítať, skús to znova.');
       const L = l.sadni(this); if (!L) throw new Error('K rogalu sa nepodarilo vrátiť, skús to znova.'); Object.assign(L.T, d.T, { x, z, y: d.let ? d.y - net.raw.h0 : land.y(x, z) }); Object.assign(L, { let: d.let, vz: d.vz, vzlet: d.vzlet, km: d.km, tret: d.tret, cas: 10, tV: 0, ly: d.T.a }); h.look.yaw = d.T.a; Object.assign(this, { r: o.r, i: o.i, od: performance.now() - o.ubeh, hl: '', zle: new Set() });
     } finally { this.ide = 0; }
   }
