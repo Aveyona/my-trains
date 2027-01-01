@@ -2061,7 +2061,7 @@
  },
  "hzil3": {
   "h": [
-   "Tepláreň v Žiline spálila v zime asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
+   "Tepláreň v Žiline spálila v zime najviac asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
    "Na leteckej snímke stoja vozne priamo pri skládke uhlia. Hnedé uhlie sa vozilo z Česka.",
    "Cesta práve cez Čadcu je odhad. Nočné preteky s mrazom a vysypávanie pod prístreškom sú v hre vymyslené."
   ],
@@ -2069,6 +2069,10 @@
    [
     "Enviroportál: Tepláreň Žilina",
     "https://www.enviroportal.sk/eia/dokument/232282"
+   ],
+   [
+    "MH Teplárenský holding, protokol z januára 2025 (komín 192 metrov)",
+    "https://www.mhth.sk/zilina/ams/januar-K192_2025.pdf"
    ]
   ]
  },
@@ -3504,5 +3508,11 @@
 "hvaz1": {"h": ["Pevnosť v Leopoldove začali stavať v roku 1665 a od polovice 19. storočia je v nej väznica.", "Vlečka k nej odbočuje z trate na Hlohovec a Nitru.", "Preprava, väzni, dozorca aj revízor sú vymyslení. Ako sa stráži skutočná väznica, hra neukazuje."], "z": [["Vojenský historický ústav", "https://www.vhu.sk/8699-sk/building-of-fortress-of-leopoldov-historia-budovania-pevnosti-leopoldova/"], ["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"]]},
 "hvaz2": {"h": ["Väznica sídli v pevnosti, ktorá má tvar hviezdy so šiestimi baštami.", "Spevácky zbor, zbormajster aj koncert v Piešťanoch sú vymyslené."], "z": [["Vojenský historický ústav", "https://www.vhu.sk/8699-sk/building-of-fortress-of-leopoldov-historia-budovania-pevnosti-leopoldova/"]]},
 "hvaz3": {"h": ["Váh v tomto kraji vylieval často. Veľká povodeň zasiahla Leopoldov v roku 1813.", "Povodeň v misii, dobrovoľníci aj stavba hrádze sú vymyslené."], "z": [["Mestá a obce, Leopoldov", "https://www.e-obce.sk/obec/leopoldov/2-historia.html"]]},
-"hvaz4": {"h": ["Do pevnosti vedú dve brány, Alessandrina a Gonzaga.", "Väzni, šachová šifra, korisť aj ich spoločník sú vymyslení."], "z": [["SITA: brány a bastióny dostali mená", "https://sita.sk/slovensko/clanok/1106226-brany-a-bastiony-vaznice-v-leopoldove-dostali-mena/"]]}
+"hvaz4": {"h": ["Do pevnosti vedú dve brány, Alessandrina a Gonzaga.", "Väzni, šachová šifra, korisť aj ich spoločník sú vymyslení."], "z": [["SITA: brány a bastióny dostali mená", "https://sita.sk/slovensko/clanok/1106226-brany-a-bastiony-vaznice-v-leopoldove-dostali-mena/"]]},
+ "hbun1": {"h": ["Hurban bol jeden z troch pancierových vlakov, ktoré v roku 1944 postavili železničné dielne vo Zvolene. Posádku tvorilo 70 až 75 ľudí, časť obsluhovala kanóny a guľomety.", "Zloženie vlaku vidíš vyššie. Cvičenie s terčmi je v hre vymyslené, skutočný Hurban šiel z dielní rovno k frontu."], "z": [["Postoj, Nemali tanky, postavili pancierové vlaky", "https://www.postoj.sk/60302/nemali-tanky-postavili-pancierove-vlaky"], ["Tri pancierové vlaky, rail.sk", "https://www.rail.sk/arp/slovakia/rolstock/pvlak6.htm"], ["Wikipédia, Pancierový vlak Štefánik (anglicky)", "https://en.wikipedia.org/wiki/Armored_train_%C5%A0tef%C3%A1nik"], ["TASR, Pancierový vlak vo Zvolene", "https://www.teraz.sk/regiony/pancierovy-vlak-vo-zvolene-dokumentuje/818236-clanok.html"]]},
+ "hbun2": {"h": ["Na trať medzi Banskou Bystricou a Turcom padajú skaly naozaj. Vedie strmými svahmi a má 22 tunelov.", "Balvan pri Harmanci rozstrieľaný kanónom je v hre vymyslený, dve udalosti vyššie sa stali."], "z": [["noviny.sk, Rýchlik narazil do skaly 2012", "https://www.noviny.sk/krimi/104302-vlak-narazil-do-skaly-ludia-v-nom-cakali-niekolko-hodin"], ["noviny.sk, Skala pri Šturci 2016", "https://www.noviny.sk/slovensko/162470-cestujucich-pri-sturci-takmer-privalila-padajuca-skala"], ["Pamätník budovateľov trate, Žilinská univerzita", "https://www.svts-doprava.uniza.sk/dokumenty/pamatnik_BB.doc"]]},
+ "hbun3": {"h": ["Vozne sa niekedy rozbehnú aj bez rušňa. Najznámejší prípad z posledných rokov sa začal pri Košiciach a skončil sa v Maďarsku.", "Naháňačka s Hurbanom medzi Banskou Bystricou a Zvolenom je v hre vymyslená."], "z": [["The Slovak Spectator, Vlak bez rušňovodiča z Košíc (anglicky)", "https://spectator.sme.sk/business/c/a-train-without-a-driver-set-off-from-kosice-finally-stopping-in-hungary"], ["noviny.sk, Rozbehnutý vlak zastavil až v Maďarsku", "https://www.noviny.sk/slovensko/654810-rozbehnuty-vlak-zastavil-az-v-madarsku-viac-ako-25-kilometrov-prekonal-bez-rusnovodica"]]},
+ "hbun4": {"h": ["Čremošniansky tunel meria takmer 4,7 km a je najdlhší železničný na Slovensku. Celá trať má 22 tunelov s dĺžkou vyše 12 km.", "Ľadová stena, ktorú láme strelec, je v hre vymyslená."], "z": [["Čremošniansky tunel, Žilinská univerzita", "https://svts-doprava.uniza.sk/dokumenty/tunel_cremosne_bartoska.doc"], ["Wikipédia, Harmanec Tunnel (anglicky)", "https://en.wikipedia.org/wiki/Harmanec_Tunnel"], ["Pamätník budovateľov trate, Žilinská univerzita", "https://www.svts-doprava.uniza.sk/dokumenty/pamatnik_BB.doc"], ["Tri pancierové vlaky, rail.sk", "https://www.rail.sk/arp/slovakia/rolstock/pvlak6.htm"]]},
+ "hbun5": {"h": ["Vlak bez posádky nie je len nápad z filmu. V USA sa to stalo v roku 2001 a vlak mal číslo rušňa 8888.", "Skúšobný vlak na diaľkové riadenie pri Zvolene je v hre vymyslený."], "z": [["Wikipédia, CSX 8888 (anglicky)", "https://en.wikipedia.org/wiki/CSX_8888_incident"]]},
+ "hbun6": {"h": ["Pancierový vlak Štefánik sa po 65 rokoch vrátil na slovenské koľaje ako pojazdná výstava. Podľa TASR je to jediný povstalecký pancierový vlak na svete obnovený do pôvodnej podoby.", "Veľké cvičenie s rozhodcom je v hre vymyslené."], "z": [["TASR, Štefánik na výstave v Holandsku", "https://www.teraz.sk/magazin/vlak-stefanik-holandsko-vystava-snp/35886-clanok.html"], ["The Slovak Spectator, Ukážka boja vo Zvolene 2009 (anglicky)", "https://spectator.sme.sk/politics-and-society/c/armoured-train-in-steam-engine-competition"], ["TASR, Pancierový vlak vo Zvolene", "https://www.teraz.sk/regiony/pancierovy-vlak-vo-zvolene-dokumentuje/818236-clanok.html"], ["Wikipédia, Povstalecké letectvo (anglicky)", "https://en.wikipedia.org/wiki/Slovak_Resistance_Air_Force"]]}
 }

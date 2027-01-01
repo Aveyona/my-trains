@@ -30,7 +30,9 @@ export const CESTY = {
   cestyStav() { const on = !!this.cestyOn(); return `<button type="button" data-h="cesty" aria-pressed="${on}" aria-label="Cesty na mape" title="Ukázať alebo skryť hlavné cesty">${SVG}<span>Cesty</span></button>`; },
   prepniCesty() { this.h.store.set('mapaces', this.ceOn = this.cestyOn() ? 0 : 1); },
   /** autá, ktoré práve jazdia; vlastné prvé, dlho nehlásené sa neukazujú */
-  autaH() { const S = window.MYTN && window.MYTN.sofer, ja = S && S.moje && S.moje(), je = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.y); return [...(je(ja) ? [{ ...ja, id: this.cfg.id, ja: 1 }] : []), ...(Array.isArray(this.auta) ? this.auta : []).filter((q) => je(q) && q.id !== this.cfg.id && !(q.vek > 60))]; },
+  autaH() { const S = window.MYTN && window.MYTN.sofer, ja = S && S.moje && S.moje(), je = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.y); return [...(je(ja) ? [{ ...ja, id: this.cfg.id, ja: 1 }] : []), ...(Array.isArray(this.auta) ? this.auta : []).filter((q) => je(q) && q.id !== this.cfg.id && !(q.vek > 60)).map((q) => this.autoTeraz(q)) /* piloti sú na Mape v oboch hrách vždy, aj s vlastným počasím a časom (majiteľ 1. 1. 2027 4:35) */]; },
+  /** kde je auto alebo pilot práve teraz: údaj zo servera je o vek sekúnd starý a prichádza raz za pár sekúnd, medzitým sa posúva svojím smerom a rýchlosťou (najviac 5 s, rovnako ako v 3D svete) */
+  autoTeraz(q) { const s = Math.min(5, Math.max(0, (q.vek || 0) + (performance.now() - (this.tAuta || performance.now())) / 1000)) * (Math.abs(q.v) > 0.3 ? q.v : 0); if (!s || !Number.isFinite(q.a)) return q; return { ...q, x: q.x - Math.sin(q.a) * s / (111200 * Math.cos(q.y * Math.PI / 180)), y: q.y + Math.cos(q.a) * s / 111200 }; },
   vybAuto() { return this.vybA && this.autaH().find((q) => q.id === this.vybA); },
   vyberAuto(id, tu) { this.vyb = this.vybV = 0; this.vybL = ''; this.vStan = -1; this.vTrasa = null; this.vybA = id; const q = this.vybAuto(); if (q && !tu) this.priblizNa(q.x, q.y, 5); this.zoznam(true); this.kresli(); },
   menoA(q) { return q.ja ? 'Ty' : q.meno || 'Hráč'; },
@@ -50,6 +52,6 @@ export const CESTY = {
   /** karta auta: bez trasy, nastupovania a pohľadu v 3D */
   autoH(d, e, t) {
     let n = -1, m = 1e9; this.st.forEach((s, i) => { const v = Math.hypot((s.lon / 1e7 - d.x) * 73.5, (s.lat / 1e7 - d.y) * 111.3); if (v < m) { m = v; n = i; } });
-    return `<div class="mh-hl"><h3 class="h">${e(this.menoA(d))}</h3><span>${d.t === 'taxi' ? 'taxíkom' : 'autom'}${d.n ? ', ' + e(d.n) : ''}</span><b class="ok">${this.rychA(d)}</b>${n >= 0 ? this.pocVeta(this.pocKde(d.x, d.y, this.vyskaH(n), 1), t) : ''}</div><p>${n < 0 ? '' : m < 0.6 ? `Je pri stanici ${e(this.meno(n))}` : `Najbližšia stanica je ${e(this.meno(n))}, vzdušnou čiarou ${m < 10 ? m.toFixed(1).replace('.', ',') : Math.round(m)} km`}${d.ciel >= 0 && this.st[d.ciel] ? ', cieľ ' + e(this.meno(d.ciel)) : ''}.</p>`;
+    return `<div class="mh-hl"><h3 class="h">${e(this.menoA(d))}</h3><span>${d.t === 'rogalo' ? 'letí' : d.t === 'taxi' ? 'taxíkom' : 'autom'}${d.n ? ', ' + e(d.n) : ''}</span><b class="ok">${this.rychA(d)}</b>${n >= 0 ? this.pocVeta(this.pocKde(d.x, d.y, this.vyskaH(n), 1), t) : ''}</div><p>${n < 0 ? '' : m < 0.6 ? `Je pri stanici ${e(this.meno(n))}` : `Najbližšia stanica je ${e(this.meno(n))}, vzdušnou čiarou ${m < 10 ? m.toFixed(1).replace('.', ',') : Math.round(m)} km`}${d.ciel >= 0 && this.st[d.ciel] ? ', cieľ ' + e(this.meno(d.ciel)) : ''}.</p>`;
   },
 };

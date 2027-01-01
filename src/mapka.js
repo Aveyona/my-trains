@@ -3,6 +3,7 @@
 import { ziadaj } from './podklad.js';
 import { naMape } from './drezina-navod.js';
 import { useky, znackaCiela } from './ciel-misie.js';
+import { kresliLet } from './let-mapka.js';
 
 const F = '"Segoe UI", system-ui, sans-serif', NAV = { stoj: '#ff4b3a', vystraha: '#ffb21e', volno: '#3ddc68' }, NIZKO = 0.68, OKRAJ = 40, ZDROJ = '© prispievatelia OpenStreetMap';
 
@@ -27,6 +28,7 @@ export class Mapka {
     for (const kr of [1, 0]) for (const hl of [0, 1]) { g.strokeStyle = kr ? (noc ? '#0a0f1c' : '#ffffff') : noc ? (hl ? '#a9bcff' : '#6d7cb8') : hl ? '#2b3350' : '#6a7192'; g.lineWidth = ((hl ? 2 : 1.3) + (kr ? 1.8 : 0)) * p; g.beginPath(); for (const e of E) { if (!!e.main !== !!hl) continue; for (let i = 0; i < e.n; i++) g[i ? 'lineTo' : 'moveTo']((e.x[i] - X0) * sc, (e.z[i] - Z0) * sc); } g.stroke(); }
   }
   kresli() {
+    const let1 = this.m.h.let1 && this.m.h.let1(); if (let1) return kresliLet(this, let1); // rogalo má vlastnú mapku
     const m = this.m, { S, net, I, center, ai } = m.h, D = m.cv.clientWidth, W = m.cv.width, g = m.c; if (!W || !D || !net.raw) return; const noc = m.rezN === 2 || (!m.rezN && m.h.noc()), p = W / D, mpp = m.mpp[0] * 290 / D, sc = p / mpp, cx = W / 2, cy = W * NIZKO, R = W / 2, a = (m.h.smer && m.h.smer()) ?? (S.yaw || 0), co = Math.cos(a), si = Math.sin(a);
     this.podlozka(mpp, D, p, noc); const T = (x, z) => { const u = (x - center.x) * sc, v = (z - center.z) * sc; return [cx + u * co - v * si, cy + u * si + v * co]; }, r = (x, y) => Math.hypot(x - cx, y - R), vnutri = (x, y, o = 0) => r(x, y) < R - o * p; m.T = (x, z) => T(x, z).map((v) => v / p);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; { const [x, y] = T(this.bx, this.bz); g.setTransform(co, si, -si, co, x, y); g.drawImage(this.b, -this.b.width / 2, -this.b.height / 2); g.setTransform(1, 0, 0, 1, 0, 0); } g.lineJoin = g.lineCap = 'round';

@@ -1,6 +1,7 @@
 // Koľajový plán stanice na mape: koľaje narovnané podľa hlavnej koľaje, vlaky, návestidlá, postavené cesty a výhybky.
 // Výpravca výhybku prestaví ťuknutím; ťuknutím na dve koľaje postaví celú vlakovú cestu (src/riad-cesta.js).
 import { Net } from './net.js';
+import { teraz } from './hodiny.js';
 import { PULT_F, druhPultu } from './pult-schema.js';
 import { GVD_ZAM } from './pult-navod.js';
 import { Prednost } from './riad-prednost.js';
@@ -26,7 +27,7 @@ export class PlanStanice {
   get dis() { return this.o.rezim === 'dispecer'; }
   /** vlaky v okolí stanice s pridelenou cestou: hráči zo servera a automatické podľa poriadku; výsledok platí pol sekundy */
   vlaky() {
-    const t = Date.now(); if (this.vC && t - this.vC.t < 500) return this.vC.V; const { kol, graf } = this.o, V = []; for (const [id, q] of kol.vsetky) V.push({ kto: kol.kto(id), z: q.z, hrac: 1 });
+    const t = teraz(); if (this.vC && t - this.vC.t < 500) return this.vC.V; const { kol, graf } = this.o, V = []; for (const [id, q] of kol.vsetky) V.push({ kto: kol.kto(id), z: q.z, hrac: 1 });
     this.AV = []; if (graf && this.D) { const Z = this.o.zabrate(), s = this.D.N.raw; for (const T of graf.dnes(t)) { if (Z.has(T.id)) continue; const p = graf.poloha(T, t); if (!p || p.havaria || Math.abs(p.x - s.lon) > 0.07 || Math.abs(p.y - s.lat) > 0.05) continue; const q = sledVlaku(graf, T, p, t, kol.obch.mam.get(T.id)); if (q) V.push({ kto: 'vlak ' + T.cislo, z: hrany(q.K, q.od, q.po) }); this.AV.push({ T, p, q }); } }
     this.vC = { t, V }; return V;
   }
@@ -74,7 +75,7 @@ export class PlanStanice {
   kolaj(e) { for (const g of this.D.G) { const m = g.e === e && /^[SL]c?(\d+[a-z]?)$/.exec(g.ref); if (m) return 'koľaj ' + m[1]; } const n = this.D.G.find((g) => g.e === e && g.ref); return n ? 'trať pri návestidle ' + n.ref : this.D.N.edges[e].main ? 'hlavná koľaj' : 'vedľajšia koľaj'; }
   /** riadok pod plánom: výber cesty, postavené cesty a čas do ich zrušenia */
   lista() {
-    if (!this.el) return; const L = this.q('.pc'), e = this.o.h.esc, zost = (t) => { const s = Math.max(0, Math.ceil((t - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; let H = ''; if (this.smie && this.D) {
+    if (!this.el) return; const L = this.q('.pc'), e = this.o.h.esc, zost = (t) => { const s = Math.max(0, Math.ceil((t - teraz()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }; let H = ''; if (this.smie && this.D) {
       const v = this.vl && (this.AV || []).find((q) => q.T.id === this.vl); if (this.vl && !v) this.vl = 0; const zm = v && this.o.kol.obch.mam.get(this.vl);
       if (v && !this.nav) H = `<b>${e(v.T.cislo)}, ${e(v.T.z)} › ${e(v.T.ciel)}</b>${this.zam(v.T) ? `<span>${GVD_ZAM}</span>` : !this.o.kol.novy() ? '<span>Koľaj sa mu bude dať zmeniť, keď sa obnoví server premávky.</span>' : zm ? `<span>Pôjde po inej koľaji.</span>${zm.vyp ? '<button data-p="spat">Vrátiť na pôvodnú koľaj</button>' : ''}` : '<span>Ťukni na koľaj, po ktorej má prejsť stanicou.</span>'}<button data-p="nic">Zrušiť výber</button>`;
       else if (this.nav) H = `<b>${e(this.nav.popis)}</b>${this.nav.zle ? `<span class="zle">${e(this.nav.zle)}</span>` : '<button class="main" data-p="postav">Postaviť cestu</button>'}<button data-p="nic">Zrušiť výber</button>`; else if (this.od !== null) H = `<b>Začiatok: ${e(this.kolaj(this.od))}</b><span>Teraz ťukni na koľaj, kam má vlak ísť.</span><button data-p="nic">Zrušiť výber</button>`; else H = '<span>Celú cestu postavíš ťuknutím na koľaj, odkiaľ vlak ide, a potom na koľaj, kam má ísť. ' + (this.o.gvdZam ? 'Vlaku mimo grafikonu' : 'Automatickému vlaku') + ' zmeníš koľaj ťuknutím naň.</span>';

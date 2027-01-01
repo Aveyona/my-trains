@@ -22,6 +22,9 @@ const MODRA = 0x1f62c4, ZLTA = 0xdcee2e, SKLO = 0x12181d;
 /** nápis ako priehľadná tabuľka šírky w */
 function napis(t, w, farba) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.height = 64; g.font = '900 52px Arial, sans-serif'; const s = Math.ceil(g.measureText(t).width) + 12; c.width = s; g.font = '900 52px Arial, sans-serif'; g.fillStyle = farba; g.textBaseline = 'middle'; g.fillText(t, 6, 35); const m = new THREE.CanvasTexture(c); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, w * 64 / s), new THREE.MeshLambertMaterial({ map: m, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
 
+/** nápis na chrbte bundy; odstáva od tela, preto sa kreslí ako nepriehľadný, inak ho telo zakryje */
+const naChrbat = (t) => { const n = napis(t, 0.27, '#eef0ee'); Object.assign(n.material, { transparent: false, depthWrite: true, polygonOffset: false, alphaTest: 0.4 }); n.position.set(0, 1.33, 0.172); return n; };
+
 // ---------------------------------------------------------------- výbava
 const telo = (b, T) => { for (const s of [-1, 1]) b.geo(new THREE.BoxGeometry(0.085, 0.012, 0.055), T.plecia, new THREE.Matrix4().makeRotationZ(-s * 0.5).setPosition(s * 0.137, 1.449, 0.008)); }; // nárameníky ležia na pleciach
 const prilba = (c, kl = 0x14202a) => Object.assign((b) => { b.geo(new THREE.SphereGeometry(0.128, 14, 9, 0, 6.3, 0, 1.75), c, new THREE.Matrix4().setPosition(0, 1.665, 0.005)); b.box(0, 1.655, -0.112, 0.17, 0.075, 0.03, kl); b.geo(new THREE.CylinderGeometry(0.15, 0.158, 0.02, 16), c, new THREE.Matrix4().setPosition(0, 1.64, 0.012)); }, { o: { schov: 1 } });
@@ -83,7 +86,7 @@ export class Zasah {
   /** bod vedľa vozňa: o metrov od boku, posun u pozdĺž */
   pri(d, o, u = 0) { d.w.G.updateMatrixWorld(true); const v = d.w.G.localToWorld(new THREE.Vector3(d.s * (d.sch + o), 0, d.z + u)); return [v.x, v.z]; }
   clen(o, vyb) { const c = new Clen(this.h, this.m, { uniforma: 0, ...o }, vyb); c.F = PODLAHA; this.L.push(c); return c; }
-  uniforma(T, vyb = {}) { const c = this.clen(T.ob, { ...vyb, doplnky: spolu((b) => telo(b, T), vyb.doplnky) }), n = napis(T.chrbat, 0.27, '#eef0ee'); n.position.set(0, 1.33, 0.172); if (!vyb.bezNapisu) c.g.add(n); return c; }
+  uniforma(T, vyb = {}) { const c = this.clen(T.ob, { ...vyb, doplnky: spolu((b) => telo(b, T), vyb.doplnky) }), n = naChrbat(T.chrbat); if (!vyb.bezNapisu) c.g.add(n); return c; }
   /** auto príde po teréne, ak je tam kade; inak už stojí na mieste */
   prides(T, d) {
     const { ces, net, world } = this.h, R = d.cesta, m = R ? [R.x, R.z] : this.miestoAuta(...d.von); if (!m) { const v = this.pri(d, 13); this.A = { x: v[0], z: v[1] }; return; } const [X, Z] = m, y0 = d.w.G.position.y, y = ces.zem(X, Z, y0 - 0.8); this.A = { x: X, z: Z }; if (Math.abs(y - y0) > 7) return; const v = d.w.G.localToWorld(new THREE.Vector3(0, 0, 1)).sub(d.w.G.position).setY(0).normalize();
@@ -249,4 +252,4 @@ export class Zasah {
   krokVrak(dt) { const V = this.vrak, { m } = V; V.t += dt; const o = [m.x, m.y + 1.1, m.z], q = Math.max(0.15, 1 - (V.postup || 0)); this.ef.daj('dym', o, [0, 1.6, 0], 30 * q * dt, 0.6, 1.3); if (q > 0.3) this.ef.daj('ohen', [m.x, m.y + 0.5, m.z], [0, 1.5, 0], 45 * q * dt, 0.5, 1.2); this.zvuk = V.ide ? 0.8 : 0; for (const c of V.C) { c.krok(dt, V.t); if (!V.ide || !c.U[0] || c.U[0].u !== 'cakaj') continue; const R = c.ruka(new THREE.Vector3()), dx = o[0] - R.x, dz = o[2] - R.z, l = Math.hypot(dx, dz) || 1, t = l / 12, vy = (o[1] - R.y + 4.9 * t * t) / t; this.ef.daj('voda', [R.x, R.y, R.z], [dx / t, vy, dz / t], 130 * dt, 0.35, 0.03); this.ef.daj('para', o, [0, 1.4, 0], 9 * dt, 0.6, 0.8); } }
 }
 // pre prehľad modelov v administrácii (katalog.js)
-export { TIM, CIV, napis, telo, prilba, spolu, flasa, vesta, stit, kufrik, baterka, prudnica };
+export { TIM, CIV, napis, naChrbat, telo, prilba, spolu, flasa, vesta, stit, kufrik, baterka, prudnica };

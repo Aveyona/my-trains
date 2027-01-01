@@ -20,7 +20,7 @@ function mytn_tab_ocakavane() {
 		preg_match_all( '/\bdbDelta\(/', $k, $D, PREG_OFFSET_CAPTURE );
 		foreach ( __FILE__ === realpath( $subor ) ? array() : $D[0] as $d ) {
 			$t = '';
-			if ( preg_match( '/\GdbDelta\(\s*[\'"]CREATE TABLE (?:\{\$(?:wpdb->prefix|p)\}(mytn_\w+)|(?:\$t|\{\$t\})(\w*)|\' \. (\w+)\((?: \'(\w+)\' )?\) \. ") \(\r?\n(.*?)\r?\n\)/s', $k, $m, 0, $d[1] ) ) {
+			if ( preg_match( '/\GdbDelta\(\s*[\'"]CREATE TABLE (?:\{\$(?:wpdb->prefix|p)\}((?:mytn|mypl)_\w+)|(?:\$t|\{\$t\})(\w*)|\' \. (\w+)\((?: \'(\w+)\' )?\) \. ") \(\r?\n(.*?)\r?\n\)/s', $k, $m, 0, $d[1] ) ) {
 				if ( $m[1] ) {
 					$t = $wpdb->prefix . $m[1];
 				} elseif ( $m[3] ) {
@@ -51,7 +51,7 @@ function mytn_tab_kontrola() {
 	list( $T, $zle ) = mytn_tab_ocakavane();
 	$mam  = array();
 	$vety = array();
-	$r    = $wpdb->get_results( $wpdb->prepare( 'SELECT TABLE_NAME AS t, COLUMN_NAME AS s, CHARACTER_MAXIMUM_LENGTH AS d FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s', $wpdb->esc_like( $wpdb->prefix . 'mytn_' ) . '%' ) ); // phpcs:ignore WordPress.DB
+	$r    = $wpdb->get_results( $wpdb->prepare( 'SELECT TABLE_NAME AS t, COLUMN_NAME AS s, CHARACTER_MAXIMUM_LENGTH AS d FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND ( TABLE_NAME LIKE %s OR TABLE_NAME LIKE %s )', $wpdb->esc_like( $wpdb->prefix . 'mytn_' ) . '%', $wpdb->esc_like( $wpdb->prefix . 'mypl_' ) . '%' ) ); // phpcs:ignore WordPress.DB
 	if ( $wpdb->last_error || ! $r ) {
 		return array( array( 'Zoznam stĺpcov sa z databázy nepodarilo prečítať, kontrola neprebehla.' ), 0, 0 );
 	}

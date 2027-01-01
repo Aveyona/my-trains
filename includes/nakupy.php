@@ -52,7 +52,7 @@ function mytn_nak_kluce() {
 		'farma'     => $n( MYTN_FARMY ),
 		'bana'      => $n( MYTN_BANE ),
 		'priemysel' => $n( mytn_prm_miesta() ),
-		'letisko'   => $n( MYTN_LETISKA ),
+		'letisko'   => $n( mytn_let_vsetky() ),
 		'kupalisko' => $n( MYTN_KUPALISKA ),
 		'rdepo'     => $n( mytn_rdepa() ),
 		'urad'      => $n( MYTN_URAD ),

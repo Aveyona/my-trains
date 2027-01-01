@@ -3,7 +3,7 @@
 import ZOZNAM from './arealy-zoznam.json';
 /** zvýšiť pri zmene údajov */ export const VER = 4; export const ZA = 11; const MA = new Set(ZOZNAM);
 /** [farba, maska] podľa druhu: na tráve (červená maska) rastú steblá */
-const DRUH = [null, ['#64793a', '#ff0000'], ['#706f6d', '#000000'], ['#96928a', '#000000'], ['#85745a', '#000000']];
+const DRUH = [null, ['#64793a', '#ff0000'], ['#706f6d', '#000000'], ['#7f7e7b', '#000000'] /* betón len o málo svetlejší než asfalt: rozdelenie zo snímky má nepravidelné okraje a z výšky robilo fľaky */, ['#85745a', '#000000']];
 
 /** načíta dlaždicu a prevedie ju na útvary v metroch hry */
 export async function nacitajArealy(base, T, x, y) {

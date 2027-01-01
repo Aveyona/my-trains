@@ -1,6 +1,7 @@
 // Pult výpravcu: schéma tratí Slovenska s narovnanými traťami. Poloha na schéme sa počíta zo skutočnej polohy,
 // preto sem patrí každý vlak aj hráč. Farby sú ako na skutočnom pulte: voľná koľaj sivá, obsadený úsek červený.
 import { cestaStanic } from './cestovny.js';
+import { teraz } from './hodiny.js';
 import { TYP } from './grafikon.js';
 
 // uzol: [stanica, stĺpec, riadok, 1 = hlavný (názov vidno vždy)]
@@ -58,7 +59,7 @@ export class Schema {
   /** stanica s nesmie ostať mimo obrazovky */
   ukaz(s) { const { o } = this, q = this.stan(s), w = o.cv.clientWidth, h = o.cv.clientHeight; if (!q) return; if (q[0] < 60 || q[0] > w - 60) o.px += w / 2 - q[0]; if (q[1] < 40 || q[1] > h - 40) o.py += h / 2 - q[1]; }
   kresli(g, w, h) {
-    const { o } = this, z = o.zoom, t = Date.now(), P = PULT_F; this.plocha(); g.fillStyle = P.pod; g.fillRect(0, 0, w, h); g.lineJoin = 'round'; g.lineCap = 'butt';
+    const { o } = this, z = o.zoom, t = teraz(), P = PULT_F; this.plocha(); g.fillStyle = P.pod; g.fillRect(0, 0, w, h); g.lineJoin = 'round'; g.lineCap = 'butt';
     const cesta = (B, f, s) => { g.beginPath(); B.forEach((q, i) => { const [x, y] = this.naPlochu(q); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.strokeStyle = f; g.lineWidth = s; g.stroke(); }, hr = Math.min(6, 3 + z * 0.8), mimo = (x, y, r = 30) => x < -r || y < -r || x > w + r || y > h + r;
     for (const q of this.H) cesta(q.C, P.volna, hr);
     // obsadené medzistaničné úseky a vlaky
