@@ -26,12 +26,12 @@ export function krokKridla(T, dt, { f = 0, r = 0, up = 0, w = [0, 0], H = 1e3, k
   T.vz += (up - kl - T.vz) * Math.min(1, dt * 1.6); const dx = (-Math.sin(T.a) * T.v + w[0] * k) * dt, dz = (-Math.cos(T.a) * T.v + w[1] * k) * dt; T.x += dx; T.z += dz; T.y += T.vz * dt; T.p += (med((K.vt - T.v) * 0.045, -0.3, 0.2) - T.p) * Math.min(1, dt * 2); return Math.hypot(dx, dz);
 }
 
-/** pomoc pri pristávaní na malú plochu: pilot drží brzdu a mieri na ňu. m = { x, z, y (stred plochy), r (polomer) }, zem(x, z) výška terénu, stromy ako pri narazStrom, w vietor.
+/** pomoc pri pristávaní na malú plochu: pilot drží brzdu a mieri na ňu. m = { x, z, y (stred plochy), r (polomer), drz (pomoc už beží, nepustí ho, ani keď ho bočný vietor stočí) }, zem(x, z) výška terénu, stromy ako pri narazStrom, w vietor.
  *  Vráti null alebo { vz, r, dnu }: ďalej vedie krídlo ponad koruny stromov na stred plochy a opravuje bočný vietor, nad plochou (dnu) ho plynulo položí na zem, aj keď priletelo vysoko. */
 export function naPristatie(T, m, zem, stromy, w) {
   const dx = m.x - T.x, dz = m.z - T.z, D = Math.hypot(dx, dz) || 1, g = zem(T.x, T.z); if (g === null || D > 150) return null; const H = T.y - g, sx = -Math.sin(T.a), sz = -Math.cos(T.a);
   if (D < m.r) { if (H > 60) return null; const b = zem(T.x + sx * 4, T.z + sz * 4) ?? g; return { dnu: 1, r: 0, vz: med((b - g) / 4 * 7 - Math.max(1.4, H), -12, 4) }; }
-  const ex = dx / D, ez = dz / D; if (T.y - m.y > 70 || T.y - m.y < -14 || sx * ex + sz * ez < 0.6) return null; let y = m.y + 7; for (const s of stromy(T.x + ex * 14, T.z + ez * 14, 20)) if (Math.hypot(s.x - m.x, s.z - m.z) > m.r - 6) y = Math.max(y, s.vrch + 2);
+  const ex = dx / D, ez = dz / D; if (T.y - m.y > 70 || T.y - m.y < -14 || sx * ex + sz * ez < (m.drz ? -0.3 : 0.6)) return null; let y = m.y + 7; for (const s of stromy(T.x + ex * 14, T.z + ez * 14, 20)) if (Math.hypot(s.x - m.x, s.z - m.z) > m.r - 6) y = Math.max(y, s.vrch + 2);
   const b = med((w[0] * -ez + w[1] * ex) / T.v, -0.7, 0.7), c = Math.sqrt(1 - b * b), hx = ex * c + ez * b, hz = ez * c - ex * b, u = Math.atan2(-hx, -hz) - T.a, uu = Math.atan2(Math.sin(u), Math.cos(u)); // nos trochu proti bočnému vetru
   return { dnu: 0, r: med(-uu * 2.2, -1, 1), vz: med((y - T.y) * (y > T.y ? 1.2 : 0.5), -7, 5) };
 }

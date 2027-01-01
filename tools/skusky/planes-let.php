@@ -19,6 +19,8 @@ over( 'zlý kľúč', array( true, 1000 ), array( is_string( $P( array( 'akcia' 
 $r = $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef12' ) ); over( 'vyvezenie strhne poplatok', array( MYTN_CHOC_POPLATOK, 1000 - MYTN_CHOC_POPLATOK, true ), array( $r['eur'], $ma(), $vid( 19.3, 49.14, array( 'b' => 1 ) ) ) );
 $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef12' ) ); over( 'zopakovaná správa nič nestrhne', 1000 - MYTN_CHOC_POPLATOK, $ma() );
 $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef13' ) ); over( 'ďalší štart sa platí znova', 1000 - 2 * MYTN_CHOC_POPLATOK, $ma() );
-$daj( MYTN_CHOC_POPLATOK - 1 ); over( 'bez peňazí nič nestrhne', array( 'Na vyvezenie nemáš dosť peňazí.', MYTN_CHOC_POPLATOK - 1 ), array( $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef14' ) ), $ma() ) );
+$daj( MYTN_CHOC_POPLATOK - 1 ); over( 'bez peňazí nič nestrhne', array( 'Na štart nemáš dosť peňazí.', MYTN_CHOC_POPLATOK - 1 ), array( $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef14' ) ), $ma() ) );
+$daj( 1000 ); $r = $P( array( 'akcia' => 'vyvoz', 'k' => 'vlek0001', 'l' => 'poprad' ) ); over( 'aerovlek z Popradu', array( MYTN_VLEK_POPLATOK, 1000 - MYTN_VLEK_POPLATOK, true ), array( $r['eur'], $ma(), $vid( 20.24, 49.07, array( 'b' => 1 ) ) ) );
 $daj( 400000 ); $P( array( 'akcia' => 'kup', 'letisko' => 'liskova', 'cena' => 400000 ) ); $r = $P( array( 'akcia' => 'vyvoz', 'k' => 'abcdef15' ) ); over( 'majiteľ letiska Lisková neplatí', array( 0, 0, true ), array( $r['eur'], $ma(), $P( array( 'akcia' => 'rogalo' ) )['ma'] ) );
+$daj( 1000 ); $r = $P( array( 'akcia' => 'vyvoz', 'k' => 'vlek0002', 'l' => 'liskova' ) ); $q = $P( array( 'akcia' => 'vyvoz', 'k' => 'vlek0003', 'l' => 'poprad' ) ); over( 'majiteľ Liskovej má vlek zadarmo len v Liskovej', array( 0, MYTN_VLEK_POPLATOK, array( 'liskova' ) ), array( $r['eur'], $q['eur'], $P( array( 'akcia' => 'rogalo' ) )['moje'] ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );
