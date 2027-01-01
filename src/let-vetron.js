@@ -3,9 +3,9 @@
 import { LetV } from './aerovlek.js';
 import { ZavesModel } from './zaves-model.js';
 import { LetZvuk } from './let-zvuk.js';
+import { stroj } from './rogalo-let.js';
 
-/** stroj z hangára, ak je daného druhu: { druh, id, n, letove, model(scene) } */
-export const stroj = (druh) => { const H = window.MYTN_HRA, s = H && H.stroj ? H.stroj() : null; return s && s.druh === druh ? s : null; };
+export { stroj };
 const BRZDY = ['Brzdy sú zasunuté.', 'Brzdy sú vysunuté napoly, vetroň klesá rýchlejšie.', 'Brzdy sú vysunuté naplno, vetroň klesá strmo. Pred dosadnutím ich nezasúvaj.'];
 
 /** vlastnosti krídla pre krokKridla z údajov hangára; br = vysunutie bŕzd 0 až 1 */
@@ -15,7 +15,7 @@ export function kridloVetrona(L, br = 0) {
 }
 
 export class LetVetron extends LetV {
-  constructor(l, T) { super(l, T); this.nazov = (this.S && this.S.n) || 'Vetroň'; this.dl = 16; }
+  constructor(l, T) { super(l, T); this.nazov = (this.S && this.S.n) || 'Vetroň'; this.druh = 'vetron'; this.dl = 16; }
   model() { const S = (this.S = stroj('vetron')), L = (this.Lv = (S && S.letove) || {}); this.br = 0; this.kridlo = kridloVetrona(L); this.kol = 1; this.skolske = false; return S && S.model ? S.model(this.h.scene) : new ZavesModel(this.h.scene, 0); }
   /** za vetroňom musí ťahač letieť rýchlejšie ako jeho pádová rýchlosť, vlek ide do 600 m */
   vlek() { const v = (this.Lv.pad || 65) / 3.6; return { lano: 55, v: Math.max(24, v * 1.4), stupa: 3.5, hore: 600, odlep: v * 1.08 }; }
