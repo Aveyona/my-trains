@@ -1,6 +1,7 @@
 // Misie pre liehovar a droždiareň v Trenčíne-Zlatovciach (data/misie-lieh.json). Metódy sa pridávajú k triede RadioMisie (src/radio-misie.js), s.nav číta návod (src/navod.js).
 // tichy = okolo stráže sa vlak pohne len v hluku iného vlaku z poriadku, pena = droždie kysne v cisterne s melasou, kotol1 a kotol2 = úzke miesta, pred ktorými treba kotol otočiť.
 import * as THREE from 'three';
+import { teraz } from './hodiny.js';
 import { Stavbar as Builder } from './build.js';
 
 /** pred, okolo: metre pred strážou; pocut = z akej vzdialenosti iný vlak vlak prehluší; dozvuk = sekundy po ňom; smie = sekundy jazdy v tichu; caka = dokedy sa oplatí čakať na vlak z poriadku */
@@ -22,7 +23,7 @@ export function pridajLieh(P) {
   };
   /** vlaky z poriadku pri stráži: { id: ako ďaleko je teraz, za: o koľko sekúnd bude najbližšie } */
   P.hlukTrate = function (s) {
-    const graf = this.h.graf(); if (!graf || !graf.trate) return { tu: 0, za: Infinity }; const now = Date.now(); let tu = 0, za = Infinity, cislo = '';
+    const graf = this.h.graf(); if (!graf || !graf.trate) return { tu: 0, za: Infinity }; const now = teraz(); let tu = 0, za = Infinity, cislo = '';
     for (const T of graf.dnes(now)) { if (T.id === this.h.moj()) continue; const p = graf.poloha(T, now); if (!p || p.havaria) continue; const [x, z] = this.mapa(p), D = Math.hypot(x - s.a.x, z - s.a.z); if (D > 14000) continue; if (D < TICHO.pocut) { const q = graf.poloha(T, now + 5000); if (q) { const [x2, z2] = this.mapa(q); if (Math.hypot(x2 - x, z2 - z) > 15) tu = 1; } if (tu) continue; } let px = x, pz = z; for (let t = 15; t <= TICHO.caka; t += 15) { if (t >= za) break; const q = graf.poloha(T, now + t * 1000); if (!q) break; const [a, c] = this.mapa(q), ide = Math.hypot(a - px, c - pz) > 45; px = a; pz = c; /* stojaci vlak nepočuť */ if (ide && Math.hypot(a - s.a.x, c - s.a.z) < TICHO.pocut) { za = t; cislo = T.cislo; break; } } }
     return { tu, za, cislo };
   };

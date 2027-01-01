@@ -9,7 +9,7 @@ const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('myt
 const menu = document.createElement('div'); menu.className = 'mt-menu mt-hm pl-uvod'; app.append(menu);
 menu.innerHTML = menuHtml({ esc, cfg: CFG, qual: {}, supravy: [], sup: '', roky: [], pocasie: { volba: {} }, typy: {}, hodiny: [], stanica: '', domov: '', get: (k, d) => store.get(k, d), profil: CFG.hrac ? `<div class="mt-prof"><b>${esc(CFG.hrac.meno)}</b><span></span><span></span><span>${Number(CFG.hrac.eur || 0).toLocaleString('sk')} €</span></div>` : '<div class="mt-prof"><b>Nie si prihlásený</b>' + (CFG.loginUrl ? `<a class="pl-pri" href="${esc(CFG.loginUrl)}">Prihlásiť sa</a>` : '') + '</div>', sk: {}, vol: 1, cela: cela.da(), touch, mobil: touch });
 new PlanesMenu(menu, { cfg: CFG, esc, store, touch, uvod: 1 });
-menu.querySelector('h1').insertAdjacentHTML('beforeend', '<small>Beta, pracuje sa</small>');
+
 
 const q = (s) => menu.querySelector(s), nahrad = (k, t, telo) => { const s = q(`section[data-s=${k}]`); if (s) s.remove(); menu.insertAdjacentHTML('beforeend', str(k, t, telo)); };
 { const o = q('.pl-ovl').outerHTML; nahrad('ovl', 'Ovládanie', o); }

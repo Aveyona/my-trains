@@ -1,9 +1,9 @@
-// Prevádzka letiska Lisková: lietadlo Cessna s nápisom Chmelko robí cez deň okruhy nad dolinou, občas pristane vírnik „milan bez mapy“ a po chvíli odletí.
+// Prevádzka letiska Lisková: cez deň občas pristane vírnik „milan bez mapy“ a po chvíli odletí.
 // Poloha sa počíta zo spoločného času servera, preto ju všetci hráči vidia rovnako a nič sa o nej neposiela. Kreslí ich src/lietadla.js.
 import { nah } from './plan-aut.js';
 import { REF, HANGAR, OS } from './letisko-udaje.js';
 
-export const KOLO = 1500; // s: jeden okruh Cessny a po ňom miesto pre vírnik
+export const KOLO = 1500; // s: jedno kolo prevádzky, v ktorom môže priletieť vírnik
 export const KX = Math.cos(REF[1] * Math.PI / 180) * 111320, KY = 111250;
 /** súradnice stavby [x, z] → metre [východ, sever] od vzťažného bodu */
 export const zoStavby = ([u, v]) => [HANGAR[0] + u * OS[0] - v * OS[1], HANGAR[1] - u * OS[1] - v * OS[0]];
@@ -22,9 +22,7 @@ const DR = Math.hypot(814.7, 459.6), dr = (s, h, v, n = 0) => [-389.4 + 814.7 / 
 
 const ROLOVAT = [z(-32, -49, 0.8), z(-18, -53, 2), z(6, -62, 4), z(60, -100, 6), z(110, -160, 6), z(150, -206, 5), dr(4, 0, 3), dr(24, 0, 4)], SPAT = [dr(150, 0, 7, 8), dr(60, 0, 6, 12), z(170, -236, 5), z(120, -185, 6), z(60, -112, 6), z(10, -78, 5), z(-25, -68, 4), z(-39, -57, 2.5), z(-32, -49, 0.8)];
 const ODLET = [dr(80, 0, 14), dr(190, 0, 24), dr(300, 0.6, 29), dr(420, 9, 31), dr(620, 27, 33), dr(900, 55, 35)], PRISTAT = [dr(-2300, 150, 36), dr(-1500, 98, 33), dr(-800, 52, 31), dr(-300, 18, 29), dr(-60, 5, 28), dr(60, 1, 26), dr(140, 0, 23), dr(280, 0, 13), dr(400, 0, 5), dr(430, 0, 2.5, 6), dr(400, 0, 4, 11), dr(300, 0, 7, 10)];
-let CH = null, MI = null;
-/** Cessna: rolovanie, vzlet na východ, okruh severom ponad trať a pristátie od Ružomberka */
-export const chmelko = () => (CH ||= trasa([...ROLOVAT, ...ODLET, dr(1500, 130, 39), dr(2300, 220, 42, 150), dr(2650, 262, 43, 800), dr(2100, 280, 44, 1350), dr(900, 280, 44, 1400), dr(-900, 270, 44, 1400), dr(-2300, 240, 42, 1330), dr(-3000, 200, 39, 720), dr(-2850, 172, 37, 180), ...PRISTAT, ...SPAT]));
+let MI = null;
 const STOJI = 210; // s, koľko vírnik stojí pri hangári
 /** vírnik: priletí od Ružomberka, zaroluje k hangáru, postojí a odletí na východ */
 export const milan = () => {
@@ -34,8 +32,5 @@ export const milan = () => {
 /** od ktorej sekundy kola letí vírnik a ktoré kolá sú preň */
 export const MILAN_OD = 560, prideMilan = (k) => nah(k, 4711, 7) < 0.4;
 
-/** [šírka, dĺžka, výška] Cessny; keď neletí, stojí na stojisku. den(t) = je vidno na lietanie? */
-export function polohaChmelko(t, den) { const k = Math.floor(t / KOLO), c = chmelko(); return c.bod(den(k * KOLO + 200) ? t - k * KOLO : 0); }
+/** [šírka, dĺžka, výška] vírnika, alebo null, keď tam nie je. den(t) = je vidno na lietanie? */
 export function polohaMilan(t, den) { const k = Math.floor((t - MILAN_OD) / KOLO), s = t - MILAN_OD - k * KOLO, m = milan(); return prideMilan(k) && s < m.cas && den(k * KOLO + MILAN_OD + 400) ? m.bod(s) : null; }
-/** letí Cessna práve teraz? (pre tabuľu na letisku a skúšky) */
-export const chmelkoLeti = (t, den) => { const k = Math.floor(t / KOLO); return den(k * KOLO + 200) && t - k * KOLO < chmelko().cas; };

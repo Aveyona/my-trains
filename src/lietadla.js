@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import { nah, cislo, zRetazca } from './plan-aut.js';
 import { POC } from './rocne.js';
 import { LETISKA, HELIPORTY, BODY, VRCHY } from './lietadla-udaje.js';
-import { LAK, tvar, farbySpol, druhTypu, rotor, napis, menovka, napisCessny } from './lietadla-modely.js';
-import { polohaChmelko, polohaMilan } from './letisko-lety.js';
+import { LAK, tvar, farbySpol, druhTypu, rotor } from './lietadla-modely.js';
+import { polohaMilan } from './letisko-lety.js';
 import { Snimky as SnimkyZ, ZDROJ, ONESK } from './lietadla-snimky.js';
 
 export { ZDROJ, ONESK };
@@ -79,8 +79,8 @@ export function polohaVirnika(n, t) {
   const den = Math.floor(t / 86400), L = trasaVirnikov(den), s = 200 + (t - den * 86400) * VG - (n ? 48 : 0), a = bodTrasy(L, s); if (!n) { a[2] += Math.sin(t * 0.21) * 3; return a; }
   const b = bodTrasy(L, s + 12), k = (n === 1 ? 1 : -1) * (34 + Math.sin(t * 0.17 + n) * 4), dx = (b[1] - a[1]) * 0.661, dy = b[0] - a[0], l = Math.hypot(dx, dy) || 1; return [a[0] + dx / l * k / KM, a[1] - dy / l * k / KM / 0.661, a[2] + 5 * n + Math.sin(t * 0.26 + n * 2) * 3];
 }
-/** letisko Lisková: Cessna Chmelko a občas vírnik, src/letisko-lety.js; smer = kam stojí otočené, kým sa nepohne */
-const vidno = (t) => slnko(t) > 2, LISKOVA = [{ id: 'lch', h: 5011, druh: 'h', f: 1, lz: (t) => polohaChmelko(t, vidno), nap: 'Chmelko' }, { id: 'lmi', h: 5023, druh: 'g', f: 0, lz: (t) => polohaMilan(t, vidno) }], LIS = 16; // LIS = poradie v LETISKA, náhodné lety odtiaľ už nelietajú
+/** letisko Lisková: občas vírnik, src/letisko-lety.js; smer = kam stojí otočené, kým sa nepohne */
+const vidno = (t) => slnko(t) > 2, LISKOVA = [{ id: 'lmi', h: 5023, druh: 'g', f: 0, lz: (t) => polohaMilan(t, vidno) }], LIS = 16; // LIS = poradie v LETISKA, náhodné lety odtiaľ už nelietajú
 const VIRNIKY = [0, 1, 2].map((n) => ({ id: 'g' + n, h: 1000 + n * 331, druh: 'g', g: n, f: n }));
 
 /** poloha malého lietadla v čase t: [šírka, dĺžka, výška] alebo null; medzi bodmi hladko */
@@ -119,7 +119,8 @@ export class Lietadla {
   /** Skutočné lietadlá pre mapu, bez 3D scény aj bez krok(dt): poloha je tá istá ako na oblohe (spoločný čas mínus ONESK), čo zdroj nemá, je null.
    *  [{ id, let, reg, typ, lat, lon, vyska m n. m., rychlost km/h, kurz °, stupa m/s, vrtulnik, z, kam, cas = kedy prišla poloha v ms, zem }]; údaje si pri volaní samo obnovuje, po výpadku zdroja do 4 minút nevráti nič */
   skutocne() {
-    if (Date.now() - (this.tS || 0) > PYTAJ * 1000 * 2 ** this.chyb) this.stiahni(); return this.cerstve() ? this.sn.zoznam(this.h.cas() - ONESK) : [];
+    if (Date.now() - (this.tS || 0) > PYTAJ * 1000 * 2 ** this.chyb) this.stiahni(); const L = this.cerstve() ? this.sn.zoznam(this.h.cas() - ONESK).slice() : [], t = this.h.cas(), m = polohaMilan(t, vidno), p = m && polohaMilan(t - 2, vidno); /* vírnik z Liskovej nemá v hre nápis ani menovku, meno je len na mape */
+    if (m) L.push({ id: 'lmi', let: 'Milan bez mapy', reg: null, typ: 'vírnik', lat: m[0], lon: m[1], vyska: Math.round(m[2]), rychlost: null, kurz: p && (p[0] !== m[0] || p[1] !== m[1]) ? (Math.atan2((m[1] - p[1]) * 0.655, m[0] - p[0]) * 180 / Math.PI + 360) % 360 : null, stupa: null, vrtulnik: false, z: null, kam: null, cas: Date.now(), zem: false }); return L;
   }
   cerstve() { return !!this.sn.t && this.h.cas() - this.sn.t < 240; }
   /** ide zdroj skutočných lietadiel? a text, ktorý musí byť pri nich uvedený */
@@ -142,7 +143,7 @@ export class Lietadla {
   let_(i, r, k) { return letMaly(i, r, k); }
   vrt_(i, r, k) { return letVrt(i, r, k); }
   /** nové lietadlo v scéne: d = druh modelu, o = let */
-  pripoj(id, d, o, maly) { const tv = tvar(d, d.length === 2 ? (maly ? o.f : o.h % 6) : farbySpol(o.let, o.h)), G = new THREE.Mesh(tv.g, LAK); G.rotation.order = 'YXZ'; G.castShadow = false; for (const [x, y, z, r] of tv.vrt) { const m = new THREE.Mesh(KRUH, VRTULA); m.position.set(x, y, z); m.scale.setScalar(r); G.add(m); } let ro = null, za = null, me = null; if (tv.rot) { ro = rotor(tv.rot); G.add(ro); } if (tv.zad) { za = rotor([tv.zad[0], tv.zad[1], tv.zad[2], tv.zad[3], 2]); za.rotation.order = 'ZXY'; za.rotation.z = Math.PI / 2; G.add(za); } if (o.nap) { G.add(napisCessny()); me = menovka(o.nap); this.h.scene.add(me); } if (d === 'mg' && maly) { G.add(napis()); if (!o.g) { me = menovka(); this.h.scene.add(me); } } this.h.scene.add(G); this.V.set(id, { o, G, ro, za, me, ot: tv.rot ? tv.rot[5] : 0, heli: d[0] === 'v', sp: o.lz && d === 'mh' ? 1.44 : tv.spodok, sv: tv.sv, maly, h: o.h >>> 0, vel: !d.startsWith('m'), dl: tv.dl }); }
+  pripoj(id, d, o, maly) { const tv = tvar(d, d.length === 2 ? (maly ? o.f : o.h % 6) : farbySpol(o.let, o.h)), G = new THREE.Mesh(tv.g, LAK); G.rotation.order = 'YXZ'; G.castShadow = false; for (const [x, y, z, r] of tv.vrt) { const m = new THREE.Mesh(KRUH, VRTULA); m.position.set(x, y, z); m.scale.setScalar(r); G.add(m); } let ro = null, za = null, me = null; if (tv.rot) { ro = rotor(tv.rot); G.add(ro); } if (tv.zad) { za = rotor([tv.zad[0], tv.zad[1], tv.zad[2], tv.zad[3], 2]); za.rotation.order = 'ZXY'; za.rotation.z = Math.PI / 2; G.add(za); } this.h.scene.add(G); this.V.set(id, { o, G, ro, za, me, ot: tv.rot ? tv.rot[5] : 0, heli: d[0] === 'v', sp: o.lz && d === 'mh' ? 1.44 : tv.spodok, sv: tv.sv, maly, h: o.h >>> 0, vel: !d.startsWith('m'), dl: tv.dl }); }
   bod(q, t) { return q.maly ? polohaMaleho(q.o, t) : this.sn.poloha(q.o, t); }
   svetlo(x, y, z, f, a, r) { const n = this.n; if (n >= this.nS || a < 0.01) return; this.aP.setXYZ(n, x, y, z); this.aC.setXYZW(n, f[0], f[1], f[2], Math.min(1, a)); this.aR.setX(n, r); this.n++; }
   krok(dt, cam, vys) {
