@@ -1038,3 +1038,9 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 /* stránka /my-planes: menu bez hry */
 .pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
 .pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
+/* Hangár (src/planes/hangar.js), panel má vzhľad depa */
+.pl-hg .dp-pl{touch-action:none}.pl-ob{flex:none;width:76px;height:auto;max-height:44px;object-fit:contain}.pl-hg .dp-vz .pl-ob{width:100%;max-height:48px}.pl-hg .pl-od{font-style:normal;font-size:12px;color:var(--ti);border:1px solid var(--cr);border-radius:3px;padding:0 4px;margin-left:4px}.pl-hg .pl-zl{color:var(--zl);font-weight:600}
+.pl-hg .pl-stup{display:flex;align-items:center;gap:5px;margin:8px 0;color:var(--ti)}.pl-stup span{margin-right:8px}.pl-stup i{width:26px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}.pl-hg .pl-stup i.ma{background:var(--zl)}
+.pl-ph{position:absolute;left:calc(var(--pw) + (100% - var(--pw))/2);bottom:var(--b);transform:translateX(-50%);display:flex;gap:6px;z-index:1}#mytn-app .pl-ph button{min-height:44px;padding:6px 14px;border:1px solid var(--cr);border-radius:4px;background:rgba(4,26,30,.84);color:#f4f1e8;font:600 15px/1 BarlowT,sans-serif}#mytn-app .pl-ph [aria-pressed=true]{border-color:var(--zl);color:var(--zl)}
+#mytn-app .pl-hg .dp-nic .main{min-height:48px;padding:0 22px}
+@media (max-width:760px) and (min-height:501px),(max-aspect-ratio:1/1){.pl-ph{left:0;right:0;transform:none;justify-content:center;bottom:calc(54% + 10px);gap:4px}#mytn-app .pl-ph button{padding:6px 9px;font-size:14px}.mt-depo:not(.dp-otv) .pl-ph{bottom:72px}}
