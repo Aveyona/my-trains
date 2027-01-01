@@ -1,6 +1,6 @@
 // Drobné efekty z častíc: voda z hadice, para, dym, plamene, iskry, prach a kvapky. Všetko je jedno kreslenie.
 import * as THREE from 'three';
-import { SVET } from './dym.js';
+import { SVET, VIETOR } from './dym.js';
 
 /** [život s, veľkosť na začiatku a konci v m, tiaž, odpor vzduchu, farba, krytie, svieti] */
 const DRUH = {
@@ -20,8 +20,8 @@ class Efekty {
   /** n častíc z bodu P rýchlosťou v, roz = náhodný rozptyl rýchlosti, r = rozptyl miesta */
   daj(druh, P, v, n = 1, roz = 0.4, r = 0.05) { const D = DRUH[druh], q = () => Math.random() - 0.5; n = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0); for (let i = 0; i < n && this.L.length < this.max; i++) this.L.push({ D, t: 0, z: D[0] * (0.75 + Math.random() * 0.5), x: P[0] + q() * r * 2, y: P[1] + q() * r, zz: P[2] + q() * r * 2, vx: v[0] + q() * roz * 2, vy: v[1] + q() * roz * 2, vz: v[2] + q() * roz * 2 }); }
   krok(dt, vyska = 800) {
-    if (!this.L.length) { this.o.visible = false; return; } this.m.uniforms.uH.value = vyska / 2; const { position: P, ac: C, as: S } = this.g.attributes; let n = 0;
-    this.L = this.L.filter((q) => { q.t += dt; if (q.t > q.z) return false; const D = q.D, o = Math.exp(-D[4] * dt); q.vx *= o; q.vz *= o; q.vy = q.vy * o - D[3] * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.zz += q.vz * dt; const k = q.t / q.z, c = D[5]; P.setXYZ(n, q.x, q.y, q.zz); C.setXYZW(n, c[0], c[1], c[2], D[6] * Math.min(1, k * 8) * (1 - k)); S.setXY(n, D[1] + (D[2] - D[1]) * k, D[7]); n++; return true; });
+    if (!this.L.length) { this.o.visible = false; return; } this.m.uniforms.uH.value = vyska / 2; const { position: P, ac: C, as: S } = this.g.attributes; let n = 0; const W = VIETOR.value;
+    this.L = this.L.filter((q) => { q.t += dt; if (q.t > q.z) return false; const D = q.D, o = Math.exp(-D[4] * dt); q.vx *= o; q.vz *= o; q.vy = q.vy * o - D[3] * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.zz += q.vz * dt; if (D[3] < 0.5) { const u = Math.min(1, q.t * 1.5) * dt * (D[3] < 0 ? 1 : 0.5); q.x += W.x * u; q.zz += W.y * u; } /* dym, paru, hmlu a prach odnáša vietor sveta, ťažké kvapky a zrno nie */ const k = q.t / q.z, c = D[5]; P.setXYZ(n, q.x, q.y, q.zz); C.setXYZW(n, c[0], c[1], c[2], D[6] * Math.min(1, k * 8) * (1 - k)); S.setXY(n, D[1] + (D[2] - D[1]) * k, D[7]); n++; return true; });
     this.g.setDrawRange(0, n); for (const [a, v] of [[P, 3], [C, 4], [S, 2]]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * v); a.needsUpdate = true; } this.o.visible = n > 0;
   }
   zmaz() { this.L = []; this.o.visible = false; }
