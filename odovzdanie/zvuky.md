@@ -182,7 +182,7 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 
 ## Ľudia v stanici (src/stanica-ludia.js)
 - Majiteľ 31. 12. 2026: hlasy ľudí v stanici boli moc umelé. Nové ukážky vypočul („zvuky su lepsie“).
-- Hlasy idú od dvojíc, ktoré stoja do 2,6 m od seba, najviac tri rozhovory naraz (v noci menej a tichšie). Muž a žena podľa postavy, posledných deväť viet sa neopakuje, slová sú poprehadzované, aby sa im nerozumelo. Hlasy sú zo zahraničných nahrávok, slovenské s voľnou licenciou sa nenašli.
+- Hlasy idú od dvojíc, ktoré stoja do 2,6 m od seba, najviac tri rozhovory naraz (v noci menej a tichšie). Muž a žena podľa postavy, posledných päť viet sa neopakuje, slová sú poprehadzované, aby sa im nerozumelo. Hlasy sú zo zahraničných nahrávok, slovenské s voľnou licenciou sa nenašli.
 - Kroky, kolieska kufra, dvere a dážď na streche sú nahrávky namiesto počítaných zvukov. Výroba `tools/nahravky/stanica.py`, časy viet a krokov sú v tabuľkách HOVOR a KROKY, pri novej výrobe ich treba prepísať.
 - Vzdialenosti, hlasitosť a nočné stlmenie sú náš odhad. Skúška `tools/skusky/stanica-zvuk.cjs`.
 
@@ -192,3 +192,8 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - herna-dopad pustiť tak, aby skončil s guľôčkou: začiatok v čase 0,92 × T mínus 1,55 s. Pri kratšom točení herna-koleso stíšiť do 0,92 × T.
 - Hlásenie cez stenu: za terajší reťazec dva dolnopriepustné filtre 750 Hz a 1 100 Hz (Q 0,5) a silu 0,15.
 - Samotný snooker (doplnok My Snooker) má vlastné zvuky gulí, mantinelov a jamiek, nové netreba.
+
+## Ticho počas načítavania
+- Majiteľ 1. 1. 2027: kým je obrazovka načítania, nemajú hrať zvuky hry ani hlasy, najviac hudba z hlavného menu.
+- `Nacitanie` hlási otvorenie a zatvorenie cez `nac.zmena`, `snd.nacitava(on)` stíši celý výstup hry a zruší hlas prehliadača. Vysielačka si hlásenia nechá v poradí a povie ich po načítaní. Hudba menu má vlastný výstup (src/hudba.js), tej sa to netýka. Rádio v kabíne sa riadi hlasitosťou výstupu, stíchne tiež.
+- V hre neskúšané, skúša majiteľ.

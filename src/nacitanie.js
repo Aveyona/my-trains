@@ -14,8 +14,8 @@ export class Nacitanie {
   tip() { const L = (dotyk ? TIPY_DOTYK : TIPY).filter((t) => t !== this.t); this.t = L[Math.random() * L.length | 0]; const e = this.q('small'); if (e) e.textContent = this.t; }
   /** p = 0 až 1, späť sa neposunie */
   stav(p, text) { if (!this.on) return; text = this.drz || text; /* drz = nápis, ktorý ostane po celý čas */ this.p = Math.max(this.p, Math.min(1, p)); this.el.classList.add('js'); this.el.style.setProperty('--p', this.p.toFixed(3)); const e = this.q('p'); if (text && e.textContent !== text) e.textContent = text; }
-  otvor(text) { if (this.on) { this.stav(0, text); return; } this.on = true; this.p = 0; this.od = performance.now(); this.el.classList.remove('von'); this.el.hidden = false; this.tip(); this.stav(0.02, text); }
-  zavri() { if (!this.on) return; this.on = false; this.drz = ''; this.el.classList.add('von'); setTimeout(() => { if (!this.on) this.el.hidden = true; }, 450); }
+  otvor(text) { if (this.on) { this.stav(0, text); return; } this.on = true; if (this.zmena) this.zmena(true); this.p = 0; this.od = performance.now(); this.el.classList.remove('von'); this.el.hidden = false; this.tip(); this.stav(0.02, text); }
+  zavri() { if (!this.on) return; this.on = false; if (this.zmena) this.zmena(false); this.drz = ''; this.el.classList.add('von'); setTimeout(() => { if (!this.on) this.el.hidden = true; }, 450); }
   /** správa hráčovi namiesto tipov; tl = [[nápis, funkcia], …] */
   sprava(h, tl = []) { let e = this.q('.spr'); if (!e) { e = document.createElement('div'); e.className = 'spr'; e.setAttribute('role', 'alert'); this.q('.nc').append(e); } e.innerHTML = h; this.el.classList.add('sp'); if (tl.length) { const d = document.createElement('div'); for (const [t, fn] of tl) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; d.append(b); } e.append(d); } }
   bezSpravy() { const e = this.q('.spr'); if (e) e.remove(); this.el.classList.remove('sp'); }
