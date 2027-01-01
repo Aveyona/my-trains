@@ -200,10 +200,18 @@ require_once MYTN_DIR . 'includes/dennik.php'; // novinky a denník zmien pre hr
 require_once MYTN_DIR . 'includes/ucet-zmaz.php'; // zrušenie účtu zmaže všetky záznamy hráča
 require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a cookies
 require_once MYTN_DIR . 'includes/page.php';
-is_file( MYTN_DIR . 'includes/planes.php' ) && require_once MYTN_DIR . 'includes/planes.php'; // hedlajner.sk/my-planes
-is_file( MYTN_DIR . 'includes/planes-hangar.php' ) && require_once MYTN_DIR . 'includes/planes-hangar.php'; // rogalá hráčov
-is_file( MYTN_DIR . 'includes/planes-lety.php' ) && require_once MYTN_DIR . 'includes/planes-lety.php'; // My Planes: záznam letov a karta pilota
-is_file( MYTN_DIR . 'includes/planes-pocasie.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie.php'; // My Planes: editor počasia
+/**
+ * Hra My Planes (stránka /my-planes, hangár, záznam letov, editor počasia). Zapína a vypína ju samostatný doplnok My Planes
+ * (plugins/my-planes v hedlajner-my), ktorý zavolá túto funkciu. Súbory ostávajú tu, lebo sa zostavujú a skúšajú spolu s enginom.
+ */
+function mytn_planes_nacitaj() {
+	foreach ( array( 'planes', 'planes-hangar', 'planes-lety', 'planes-pocasie', 'planes-admin' ) as $f ) {
+		is_file( MYTN_DIR . "includes/$f.php" ) && require_once MYTN_DIR . "includes/$f.php";
+	}
+}
+if ( ! get_option( 'mypl_doplnok' ) ) {
+	mytn_planes_nacitaj(); // poistka: kým doplnok My Planes nikto nezapol, hra beží ako doteraz (voľbu nastaví jeho prvé zapnutie)
+}
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
