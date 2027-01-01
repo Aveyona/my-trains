@@ -12,5 +12,8 @@ export class PocasieLetu {
 let spolocne = null;
 /** počasie z editora patrí k živému počasiu; keď si hráč pred štartom zvolil predvoľbu, platí namiesto neho ona (src/planes/predvolby.js) */
 let predD = null, predM = null;
-/** MapaPocasia alebo null */
-export function pocasieLetu() { const H = globalThis.MYTN_HRA; if (!H || H.id !== 'planes') return null; const d = H.predvolbaLet ? H.predvolbaLet() : null; if (d) { if (d !== predD) { predD = d; predM = new MapaPocasia(d); } return predM; } spolocne ||= new PocasieLetu(H.pocasie || '/wp-json/my-planes/v1/pocasie'); return spolocne.daj(); }
+const NIC = [];
+/** ručné opravy vlastností mapy z editora (objekty uprava). Platia pri každom počasí, aj zvolenom pred štartom, lebo opisujú krajinu, nie počasie. */
+export function upravyMapy() { const H = globalThis.MYTN_HRA; if (!H || H.id !== 'planes') return NIC; spolocne ||= new PocasieLetu(H.pocasie || '/wp-json/my-planes/v1/pocasie'); const M = spolocne.daj(); return M ? M.L.uprava : NIC; }
+/** MapaPocasia zvoleného počasia, pri živom null */
+export function pocasieLetu() { const H = globalThis.MYTN_HRA; if (!H || H.id !== 'planes') return null; const d = H.predvolbaLet ? H.predvolbaLet() : null; if (d) { if (d !== predD) { predD = d; predM = new MapaPocasia(d); } return predM; } return null; /* majiteľ 1. 1. 2027: počasie sa v editore nenastavuje, je skutočné podľa predpovede. Zo zverejnenej mapy hra berie už len opravy krajiny (upravyMapy), staré ručné oblaky, stupáky, vietor a dážď nečíta. */ }
