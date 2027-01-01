@@ -15,3 +15,5 @@ export const papier = Object.assign((b) => b.rod([-0.012, -0.5, -0.1], [-0.012, 
 export const metla = (b) => { b.rod([0, -0.14, -0.19], [0, -1.36, 0.15], 0.014, 0xb58a55, 7).box(0, -1.38, 0.155, 0.42, 0.06, 0.07, 0x7a3a1c).box(0, -1.43, 0.17, 0.4, 0.07, 0.055, 0x2a2a2c); };
 /** ručná vysielačka s anténou a svietiacim displejom, drží sa ako metla (riadiaci letiska, mechanik, posunovač) */
 export const vysielacka = (b) => { b.box(0, -0.6, -0.1, 0.05, 0.12, 0.03, 0x1c1e22).box(0, -0.585, -0.117, 0.03, 0.03, 0.004, 0x8fd46a).rod([0.015, -0.54, -0.1], [0.015, -0.42, -0.1], 0.005, 0x111214, 5); };
+/** pilotná kombinéza: jeden kus jednej farby so zipsom, menovkou a nášivkou, bez prilby a reflexných pásov */
+export const kombineza = (farba = 0x56684a, navyse) => Object.assign((b) => navyse && navyse(b), { o: { prac: 2, komb: 1, hore: farba, dole: farba } });

@@ -165,7 +165,20 @@ D.veverica = (jem) => {
   for (const q of Object.keys(o)) if (q !== 'b') o[q] = Array.isArray(o[q]) ? o[q].map((v) => v * k) : o[q] * k; return o;
 };
 /* kamzík: telo jeleňa (zmenšuje ho mierka druhu v src/zver.js, DR), na hlave dva čierne rožky zahnuté dozadu */
-D.kamzik = (jem) => { const o = D.jelen(jem); for (const s of [-1, 1]) o.b.rura([[1.71, -0.87, 0.017, 0.017, s * 0.045], [1.87, -0.88, 0.014, 0.014, s * 0.05], [1.985, -0.85, 0.011, 0.011, s * 0.056], [2.0, -0.77, 0.005, 0.005, s * 0.06]], 2, 0, 0x16130f, { n: 5 }); return o; };
+/* z tela jeleňa sa stane podsaditý kamzík: kratší krk a hlava, kratšie nohy, širší trup */
+const KAM = (y, z) => [y * 0.88, z < -0.45 ? -0.45 + (z + 0.45) * 0.7 : z * 0.94];
+D.kamzik = (jem) => {
+  const o = D.jelen(jem), b = o.b; for (const s of [-1, 1]) b.rura([[1.71, -0.87, 0.017, 0.017, s * 0.045], [1.87, -0.88, 0.014, 0.014, s * 0.05], [1.985, -0.85, 0.011, 0.011, s * 0.056], [2.0, -0.77, 0.005, 0.005, s * 0.06]], 2, 0, 0x16130f, { n: 5 });
+  for (let i = 0; i < b.p.length; i += 3) { const [y, z] = KAM(b.p[i + 1], b.p[i + 2]); b.p[i] *= 1.12; b.p[i + 1] = y; b.p[i + 2] = z; }
+  for (const k of ['hl', 'tl', 'pn', 'zn', 'ch']) { const [y, z] = KAM(o[k][0], o[k][1]); o[k] = [y, z, ...o[k].slice(2).map((v) => v * 0.88)]; } o.krk = [o.krk[0] * 0.88]; o.krkZ = KAM(0, o.krkZ)[1]; o.pz *= 0.88; o.lez *= 0.88; return o;
+};
+/* svišť: telo zajaca bez dlhých uší, širšie a nižšie, s krátkym chvostom */
+D.svist = (jem) => {
+  const o = D.zajac(jem), b = o.b; for (let i = 0; i < b.p.length; i += 3) { const x = b.p[i], y = b.p[i + 1], z = b.p[i + 2], biely = Math.abs(x) < 0.035 && y > 0.165 && y < 0.235 && z > 0.195 /* biely chvostík zajaca sa schová v tele */; b.p[i] = biely ? 0 : x * 1.3; b.p[i + 1] = (biely ? 0.18 : y > 0.29 ? 0.29 + (y - 0.29) * 0.02 : y) * 0.95; b.p[i + 2] = (biely ? 0.16 : z) * 1.15; }
+  b.rura([[0.15, 0.24, 0.03, 0.03], [0.13, 0.31, 0.026, 0.024], [0.11, 0.37, 0.008, 0.008]], 7, SRST, 0x3a3026, { n: jem ? 7 : 4 });
+  for (const q of ['hl', 'tl', 'pn', 'zn', 'ch']) o[q] = [o[q][0] * 0.95, o[q][1] * 1.15, ...o[q].slice(2)]; o.krk = [o.krk[0] * 0.95]; o.krkZ *= 1.15; return o;
+};
+D.zlna = (j) => vtak(j, { y: 0.16, l: 0.31, w: 0.07, h: [0.255, -0.14], r: 0.028, kr: 0.034, zb: [0.042, 0.01, 0x4a4a48], nh: 0.005, nc: 0x6a6a60, roz: 0.3, kc: 0x3a4226, cc: 0x30361f, navyse: (b) => { b.gula(0, 0.282, -0.135, 0.02, 0.008, 0.026, 2, 0, 0xc02a22); /* červená čiapočka */ b.list([[0.03, 0.17, 0.12], [0.04, 0.2, 0.13], [0.0, 0.215, 0.17], [-0.04, 0.2, 0.13], [-0.03, 0.17, 0.12]], 0, 0, 0xc8c83a); /* žltý chrbát nad chvostom */ } });
 D.jezko = (jem) => {
   const b = new Telo(jem), pich = (u, a, i) => 1 + (Math.cos(a) > -0.35 ? 0.1 * Math.sin(a * 11 + i * 2.3) + 0.06 * Math.sin(a * 5 - i * 4.1) : 0);
   b.rura([[0.075, -0.1, 0.03, 0.03], [0.085, -0.075, 0.06, 0.06], [0.092, -0.01, 0.078, 0.078], [0.088, 0.06, 0.07, 0.07], [0.075, 0.105, 0.035, 0.038], [0.07, 0.118, 0.01, 0.01]], 0, SRST, null, { n: jem ? 16 : 7, f: jem ? pich : null, tien: 0.3 });
