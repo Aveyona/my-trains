@@ -30,7 +30,11 @@ export const CESTY = {
   cestyStav() { const on = !!this.cestyOn(); return `<button type="button" data-h="cesty" aria-pressed="${on}" aria-label="Cesty na mape" title="Ukázať alebo skryť hlavné cesty">${SVG}<span>Cesty</span></button>`; },
   prepniCesty() { this.h.store.set('mapaces', this.ceOn = this.cestyOn() ? 0 : 1); },
   /** autá, ktoré práve jazdia; vlastné prvé, dlho nehlásené sa neukazujú */
+<<<<<<< HEAD
   autaH() { const S = window.MYTN && window.MYTN.sofer, ja = S && S.moje && S.moje(), je = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.y); return [...(je(ja) ? [{ ...ja, id: this.cfg.id, ja: 1 }] : []), ...(Array.isArray(this.auta) ? this.auta : []).filter((q) => je(q) && q.id !== this.cfg.id && !(q.vek > 60) && (q.t !== 'rogalo' || q.zp || this.letecka())) /* v My Trains len piloti so živým počasím (zp = 1), prianie majiteľa 1. 1. 2027 */]; },
+=======
+  autaH() { const S = window.MYTN && window.MYTN.sofer, ja = S && S.moje && S.moje(), je = (q) => q && Number.isFinite(q.x) && Number.isFinite(q.y); return [...(je(ja) ? [{ ...ja, id: this.cfg.id, ja: 1 }] : []), ...(Array.isArray(this.auta) ? this.auta : []).filter((q) => je(q) && q.id !== this.cfg.id && !(q.vek > 60) && (q.t !== 'rogalo' || q.zp || this.letecka())) /* v My Trains len piloti so živým počasím (zp = 1), prianie majiteľa 1. 1. 2027 (motorové rogalo z My Trains posiela zp vždy, pl server nevracia) */]; },
+>>>>>>> 0b87dfca
   vybAuto() { return this.vybA && this.autaH().find((q) => q.id === this.vybA); },
   vyberAuto(id, tu) { this.vyb = this.vybV = 0; this.vybL = ''; this.vStan = -1; this.vTrasa = null; this.vybA = id; const q = this.vybAuto(); if (q && !tu) this.priblizNa(q.x, q.y, 5); this.zoznam(true); this.kresli(); },
   menoA(q) { return q.ja ? 'Ty' : q.meno || 'Hráč'; },
