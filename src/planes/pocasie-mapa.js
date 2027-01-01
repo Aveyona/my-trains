@@ -11,6 +11,7 @@ export const DRUHY = {
   oblak: { q: [0, POCET_DRUHOV - 1], r: [200, 30000], dno: [200, 12000], vrch: [300, 14000], kr: [5, 100], mn: [0, 100] }, // q = druh zo src/planes/oblaky-druhy.js, kr = hustota, mn = množstvo v oblasti
   vietor: { r: [300, 60000], sm: [0, 359], v: [0, 30], turb: [0, 100] },
   zrazky: { r: [300, 60000], dazd: [0, 100], vid: [0.1, 60] },
+  uprava: { r: [100, 20000], vr: [0, 2], h: [0, 255] }, // ručná oprava vlastností mapy: vr 0 = prehrievanie (h v % oproti lúke, najviac 200), 1 = ochota odtrhnúť stupák (h 0 až 255), 2 = povrch (h = id povrchu, 0 voda); platí celý deň, nemá od a do
 };
 export const OBLAKY = Array.from({ length: POCET_DRUHOV }, (_, q) => druhOblaku(q).n);
 export const prazdne = () => ({ z: { rezim: 'skut', ter: 100, od: 10, do: 18, obl: 35, dno: 1800, vid: 40, dazd: 0, vie: [[180, 2], [180, 5], [190, 7], [200, 10]] }, o: [] });

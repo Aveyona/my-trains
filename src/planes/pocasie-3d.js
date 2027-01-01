@@ -40,7 +40,7 @@ window.MYPL_POC3D = (h) => {
   function obnov() {
     if (!pripravene || !on) return; upratat(G); const M = h.d(), V = h.vrstvy(), hod = h.hod(), vyb = h.vyb(); L = [];
     for (const u of M.d.o) {
-      if (!V[u.t]) continue; const x = X(u), z = Z(u), D = Math.hypot(x - T.x, z - T.z); if (D > DOSAH + u.r) continue; const k = platnost(u, hod), zv = u.k === vyb; if (!k && !zv) continue; const sila = k ? 0.35 + 0.65 * k : 0.2, y0 = zem(x, z), S = new THREE.Group(); S.userData.k = u.k; G.add(S);
+      if (!V[u.t] || u.t === 'uprava') continue; const x = X(u), z = Z(u), D = Math.hypot(x - T.x, z - T.z); if (D > DOSAH + u.r) continue; const k = platnost(u, hod), zv = u.k === vyb; if (!k && !zv) continue; const sila = k ? 0.35 + 0.65 * k : 0.2, y0 = zem(x, z), S = new THREE.Group(); S.userData.k = u.k; G.add(S);
       const stlp = (r, dno, vrch, f, a, hore) => { const o = new THREE.Mesh(stlpG, mStlp(f, a, hore)); o.position.set(x, dno, z); o.scale.set(r, Math.max(20, vrch - dno), r); o.userData.klik = 1; S.add(o); return o; };
       if (u.t === 'stup') { const o = stlp(u.r, y0 - 10, nad(u.h), farba(u.w), 0, u.w > 0 ? 1 : -1); L.push({ u, m: o.material, sila: sila * (zv ? 1 : 0.8) }); if (u.kopa && u.w > 0) kopa(S, x, nad(u.h) + 20, z, Math.max(180, u.r * 1.8), Math.max(160, u.r * 1.3), 0.9 * sila, 0xffffff, u.p[0] % 97); }
       else if (u.t === 'oblak') { const d = druhOblaku(u.q), a = nad(u.dno), b = nad(u.vrch), mn = mnozstvo(u), sd = u.p[0] % 97, f = new THREE.Color(d.f), tma = f.clone().lerp(new THREE.Color(0x5b6672), d.tien), R = Math.min(u.r, DOSAH);
