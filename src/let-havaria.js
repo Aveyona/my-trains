@@ -165,7 +165,7 @@ export class Havaria {
 }
 
 /** kam pilota odvezú a či má vlastný stroj */
-const okolo = (J, kam) => ({ kam, hangar: !!(J.h.rogalo && J.h.rogalo()) });
+const okolo = (J, kam) => ({ kam: J.V || J.druh === 'vetron' ? 'na letisko' : kam, /* vlek štartuje z letiska, nie z kopca */ hangar: !!(J.h.rogalo && J.h.rogalo()) });
 /** údaje o náraze pre ostatných hráčov: z rovnakých čísel si každý vypočíta rovnakú škodu aj tvar vraku */
 const kod = (J, co, q, s, ost) => { J.hvKod = [co, Math.round(q.v * 10), Math.round(q.vz * 10), Math.round(q.r * 100), (q.kolesa ? 1 : 0) | (ost ? 2 : 0) | (q.pristatie ? 4 : 0) | (q.brzda ? 8 : 0), Math.max(0, TYPY.indexOf(q.typ)), s].join(','); J.hvDo = J.cas + 6; };
 /** kód havárie do polohy posielanej ostatným, alebo nič */
@@ -191,6 +191,6 @@ export function tvrde(J, f, kam) {
   try {
     const T = J.T, pv = J.protiVetru ? Math.max(0, J.protiVetru(0)) : 0, q = { co: 'zem', pristatie: true, v: Math.max(0, T.v - pv), vz: J.vz || 0, r: T.r || 0, brzda: f < -0.2, kolesa: !!J.kol || !J.nazov, typ: typStroja(J), s: Math.abs(Math.round(T.x + T.z)) % 9973 }, res = narazLietadla(q); if (!res.stupen) return false; const o = { ...okolo(J, kam), s: q.s }; kod(J, 'zem', q, q.s, res.stupen < 2);
     if (res.stupen >= 2) { new Havaria(J, 'zem', res, o).rezim0 = 'zem'; return true; }
-    const h = new Havaria(J, 'zem', res, { ...o, ostane: 1 }), sk = opisSkod(res); h.rezim0 = 'zem'; J.naraz = ''; J.h.toast(`Tvrdé pristátie! ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '.' : 'Rogalo to vydržalo, ale dostalo zabrať.'}${o.hangar ? ' Pred ďalším letom ho daj opraviť v hangári.' : ''}`, 'bad'); return true;
+    const h = new Havaria(J, 'zem', res, { ...o, ostane: 1 }), sk = opisSkod(res); h.rezim0 = 'zem'; J.naraz = ''; J.h.toast(`Tvrdé pristátie! ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '.' : `${MENO[q.typ] || 'Rogalo'} to ${q.typ === 'padak' ? 'vydržal' : q.typ === 'vetron' || q.typ === 'vrtulnik' ? 'vydržal' : 'vydržalo'}, ale ${q.typ === 'padak' || q.typ === 'vetron' || q.typ === 'vrtulnik' ? 'dostal' : 'dostalo'} zabrať.`}${o.hangar ? ' Pred ďalším letom ho daj opraviť v hangári.' : ''}`, 'bad'); return true;
   } catch (e) { console.warn('tvrdé pristátie', e); J.hv = null; return false; }
 }

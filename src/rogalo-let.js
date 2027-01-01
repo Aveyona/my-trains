@@ -5,7 +5,7 @@ import { LetPocit } from './let-pocit.js';
 import { LetZvuk } from './let-zvuk.js';
 import { odkial } from './vietor-let.js';
 import { blizko, narazStrom } from './lietanie.js';
-import { havaria } from './let-havaria.js';
+import { havaria, tvrde } from './let-havaria.js';
 
 export const stred = (x, a, b) => Math.max(a, Math.min(b, x)), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const DOLET = 20000, VAROVANIE = 18000, STROP = 350; // m od letiska a m nad terénom
@@ -76,7 +76,7 @@ export class Let {
     // nad kopcom rogalo stúpa samo, nízko nad zemou mäkko dosadne
     const pr = land.at(T.x - Math.sin(T.a) * 45, T.z - Math.cos(T.a) * 45), dom = !dolu && (land.vDome(T.x - Math.sin(T.a) * 45, T.z - Math.cos(T.a) * 45, 4) || (pr && pr[3] > 120) || this.stromy(T.x - Math.sin(T.a) * 30, T.z - Math.cos(T.a) * 30, 14).length > 0), min = dom ? 34 : 13, H1 = T.y - Math.max(g, g1); let vc = f > 0.2 ? Lm.sto * f : dolu ? -(Lm.dole || 4.2) : 0; if (dolu) vc = Math.max(vc, -Math.max(0.7, H * 0.32)); else if (H1 < min) vc = Math.max(vc, Math.min(9, 1.5 + (min - H1) * 0.6)); if (dolu && H1 < 4 && H > 12) vc = Math.max(vc, -0.5); this.up = H > 30 ? this.l.stup.vz(T.x, T.y, T.z) : 0; vc += this.up * 0.6; /* stupák rogalo nadnáša */ const vt = this.vetry(H, g), vk = stred((H - 8) / 30, 0, 1); this.vt = vt && vt.w; if (vt) { vc += stred(vt.up, -2, 3) * 0.5 * vk; T.x += vt.w[0] * vk * dt; T.z += vt.w[1] * vk * dt; } /* skutočný vietor rogalo unáša, pri zemi nie, aby sa dalo pristáť */ if (H > SP && vc > 0) vc = 0; if (H > SP + 25) vc = Math.min(vc, -2.5);
     this.vz += stred(vc - this.vz, -5 * dt, 5 * dt); const d = T.v * dt; T.x -= Math.sin(T.a) * d; T.z -= Math.cos(T.a) * d; T.y += this.vz * dt; this.km += d; T.p += (stred(this.vz * 0.05, -0.22, 0.24) - T.p) * Math.min(1, dt * 2.5); const z = this.zem(T.x, T.z) ?? g;
-    if (this.zrazka(this.cas - this.tV)) return; if (!dolu && T.y < z + 1.5 && this.cas - this.tV > 4) T.y = z + 1.5; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w) return void this.nudzove(w); if (T.y <= z + 0.05 && (dolu || this.vz <= 0) && this.cas - this.tV > 1) { T.y = z; this.let = 0; this.vz = 0; T.r *= 0.3; this.h.snd.hit(0.25, 70); this.pristal = 1; }
+    if (this.zrazka(this.cas - this.tV)) return; if (!dolu && T.y < z + 1.5 && this.cas - this.tV > 4) T.y = z + 1.5; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w) return void this.nudzove(w); if (T.y <= z + 0.05 && (dolu || this.vz <= 0) && this.cas - this.tV > 1) { T.y = z; if (tvrde(this, f, 'na letisko')) { this.vz = 0; return; } /* tvrdé dosadnutie poškodí podvozok, prudké je havária (src/let-havaria.js) */ this.let = 0; this.vz = 0; T.r *= 0.3; this.h.snd.hit(0.25, 70); this.pristal = 1; }
   }
   odLetiska() { return Math.hypot(this.T.x - this.l.x, this.T.z - this.l.z); }
   kLetisku() { return this.k(this.l.sx, this.l.sz); }
