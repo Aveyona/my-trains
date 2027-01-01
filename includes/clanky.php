@@ -3,6 +3,7 @@
  * My Trains: články o najväčších zmenách pre hráčov (stránka /novinky, includes/dennik.php). Najnovší je hore.
  * Článok sa ukáže, až keď je na webe jeho verzia. Prvé tri sú aj v hlavnom menu hry.
  *   s adresa, v verzia, t nadpis, p úvod, i obrázok z assets/novinky a jeho popis, o odseky (pole = odrážky), k ako to vyskúšať, vv ďalšie verzie, ktorých sa týka
+ *   h hra, ktorej sa článok týka: 'planes' = lietanie, bez údaja vlaky. V menu My Planes idú dopredu články o lietaní, vo vlakoch o vlakoch (mytn_novinky_cfg).
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -10,6 +11,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'my-planes-otvorena', 'v' => '1.0.21', 'h' => 'planes', 't' => 'My Planes je otvorená pre všetkých', 'p' => 'Druhá hra na tej istej mape Slovenska: namiesto rušňa krídlo. Lietať môže každý, aj bez prihlásenia.', 'i' => array( 'my-planes-otvorena', 'Hlavné menu My Planes, v pozadí rogalo nad Predným Chočom.' ), 'o' => array(
+			'My Planes beží na tej istej mape ako My Trains. Pod tebou sú tie isté stanice, trate a mestá a hráči vlakov ťa vidia na oblohe.',
+			'Štartuje sa z letísk alebo z kopca. Závesné rogalo vyvezú na Predný Choč, na Jakubcovú za 40 € alebo až na vrchol Veľkého Choča za 1 200 €. Platí sa až po odlepení od zeme.',
+			'Bez prihlásenia sa lieta zadarmo. Prihlásený pilot má kartu pilota s letmi, rekordmi a odznakmi a eurá má spoločné s vlakmi.',
+			'Novinky, denník zmien, Mapa aj Moje impérium sú v oboch hrách tie isté. Letisko si kúpiš z ktorejkoľvek z nich.',
+		), 'k' => 'V hlavnom menu My Trains zvoľ Prejsť do My Planes, vyber si stroj, miesto štartu a počasie a stlač Letieť.', 'vv' => array( '1.0.18', '1.0.19' ) ),
+		array( 's' => 'hangar-nove-stroje', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Plný hangár: vetrone, lietadlá aj vrtuľníky', 'p' => 'K závesným rogalám pribudli motorové rogalá, padákové klzáky, šesť vetroňov, šesť malých lietadiel a šesť vrtuľníkov.', 'i' => array( 'hangar-stroje', 'Vlek za ťahačom nad letiskom Lisková.' ), 'o' => array(
+			array( 'Rogalá majú kokpit podľa triedy krídla, od ručičiek na školskom po farebnú mapu na profesionálnom.', 'Malé lietadlá majú v kabíne fungujúce prístroje.', 'Vetroň štartuje vo vleku za lietadlom.', 'Výkonné krídla si klávesom R napneš na rýchlejší let.' ),
+			'Stroj sa lietaním opotrebúva. V hangári ho opravíš a umyješ, na krídlo si dáš nápis, značku alebo vlastný obrázok a kúpiš si akrobatický dym.',
+		), 'k' => 'V menu My Planes otvor Hangár. Kúpený stroj si potom vyberieš na stránke Hrať.', 'vv' => array( '1.0.16', '1.0.17', '1.0.18' ) ),
+		array( 's' => 'lietat-online', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Lietať online: piloti a vlaky na jednej mape', 'p' => 'Prihlásený pilot vidí ostatných pilotov aj vlaky hráčov a oni vidia jeho.', 'i' => array( 'lietat-online', 'Rogalo po štarte z Veľkého Choča.' ), 'o' => array(
+			'Mapa ukazuje v oboch hrách všetkých, kto práve lieta alebo jazdí. Mená sú len na Mape, v 3D sú stroje bez menoviek, ako v skutočnosti.',
+			'Štart rogala z kopca ide krok za krokom. Držaním W rogalo zdvihneš a rozbehneš sa, bočný vietor nakláňa krídlo a klávesmi A a D ho vyrovnávaš. Kto sa rozbehne s nakloneným krídlom alebo prestane bežať, ostane na štarte a neplatí.',
+			'Akrobatický dym zapneš v lete klávesom F a vidia ho aj ostatní piloti.',
+		), 'k' => 'Prihlás sa a na stránke Hrať v My Planes zvoľ Lietať online.', 'vv' => array( '1.0.18' ) ),
+		array( 's' => 'pocasie-pri-lietani', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Počasie, ktoré vzniká zo skutočnej krajiny', 'p' => 'Stupáky, desať druhov oblakov, rotory a vlna za hrebeňmi. Vzduch sa správa podľa kopcov pod tebou.', 'o' => array(
+			'Hra ráta, kde sa zem ohrieva a kde vzduch stúpa, ako vietor obteká kopce a kde sa za hrebeňom láme do rotorov. Druhy oblakov a búrky sa berú zo živej predpovede.',
+			'Počasie môže byť skutočné alebo jedno zo siedmich pripravených. Počas letu sa postupne mení a pilot dostane hlásenie vopred.',
+			'Mapka vpravo ukazuje výšku, vietor, stúpavé prúdy a kam ešte doletíš. Variometer pípa pri stúpaní a hučí pri silnom klesaní, školské rogalo ho nemá.',
+			'Oblohu podľa živej predpovede vidíš aj pri jazde vlakom.',
+		), 'k' => 'Na stránke Hrať v My Planes si pri počasí vyber Živé počasie alebo jednu z pripravených možností.', 'vv' => array( '1.0.17', '1.0.20' ) ),
+		array( 's' => 'havarie-a-opravy', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Havárie sú skutočné a opravy tiež', 'p' => 'Zlé pristátie už nie je len koniec letu. Rúrky sa ohnú, plachta sa roztrhne a škodu treba opraviť.', 'i' => array( 'havarie-lietanie', 'Rogalo po zlom pristátí na lúke.' ), 'o' => array(
+			'Rogalo sa dá pretiahnuť: kto drží hrazdu odtlačenú príliš dlho, tomu krídlo prepadne. Pristátie treba načasovať, hrazda sa odtláča až tesne nad zemou.',
+			'Po zlom pristátí sa krídlo môže zapichnúť nosom, ostať visieť v strome alebo klesnúť na záložnom padáku. Pilot môže byť otrasený alebo zranený.',
+			'Tvrdé pristátie a náraz poškodia aj lietadlo, vetroň, vrtuľník a padák. Havárie vidia aj ostatní hráči.',
+			'Školské rogalo má na hrazde kolieska. Keď pri pristátí nebrzdíš, dosadneš na brucho a dokotúľaš sa.',
+		), 'k' => 'Škodu po havárii opravíš v Hangári v menu My Planes.', 'vv' => array( '1.0.17' ) ),
+		array( 's' => 'letiska-podla-skutocnosti', 'v' => '1.0.21', 'h' => 'planes', 't' => 'Letiská podľa skutočnosti a so životom', 'p' => 'Letiská na celom Slovensku majú skutočné dráhy a budovy a na plochách sa pracuje.', 'i' => array( 'letiska-zivot', 'Riadiaci plochy vo veste a mechanik na letisku Poprad.' ), 'o' => array(
+			'Budovy a dráhy podľa skutočnosti majú veľké letiská aj športové, vojenské a malé. Lisková, Poprad a Košice majú aj skutočné okolie: stromy, parkoviská s autami, reklamy a značenie dráh.',
+			'Na veľkých letiskách chodí riadiaci plochy vo veste s vysielačkou a mechanik, na malých si pilot v kombinéze chystá stroj. Pri dráhe kosí traktor.',
+			'Nad trávou loví sokol myšiar a vysoko krúži myšiak lesný.',
+			'Letiská sa dajú kúpiť a predať priamo na Mape a Mapa ukazuje presné letové zóny Slovenska.',
+		), 'k' => 'Na stránke Hrať v My Planes si ako štart vyber letisko. Vo vlakoch k letiskám Košice a Poprad dôjdeš taxíkom od stanice.', 'vv' => array( '1.0.16', '1.0.17' ) ),
+		array( 's' => 'plynulejsia-hra', 'v' => '1.0.21', 't' => 'Hra nabieha plynulejšie', 'p' => 'Hlavné menu sa po spustení už nezasekáva a vlaky z poriadku vidia všetci na tom istom mieste.', 'o' => array(
+			'Hra si po spustení zbytočne pripravovala vozidlá do zásoby. Teraz sa depo v hlavnom menu pripravuje po malých krokoch a menu pri tom ostáva plynulé.',
+			'Vlaky podľa cestovného poriadku sa riadia časom servera. Všetci hráči ich vidia na tom istom mieste, aj keď má niekto v počítači zle nastavené hodiny.',
+			'Mapa ukáže naraz aj tisíc hráčov, vzdialení sú na nej ako body. Hra je pripravená na nový server premávky pre 1 000 hráčov naraz.',
+			'Map editor sa hýbe, približuje a oddaľuje plynulejšie.',
+		), 'vv' => array( '1.0.20' ) ),
+		array( 's' => 'nastupistia-strk-lesy', 'v' => '1.0.21', 't' => 'Nástupištia, štrk, lesy a obloha', 'p' => 'Drobnosti popri trati, ktoré je vidno na každej jazde.', 'o' => array(
+			array( 'Nástupištia majú boky z betónových panelov.', 'Štrkové lôžko má strmší bok a pätu násypu, v PC Ultra je štrk jemnejší.', 'Lesy na svahoch sa do diaľky nekončia rovnou čiarou, les redne postupne a vzdialený les má rovnakú farbu ako stromy pred ním.', 'Obloha ukazuje druhy oblakov podľa živej predpovede.' ),
+			'V PC Ultra sa dá každé vylepšenie obrazu vypnúť zvlášť a domy, stromy a stanice vidno z väčšej diaľky. Na mobile pribudla voľba Hladké hrany.',
+		), 'k' => 'Nastavenia obrazu nájdeš v Nastaveniach na karte Grafika.', 'vv' => array( '1.0.16', '1.0.18' ) ),
+		array( 's' => 'nove-vtaky-a-zvierata', 'v' => '1.0.21', 't' => 'Nové vtáky a zvieratá v krajine', 'p' => 'Straky, sojky, bažanty, jarabice, veveričky, kamzíky, svište, žlna a lastovičky. Všetko druhy, ktoré na Slovensku naozaj žijú.', 'i' => array( 'nove-vtaky', 'Bažant, jarabice a straka.' ), 'o' => array(
+			array( 'Straky, sojky a bažanty sú na lúkach a pri poliach, jarabice chodia v kŕdlikoch.', 'Veveričky sú pri lesoch, žlna zelená zbiera mravce na lúke pri lese.', 'Kamzíky a svište žijú vysoko v Tatrách.', 'Lastovičky lietajú od jari do jesene nízko nad lúkami.' ),
+			'Vtáky vzlietnu, keď sa priblíži vlak alebo človek. Každý nový druh má vlastný hlas.',
+		), 'k' => 'Pozeraj sa z okna rušňa alebo vystúp a prejdi sa popri trati.' ),
 		array( 's' => 'kufor-ktory-nie-je-moj', 'v' => '1.0.9', 't' => 'Kufor, ktorý nie je môj', 'p' => 'Na nástupišti v Čiernej nad Tisou stojí muž v klobúku a má pre teba kufor.', 'i' => array( 'kufor-cierna', 'Policajt so psom prechádza vozňom.' ), 'o' => array(
 			'Misia je len pre cestujúceho a začína sa jedine v Čiernej nad Tisou. V kufri sú cigarety vymyslenej značky Tiská hmla a treba ho odviezť do Slovenského Nového Mesta.',
 			'Kufor daj do police a sadni si inam. Keď ide vozňom policajt, nevstávaj a na kufor sa nepozeraj.',
