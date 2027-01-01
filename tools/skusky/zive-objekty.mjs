@@ -38,4 +38,6 @@ over('po novom zozname z webu platí čerstvejší živý údaj', r.poWebe === 1
 over('na neznámeho hráča sa hra spýta webu, na známych nie', r.syncBezNoveho === 0 && r.syncNovy === 1, [r.syncBezNoveho, r.syncNovy]);
 over('odhlásené auto zmizne hneď', r.poX === 0, r.poX);
 over('web sa pýta zriedkavejšie len s novým serverom a zavretou mapou', r.pomaly === true && r.staryServer === false && r.mapa === false, [r.pomaly, r.staryServer, r.mapa]);
+// metódy Online nesmie prepísať rovnomenná metóda z pripojených častí (Object.assign na konci src/online.js): lenOkolie sa volalo okolie a prepísala ho src/dalsia.js
+over('metódy živých polôh neprepísala iná časť', await g.evaluate(() => { const P = Object.getPrototypeOf(MYTN.online), m = (k, t) => String(P[k]).includes(t); return m('vidno', 'ukaz') && m('lenOkolie', 'v2') && m('pomaly', 'v2') && m('mena', 'ids') && m('posliSom', 'nesom') && m('ziveObjekty', 'objZ') && m('objDaj', 'tAuta'); }));
 console.log(chyby.length ? 'CHYBY ' + chyby.join('\n') : 'bez chýb'); await b.close(); srv.close(); process.exit(chyby.length ? 1 : 0);
