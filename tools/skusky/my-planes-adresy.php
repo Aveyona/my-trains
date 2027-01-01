@@ -9,7 +9,7 @@ if ( isset( $argv[1] ) ) { // jedna požiadavka: hostiteľ, cesta, kto, subdomé
 	function is_admin() { return false; } function wp_doing_ajax() { return false; } function wp_doing_cron() { return false; }
 	function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); } function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
 	function current_user_can() { return 'spravca' === $GLOBALS['K']; } function wp_redirect( $u ) { echo $u; } function mytn_login_url( $u ) { echo 'MENU ' . $u; exit; }
-	function wp_hash( $s ) { return md5( $s ); } function mytn_base_host() { return 'web.test'; } function mytn_hosts() { return array( 'hra.test', 'vlaky.test' ); } function mytn_planes_smie() { return current_user_can(); } function mytn_render( $p = false ) { echo $p ? 'HRA' : 'VLAKY'; }
+	function wp_hash( $s ) { return md5( $s ); } function mytn_novinky_cfg() { return array( 'url' => 'https://hra.test/novinky', 'c' => array( array( 't' => 'Novinka', 'p' => 'Popis', 'u' => 'https://hra.test/novinky/a' ) ) ); } function mytn_base_host() { return 'web.test'; } function mytn_hosts() { return array( 'hra.test', 'vlaky.test' ); } function mytn_planes_smie() { return current_user_can(); } function mytn_render( $p = false ) { echo $p ? 'HRA' : 'VLAKY'; }
 	foreach ( array( 'mytn_url', 'mytn_novinky_url', 'mytn_ochrana_url', 'mytn_asset', 'mytn_data', 'mytn_mimoriadnosti', 'rest_url', 'wp_make_link_relative', 'get_current_user_id', 'status_header' ) as $f ) { eval( "function $f() { return 'mytn_mimoriadnosti' === '$f' ? array( 'naklad' => 1 ) : null; }" ); } // phpcs:ignore
 	require MYTN_DIR . 'includes/planes.php'; ksort( $A ); foreach ( $A as $f ) { $f(); } exit;
 }

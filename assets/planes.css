@@ -1049,7 +1049,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
 .pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
 /* na úvode menu na počítači sú len režimy a súhrn, aby bolo vidno krajinu a štartujúcich rogalistov; riadky výberu otvorí Hrať alebo Zmeniť */
-.mt-pl .pl-zm{display:none}@media (min-width:901px) and (min-height:501px){.mt-pl[data-str=""] section[data-s=hrat]>:is(.pl-lv,.pl-var){display:none}.mt-pl[data-str=""] .pl-zm{display:block}}.mt-pl .dole:has([data-m=leave]:not([hidden])) .pl-zm{display:none!important}
+.mt-pl .pl-zm{display:none}@media (min-width:901px) and (min-height:501px){.mt-pl[data-str=""] section[data-s=hrat]>:is(.pl-lv,.pl-var:empty){display:none}.mt-pl[data-str=""] .pl-zm{display:block}}.mt-pl .dole:has([data-m=leave]:not([hidden])) .pl-zm{display:none!important}
 /* stránka Hrať: režimy, pod nimi riadky Kategória, Stroj, Letisko, Štart a Počasie; na mobile je každý riadok karta, možnosti rozbalí Zmeniť */
 #mytn-app .mt-pl .pl-rez button{min-height:96px;padding:14px 18px;gap:4px;font-size:15px}.mt-pl .pl-rez strong{font-size:25px}#mytn-app .mt-pl .pl-rez button em{margin-top:0}
 .mt-pl .pl-lv{display:grid;gap:8px;padding:18px 20px 14px;border-radius:6px;background:rgba(4,26,30,.86)}.mt-pl .pl-r{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 14px;align-items:center}.mt-pl .pl-r h3{margin:0;font:600 16px/1.2 BarlowT,sans-serif;color:var(--zl)}#mytn-app .mt-pl .pl-rh{display:none}
