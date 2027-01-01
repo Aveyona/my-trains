@@ -28,5 +28,8 @@
 "bazant":{"n":"Bažant","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň na poliach v nížinách."},
 "jarabica":{"n":"Jarabica","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Kŕdlik na poli, v zime častejšie."},
 "veverica":{"n":"Veverička","sk":"zver","hry":["vlaky","lietadla"],"kde":"Cez deň pri okraji lesa."},
-"kamzik":{"n":"Kamzík","sk":"zver","hry":["vlaky","lietadla"],"kde":"Čriedy vysoko v Tatrách nad hranicou lesa."}
+"kamzik":{"n":"Kamzík","sk":"zver","hry":["vlaky","lietadla"],"kde":"Čriedy vysoko v Tatrách nad hranicou lesa."},
+"svist":{"n":"Svišť","sk":"zver","hry":["vlaky","lietadla"],"kde":"Od jari do jesene na holiach nad 1 500 m."},
+"zlna":{"n":"Žlna zelená","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Ďateľ, ktorý zbiera mravce na lúke pri lese."},
+"lastovicka":{"n":"Lastovička","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Od jari do jesene cez deň lieta nízko nad lúkami."}
 }
