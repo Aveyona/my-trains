@@ -109,6 +109,7 @@ function mytn_my_planes_render( $sem ) {
 		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'vetry'      => mytn_planes_vetry(),
 		'semena'     => mytn_planes_semena(),
+		'ceny'       => function_exists( 'mypl_ceny' ) ? mypl_ceny() : null,
 		'novinky'    => mytn_novinky_cfg(), // tie isté novinky a denník zmien ako v My Trains
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),

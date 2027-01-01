@@ -101,9 +101,6 @@ function mypl_admin_bez() {
 
 const MYPL_ADMIN_STROJE = array( 'zaves' => 'Závesné rogalo', 'motor' => 'Motorové rogalo' );
 const MYPL_ADMIN_MIESTA = array( 'choc' => 'Predný Choč', 'liskova' => 'Letisko Lisková', 'kosice' => 'Letisko Košice', 'poprad' => 'Letisko Poprad', '' => 'Z lúky' );
-const MYPL_ADMIN_VYL    = array( 'pos' => 'Pretekársky postroj', 'hra' => 'Profilovaná hrazda', 'lan' => 'Tenšie laná', 'pla' => 'Pevnejšia plachta', 'kar' => 'Karbónové výstuhy', 'kol' => 'Kolieska na hrazde' );
-const MYPL_ADMIN_UPRAVY = array( 'plocha' => 'Farba jednej plochy krídla', 'kresba' => 'Vzor na krídle', 'napis' => 'Nápis', 'text' => 'Vrstva s textom', 'graf' => 'Vrstva s grafikou', 'pruh' => 'Vrstva s pruhom', 'sprej' => 'Vrstva sprejom', 'znak' => 'Vrstva so znakom', 'obr' => 'Vrstva s obrázkom' );
-const MYPL_ADMIN_CASTI  = array( 'Plachta', 'Rúrky a hrazda', 'Laná', 'Postroj a karabína', 'Čistota', 'Kontrola' );
 const MYPL_ADMIN_TYPY   = array( 'medzinarodne' => 'Medzinárodné', 'verejne' => 'Verejné', 'sportove' => 'Športové', 'vojenske' => 'Vojenské', 'ine' => 'Malé' );
 
 /** Hangáre všetkých hráčov: array( user_id => array( 'r' => rogalá, 'dym' => farba ) ). */
@@ -268,7 +265,7 @@ function mypl_admin_stroje() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	mypl_admin_zac( 'Stroje a hangár', 'Stroje, ktoré sa dajú v hangári kúpiť, a hangáre pilotov. Zatiaľ sú to závesné rogalá, ďalšie kategórie (padákové klzáky, vetrone, motorové rogalá, vrtuľníky, malé a dopravné lietadlá) pribudnú, keď ich majiteľ vyberie.' );
+	mypl_admin_zac( 'Stroje a hangár', 'Stroje, ktoré sa dajú v hangári kúpiť, a hangáre pilotov. Nové stroje a kategórie sa tu objavia samy, len čo ich hangár dostane.' );
 	if ( ! defined( 'MYPL_HG_ROGALA' ) ) {
 		echo '<div class="st-b"><p>Hangár v tejto verzii hry nie je.</p></div></div>';
 		return;
@@ -282,18 +279,19 @@ function mypl_admin_stroje() {
 			$U[ $r['id'] ][ $uid ] = 1;
 		}
 	}
-	echo '<h2>Závesné rogalá</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th>Stroj</th><th class="c">Cena</th><th class="c">Výkup</th><th class="c">Kusov u hráčov</th><th class="c">Pilotov</th></tr></thead><tbody>';
-	echo '<tr><td><b>Klubové rogalo</b><small>požičané, má ho každý pilot</small></td><td class="c">zadarmo</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>';
+	echo '<h2>Stroje v predaji</h2><table class="widefat striped" style="max-width:860px"><thead><tr><th>Stroj</th><th>Kategória</th><th class="c">Cena</th><th class="c">Výkup</th><th class="c">Kusov u hráčov</th><th class="c">Pilotov</th></tr></thead><tbody>';
+	echo '<tr><td><b>Klubové rogalo</b><small>požičané, má ho každý pilot</small></td><td>Závesné rogalá</td><td class="c">zadarmo</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>';
 	foreach ( MYPL_HG_ROGALA as $id => $q ) {
-		echo '<tr><td><b>' . esc_html( $q[0] ) . '</b></td><td class="c">' . esc_html( mypl_admin_eur( $q[1] ) ) . '</td><td class="c">' . esc_html( mypl_admin_eur( $q[1] * MYPL_HG_VYKUP ) ) . '</td><td class="c">' . (int) ( $N[ $id ] ?? 0 ) . '</td><td class="c">' . count( $U[ $id ] ?? array() ) . '</td></tr>';
+		$c = function_exists( 'mypl_cena' ) ? mypl_cena( 'rogalo.' . $id, $q[1] ) : $q[1];
+		echo '<tr><td><b>' . esc_html( $q[0] ) . '</b></td><td>' . esc_html( function_exists( 'mypl_cena_druh' ) ? mypl_cena_druh( $q ) : '' ) . '</td><td class="c">' . esc_html( mypl_admin_eur( $c ) ) . '</td><td class="c">' . esc_html( mypl_admin_eur( $c * ( function_exists( 'mypl_cena' ) ? mypl_cena( 'vykup', 100 * MYPL_HG_VYKUP ) / 100 : MYPL_HG_VYKUP ) ) ) . '</td><td class="c">' . (int) ( $N[ $id ] ?? 0 ) . '</td><td class="c">' . count( $U[ $id ] ?? array() ) . '</td></tr>';
 	}
-	echo '</tbody></table><p>Jeden pilot môže mať najviac ' . (int) MYPL_HG_MAX . ' rogál. Kresby a značky na krídlach schvaľuješ na stránke <a href="' . esc_url( admin_url( 'admin.php?page=my-trains-garaz' ) ) . '">Vozidlá hráčov</a>.</p>';
+	echo '</tbody></table><p>Jeden pilot môže mať najviac ' . (int) MYPL_HG_MAX . ' strojov. Ceny zmeníš na stránke <a href="' . esc_url( admin_url( 'admin.php?page=my-planes-ceny' ) ) . '">Ceny</a>. Kresby a značky na krídlach schvaľuješ na stránke <a href="' . esc_url( admin_url( 'admin.php?page=my-trains-garaz' ) ) . '">Vozidlá hráčov</a>.</p>';
 	echo '<h2>Hangáre pilotov</h2><div class="mypl-f"><label>Hľadať<input type="search" data-k="hladaj" placeholder="Meno pilota alebo stroj"></label></div><div class="mypl-t"><table class="widefat striped"><thead><tr><th>Pilot</th><th>Stroje</th><th class="c">Zaplatené za stroje</th><th>Vylepšenia</th><th>Akrobatický dym</th></tr></thead><tbody>';
 	foreach ( $H as $uid => $q ) {
 		$m  = mypl_admin_meno( $uid );
 		$st = array_map( fn( $r ) => MYPL_HG_ROGALA[ $r['id'] ][0], $q['r'] );
-		$vy = array_count_values( array_merge( array(), ...array_values( array_map( fn( $r ) => array_values( array_intersect( (array) ( $r['d']['x'] ?? array() ), array_keys( MYPL_ADMIN_VYL ) ) ), $q['r'] ) ) ) );
-		echo '<tr data-h="' . esc_attr( mb_strtolower( remove_accents( $m . ' ' . implode( ' ', $st ) ) ) ) . '"><td><b>' . esc_html( $m ) . '</b></td><td>' . esc_html( implode( ', ', $st ) ?: '–' ) . '</td><td class="c">' . esc_html( mypl_admin_eur( array_sum( array_map( fn( $r ) => (int) ( $r['cena'] ?? 0 ), $q['r'] ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $k, $n ) => MYPL_ADMIN_VYL[ $k ] . ( $n > 1 ? ' ' . $n . '×' : '' ), array_keys( $vy ), $vy ) ) ?: '–' ) . '</td><td>' . ( $q['dym'] ? '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #8c8f94;vertical-align:-2px;background:' . esc_attr( sanitize_hex_color( $q['dym'] ) ) . '"></span> má' : '–' ) . '</td></tr>';
+		$vy = array_count_values( array_merge( array(), ...array_values( array_map( fn( $r ) => array_values( array_intersect( (array) ( $r['d']['x'] ?? array() ), array_keys( MYPL_CENY_VYL ) ) ), $q['r'] ) ) ) );
+		echo '<tr data-h="' . esc_attr( mb_strtolower( remove_accents( $m . ' ' . implode( ' ', $st ) ) ) ) . '"><td><b>' . esc_html( $m ) . '</b></td><td>' . esc_html( implode( ', ', $st ) ?: '–' ) . '</td><td class="c">' . esc_html( mypl_admin_eur( array_sum( array_map( fn( $r ) => (int) ( $r['cena'] ?? 0 ), $q['r'] ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $k, $n ) => MYPL_CENY_VYL[ $k ] . ( $n > 1 ? ' ' . $n . '×' : '' ), array_keys( $vy ), $vy ) ) ?: '–' ) . '</td><td>' . ( $q['dym'] ? '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #8c8f94;vertical-align:-2px;background:' . esc_attr( sanitize_hex_color( $q['dym'] ) ) . '"></span> má' : '–' ) . '</td></tr>';
 	}
 	echo $H ? '' : '<tr><td colspan="5">Zatiaľ si nikto nič nekúpil.</td></tr>';
 	echo '</tbody></table></div>';
@@ -332,31 +330,39 @@ function mypl_admin_letiska() {
 	echo '</div>';
 }
 
+add_action( 'admin_post_mypl_admin_ceny', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Na to nemáš oprávnenie.' );
+	}
+	check_admin_referer( 'mypl_admin_ceny' );
+	$in = isset( $_POST['povodne'] ) ? array() : array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['c'] ?? array() ) );
+	function_exists( 'mypl_ceny_uloz' ) && mypl_ceny_uloz( $in );
+	wp_safe_redirect( admin_url( 'admin.php?page=my-planes-ceny&ulozene=1' ) );
+	exit;
+} );
+
 function mypl_admin_ceny() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	mypl_admin_zac( 'Ceny', 'Za čo sa v My Planes platí. Eurá sú spoločné s vlakmi. Tieto ceny sú zatiaľ pevne v hre a tu sa len ukazujú. Ceny letísk sú na stránke <a href="' . esc_url( admin_url( 'admin.php?page=my-planes-letiska' ) ) . '">Letiská</a>.' );
-	$tab = function ( $nadpis, $hl, $R, $pod = '' ) {
-		echo '<h2>' . esc_html( $nadpis ) . '</h2><table class="widefat striped" style="max-width:760px"><thead><tr><th>' . esc_html( $hl[0] ) . '</th><th class="c">' . esc_html( $hl[1] ) . '</th>' . ( isset( $hl[2] ) ? '<th>' . esc_html( $hl[2] ) . '</th>' : '' ) . '</tr></thead><tbody>';
-		foreach ( $R as $r ) {
-			echo '<tr><td>' . esc_html( $r[0] ) . '</td><td class="c">' . esc_html( $r[1] ) . '</td>' . ( isset( $hl[2] ) ? '<td>' . esc_html( $r[2] ?? '' ) . '</td>' : '' ) . '</tr>';
+	mypl_admin_zac( 'Ceny', 'Za čo sa v My Planes platí. Eurá sú spoločné s vlakmi. Zmenená cena platí pre nové nákupy, čo si piloti už kúpili, sa nemení. Ceny letísk sú na stránke <a href="' . esc_url( admin_url( 'admin.php?page=my-planes-letiska' ) ) . '">Letiská</a>.' );
+	if ( ! function_exists( 'mypl_cennik' ) || ! mypl_cennik() ) {
+		echo '<div class="st-b"><p>Cenník v tejto verzii hry nie je.</p></div></div>';
+		return;
+	}
+	echo empty( $_GET['ulozene'] ) ? '' : '<div class="notice notice-success"><p>Ceny sú uložené.</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification
+	$z  = mypl_ceny_zmenene();
+	$f  = fn( $v, $j ) => '€' === $j ? mypl_admin_c( $v ) : str_replace( '.', ',', (string) round( $v, 1 ) );
+	$sk = '';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="mypl_admin_ceny">';
+	wp_nonce_field( 'mypl_admin_ceny' );
+	foreach ( mypl_cennik() as $k => $q ) {
+		if ( $sk !== $q['sk'] ) {
+			echo ( $sk ? '</tbody></table>' : '' ) . '<h2>' . esc_html( $q['sk'] ) . '</h2><table class="widefat striped" style="max-width:860px"><thead><tr><th>Za čo</th><th style="width:190px">Cena</th><th style="width:130px" class="c">Pôvodná</th><th style="width:170px" class="c">Dá sa nastaviť</th></tr></thead><tbody>';
+			$sk = $q['sk'];
 		}
-		echo '</tbody></table>' . ( $pod ? '<p>' . esc_html( $pod ) . '</p>' : '' );
-	};
-	$R = array();
-	foreach ( defined( 'MYTN_STARTY' ) ? MYTN_STARTY : array() as $q ) {
-		$R[] = array( $q['za'], mypl_admin_eur( $q['eur'] ), $q['lisk'] ? 'Majiteľ letiska Lisková zadarmo' : 'Platí každý' );
+		echo '<tr><td><label for="c-' . esc_attr( $k ) . '">' . esc_html( $q['n'] ) . '</label>' . ( isset( $z[ $k ] ) ? ' <b class="mypl-nie">zmenená</b>' : '' ) . '</td><td><input type="number" id="c-' . esc_attr( $k ) . '" name="c[' . esc_attr( $k ) . ']" value="' . esc_attr( (string) ( $z[ $k ] ?? $q['d'] ) ) . '" min="' . esc_attr( (string) $q['od'] ) . '" max="' . esc_attr( (string) $q['do'] ) . '" step="' . ( '€' === $q['j'] ? '1' : '0.1' ) . '" style="width:120px"> ' . esc_html( $q['j'] ) . '</td><td class="c">' . esc_html( $f( $q['d'], $q['j'] ) . ' ' . $q['j'] ) . '</td><td class="c">' . esc_html( mypl_admin_c( $q['od'] ) . ' až ' . mypl_admin_c( $q['do'] ) . ' ' . $q['j'] ) . '</td></tr>';
 	}
-	if ( defined( 'MYTN_VLEK_POPLATOK' ) ) {
-		$R[] = array( 'Aerovlek z letiska', mypl_admin_eur( MYTN_VLEK_POPLATOK ), 'Majiteľ toho letiska zadarmo' );
-	}
-	$tab( 'Štart', array( 'Za čo', 'Cena', 'Kto neplatí' ), $R, 'Bez prihlásenia je štart zadarmo a let sa nezapisuje.' );
-	if ( defined( 'MYPL_HG_ROGALA' ) ) {
-		$tab( 'Rogalá', array( 'Stroj', 'Cena', 'Výkup pri predaji' ), array_map( fn( $q ) => array( $q[0], mypl_admin_eur( $q[1] ), mypl_admin_eur( $q[1] * MYPL_HG_VYKUP ) ), array_values( MYPL_HG_ROGALA ) ) );
-		$tab( 'Vylepšenia rogala', array( 'Vylepšenie', 'Cena' ), array_map( fn( $k, $e ) => array( MYPL_ADMIN_VYL[ $k ] ?? $k, mypl_admin_eur( $e ) ), array_keys( MYPL_HG_VYL ), MYPL_HG_VYL ) );
-		$tab( 'Vzhľad', array( 'Úprava', 'Cena' ), array_merge( array_map( fn( $k, $e ) => array( MYPL_ADMIN_UPRAVY[ $k ] ?? $k, mypl_admin_eur( $e ) ), array_keys( MYPL_HG_CENY ), MYPL_HG_CENY ), array( array( 'Akrobatický dym, raz pre všetky stroje', mypl_admin_eur( MYPL_HG_DYM ) ) ) ) );
-		$tab( 'Opravy', array( 'Časť', 'Cena pri úplnom opotrebení' ), array_map( fn( $n, $p ) => array( $n, str_replace( '.', ',', (string) $p ) . ' % ceny rogala' ), MYPL_ADMIN_CASTI, MYPL_HG_OPRAVA ), 'Rogalo sa opotrebúva letom, pristátím a nárazom. Kontrola je po piatich hodinách vo vzduchu.' );
-	}
-	echo '</div>';
+	echo '</tbody></table><p>Štart bez prihlásenia je zadarmo a let sa nezapisuje. Vyvezenie na Predný Choč a na Jakubcovú má majiteľ letiska Lisková zadarmo, aerovlek majiteľ toho letiska. Rogalo sa opotrebúva letom, pristátím a nárazom, kontrola je po piatich hodinách vo vzduchu.</p>';
+	echo '<p><button class="button button-primary">Uložiť ceny</button> <button class="button" name="povodne" value="1">Vrátiť všetky pôvodné ceny</button></p></form></div>';
 }
