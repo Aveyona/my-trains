@@ -36,6 +36,7 @@ require_once MYTN_DIR . 'includes/zlato.php'; // misie so zlatom z Kremnice
 require_once MYTN_DIR . 'includes/bane.php'; // zlaté bane hráčov
 require_once MYTN_DIR . 'includes/priemysel.php'; // priemyselné podniky hráčov
 require_once MYTN_DIR . 'includes/letiska.php'; // letiská hráčov, zisk zo skutočných letov
+is_file( MYTN_DIR . 'includes/planes-letiska.php' ) && require_once MYTN_DIR . 'includes/planes-letiska.php'; // My Planes: ostatné letiská Slovenska na kúpu
 require_once MYTN_DIR . 'includes/urad.php'; // Dopravný úrad v Bratislave, jeho majiteľ je policajt
 require_once MYTN_DIR . 'includes/policia.php'; // práca policajta: kontroly, konflikty, vyšetrovanie nehôd
 require_once MYTN_DIR . 'includes/policia-misie.php'; // päť policajných misií
