@@ -16,7 +16,7 @@ export class LetV extends LetZ {
   bezLana() { if (!this.lano) return; this.h.scene.remove(this.lano); this.lano.geometry.dispose(); this.lano.material.dispose(); this.lano = null; }
   uprac() { super.uprac(); this.bezLana(); if (this.tah) { this.tah.uprac(); this.tah = null; } this.V = null; }
   cenaLetu() { return this.l.vlekCena(); }
-  get platba() { return { l: this.miesto }; }
+  get platba() { return { l: this.miesto, ...this.kdeSom() }; }
   vyska(x, z, y) { return this.zem(x, z) ?? y; }
   /** ťahač: rozbeh, stúpanie rovno a potom v kruhu, po odpojení odbočí a klesá */
   tahaj(dt) {
