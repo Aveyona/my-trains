@@ -11,6 +11,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function mytn_clanky() {
 	return array(
+		array( 's' => 'lietanie-kam-smeruje', 'v' => '1.0.23', 'h' => 'planes', 't' => 'Nový míľnik: My Planes a kam lietanie smeruje', 'p' => 'Od 1. januára 2027 sú na mape Slovenska dve hry. Tu je, čo už v lietaní je a čo pripravujeme.', 'i' => array( 'lietat-online', 'Rogalo po štarte z Veľkého Choča.' ), 'o' => array(
+			'My Trains začali 24. decembra 2026 jednou stanicou. O osem dní neskôr k vlakom pribudla druhá hra na tej istej mape: My Planes. Je otvorená pre všetkých, lieta sa s rogalami, padákovými klzákmi, vetroňmi, malými lietadlami a vrtuľníkmi, online spolu s vlakmi a v počasí, ktoré vzniká zo skutočnej krajiny.',
+			'Mapa ostáva jedna. Čo sa na nej postaví, platí pre vlaky aj pre lietadlá.',
+			'Pripravujeme, zatiaľ to v hre nie je:',
+			array( 'Malé letiská: v každom si kúpiš podiel. Nebude zarábať, je to príspevok na prevádzku letiska. Získaš ním práva na letisku, napríklad na štarty.', 'Veľké letiská: kupujú sa celé a ako jediné budú prinášať zisk.', 'Pozemky pri letiskách, podobne ako pri tratiach vo vlakoch.', 'Moje impérium pre pilotov: rovnaká mapa ako vo vlakoch, len s inými objektmi a možnosťami.', 'Súťaže namiesto misií: lietanie bude o súťažnom lietaní a o udalostiach, na ktorých sa súťaží. Prvá má byť dolet z Veľkého Choča.' ),
+			'Leteckých misií bude len zopár a budú sa spúšťať z hry My Trains. Ceny ani termíny ešte nie sú určené.',
+		), 'k' => 'Čo je už hotové, vyskúšaš v My Planes: v hlavnom menu My Trains zvoľ Prejsť do My Planes.', 'vv' => array( '1.0.18', '1.0.21' ) ),
 		array( 's' => 'my-planes-otvorena', 'v' => '1.0.21', 'h' => 'planes', 't' => 'My Planes je otvorená pre všetkých', 'p' => 'Druhá hra na tej istej mape Slovenska: namiesto rušňa krídlo. Lietať môže každý, aj bez prihlásenia.', 'i' => array( 'my-planes-otvorena', 'Závesné rogalo nad svahom Predného Choča.' ), 'o' => array(
 			'My Planes beží na tej istej mape ako My Trains. Pod tebou sú tie isté stanice, trate a mestá a hráči vlakov ťa vidia na oblohe.',
 			'Štartuje sa z letísk alebo z kopca. Závesné rogalo vyvezú na Predný Choč, na Jakubcovú za 40 € alebo až na vrchol Veľkého Choča za 1 200 €. Platí sa až po odlepení od zeme.',
@@ -216,6 +223,7 @@ function mytn_clanky() {
 
 /** Míľniky vývoja: verzia => čo sa ňou začalo. */
 const MYTN_MILNIKY = array(
+	'1.0.18'  => 'My Planes: druhá hra na spoločnej mape Slovenska',
 	'1.0.0'   => 'Prvá plná verzia hry',
 	'0.610.0' => 'Misie dňa podľa skutočných udalostí',
 	'0.604.0' => 'Vlaky v Tatrách a Čiernohronská železnica',

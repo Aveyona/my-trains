@@ -61,6 +61,16 @@ function mytn_roadmap() {
 			array( 'Viac rušňovodičov naraz, výpravca', 0 ),
 			array( 'Vlastná subdoména mytrains.hedlajner.sk', 1 ),
 		) ),
+		array( 'n' => 6, 'title' => 'My Planes: lietanie na spoločnej mape', 'status' => 'now', 'goal' => 'Druhá hra na tej istej mape Slovenska. Míľnik 1. 1. 2027: My Planes je otvorená pre všetkých.', 'items' => array(
+			array( 'Rogalá, padákové klzáky, vetrone, malé lietadlá a vrtuľníky, hangár s opravami', 1 ),
+			array( 'Lietať online: piloti a vlaky hráčov sa vidia na jednej mape', 1 ),
+			array( 'Počasie zo skutočnej krajiny: stupáky, oblaky, rotory, živá predpoveď', 1 ),
+			array( 'Letiská podľa skutočnosti, so životom na plochách', 1 ),
+			array( 'Podiely v malých letiskách: bez zisku, dávajú práva na letisku, napríklad na štarty', 0 ),
+			array( 'Veľké letiská sa kupujú celé a ako jediné prinášajú zisk', 0 ),
+			array( 'Pozemky pri letiskách, Moje impérium pre pilotov na spoločnej mape', 0 ),
+			array( 'Súťažné lietanie a udalosti namiesto misií, prvá súťaž dolet z Veľkého Choča', 0 ),
+		) ),
 	);
 }
 
