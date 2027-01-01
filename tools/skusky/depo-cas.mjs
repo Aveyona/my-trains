@@ -1,5 +1,5 @@
 // Koľko trvá otvorenie depa z hlavného menu: celý čas, najdlhšie zaseknutie obrazu, čo stálo prípravu programov karty a čo písal pásik.
-// node tools/skusky/depo-cas.mjs [priečinok so zostavenou hrou] [predvolene beží hra ako u hráča, bez skúšobného režimu; vopred = počkať, kým si menu depo pripraví; hned = kliknúť hneď po načítaní, kým sa menu ešte pripravuje]   (OBR=/tmp/d.png uloží obraz depa; balík playwright; CHROME = cesta k prehliadaču)
+// node tools/skusky/depo-cas.mjs [priečinok so zostavenou hrou] [predvolene beží hra ako u hráča, bez skúšobného režimu; vopred = počkať, kým si menu depo pripraví; napoly = kliknúť, keď je hala v menu postavená len sčasti; hned = kliknúť hneď po načítaní, kým sa menu ešte pripravuje]   (OBR=/tmp/d.png uloží obraz depa; balík playwright; CHROME = cesta k prehliadaču)
 import http from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -16,7 +16,7 @@ const srv = http.createServer(async (q, o) => {
 const b = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const g = await b.newPage({ viewport: { width: 960, height: 540 } }), chyby = []; g.on('console', (m) => /ms$/.test(m.text()) && console.log(m.text())); g.on('pageerror', (e) => chyby.push(String(e.stack || e).slice(0, 500)));
 await g.goto(`http://127.0.0.1:${srv.address().port}/`); await g.waitForFunction('window.MYTN&&MYTN.depo', null, { timeout: 90000 });
-if (process.argv[3] === 'vopred') await g.waitForFunction('MYTN.depo.vop === 3', null, { timeout: 110000 }); else if (!HNED) await g.waitForTimeout(+process.env.CAKAJ || 15000);
+if (process.argv[3] === 'vopred') await g.waitForFunction('MYTN.depo.vop === 3', null, { timeout: 200000 }); else if (process.argv[3] === 'napoly') await g.waitForFunction('MYTN.depo.scene && !MYTN.depo.stoji', null, { timeout: 200000, polling: 50 }); /* hala je rozostavaná */ else if (!HNED) await g.waitForTimeout(+process.env.CAKAJ || 15000);
 console.log(await g.evaluate(() => JSON.stringify([MYTN.S.ready, MYTN.S.run, document.querySelector('.mt-menu')?.hidden, MYTN.depo.vopT, MYTN.depo.vop, performance.now(), MYTN.depo.h.touch])));
 const v = await g.evaluate(async () => {
   const P = WebGL2RenderingContext.prototype, G = {}, T0 = performance.now(), L = [], K = []; let gl = 0; for (const f of ['getProgramParameter', 'getShaderParameter', 'getProgramInfoLog', 'linkProgram', 'compileShader', 'getUniformLocation', 'getActiveUniform', 'texImage2D', 'texSubImage2D', 'readPixels', 'generateMipmap', 'drawElements', 'drawArrays', 'bufferData']) { const o = P[f]; P[f] = function (...a) { const t = performance.now(), r = o.apply(this, a), d = performance.now() - t; const q = G[f] || (G[f] = [0, 0]); q[0]++; q[1] += d; gl += d; return r; }; }

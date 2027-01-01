@@ -37,6 +37,14 @@ function mytn_planes_rogalo( $uid, $d, $now ) {
 }
 
 /** Zaplatí vyvezenie na Choč alebo aerovlek z letiska l, keď sa hráč odlepil. k = náhodný kľúč letu: tá istá správa druhýkrát nič nestrhne. */
+/** Cena štartu z kopca a aerovleku v €. Správca ich mení na stránke My Planes, Ceny (mypl_cena, kľúče start.choc, start.kopec, start.velky, vlek); bez doplnku platia hodnoty z tohto súboru. */
+function mytn_start_cena( $id ) {
+	$p = (int) ( MYTN_STARTY[ $id ]['eur'] ?? MYTN_CHOC_POPLATOK );
+	return function_exists( 'mypl_cena' ) ? max( 0, (int) mypl_cena( 'start.' . $id ) ) : $p;
+}
+function mytn_vlek_cena() {
+	return function_exists( 'mypl_cena' ) ? max( 0, (int) mypl_cena( 'vlek' ) ) : MYTN_VLEK_POPLATOK;
+}
 function mytn_choc_vyvoz( $uid, $in ) {
 	$k = is_string( $in['k'] ?? null ) && preg_match( '/^[a-z0-9]{6,16}$/', $in['k'] ) ? $in['k'] : '';
 	if ( '' === $k || ! function_exists( 'mytn_planes_smie' ) || ! mytn_planes_smie() ) {
@@ -52,11 +60,19 @@ function mytn_choc_vyvoz( $uid, $in ) {
 			$m = $id;
 		}
 	}
-	if ( $l ? mytn_vzd( $lo, $la, MYTN_LETISKA[ $l ]['lo'], MYTN_LETISKA[ $l ]['la'] ) > MYTN_VLEK_KM : '' === $m ) {
+	// Prechodne (len kým dobehnú otvorené hry 1.0.19, potom zmazať): stará hra polohu neposiela, miesto sa vtedy berie z m ako predtým.
+	// Cena Veľkého Choča sa tým obísť nedá: zápis letu (includes/planes-lety.php) porovnáva skutočný štart s miestom platby.
+	$stara = ! isset( $in['lo'] ) && ! isset( $in['la'] );
+	if ( $stara && ! $l ) {
+		$m = isset( MYTN_STARTY[ $in['m'] ?? '' ] ) ? $in['m'] : 'choc';
+	}
+	if ( $stara ) {
+		// bez kontroly vzdialenosti
+	} elseif ( $l ? mytn_vzd( $lo, $la, MYTN_LETISKA[ $l ]['lo'], MYTN_LETISKA[ $l ]['la'] ) > MYTN_VLEK_KM : '' === $m ) {
 		return new WP_Error( 'letisko', 'Vyvezenie sa nepodarilo objednať, nie si na štartovisku.', array( 'status' => 400 ) );
 	}
 	$st   = MYTN_STARTY[ $m ?: 'choc' ];
-	$cena = $l ? MYTN_VLEK_POPLATOK : $st['eur'];
+	$cena = $l ? mytn_vlek_cena() : mytn_start_cena( $m ?: 'choc' );
 	$za   = $l ? 'Aerovlek, ' . MYTN_LETISKA[ $l ]['n'] : $st['za'];
 	if ( $l ? mytn_let_riadok( $l, $uid ) : ( $st['lisk'] && mytn_lis_moje( $uid ) ) ) {
 		update_user_meta( $uid, 'mytn_choc_vyvoz', time() );

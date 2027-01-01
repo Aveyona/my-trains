@@ -109,12 +109,13 @@ function mytn_my_planes_render( $sem ) {
 		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'vetry'      => mytn_planes_vetry(),
 		'semena'     => mytn_planes_semena(),
+		'ceny'       => function_exists( 'mypl_ceny' ) ? mypl_ceny() : null,
 		'novinky'    => mytn_novinky_cfg(), // tie isté novinky a denník zmien ako v My Trains
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
 		'mapaJs'     => is_file( MYTN_DIR . 'assets/planes-mapa.js' ) ? mytn_asset( 'planes-mapa.js' ) : '', // letecká mapa
 		'mapa'       => mytn_planes_mapa_cfg(),
-		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
+		'poplatok'   => function_exists( 'mytn_start_cena' ) ? mytn_start_cena( 'choc' ) : 50, // vyvezenie na Predný Choč
 		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
 		'loginUrl'   => $uid ? '' : mytn_login_url( $sem ),

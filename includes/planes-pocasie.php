@@ -12,9 +12,10 @@ const MYPL_POC_ZAKLAD = array( 'ter' => array( 0, 200 ), 'od' => array( 0, 24 ),
 const MYPL_POC_HLADINY = array( 300, 1000, 2000, 3500 ); // m n. m.
 const MYPL_POC_DRUHY = array(
 	'stup'   => array( 'r' => array( 40, 800 ), 'w' => array( -6, 8 ), 'h' => array( 400, 4500 ), 'cyk' => array( 0, 60 ), 'kopa' => array( 0, 1 ) ),
-	'oblak'  => array( 'q' => array( 0, 3 ), 'r' => array( 200, 30000 ), 'dno' => array( 200, 9000 ), 'vrch' => array( 300, 12000 ), 'kr' => array( 5, 100 ) ),
+	'oblak'  => array( 'q' => array( 0, 9 ), 'r' => array( 200, 30000 ), 'dno' => array( 200, 12000 ), 'vrch' => array( 300, 14000 ), 'kr' => array( 5, 100 ), 'mn' => array( 0, 100 ) ), // q = druh zo src/planes/oblaky-druhy.js
 	'vietor' => array( 'r' => array( 300, 60000 ), 'sm' => array( 0, 359 ), 'v' => array( 0, 30 ), 'turb' => array( 0, 100 ) ),
 	'zrazky' => array( 'r' => array( 300, 60000 ), 'dazd' => array( 0, 100 ), 'vid' => array( 0.1, 60 ) ),
+	'uprava' => array( 'r' => array( 100, 20000 ), 'vr' => array( 0, 2 ), 'h' => array( 0, 255 ) ), // ručná oprava vlastností mapy (prehrievanie, miesto vzniku stupákov, povrch), platí celý deň
 );
 
 function mypl_poc_editor_url() {
@@ -84,8 +85,8 @@ function mypl_poc_ocisti( $d ) {
 			return $zle( 'Objekt je mimo Slovenska.' );
 		}
 		$q['p'] = array_map( 'intval', $q['p'] );
-		foreach ( MYPL_POC_DRUHY[ $t ] + array( 'od' => array( 0, 24 ), 'do' => array( 0, 24 ) ) as $n => $m ) {
-			$q[ $n ] = mypl_poc_cislo( $u[ $n ] ?? null, $m );
+		foreach ( MYPL_POC_DRUHY[ $t ] + ( 'uprava' === $t ? array() : array( 'od' => array( 0, 24 ), 'do' => array( 0, 24 ) ) ) as $n => $m ) {
+			$q[ $n ] = mypl_poc_cislo( $u[ $n ] ?? ( 'mn' === $n ? 100 : null ), $m ); // staršie oblaky množstvo nemajú, sú plné
 			if ( null === $q[ $n ] ) {
 				return $zle( 'Objekt počasia má hodnotu mimo rozsahu.' );
 			}
@@ -294,6 +295,7 @@ function mypl_poc_editor_render() {
 		'mapaApi'  => wp_make_link_relative( rest_url( 'my-trains/v1/editor' ) ), // koncept spoločnej mapy, na čítanie
 		'mapaUrl'  => wp_make_link_relative( mypl_mapa_editor_url() ),
 		'prud'     => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ),
+		'termika'  => wp_make_link_relative( MYTN_URL . 'assets/termika/' ),
 		'vietor'   => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ),
 		'zem'      => json_decode( (string) file_get_contents( MYTN_DIR . 'data/vietor-zem.json' ), true ),
 		'mriezka'  => MYTN_VIETOR_MR,
