@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Let, km, stred, uhol } from './rogalo-let.js';
+import { LetZvuk } from './let-zvuk.js';
 import { PRISTATIE } from './choc-udaje.js';
 import { STARTY, eura, naStranu, proti, smerStartu } from './startoviska.js';
 import { ZavesModel, rozlozeny } from './zaves-model.js';
@@ -28,13 +29,9 @@ export class LetZ extends Let {
   get M() { return STARTY[this.miesto] || this.l.choc.M; }
   constructor(l, T) { super(l, T); this.nazov = 'Závesné rogalo'; this.y0 = T.y; this.max = -1e9; this.tP = 0; this.dl = 11; this.miesto = l.choc.id; /* odkiaľ štartoval */ this.juh = !this.h.pocasieHry; /* stály južný vietor Choča; v My Planes fúka podľa zvoleného počasia */ }
   model() { const q = moje(this.h); this.kridlo = { ...KRIDLO, ...(q && q.letove) }; this.kol = !!(q && q.kolieska); return mojModel(this.h); }
-  zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const N = c.sampleRate * 2, B = c.createBuffer(1, N, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < N; i++) D[i] = Math.random() * 2 - 1; const o = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); o.buffer = B; o.loop = true; f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.7; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.out); o.start(); this.Z = { c, o, f, g }; }
-  zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
-  /** vietor v závese a pípanie variometra: čím rýchlejšie stúpa, tým vyššie a častejšie */
-  zvuk() {
-    const { snd } = this.h; if (snd.c && (!this.Z || this.Z.c !== snd.c)) { this.Z = null; this.zvukZap(); } const Z = this.Z; if (!Z) return; const t = Z.c.currentTime, k = stred(this.T.v / 18, 0, 1); Z.f.frequency.setTargetAtTime(250 + 700 * k, t, 0.2); Z.g.gain.setTargetAtTime((this.let ? 0.02 + 0.1 * k * k : 0) * (snd.rad ? 0.35 : 1), t, 0.2);
-    if (this.let && this.vs > 0.3 && this.cas > this.tP) { this.tP = this.cas + stred(0.75 - this.vs * 0.13, 0.22, 0.75); snd.beep(620 + 130 * this.vs, 0.09, 0.05); }
-  }
+  /** vietor, plachta, laná, variometer, kroky a dosadnutie: src/let-zvuk.js */
+  zvukZap() { this.Z = new LetZvuk(this.h.snd, { vario: 1, beh: 1 }); }
+  zvuk() { if (this.Z) this.Z.krok({ v: this.T.v, let: this.let, vs: this.vs, r: this.T.r, brucho: this.T.brucho }); }
   poZemi(dt, f, r, g) {
     const T = this.T; this.cakam = this.cakaVietor(dt); if (this.cakam) f = Math.min(f, 0); const s = Math.sin(T.a), k = Math.cos(T.a), svah = ((this.zem(T.x - s * 5, T.z - k * 5) ?? g) - g) / 5, vsade = this.M.smer === null && this.l.choc.id === this.miesto && Math.hypot(T.x - this.l.choc.sx, T.z - this.l.choc.sz) < 90, dolu = svah < (vsade ? 0.06 : -0.12) /* z holého vrcholu sa dá rozbehnúť aj po rovine */, vm = svah > 0.1 ? 2 : dolu ? Math.max(9.5, this.kridlo.vmin + 2.5 - Math.max(0, this.protiVetru(0))) /* pri bezvetrí treba bežať rýchlejšie */ : 5.5; this.dolu = dolu; if (dolu && f > 0 && T.v > 9 && this.cas - (this.tZad ?? -99) > 12 && this.protiVetru(0) < CHRBAT) { this.tZad = this.cas; this.h.toast('Vietor fúka zozadu, s ním sa neodlepíš.' + (vsade ? ' Otoč sa proti vetru.' : '')); } if (T.brucho) { T.v = Math.max(0, T.v + Math.min(-0.4, -0.9 - 6 * svah) * dt - (f < -0.2 ? 3 * dt : 0)); if (T.v < 0.3) T.brucho = T.v = 0; /* dojazd po kolieskach na hrazde, potom pilot vstane */ } else if (this.pristal && T.v > 0.3 && f <= 0) T.v = Math.max(0, T.v - 4 * dt); else if (f > 0) T.v += stred(vm - T.v, -4 * dt, 3.2 * dt * f); else T.v = Math.max(0, T.v - 5 * dt);
     T.a -= r * dt * 1.1; const d = T.v * dt, x = T.x - s * d, z = T.z - k * d, w = d ? this.zle(x - s * 1.2, z - k * 1.2) : ''; if (w && w !== 'svah' && !this.zle(T.x, T.z).replace('svah', '')) { if (T.v > 1) this.h.toast({ voda: 'Ďalej je voda, otoč sa.', dom: 'Pred tebou je budova, otoč sa.', kolaj: 'Cez koľaje s rogalom neprejdeš.', les: 'Ďalej je les, otoč sa.' }[w]); T.v = 0; } else { T.x = x; T.z = z; this.km += d; }

@@ -2,6 +2,7 @@
 import { RogaloModel } from './rogalo-model.js';
 import { Kokpit } from './let-kokpit.js';
 import { LetPocit } from './let-pocit.js';
+import { LetZvuk } from './let-zvuk.js';
 import { odkial } from './vietor-let.js';
 import { blizko, narazStrom } from './lietanie.js';
 
@@ -24,10 +25,10 @@ export class Let {
   uprac() { this.uz = 1; this.ohlas(); this.hud.remove(); this.kok.uprac(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
   dnu() { return !this.tret; }
   vidno() { return false; }
-  // ------------------------------------------------------------ zvuk dvojtaktného motora
-  zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g); g.connect(snd.out); o.start(); o2.start(); this.Z = { c, o, o2, f, g }; }
-  zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); Z.o2.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
-  zvuk() { if (this.h.snd.c && (!this.Z || this.Z.c !== this.h.snd.c)) { this.Z = null; this.zvukZap(); } const Z = this.Z; if (!Z) return; const t = Z.c.currentTime, k = this.zv, hz = 42 + 62 * k; Z.o.frequency.setTargetAtTime(hz, t, 0.12); Z.o2.frequency.setTargetAtTime(hz * 1.51, t, 0.12); Z.f.frequency.setTargetAtTime(260 + 520 * k, t, 0.15); Z.g.gain.setTargetAtTime((0.025 + 0.06 * k) * (this.h.snd.rad ? 0.35 : 1), t, 0.12); }
+  // ------------------------------------------------------------ zvuk: motor, vietor a plachta sú v src/let-zvuk.js
+  zvukZap() { this.Z = new LetZvuk(this.h.snd, { motor: 1 }); }
+  zvukVyp() { if (this.Z) this.Z.vyp(); this.Z = null; }
+  zvuk() { if (this.Z) this.Z.krok({ v: this.T.v, let: this.let, vs: this.vz, plyn: this.zv, r: this.T.r }); }
   // ------------------------------------------------------------ let
   /** zem pod rogalom v m scény; null = krajina tam ešte nie je */
   zem(x, z) { const { land } = this.h, m = land.t && land.at(x, z); return m ? m[0] : null; }
