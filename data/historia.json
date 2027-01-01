@@ -2061,7 +2061,7 @@
  },
  "hzil3": {
   "h": [
-   "Tepláreň v Žiline spálila v zime asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
+   "Tepláreň v Žiline spálila v zime najviac asi tisíc ton uhlia denne. Jej vyšší komín má 192 metrov.",
    "Na leteckej snímke stoja vozne priamo pri skládke uhlia. Hnedé uhlie sa vozilo z Česka.",
    "Cesta práve cez Čadcu je odhad. Nočné preteky s mrazom a vysypávanie pod prístreškom sú v hre vymyslené."
   ],
@@ -2069,6 +2069,10 @@
    [
     "Enviroportál: Tepláreň Žilina",
     "https://www.enviroportal.sk/eia/dokument/232282"
+   ],
+   [
+    "MH Teplárenský holding, protokol z januára 2025 (komín 192 metrov)",
+    "https://www.mhth.sk/zilina/ams/januar-K192_2025.pdf"
    ]
   ]
  },
