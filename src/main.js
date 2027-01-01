@@ -88,6 +88,7 @@ import { Mapa } from './mapa.js';
 import { Navestidla } from './navestidla.js';
 import { vina, verdiktText, TRVA, kolajePri, usekyMiest } from './havarie.js';
 import { podlaHmotnosti } from './nicenie.js';
+import { silaVlakov } from './naraz-model.js';
 import { Odprac } from './odprac.js';
 import { Pocasie, ROKY, TYPY } from './pocasie.js';
 import { POC } from './rocne.js';
@@ -1151,7 +1152,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
   /** zrážka s vlakom o; q = { typ, naraza: 'ja' | 'iny', vr } */
   function havaria(o, q) {
     if (vPretekoch()) { const kmh = Math.abs(S.v) * 3.6; S.v = 0; S.power = 0; S.tract = 0; snd.hit(Math.min(1, 0.3 + kmh / 120), 60); toast(`Náraz rýchlosťou ${Math.round(kmh)} km/h, vlak stojí. V pretekoch bez trestu: prepni smer (R), cúvni a choď ďalej.`, 'bad'); return; }
-    const now = performance.now(), e = S.ev || {}, sila = +Math.max(0.3, Math.min(1, 0.2 + q.vr / 22)).toFixed(2), mJ = vlak.mass, mI = o.zar || o.vyk ? mJ : ai.hmota(o) || mJ, moja = +podlaHmotnosti(q.vr, mJ, mI).toFixed(2), jeho = +podlaHmotnosti(q.vr, mI, mJ).toFixed(2), zad = q.typ === 'zozadu' && q.naraza !== 'ja', c = online && S.online && online.cp, mp = (zad && vlak.voz.length ? vlak.voz[vlak.voz.length - 1].G.position : center).clone();
+    const now = performance.now(), e = S.ev || {}, sila = +silaVlakov(q.vr).toFixed(2), mJ = vlak.mass, mI = o.zar || o.vyk ? mJ : ai.hmota(o) || mJ, moja = +podlaHmotnosti(q.vr, mJ, mI).toFixed(2), jeho = +podlaHmotnosti(q.vr, mI, mJ).toFixed(2), zad = q.typ === 'zozadu' && q.naraza !== 'ja', c = online && S.online && online.cp, mp = (zad && vlak.voz.length ? vlak.voz[vlak.voz.length - 1].G.position : center).clone();
     const ja = { typ: 'hrac', cislo: c ? c.cislo : 'tvoj vlak', v: +Math.abs(S.v).toFixed(1), naraza: q.naraza === 'ja', cervena: !!e.cervena, bezpov: !!(c && c.bezpov && Date.now() - c.bezpov < 9e5), vystraha: e.vystraha ? Math.round((now - e.vystraha) / 1000) : 0, brzdil: !!e.brzdil, nadrych: Math.round(e.nadrych || 0), cuval: S.v < -0.3, stalPred: Math.abs(o.v) < 0.3 }; if (c && c.odch && Date.now() - c.odch < 3e5 && !o.hrac && o.T && !ja.cervena && !ja.bezpov) Object.assign(ja, { vystraha: 0, stalPred: false }); /* výpravca odchod povolil a vlak stál ešte pred prvým návestidlom: hráč za to nemôže */
     const iny = { typ: o.hrac ? 'hrac' : o.zar ? 'zarazadlo' : o.vyk ? 'zakruta' : o.odst ? 'vozne' : 'ai', id: o.hrac || 0, cislo: o.cislo || 'iný vlak', gvd: o.T ? o.T.id : 0, v: +Math.abs(o.v || 0).toFixed(1), naraza: q.naraza !== 'ja', vrak: !!o.vrak }; const strana = q.strana || (Math.random() < 0.5 ? 1 : -1), onl = !!((S.online || S.plne) && online), poz = online ? online.poza() : null;
     const zx = +(net.raw.lon + mp.x / net.raw.kx).toFixed(5), zy = +(net.raw.lat - mp.z / net.raw.ky).toFixed(5); S.havaria = { sila, s: moja, zad, strana, miesto: mp, od: Date.now(), x: zx, y: zy }; S.v = 0; S.power = 0; S.emerg = true; S.brake = 10; if (vlak.car) { vlak.vstup(0); } app.classList.remove('mt-walk'); S.sit = Math.max(0, S.sit); snd.naraz(sila, { vozne: vlak.voz.length }); snd.puff(0.6, 3); S.view = 1; app.dataset.view = 1; look.dist = 58; look.oy = 0.8; look.op = 0.24; store.set('jazda', null);
