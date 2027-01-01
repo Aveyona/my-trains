@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Padák, ukážka vlnenia plachty</title>
+<style>html,body{margin:0;overflow:hidden;background:#9cc3e6}#t{position:fixed;left:24px;bottom:20px;font:600 26px system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #0009}</style>
+<div id="t"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { PadakPlachta, VISI } from '/src/padak-plachta.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8fbbe4); sc.add(new THREE.HemisphereLight(0xdfeeff, 0x6f8a5a, 1.5)); const sl = new THREE.DirectionalLight(0xfff2d8, 2.4); sl.position.set(4, 9, -3); sc.add(sl);
+const kam = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 500), p = new PadakPlachta(); sc.add(p.G);
+// pilot v sedačke, len na ukážku
+const m = (c) => new THREE.MeshLambertMaterial({ color: c }), pil = new THREE.Group(); pil.position.y = -VISI;
+const sed = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.75, 4, 10), m(0x22303f)); sed.rotation.x = -0.45; sed.position.set(0, -0.2, 0.1); const hl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 9), m(0xf0f0ea)); hl.position.set(0, 0.42, 0.32);
+const no = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.7, 4, 8), m(0x2f4a6b)); no.rotation.x = -1.4; no.position.set(0, -0.5, -0.5); pil.add(sed, hl, no); for (const s of [-1, 1]) { const ru = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.5, 3, 6), m(0xd23a2a)); ru.position.set(s * 0.25, 0.3, 0); ru.rotation.z = -s * 0.25; pil.add(ru); } sc.add(pil);
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, okno = (a, b, x, n = 0.5) => sm(a, a + n, x) * (1 - sm(b - n, b, x));
+let cas = 0;
+window.krok = (t) => { const U = p.U, dt = t - cas; cas = t; p.daj(dt);
+  const tur = okno(3, 6.5, t), brz = okno(6.5, 9, t), zak = okno(9.3, 12.3, t, 0.7);
+  U.uV.value = 0.15 + tur * 0.95 + zak * 0.5; U.uBR.value = brz; U.uBL.value = brz * 0.15; U.uZ.value = zak * 0.62; U.uZs.value = 1;
+  p.G.rotation.z = pil.rotation.z = -brz * 0.16 + Math.sin(t * 1.3) * 0.03 * (1 + tur * 2) + zak * 0.14; p.G.rotation.x = Math.sin(t * 0.9) * 0.02 * (1 + tur * 2);
+  const a = 0.75 + t * 0.045, d = 17; kam.position.set(Math.sin(a) * d, -1.2 + Math.sin(t * 0.25) * 2.2, -Math.cos(a) * d); kam.lookAt(0, -3, 0);
+  document.getElementById('t').textContent = zak > 0.3 ? 'Zaklopenie pravej strany' : brz > 0.3 ? 'Pravá brzda' : tur > 0.3 ? 'Turbulencia' : 'Pokojný let';
+  r.render(sc, kam); };
+if (new URLSearchParams(location.search).has('zivo')) { const z = performance.now(); (function f() { window.krok(((performance.now() - z) / 1000) % 14); requestAnimationFrame(f); })(); } else window.krok(0);
+window.hotovo = true;
+</script>

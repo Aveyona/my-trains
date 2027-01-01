@@ -5,7 +5,10 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
+const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ), 'xt582' => array( 'XT-582', 15000, 'motor' ), 'skypper' => array( 'Skypper', 24000, 'motor' ), 'gt450' => array( 'Quik GT450', 35000, 'motor' ), 'quikr' => array( 'QuikR', 48000, 'motor' ), 'pulsr' => array( 'PulsR', 65000, 'motor' ), 'quantum' => array( 'Quantum 912', 30000, 'motor' ),
+	'alpha7' => array( 'Alpha 7', 3000, 'padak' ), 'ion7' => array( 'Ion 7', 4500, 'padak' ), 'delta4' => array( 'Delta 4', 6500, 'padak' ), 'zeno2' => array( 'Zeno 2', 9000, 'padak' ), 'enzo3' => array( 'Enzo 3', 12000, 'padak' ), 'randonneuse' => array( 'Randonneuse', 2500, 'padak' ),
+	'blanik' => array( 'L-13 Blaník', 20000, 'vetron' ), 'vso10' => array( 'VSO-10 Gradient', 35000, 'vetron' ), 'discus2' => array( 'Discus-2b', 70000, 'vetron' ), 'asg29' => array( 'ASG 29', 130000, 'vetron' ), 'nimbus4' => array( 'Nimbus-4', 220000, 'vetron' ), 'lunak' => array( 'LF-107 Luňák', 90000, 'vetron' ), 'wt9' => array( 'Aerospool WT9 Dynamic', 90000, 'lietadlo' ), 'c172' => array( 'Cessna 172S Skyhawk', 150000, 'lietadlo' ), 'sr22' => array( 'Cirrus SR22', 320000, 'lietadlo' ), 'z50' => array( 'Zlín Z-50L', 400000, 'lietadlo' ), 'pc12' => array( 'Pilatus PC-12 NG', 2500000, 'lietadlo' ), 'z37' => array( 'Zlín Z-37A Čmelák', 180000, 'lietadlo' ) ,
+	'r22' => array( 'Robinson R22', 250000, 'vrtulnik' ), 'r44' => array( 'Robinson R44 Raven II', 450000, 'vrtulnik' ), 'h125' => array( 'Airbus H125', 2000000, 'vrtulnik' ), 'b429' => array( 'Bell 429 GlobalRanger', 5000000, 'vrtulnik' ), 'mi17' => array( 'Mil Mi-17', 12000000, 'vrtulnik' ), 'mi2' => array( 'Mil Mi-2', 900000, 'vrtulnik' ) ); // tretí údaj = druh stroja, závesné rogalá ho nemajú
 /** pôvodné farby plôch, aby sa za ne pri návrate neplatilo inak ako v hre */
 const MYPL_HG_FARBY = array(
 	'alpha'     => array( 'nab' => '#d8362a', 'str' => '#f3f2ea', 'kon' => '#f2b21c', 'spo' => '#f3f2ea', 'prk' => '#1f5fa8', 'pos' => '#1f5fa8', 'pri' => '#f0f0ea' ),
@@ -15,6 +18,35 @@ const MYPL_HG_FARBY = array(
 	'litespeed' => array( 'nab' => '#23262b', 'str' => '#e9ebec', 'kon' => '#c3202f', 'spo' => '#23262b', 'prk' => '#c3202f', 'pos' => '#23262b', 'pri' => '#c3202f' ),
 	'magic'     => array( 'nab' => '#5b2a8c', 'str' => '#fbf6e6', 'kon' => '#f0427a', 'spo' => '#fbf6e6', 'prk' => '#f7a21b', 'pos' => '#5b2a8c', 'pri' => '#f7a21b' ),
 	'xt582'     => array( 'nab' => '#c62828', 'str' => '#f4f4ef', 'kon' => '#1f3f77', 'spo' => '#f1f1ec', 'prk' => '#1f3f77', 'pos' => '#c62828', 'pri' => '#f0f0ea' ),
+	'skypper' => array( 'nab' => '#f2b21c', 'str' => '#f6f5ef', 'kon' => '#3a3f46', 'spo' => '#f0f0ea', 'prk' => '#3a3f46', 'pos' => '#f2b21c', 'pri' => '#3a3f46' ),
+	'gt450' => array( 'nab' => '#1f5fa8', 'str' => '#f4f4ef', 'kon' => '#1f5fa8', 'spo' => '#eef1f2', 'prk' => '#c3202f', 'pos' => '#1f5fa8', 'pri' => '#f4f4ef' ),
+	'quikr' => array( 'nab' => '#23262b', 'str' => '#e9ebec', 'kon' => '#c3202f', 'spo' => '#23262b', 'prk' => '#c3202f', 'pos' => '#c3202f', 'pri' => '#23262b' ),
+	'pulsr' => array( 'nab' => '#e0661a', 'str' => '#eef0f1', 'kon' => '#8f969c', 'spo' => '#e9ebec', 'prk' => '#23262b', 'pos' => '#d9dcdf', 'pri' => '#e0661a' ),
+	'quantum' => array( 'nab' => '#f4f4ef', 'str' => '#f4f4ef', 'kon' => '#1f3f77', 'spo' => '#eef1f2', 'prk' => '#f2b21c', 'pos' => '#f4f4ef', 'pri' => '#1f3f77' ),
+	'alpha7' => array( 'hlavna' => '#e8541e', 'pas' => '#f4f4ef', 'konce' => '#1f3f7a', 'pos' => '#1f3f7a', 'pri' => '#f0f0ea' ),
+	'ion7' => array( 'hlavna' => '#1f8fc8', 'pas' => '#f4f4ef', 'konce' => '#f2b21c', 'pos' => '#23262b', 'pri' => '#f2b21c' ),
+	'delta4' => array( 'hlavna' => '#2f9a5a', 'pas' => '#f4f4ee', 'konce' => '#12352b', 'pos' => '#12352b', 'pri' => '#b8d433' ),
+	'zeno2' => array( 'hlavna' => '#f4f4ef', 'pas' => '#d23a2a', 'konce' => '#23262b', 'pos' => '#23262b', 'pri' => '#d23a2a' ),
+	'enzo3' => array( 'hlavna' => '#23262b', 'pas' => '#e8b21e', 'konce' => '#c3202f', 'pos' => '#23262b', 'pri' => '#c3202f' ),
+	'randonneuse' => array( 'hlavna' => '#f0427a', 'pas' => '#fbf6e6', 'konce' => '#5b2a8c', 'pos' => '#5b2a8c', 'pri' => '#f7a21b' ),
+	'blanik' => array( 'trup' => '#d9dcde', 'kridlo' => '#d9dcde', 'pruh' => '#c62828', 'kabina' => '#9fc4d8', 'prk' => '#1f3f77' ),
+	'vso10' => array( 'trup' => '#f2f1ea', 'kridlo' => '#f2f1ea', 'pruh' => '#e0661a', 'kabina' => '#a9c9d8', 'prk' => '#23262b' ),
+	'discus2' => array( 'trup' => '#f6f6f2', 'kridlo' => '#f6f6f2', 'pruh' => '#1f5fa8', 'kabina' => '#a9cbdd', 'prk' => '#c3202f' ),
+	'asg29' => array( 'trup' => '#f7f7f4', 'kridlo' => '#f7f7f4', 'pruh' => '#c3202f', 'kabina' => '#a9cbdd', 'prk' => '#23262b' ),
+	'nimbus4' => array( 'trup' => '#f7f7f4', 'kridlo' => '#f7f7f4', 'pruh' => '#12352b', 'kabina' => '#a9cbdd', 'prk' => '#f2b21c' ),
+	'lunak' => array( 'trup' => '#e9e2c8', 'kridlo' => '#e9e2c8', 'pruh' => '#1f3f77', 'kabina' => '#a8c6d3', 'prk' => '#c62828' ),
+	'wt9' => array( 'trup' => '#f5f5f2', 'kridlo' => '#f5f5f2', 'pruh' => '#c2202a', 'prk' => '#2b2f36', 'kabina' => '#1c2a33' ),
+	'c172' => array( 'trup' => '#f4f4f0', 'kridlo' => '#f4f4f0', 'pruh' => '#1d4f91', 'prk' => '#c8a23a', 'kabina' => '#1c2a33' ),
+	'sr22' => array( 'trup' => '#f3f3f0', 'kridlo' => '#f3f3f0', 'pruh' => '#8a1f2b', 'prk' => '#9aa0a6', 'kabina' => '#1c2a33' ),
+	'z50' => array( 'trup' => '#f4f4f0', 'kridlo' => '#f4f4f0', 'pruh' => '#c21f2a', 'prk' => '#1d3f8a', 'kabina' => '#1c2a33' ),
+	'pc12' => array( 'trup' => '#f4f4f1', 'kridlo' => '#f4f4f1', 'pruh' => '#1b2d4f', 'prk' => '#b3873a', 'kabina' => '#1c2a33' ),
+	'z37' => array( 'trup' => '#e8b81c', 'kridlo' => '#e8b81c', 'pruh' => '#1c1c1c', 'prk' => '#f2f2ee', 'kabina' => '#1c2a33' ),
+	'r22' => array( 'trup' => '#f2f2ee', 'pruh' => '#c2202a', 'prk' => '#2b2f36', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'r44' => array( 'trup' => '#20242b', 'pruh' => '#d9a520', 'prk' => '#d9a520', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'h125' => array( 'trup' => '#c2202a', 'pruh' => '#f2f2ee', 'prk' => '#f2f2ee', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
+	'b429' => array( 'trup' => '#f2f2ee', 'pruh' => '#1f4f9a', 'prk' => '#d9a520', 'kabina' => '#1c2a33', 'list' => '#3a3d42' ),
+	'mi17' => array( 'trup' => '#f2f2ee', 'pruh' => '#1f4f9a', 'prk' => '#c2202a', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
+	'mi2' => array( 'trup' => '#e8a91c', 'pruh' => '#1f3f77', 'prk' => '#1f3f77', 'kabina' => '#1c2a33', 'list' => '#4a4d52' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );
@@ -58,7 +90,7 @@ function mypl_hangar_op( $r ) {
 
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mypl_hangar_casti( $r ) {
-	return array_map( fn( $op, $p ) => $op ? max( 1, (int) round( (int) $r['cena'] * $p / 100 * $op / 10000 ) ) : 0, mypl_hangar_op( $r ), MYPL_HG_OPRAVA );
+	return array_map( fn( $op, $p ) => $op ? max( 1, (int) round( (int) $r['cena'] * $p / 100 * $op / 10000 ) ) : 0, mypl_hangar_op( $r ), array_map( fn( $i ) => (float) mypl_hg_c( 'oprava.' . $i, MYPL_HG_OPRAVA[ $i ] ), array_keys( MYPL_HG_OPRAVA ) ) );
 }
 
 /**
@@ -75,7 +107,7 @@ function mypl_hangar_let( $uid, $s, $pristal, $naraz, $stroj = 'zaves', $sk = nu
 	}
 	$D = mypl_hangar_data( $uid );
 	$k = $D['vyb'];
-	if ( ! isset( $D['r'][ $k ] ) || ( MYPL_HG_ROGALA[ $D['r'][ $k ]['id'] ][2] ?? 'zaves' ) !== $stroj ) { // letel na inom druhu stroja, než má vybraný
+	if ( ! isset( $D['r'][ $k ] ) || str_replace( 'padak', 'zaves', MYPL_HG_ROGALA[ $D['r'][ $k ]['id'] ][2] ?? 'zaves' ) !== $stroj ) { // letel na inom druhu stroja, než má vybraný
 		return array();
 	}
 	$op = mypl_hangar_op( $D['r'][ $k ] );
@@ -97,7 +129,27 @@ function mypl_hangar_stav( $uid ) {
 			$L[] = array( 'kod' => (string) $k, 'id' => $r['id'], 'cena' => (int) $r['cena'], 'd' => (object) ( $r['d'] ?? array() ), 'op' => mypl_hangar_op( $r ), 'casti' => $c, 'oprava' => array_sum( $c ) );
 		}
 	}
-	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => MYPL_HG_VYKUP, 'dym' => $D['dym'], 'znacky' => function_exists( 'mytn_znacky' ) ? mytn_znacky( $uid ) : array() );
+	return array( 'moje' => $L, 'vyb' => 'motor' === $D['vyb'] || isset( $D['r'][ $D['vyb'] ] ) ? $D['vyb'] : 'klub', 'vykup' => mypl_hg_c( 'vykup', 100 * MYPL_HG_VYKUP ) / 100, 'ceny' => mypl_hangar_ceny(), 'dym' => $D['dym'], 'znacky' => function_exists( 'mytn_znacky' ) ? mytn_znacky( $uid ) : array() );
+}
+
+/** Platná cena z cenníka My Planes (includes/planes-ceny.php, mení ju správca), bez cenníka predvolená z konštánt. */
+function mypl_hg_c( $k, $d ) {
+	return function_exists( 'mypl_cena' ) ? mypl_cena( $k, $d ) : $d;
+}
+
+/** Platné ceny pre hru, preberie ich nastavCeny() v src/planes/rogala.js. */
+function mypl_hangar_ceny() {
+	$c = array( 'r' => array(), 'vyl' => array(), 'vzhlad' => array(), 'dym' => (int) mypl_hg_c( 'dym', MYPL_HG_DYM ) );
+	foreach ( MYPL_HG_ROGALA as $k => $q ) {
+		$c['r'][ $k ] = (int) mypl_hg_c( 'rogalo.' . $k, $q[1] );
+	}
+	foreach ( MYPL_HG_VYL as $k => $e ) {
+		$c['vyl'][ $k ] = (int) mypl_hg_c( 'vyl.' . $k, $e );
+	}
+	foreach ( MYPL_HG_CENY as $k => $e ) {
+		$c['vzhlad'][ $k ] = (int) mypl_hg_c( 'vzhlad.' . $k, $e );
+	}
+	return $c;
 }
 
 /** Doplní hangár do údajov hráča pre hru. */
@@ -114,6 +166,9 @@ function mypl_hangar_clean( $in, $id ) {
 		if ( mytn_farba_ok( $f ) && strtolower( $f ) !== $v ) {
 			$o['f'][ $k ] = strtolower( $f );
 		}
+	}
+	if ( ! in_array( MYPL_HG_ROGALA[ $id ][2] ?? '', array( '', 'motor' ), true ) ) { // vzory, nápisy a vrstvy sú len na krídle rogala
+		$in = array( 'm' => $in['m'] ?? '' );
 	}
 	if ( in_array( $in['k'] ?? '', MYPL_HG_KRESBY, true ) ) {
 		$o['k'] = $in['k'];
@@ -140,19 +195,19 @@ function mypl_hangar_cena( $stare, $nove ) {
 	$a = $stare['f'] ?? array();
 	$b = $nove['f'] ?? array();
 	foreach ( array_keys( $a + $b ) as $k ) {
-		$e += ( $a[ $k ] ?? '' ) !== ( $b[ $k ] ?? '' ) ? MYPL_HG_CENY['plocha'] : 0;
+		$e += ( $a[ $k ] ?? '' ) !== ( $b[ $k ] ?? '' ) ? mypl_hg_c( 'vzhlad.plocha', MYPL_HG_CENY['plocha'] ) : 0;
 	}
 	foreach ( array( 'k' => 'kresba', 't' => 'napis' ) as $k => $druh ) {
-		$e += isset( $nove[ $k ] ) && $nove[ $k ] !== ( $stare[ $k ] ?? '' ) ? MYPL_HG_CENY[ $druh ] : 0;
+		$e += isset( $nove[ $k ] ) && $nove[ $k ] !== ( $stare[ $k ] ?? '' ) ? mypl_hg_c( 'vzhlad.' . $druh, MYPL_HG_CENY[ $druh ] ) : 0;
 	}
 	foreach ( array_diff( $nove['x'] ?? array(), $stare['x'] ?? array() ) as $k ) {
-		$e += MYPL_HG_VYL[ $k ];
+		$e += mypl_hg_c( 'vyl.' . $k, MYPL_HG_VYL[ $k ] );
 	}
 	$mam = array_map( 'wp_json_encode', $stare['v'] ?? array() );
 	foreach ( $nove['v'] ?? array() as $v ) {
 		$k = array_search( wp_json_encode( $v ), $mam, true );
 		if ( false === $k ) {
-			$e += MYPL_HG_CENY[ $v['t'] ];
+			$e += mypl_hg_c( 'vzhlad.' . $v['t'], MYPL_HG_CENY[ $v['t'] ] );
 		} else {
 			unset( $mam[ $k ] );
 		}
@@ -185,7 +240,7 @@ function mypl_hangar_znacka( $uid, $id, $vrat ) {
 		}
 		if ( update_user_meta( $uid, 'mypl_hangar', wp_slash( (string) wp_json_encode( $D, JSON_UNESCAPED_UNICODE ) ), $bolo ) ) {
 			if ( $vrat ) {
-				mytn_na_ucet( $uid, $n * MYPL_HG_CENY['obr'], 'uprava', 'Vrátené za zamietnutý obrázok' );
+				mytn_na_ucet( $uid, $n * mypl_hg_c( 'vzhlad.obr', MYPL_HG_CENY['obr'] ), 'uprava', 'Vrátené za zamietnutý obrázok' );
 			}
 			return;
 		}
@@ -215,6 +270,7 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 		if ( count( $D['r'] ) >= MYPL_HG_MAX ) {
 			return $zle( 'Hangár je plný, zmestí sa doň ' . MYPL_HG_MAX . ' rogál.', 409 );
 		}
+		$r[1] = (int) mypl_hg_c( 'rogalo.' . $id, $r[1] );
 		if ( (int) ( $in['cena'] ?? -1 ) !== $r[1] ) {
 			return $zle( 'Cena sa medzitým zmenila, obnov stránku.', 409 );
 		}
@@ -239,7 +295,7 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 	}
 	if ( 'dym' === $a ) {
 		$f   = mypl_dym_farba( $in['farba'] ?? '' );
-		$eur = '' === $D['dym'] ? MYPL_HG_DYM : 0;
+		$eur = '' === $D['dym'] ? (int) mypl_hg_c( 'dym', MYPL_HG_DYM ) : 0;
 		if ( $eur && ! MYPL_HG_DYM_VLETE ) {
 			return $zle( 'Akrobatický dym ešte pripravujeme.', 409 );
 		}
@@ -278,7 +334,7 @@ function mypl_hangar_rest( WP_REST_Request $q ) {
 		if ( ! mypl_hangar_uloz( $uid, $D ) ) {
 			return $zle( 'Predaj sa neuložil, skús to znova.', 500 );
 		}
-		$eur = max( 0, (int) round( $r['cena'] * MYPL_HG_VYKUP ) - array_sum( mypl_hangar_casti( $r ) ) ); // neopravené rogalo sa predá lacnejšie
+		$eur = max( 0, (int) round( $r['cena'] * mypl_hg_c( 'vykup', 100 * MYPL_HG_VYKUP ) / 100 ) - array_sum( mypl_hangar_casti( $r ) ) ); // neopravené rogalo sa predá lacnejšie
 		mytn_na_ucet( $uid, $eur, 'predaj', 'Rogalo ' . MYPL_HG_ROGALA[ $r['id'] ][0] );
 		return $ok( array( 'eur' => $eur ) );
 	}

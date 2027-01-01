@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Padák, ukážka štartu</title>
+<style>html,body{margin:0;overflow:hidden;background:#9cc3e6}#t{position:fixed;left:24px;bottom:20px;font:600 26px system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000c}</style>
+<div id="t"></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Ukážka štartu padáka po fázach s modelom z hry (src/padak-model.js). ?zivo = beží naživo, inak ju po snímkach kreslí padak-vlnenie.mjs.
+import * as THREE from 'three';
+import { PadakHrac } from '/src/padak-model.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8fbbe4); sc.fog = new THREE.Fog(0x8fbbe4, 60, 260); sc.add(new THREE.HemisphereLight(0xdfeeff, 0x6f8a5a, 1.5)); const sl = new THREE.DirectionalLight(0xfff2d8, 2.4); sl.position.set(6, 9, -2); sc.add(sl);
+const SK = 0.2, zem = (z) => z * SK; // svah klesá v smere štartu (−z)
+const g = new THREE.Mesh(new THREE.PlaneGeometry(400, 400, 1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6f9a4a })); g.rotation.x = -Math.atan(SK); sc.add(g);
+for (let i = 0; i < 260; i++) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 4), new THREE.MeshLambertMaterial({ color: i % 3 ? 0x5d8a3e : 0x82a955 })); const x = (Math.sin(i * 12.9) * 43758.5 % 1) * 40, z = (Math.sin(i * 78.2) * 12543.1 % 1) * 40 - 8; m.position.set(x, zem(z) + 0.12, z); sc.add(m); }
+const kam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 600), p = new PadakHrac(sc);
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const T = { x: 0, y: 0, z: 0, a: 0, v: 0, r: 0, p: 0, let: 0, pad: { n: 0, f: 0, k: 0, tah: 0, sklon: SK } }; let cas = 0, text = '';
+window.krok = (t) => { const dt = Math.max(0.001, Math.min(0.1, t - cas)); cas = t; const S = T.pad; let po = null;
+  if (t < 12.5) { // podarený štart
+    S.f = sm(2.5, 4.3, t); S.n = 0.02 * sm(0, 1, t) + 0.28 * sm(2.6, 4, t) + 0.7 * sm(3.8, 6.3, t); S.tah = sm(2.4, 3, t) * (1 - sm(5.6, 6.6, t)); S.k = 0; const brz = sm(6, 6.8, t) * (1 - sm(7.8, 8.6, t));
+    T.v = 1.2 * sm(3.2, 4.5, t) * (1 - sm(5.8, 6.6, t)) + 7.5 * sm(8, 10, t); T.z -= T.v * dt; T.let = t > 10.1 ? 1 : 0; if (T.let) { T.v = 8.5; T.y += (-T.v * SK + 0.9 * sm(10.1, 11.5, t)) * dt; po = { y: 0, p: 0, a: 0, r: 0, fi: 0, ri: 0 }; } else { T.y = zem(T.z); if (brz > 0.02) { p.bl = p.br = brz * 0.6; } }
+    text = t < 2.5 ? '1  Plachta leží na zemi, vietor ňou hýbe' : t < 4 ? '2  Pilot potiahne, komory sa plnia od stredu' : t < 6.3 ? '3  Plachta stúpa oblúkom nad hlavu' : t < 8.2 ? '4  Pribrzdenie, aby plachta nepredbehla pilota' : t < 10.1 ? '5  Rozbeh' : 'Odlepenie, pilot si sadá do sedačky';
+  } else { const u = t - 12.5; if (u < dt * 1.5) Object.assign(T, { x: 0, y: 0, z: 0, v: 0, let: 0 }); // nepodarený štart
+    S.f = sm(0.8, 2.4, u) * (1 - 0.75 * sm(4, 5.6, u)); S.n = 0.02 + 0.28 * sm(0.9, 2.2, u) + 0.5 * sm(2, 3.6, u) - 0.3 * sm(4.2, 5.8, u); S.k = 0.25 * sm(2.2, 3.4, u) + 0.87 * sm(3.4, 5.4, u); S.tah = sm(0.7, 1.3, u) * (1 - sm(3.6, 4.4, u)); T.v = 1.2 * sm(1.4, 2.6, u) * (1 - sm(3.4, 4.2, u)); T.z -= T.v * dt; T.y = zem(T.z);
+    text = u < 3.2 ? 'Nepodarený štart: plachta stúpa krivo' : 'Padá nabok, štart treba zopakovať'; }
+  T.po = po; p.daj(T, dt, zem(T.z)); if (!T.let && t < 12.5) { const b = sm(6, 6.8, t) * (1 - sm(7.8, 8.6, t)) * 0.6; p.U.uBL.value = p.U.uBR.value = b; }
+  const a = -1.0 + Math.min(t, 12.4) * 0.03; kam.position.set(T.x * 0.5 + Math.sin(a) * 17, zem(T.z) * 0.5 + 4.2, T.z * 0.5 + 2 + Math.cos(a) * 17 * 0.35 + 5.5); kam.lookAt(T.x * 0.6, zem(T.z) * 0.6 + 3.2 + (T.let ? (T.y - zem(T.z)) * 0.5 : 0), T.z * 0.6 + 3);
+  document.getElementById('t').textContent = text; r.render(sc, kam); };
+if (new URLSearchParams(location.search).has('zivo')) { const z = performance.now(); (function f() { window.krok(((performance.now() - z) / 1000) % 19); requestAnimationFrame(f); })(); } else window.krok(0);
+window.hotovo = true;
+</script>

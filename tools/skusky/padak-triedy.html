@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Padáky, šesť strojov vedľa seba</title>
+<style>html,body{margin:0;overflow:hidden;background:#9cc3e6}.n{position:fixed;font:600 19px system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000c;transform:translateX(-50%);text-align:center;white-space:nowrap}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Všetky padáky zo src/planes/padaky.js tak, ako budú stáť v hale (Padak3D). Kreslí to padak-vlnenie.mjs s CO=triedy LEN=1.
+import * as THREE from 'three';
+import { Padak3D } from '/src/planes/padak3d.js';
+import { PADAKY } from '/src/planes/padaky.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8fbbe4); sc.add(new THREE.HemisphereLight(0xdfeeff, 0x6f8a5a, 1.6)); const sl = new THREE.DirectionalLight(0xfff2d8, 2.2); sl.position.set(4, 9, -6); sc.add(sl);
+const zem = new THREE.Mesh(new THREE.PlaneGeometry(300, 300).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x7d8a86 })); sc.add(zem);
+const kam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 500); kam.position.set(0, 6, -92); kam.lookAt(0, 4.2, 0);
+const M = PADAKY.map((p, i) => { const m = new Padak3D({ id: p.id, d: {} }); m.G.position.set((i - 2.5) * -14.5, 0, 0); sc.add(m.G); return m; });
+PADAKY.forEach((p, i) => { const v = new THREE.Vector3((i - 2.5) * -14.5, i % 2 ? -1.2 : -2.6, 0).project(kam), e = document.createElement('div'); e.className = 'n'; e.textContent = `${p.n} · ${p.kat} · ${p.kom} komôr`; e.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px'; e.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px'; document.body.appendChild(e); });
+let cas = 0; window.krok = (t) => { for (const m of M) m.krok(Math.max(0, t - cas)); cas = t; r.render(sc, kam); }; window.krok(0); window.hotovo = true;
+</script>

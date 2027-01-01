@@ -249,6 +249,7 @@ function mytn_render( $planes = false ) {
 	$cfg   = array(
 		'version' => MYTN_VERSION,
 		'hra'     => $planes ? 'planes' : 'trains',
+		'ceny'    => $planes && function_exists( 'mypl_ceny' ) ? mypl_ceny() : null, // meniteľný cenník My Planes (includes/planes-ceny.php)
 		'pocasieApi' => $planes ? wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) : '',
 		'vetry'   => $planes && function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : null,
 		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,

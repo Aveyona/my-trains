@@ -25,6 +25,9 @@ const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52], [5, 13, 3.0, 105], [-
 /** vlastné rogalo hráča z hry My Planes: h.rogalo() vráti { letove, model(scene) } alebo nič, vtedy platí základné krídlo. letove sú vlastnosti podľa KRIDLO v lietanie.js, model má rozhranie ako ZavesModel. */
 const moje = (h) => (h.rogalo && h.rogalo()) || null, mojModel = (h) => { const q = moje(h); return q && q.model ? q.model(h.scene) : new ZavesModel(h.scene, 0); };
 
+/** trieda letu: stroj môže priniesť vlastnú nadstavbu na LetZ (padákový klzák, src/padak-let.js) ako q.let = (LetZ) => trieda */
+const TRIEDY = new Map(), trieda = (h) => { const q = moje(h); if (!q || !q.let) return LetZ; if (!TRIEDY.has(q.let)) TRIEDY.set(q.let, q.let(LetZ)); return TRIEDY.get(q.let); };
+
 /** let hráča bez motora: rozbeh dolu svahom, kĺzanie, stúpavé prúdy; ovláda sa prenášaním tela */
 export class LetZ extends Let {
   get M() { return STARTY[this.miesto] || this.l.choc.M; }
@@ -162,7 +165,7 @@ export class Choc {
   pri(x, z, y) { const p = this.h.peso(); if (!this.blizko || this.l.J || !this.smie() || !p.on || p.vo || this.h.zamknute() || Math.hypot(x - this.mx, z - this.mz) > 6 || Math.abs(this.y(x, z) - y) > 3) return null; return { meno: 'Závesné rogalo', co: 'Zapnúť sa a štartovať', vojdi: () => this.sadni() }; }
   /** kam sa štartuje, na holom vrchole proti vetru */
   smerS() { return smerStartu(this.M, this.M.smer === null ? this.vetrik() : null); }
-  sadni() { const { l, h } = this, p = h.peso(), { look, online, toast, touch } = h; if (l.J || !this.smie() || !p.on || p.vo) return null; this.leto(true); const a = this.smerS(); if (this.stoj) this.stoj.skry(); l.nechane = null; this.po = 0; l.pan = 0; h.volby.ukaz('rogalo', null); l.J = p.auto = new LetZ(l, { x: this.mx, z: this.mz, y: this.y(this.mx, this.mz), a, v: 0, p: 0, r: 0 }); look.yaw = a; look.pitch = -0.13; h.zmena(); if (online()) online().skor(); toast(touch ? 'Kruh vľavo hore = rozbeh a rýchlejšie, dole = pomalšie, do strán = zatáčanie.' : 'W = rozbeh a rýchlejšie, S = pomalšie, A a D = zatáčanie, C = pohľad.'); return l.J; }
+  sadni() { const { l, h } = this, p = h.peso(), { look, online, toast, touch } = h; if (l.J || !this.smie() || !p.on || p.vo) return null; this.leto(true); const a = this.smerS(); if (this.stoj) this.stoj.skry(); l.nechane = null; this.po = 0; l.pan = 0; h.volby.ukaz('rogalo', null); l.J = p.auto = new (trieda(h))(l, { x: this.mx, z: this.mz, y: this.y(this.mx, this.mz), a, v: 0, p: 0, r: 0 }); look.yaw = a; look.pitch = -0.13; h.zmena(); if (online()) online().skor(); toast(touch ? 'Kruh vľavo hore = rozbeh a rýchlejšie, dole = pomalšie, do strán = zatáčanie.' : 'W = rozbeh a rýchlejšie, S = pomalšie, A a D = zatáčanie, C = pohľad.'); return l.J; }
   /** zo stanice Lisková zastávka: pozrieť sa na Choč môže každý prihlásený hráč, aj bez letiska */
   tlacidlo() { if (planes()) return null; const { l, h } = this, p = h.peso(); if (l.J || !h.uid || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (l.sta ||= h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na Predný Choč k rogalistom', f: () => this.letiet() } : null; }
   async letiet(id = 'choc') {
