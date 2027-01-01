@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ) );
+const MYPL_HG_ROGALA = array( 'alpha' => array( 'Alpha 210', 5000 ), 'target' => array( 'Target 16', 6500 ), 'discus' => array( 'Discus 14', 11000 ), 'litesport' => array( 'Litesport 4', 15000 ), 'litespeed' => array( 'Litespeed RX 4', 22000 ), 'magic' => array( 'Magic IV 166', 18000 ) );
 /** pôvodné farby plôch, aby sa za ne pri návrate neplatilo inak ako v hre */
 const MYPL_HG_FARBY = array(
 	'alpha'     => array( 'nab' => '#d8362a', 'str' => '#f3f2ea', 'kon' => '#f2b21c', 'spo' => '#f3f2ea', 'prk' => '#1f5fa8', 'pos' => '#1f5fa8', 'pri' => '#f0f0ea' ),
@@ -13,6 +13,7 @@ const MYPL_HG_FARBY = array(
 	'discus'    => array( 'nab' => '#e0661a', 'str' => '#f6f5f0', 'kon' => '#3a3f46', 'spo' => '#e9eaea', 'prk' => '#e0661a', 'pos' => '#3a3f46', 'pri' => '#e0661a' ),
 	'litesport' => array( 'nab' => '#1d7f5c', 'str' => '#f4f4ee', 'kon' => '#b8d433', 'spo' => '#f0f1ea', 'prk' => '#12352b', 'pos' => '#12352b', 'pri' => '#b8d433' ),
 	'litespeed' => array( 'nab' => '#23262b', 'str' => '#e9ebec', 'kon' => '#c3202f', 'spo' => '#23262b', 'prk' => '#c3202f', 'pos' => '#23262b', 'pri' => '#c3202f' ),
+	'magic'     => array( 'nab' => '#5b2a8c', 'str' => '#fbf6e6', 'kon' => '#f0427a', 'spo' => '#fbf6e6', 'prk' => '#f7a21b', 'pos' => '#5b2a8c', 'pri' => '#f7a21b' ),
 );
 const MYPL_HG_KRESBY = array( 'klin', 'pruhy', 'luce', 'perie', 'plamen', 'sach', 'trikolora' );
 const MYPL_HG_VYL    = array( 'pos' => 1800, 'hra' => 900, 'lan' => 500, 'pla' => 2600, 'kar' => 3200, 'kol' => 250 );

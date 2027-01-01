@@ -1,6 +1,6 @@
 // Závesné rogalá do Hangára: kategórie, skutočné údaje, ceny v herných eurách, farby, vzory, vylepšenia a letové vlastnosti. Bez Three.js, číta to aj menu a let.
 // Ceny sú aj na serveri (includes/planes-hangar.php), obe miesta stráži tools/skusky/hangar.php. Čo výrobca neuvádza, je v poli odhad a hráč to pri údaji vidí.
-// Zdroje údajov: willswing.com/alpha, príručka Aeros Target (hffa.hu), príručka Aeros Discus (delta-club-82.com), moyes.com.au a príručka Moyes Litespeed RX (manualmachine.com).
+// Zdroje údajov: willswing.com/alpha, príručka Aeros Target (hffa.hu), príručka Aeros Discus (delta-club-82.com), moyes.com.au a príručka Moyes Litespeed RX (manualmachine.com), Magic: all-aero.com, Poľské letecké múzeum (muzeumlotnictwa.pl), delta-club-82.com.
 /** rozpätie m, plocha m², uhol nosa °, hmotnosť kg, pilot kg, rýchlosti km/h: pad = najmenšia, let = bez zásahu, vne = najviac; klz = kĺzavosť, kles = najmenšie klesanie m/s
  *  tvar modelu: ds = koľko hĺbky krídla má aj spodný poťah, vez = stožiarik s lanami nad krídlom, zub = zúženie ku koncu, lat = výstuhy v polovici krídla (odhad podľa fotografií a opisu) */
 export const ROGALA = [
@@ -14,6 +14,9 @@ export const ROGALA = [
     p: 'Takmer pretekárske krídlo, ktoré si necháva stožiarik aj obratnosť. Na dlhé lety v termike.', far: { nab: '#1d7f5c', str: '#f4f4ee', kon: '#b8d433', spo: '#f0f1ea', prk: '#12352b', pos: '#12352b', pri: '#b8d433' } },
   { id: 'litespeed', n: 'Litespeed RX 4', vyr: 'mo', kat: 'Profesionálne', stup: 5, cena: 22000, roz: 10.27, plo: 13.9, uhol: 130, kg: 34, pilot: '75 – 115', pad: 29, let: 37, vne: 100, klz: 15, kles: 0.9, obrat: 0.95, odhad: ['kles'], ds: 0.9, vez: 0, zub: 0.27, lat: 12,
     p: 'Pretekárske krídlo bez stožiarika a lán navrchu. Najrýchlejšie a najďalej doletí, ale nič neodpustí.', far: { nab: '#23262b', str: '#e9ebec', kon: '#c3202f', spo: '#23262b', prk: '#c3202f', pos: '#23262b', pri: '#c3202f' } },
+  // najvyššiu rýchlosť uvádza zdroj pre väčšiu veľkosť 177, farby a vzor sú náš návrh v štýle 80. rokov
+  { id: 'magic', n: 'Magic IV 166', vyr: 'aw', kat: 'Špeciálne', spec: 'Rekordné rogalo', stup: 3, cena: 18000, roz: 10.4, plo: 15.8, uhol: 126, kg: 28, pilot: '70 – 79', pad: 28, let: 33, vne: 80, klz: 11, kles: 1, obrat: 1.05, odhad: ['uhol', 'pad', 'let', 'vne', 'klz', 'kles'], ds: 0.62, vez: 1, zub: 0.32, lat: 8, zv: 1,
+    p: 'Britská legenda z 80. rokov. S rogalom tohto typu padol v roku 1986 svetový rekord: prelet dlhý 321,5 kilometra.', far: { nab: '#5b2a8c', str: '#fbf6e6', kon: '#f0427a', spo: '#fbf6e6', prk: '#f7a21b', pos: '#5b2a8c', pri: '#f7a21b' } },
 ];
 export const najdiRogalo = (id) => ROGALA.find((r) => r.id === id);
 /** klubové rogalo, ktoré má každý pilot požičané zadarmo */
