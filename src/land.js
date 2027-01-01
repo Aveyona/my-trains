@@ -489,8 +489,8 @@ export class Land {
       for (let i = 0; i < N; i++) { const nr = Math.abs(U[i]) < 8800 && Math.abs(U[j]) < 8800; let h = nr ? smp(12, p2[i], v2) : smp(10, px[i], v); if (h !== h) h = smp(10, px[i], v); if (h !== h) h = 0; const q = nr ? img[12] : img[9], o = pick(q, gx + U[i], z); if (q.d[o] === 42 && q.d[o + 1] === 58) h += 9 + hash2(i + gx, j + gz) % 5; hh[j * N + i] = h; }
       if (dost()) { yield; t0 = performance.now(); }
     }
-    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { // poistka: osamotený bod vysoko nad všetkými susedmi nie je kopec, ale chybná výška; na Mobile by z neho bol ihlan široký pol kilometra
-      const k = j * N + i, m = Math.max(hh[k - 1], hh[k + 1], hh[k - N], hh[k + N]), c = Math.min(U[i + 1] - U[i], U[j + 1] - U[j]); if (hh[k] - m > Math.max(60, c * 0.8)) hh[k] = (hh[k - 1] + hh[k + 1] + hh[k - N] + hh[k + N]) / 4;
+    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { // poistka: osamotený bod vysoko nad všetkými susedmi nie je kopec, ale chybná výška (tatranské štíty vyčnievajú najviac 1,45 násobku rozostupu bodov); na Mobile by z neho bol ihlan široký pol kilometra
+      const k = j * N + i, m = Math.max(hh[k - 1], hh[k + 1], hh[k - N], hh[k + N]), c = Math.min(U[i + 1] - U[i], U[j + 1] - U[j]); if (hh[k] - m > Math.max(120, c * 1.6)) hh[k] = (hh[k - 1] + hh[k + 1] + hh[k - N] + hh[k + N]) / 4;
     }
     const g = this.far.geometry, P = g.attributes.position.array.slice(), M = g.attributes.normal.array.slice();
     for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) {
