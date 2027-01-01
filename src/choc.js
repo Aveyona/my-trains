@@ -11,9 +11,10 @@ import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
 import { civil, menovka } from './spoluhraci.js';
 import { planes } from './letisko-liskova.js';
+import { odkial } from './vietor-let.js';
 import { KRIDLO, krokKridla, naPristatie, priZemi, svah, vietor } from './lietanie.js';
 
-const STROP_NM = 2600, MOJE = [3.5, -5]; // najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
+const ODL = 0.4, BEH = 9.5, STROP_NM = 2600, MOJE = [3.5, -5]; // o koľko m/s nad najmenšiu rýchlosť krídla sa v My Planes odlepí (dá sa aj v bezvetrí); ako rýchlo pilot beží dolu svahom; najvyššie m n. m.; kde stojí rogalo hráča (východ a juh od stredu čistiny)
 // ľudia na čistine: [východ, juh, otočenie, číslo podoby]; prvý v každej skupine odchádza lietať
 const MENO_TR = 'Marcel Bukovy, tréner'; // skutočný tréner, s menom v hre súhlasil (31. 12. 2026). Len meno: žiadna podoba ani výroky, rady v paneli sú pravidlá hry.
 const ROGALISTI = [[-13, -4, 2.6, 41], [12, -13, 3.3, 52], [5, 13, 3.0, 105], [-18, 2, 2.4, 116], [17, 19, 3.5, 127]], TRENER = [-3.5, -9, 3.4, 63], PARA = [[-13, 9, 2.9, 74], [15, 7, 3.4, 85], [-7, 21, 3.1, 96]];
@@ -23,7 +24,7 @@ const moje = (h) => (h.rogalo && h.rogalo()) || null, mojModel = (h) => { const 
 
 /** let hráča bez motora: rozbeh dolu svahom, kĺzanie, stúpavé prúdy; ovláda sa prenášaním tela */
 export class LetZ extends Let {
-  constructor(l, T) { super(l, T); this.nazov = 'Závesné rogalo'; this.y0 = T.y; this.max = -1e9; this.tP = 0; this.dl = 11; this.juh = true; /* stály južný vietor Choča */ }
+  constructor(l, T) { super(l, T); this.nazov = 'Závesné rogalo'; this.y0 = T.y; this.max = -1e9; this.tP = 0; this.dl = 11; this.juh = !this.h.pocasieHry; /* stály južný vietor Choča; v My Planes fúka podľa zvoleného počasia */ }
   model() { const q = moje(this.h); this.kridlo = { ...KRIDLO, ...(q && q.letove) }; return mojModel(this.h); }
   zvukZap() { const { snd } = this.h, c = snd.c; if (!c || !snd.out) return; const N = c.sampleRate * 2, B = c.createBuffer(1, N, c.sampleRate), D = B.getChannelData(0); for (let i = 0; i < N; i++) D[i] = Math.random() * 2 - 1; const o = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); o.buffer = B; o.loop = true; f.type = 'bandpass'; f.frequency.value = 400; f.Q.value = 0.7; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.out); o.start(); this.Z = { c, o, f, g }; }
   zvukVyp() { const Z = this.Z; this.Z = null; if (!Z || Z.c.state === 'closed') return; Z.g.gain.setTargetAtTime(0, Z.c.currentTime, 0.15); Z.o.stop(Z.c.currentTime + 1); setTimeout(() => Z.g.disconnect(), 1200); }
@@ -35,7 +36,7 @@ export class LetZ extends Let {
   poZemi(dt, f, r, g) {
     const T = this.T, s = Math.sin(T.a), k = Math.cos(T.a), svah = ((this.zem(T.x - s * 5, T.z - k * 5) ?? g) - g) / 5, dolu = svah < -0.12, vm = svah > 0.1 ? 2 : dolu ? 9.5 : 5.5; this.dolu = dolu; if (this.pristal && T.v > 0.3 && f <= 0) T.v = Math.max(0, T.v - 4 * dt); else if (f > 0) T.v += stred(vm - T.v, -4 * dt, 3.2 * dt * f); else T.v = Math.max(0, T.v - 5 * dt);
     T.a -= r * dt * 1.1; const d = T.v * dt, x = T.x - s * d, z = T.z - k * d, w = d ? this.zle(x - s * 1.2, z - k * 1.2) : ''; if (w && w !== 'svah' && !this.zle(T.x, T.z).replace('svah', '')) { if (T.v > 1) this.h.toast({ voda: 'Ďalej je voda, otoč sa.', dom: 'Pred tebou je budova, otoč sa.', kolaj: 'Cez koľaje s rogalom neprejdeš.', les: 'Ďalej je les, otoč sa.' }[w]); T.v = 0; } else { T.x = x; T.z = z; this.km += d; }
-    T.y = this.zem(T.x, T.z) ?? g; T.p += (stred(Math.atan(svah) * 0.5 + 0.12, -0.3, 0.3) - T.p) * Math.min(1, dt * 5); T.r += (-T.r) * Math.min(1, dt * 5); this.vz = this.vs = 0; const pro = this.protiVetru(0); if (T.v > 4 && T.v + pro > this.kridlo.vmin + 1.9 && dolu && f > 0) { this.let = 1; this.pristal = 0; this.tV = this.cas; if (!this.vzlet) this.plat(); this.vzlet = 1; this.vz = -0.2; T.v += pro; }
+    T.y = this.zem(T.x, T.z) ?? g; T.p += (stred(Math.atan(svah) * 0.5 + 0.12, -0.3, 0.3) - T.p) * Math.min(1, dt * 5); T.r += (-T.r) * Math.min(1, dt * 5); this.vz = this.vs = 0; const pro = this.protiVetru(0); if (T.v > 4 && T.v + pro > this.kridlo.vmin + (this.juh ? 1.9 : ODL) && dolu && f > 0) { this.let = 1; this.pristal = 0; this.tV = this.cas; if (!this.vzlet) this.plat(); this.vzlet = 1; this.vz = -0.2; T.v += pro; }
   }
   /** po prvom odlepení zaplatí vyvezenie; kľúč letu zaručí, že sa strhne len raz, aj keď sa správa zopakuje */
   cenaLetu() { return this.l.majitel() ? 0 : this.l.choc.cena(); }
@@ -55,7 +56,7 @@ export class LetZ extends Let {
     if (h <= 0.05) { T.y = z; T.v = Math.max(0, T.v - Math.max(0, this.protiVetru(0))); this.let = 0; this.pristal = 1; this.h.snd.hit(0.2, 90); this.h.toast(`Pristál si! ${this.suhrn()}`, 'ok'); }
   }
   suhrn() { const m = Math.max(1, Math.round((this.cas - this.tV) / 60)); return `Letel si ${m} min a ${km(this.km)}, najvyššie ${Math.round(this.max)} m n. m.`; }
-  nudzove(w, kam = 'na Predný Choč') { const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Letel si príliš nízko nad lesom', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.4, 70); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť ${kam}.`, 'bad'); }
+  nudzove(w, kam = 'na Predný Choč') { this.naraz = w; const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Letel si príliš nízko nad lesom', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.4, 70); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť ${kam}.`, 'bad'); }
   async spat(t, c = 'ok', kam = () => this.l.choc.naStart()) { if (this.caka) return; this.caka = 1; const { l, h } = this; l.koniec(); try { await kam(); h.toast(t, c); } catch { h.toast('Miesto sa nepodarilo načítať, skús to znova.', 'bad'); } }
   von() { const T = this.T, { toast } = this.h; if (this.caka) return; if (this.let) return toast('Vystúpiť môžeš, až keď pristaneš.'); if (T.v > 0.6) return toast('Rogalo odložíš, až keď zastaneš.'); const p = this.h.peso(), y = this.zem(T.x, T.z) ?? T.y, l = this.l, let2 = this.vzlet; l.koniec(); l.choc.po = let2 ? 1 : 0; Object.assign(p, { x: T.x, y, z: T.z, oko: y, vy: 0, px: T.x, pz: T.z, tri: null, L: [], dk: 0.8, pa: T.a }); this.h.look.pitch = p.tretia ? -0.08 : 0; toast(let2 ? 'Rogalo si zbalil do vaku.' : 'Rogalo si odložil na jeho miesto.'); }
   popis() { return ['Závesné rogalo', this.let ? '' : this.T.v < 0.6 ? 'Odložiť rogalo' : '']; }
@@ -73,14 +74,20 @@ export class LetZ extends Let {
 
 export class Choc {
   /** l = LetiskoLiskova */
-  constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = null; this.npc = null; this.po = 0; this.rez = false; }
+  constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = null; this.npc = null; this.po = 0; this.rez = this.tam = false; /* tam = hráč je na Choči alebo odtiaľ letí, rez = k tomu leto a južný vietor */ }
   miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* nový počiatok krajiny */ this.zmaz(); this.odides(); this.blizko = false; this.D = 1e9; this.t = 0; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
   /** lieta sa len v lete, cez deň a za sucha */
   leta() { const { rok, poc, E } = this.h, a = (poc && poc()) || {}; return !!rok && rok() === 'leto' && (a.dazd || 0) < 0.08 && (a.sneh || 0) < 0.05 && (E ? E() : 40) > 9; }
   /** režim lietania zapne alebo vypne: leto a vietor z juhu len pre tohto hráča */
-  leto(v) { if (this.rez === !!v) return; this.rez = !!v; if (this.h.letny) this.h.letny(v ? [0, -6] : null); this.t = 0; }
+  leto(v) { if (this.tam === !!v) return; this.tam = !!v; this.rez = this.tam && !this.h.pocasieHry; /* v My Planes si počasie vyberá hráč */ if (this.h.letny) this.h.letny(v ? [0, -6] : null); this.t = 0; }
   /** vietor na Choči [východ, juh] v m/s */
-  vetrik() { return this.rez ? vietor(this.h.cas() % 1e5) : (this.h.vietor && this.h.vietor()) || [0, 0]; }
+  vetrik() { if (this.rez) return vietor(this.h.cas() % 1e5); const q = this.h.pocasieHry && this.vietorStart(); return (q && q.w) || (this.h.vietor && this.h.vietor()) || [0, 0]; }
+  /** vietor na štarte pre pilota, dá sa volať aj z menu bez načítanej krajiny: { w [východ, juh] m/s alebo null, kým nie je známy, text „vietor S 5 m/s“, ok = dá sa odlepiť, dovod }; v My Trains je vždy južný */
+  vietorStart() {
+    if (!this.h.pocasieHry) { const w = vietor(this.h.cas() % 1e5); return { w, text: odkial(w), ok: true, dovod: '' }; } const n = performance.now(); if (this.vS && n - this.tS < 1000) return this.vS; this.tS = n;
+    const w = this.l.vetry.vo(STRED[0], STRED[1], 1180), q = moje(this.h), chyba = { ...KRIDLO, ...(q && q.letove) }.vmin + ODL - BEH; if (!w) return (this.vS = { w: null, text: 'vietor sa zisťuje', ok: true, dovod: '' });
+    const ok = -w[1] * 0.4 > chyba + 0.05, text = odkial(w); return (this.vS = { w, text, ok, dovod: ok ? '' : w[1] > 0.5 ? `Na Prednom Choči je dnes ${text}, teda do chrbta. Štartuje sa na juh a rogalo sa neodlepí.` : `Na Prednom Choči je ${text}. S týmto rogalom treba silnejší vietor z juhu, aby sa odlepilo.` });
+  }
   y(x, z) { return this.h.land.y(x, z); }
   // ------------------------------------------------------------ čistina
   /** lavičky s výhľadom na dolinu sú tu celý rok */
@@ -116,7 +123,7 @@ export class Choc {
   tlacidlo() { const { l, h } = this, p = h.peso(); if (l.J || !h.uid || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (l.sta ||= h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na Predný Choč k rogalistom', f: () => this.letiet() } : null; }
   async letiet() {
     if (planes() && this.h.uid) { await this.l.misie.nacitaj(); if (!this.smie() && this.cena()) return this.h.toast(`Vyvezenie na Predný Choč stojí ${this.cena()} € a toľko na účte nemáš.`, 'bad'); }
-    return this.l.letiet(() => this.naStart(), 'Ideš na Predný Choč…');
+    const v = this.h.pocasieHry ? this.vietorStart() : null; await this.l.letiet(() => this.naStart(), v && v.w ? `Ideš na Predný Choč, je tam ${v.text}…` : 'Ideš na Predný Choč…'); const k = v && this.vietorStart(); if (k && !k.ok) this.h.toast(k.dovod, 'bad');
   }
   async naStart() { this.l.nastav('liskova'); this.miesta(); this.po = 0; const K = Math.cos(STRED[1] * Math.PI / 180) * 111320; this.ide = 1; this.leto(true); try { await this.l.naMiesto(STRED[0] + (MOJE[0] - 1.6) / K, STRED[1] - (MOJE[1] - 2) / 111250, () => [this.mx + 1, this.mz + 30]); } finally { this.ide = 0; } }
   /** panel chodca na štarte a po pristátí; true = ukazuje sa */
@@ -124,12 +131,12 @@ export class Choc {
     const { S, volby, touch, klaves, uid, zamknute } = this.h; if (!this.miesta()) return false; const D = Math.hypot(p.x - this.mx, p.z - this.mz), ok = S.run && p.on && !p.vo && !p.auto && !zamknute(), tu = ok && this.blizko && D < 90; if (!ok && !this.l.J) this.po = p.on && this.po; if (!tu && !(ok && this.po)) return false;
     const spat = S.cest ? [{ t: 'Späť na nástupište', f: () => { this.leto(false); p.naPeron(); } }] : [], L = { t: 'Na letisko Lisková', f: () => this.l.letiet() }; if (!tu) { if (Math.hypot(p.x - this.l.sx, p.z - this.l.sz) < 120) { this.po = 0; return false; } volby.ukaz('rogalo', { nadpis: 'Po prelete', text: '<b>Teraz:</b> Rogalo máš zbalené. Vyber si, kam pôjdeš.', volby: [{ t: 'Znova na Predný Choč', main: 1, f: () => this.letiet() }, L, ...spat] }); return true; }
     const cena = this.cena(); if (!this.smie()) { volby.ukaz('rogalo', { nadpis: 'Predný Choč', text: planes() ? (!uid ? 'Lietať môžeš po prihlásení.' : cena === null ? 'Pripravujem štart…' : `Vyvezenie na Predný Choč stojí ${cena} € a toľko na účte nemáš. Zarobíš si v My Trains.`) : uid && !this.l.misie.D ? 'Overujem, či je letisko Lisková tvoje…' : 'Odtiaľto štartujú závesné rogalá. Lietať môžeš, keď si v časti Moje impérium kúpiš letisko Lisková.', volby: [L, ...spat] }); return true; }
-    const T = this.L ? Math.hypot(p.x - this.L.t.G.position.x, p.z - this.L.t.G.position.z) : 99, pri = D < 3.6, rada = T < 3 ? '<br><b>Rada:</b> Rozbehni sa naplno a nezastavuj. Vietor fúka z juhu a nad svahom ťa ponesie.' : ''; volby.ukaz('rogalo', { nadpis: 'Predný Choč, 1 180 m n. m.', text: `<b>Teraz:</b> ${pri ? `Zapni sa do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a štartuj.` : `Choď k svojmu rogalu na čistine, je ${km(Math.max(10, D))} od teba.`} Vietor ukazuje stužka na stožiari.${cena ? ` Vyvezenie stojí ${cena} €, zaplatíš ho až po odlepení.` : ''}${rada}`, volby: [{ t: 'Štartovať', main: 1, f: () => this.sadni() }, L, ...spat] }); return true;
+    const T = this.L ? Math.hypot(p.x - this.L.t.G.position.x, p.z - this.L.t.G.position.z) : 99, pri = D < 3.6, rada = T < 3 ? '<br><b>Rada:</b> Rozbehni sa naplno a nezastavuj. Vietor fúka z juhu a nad svahom ťa ponesie.' : '', vS = this.h.pocasieHry ? this.vietorStart() : null; volby.ukaz('rogalo', { nadpis: 'Predný Choč, 1 180 m n. m.', text: `<b>Teraz:</b> ${pri ? `Zapni sa do rogala ${touch ? 'tlačidlom dole' : 'klávesom ' + klaves('ukon')} a štartuj.` : `Choď k svojmu rogalu na čistine, je ${km(Math.max(10, D))} od teba.`}${vS ? ` Teraz je tu <b>${vS.text}</b>, ukazuje to aj stužka.${cena ? ` Vyvezenie stojí ${cena} €, zaplatíš ho až po odlepení.` : ''}${vS.ok ? '' : `<br><b>Pozor:</b> ${vS.dovod}`}` : ` Vietor ukazuje stužka na stožiari.${cena ? ` Vyvezenie stojí ${cena} €, zaplatíš ho až po odlepení.` : ''}${rada}`}`, volby: [{ t: 'Štartovať', main: 1, f: () => this.sadni() }, L, ...spat] }); return true;
   }
   // ------------------------------------------------------------ každý snímok
   krok(dt) {
     if (!this.miesta()) return; const { center, land, cas, scene } = this.h; if ((this.t -= dt) <= 0) {
-      this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.rez && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
+      this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.tam && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
       const uz = je && D < 900 && !this.l.J && this.smie(); if (uz) { this.stoj ||= mojModel(this.h); const y = this.y(this.mx, this.mz); this.stoj.odlozene(this.mx, y, this.mz, Math.PI, 0.42); } else if (this.stoj) { this.stoj.uprac(); this.stoj = null; } /* nabudúce môže mať hráč iné rogalo z hangára */
     }
     const T = cas(); if (this.L) { const t = T % 1e5; for (const q of [this.L.t, ...this.L.r.map((k) => k.o), ...this.L.p.map((k) => k.o)]) if (q.G.visible) q.G.userData.hyb(0, 0, t + q.id); } if (this.st && this.D < 400) this.vlaj(T % 1e5); this.lietaj(T, dt);

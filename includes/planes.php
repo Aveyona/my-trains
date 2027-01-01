@@ -26,6 +26,17 @@ function mytn_planes_pocasie_url() {
 	return current_user_can( 'manage_options' ) && function_exists( 'mytn_poc_editor_url' ) ? (string) mytn_poc_editor_url() : '';
 }
 
+/** Odkiaľ fúka v predvoľbách počasia My Planes: na každý deň náhodný smer, rovnaký pre všetkých hráčov. Dnes a dva dni dopredu, aby platil aj po polnoci v otvorenej hre. */
+function mytn_planes_vetry() {
+	$tz = new DateTimeZone( 'Europe/Bratislava' );
+	$o  = array();
+	for ( $i = 0; $i < 3; $i++ ) {
+		$d       = ( new DateTimeImmutable( "now +$i day", $tz ) )->format( 'Y-m-d' );
+		$o[ $d ] = hexdec( substr( wp_hash( 'mypl-vietor-' . $d ), 0, 7 ) ) % 72 * 5;
+	}
+	return $o;
+}
+
 /** Letiská, na ktorých sa v My Planes začína: cena, či je letisko hráčovo a koľko dní ostáva do začiatku predaja. Vlastniť ich netreba. */
 function mytn_planes_letiska( $uid ) {
 	if ( ! function_exists( 'mytn_let_nast' ) ) {
@@ -67,6 +78,7 @@ function mytn_my_planes_render() {
 		'hra'        => 'planes',
 		'trainsUrl'  => mytn_url(),
 		'pocasieUrl' => mytn_planes_pocasie_url(),
+		'vetry'      => mytn_planes_vetry(),
 		'novinky'    => array( 'url' => mytn_novinky_url(), 'c' => array() ), // len odkaz na denník zmien
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),

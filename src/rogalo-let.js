@@ -46,7 +46,7 @@ export class Let {
   /** ohlási iné hre (My Planes) začiatok a koniec letu; v My Trains sa nestane nič */
   ohlas() {
     const H = window.MYTN_HRA; if (!H || !H.let) return; const T = this.T, r = this.h.net.raw, l = this.let && !this.uz && !this.caka, nm = T.y + r.h0, m = { lo: +(r.lon + T.x / r.kx).toFixed(6), la: +(r.lat - T.z / r.ky).toFixed(6), nm: Math.round(nm) }, z = this.zaz; if (z) z.max = Math.max(z.max, nm);
-    try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.nazov ? 'zaves' : 'motor', miesto: this.miesto || (this.nazov ? 'choc' : this.l.id), ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka ? 0 : 1, ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
+    try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.nazov ? 'zaves' : 'motor', miesto: this.miesto || (this.nazov ? 'choc' : this.l.id), ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka ? 0 : 1, naraz: this.naraz || '', ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
   }
   krok(dt, f, r) {
     const T = this.T, p = this.h.peso(), { look } = this.h; dt = Math.min(dt, 0.1); this.cas += dt; if (this.caka) f = r = 0; const a0 = T.a, g = this.zem(T.x, T.z), dal = Math.max(20, T.v * 3), g1 = this.zem(T.x - Math.sin(T.a) * dal, T.z - Math.cos(T.a) * dal);
@@ -76,7 +76,7 @@ export class Let {
   kLetisku() { return this.k(this.l.sx, this.l.sz); }
   k(x, z) { return Math.atan2(-(x - this.T.x), -(z - this.T.z)); }
   /** pristátie tam, kde sa nedá: nikomu sa nič nestane, hráč je späť na letisku */
-  nudzove(w) { const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
+  nudzove(w) { this.naraz = w; const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
   /** koniec letu a návrat pešo na letisko */
   async spat(t, c = 'ok') { if (this.caka) return; this.caka = 1; const { l, h } = this; if (this.m) this.m.prerus(c === 'bad' ? 'nudz' : 'spat'); l.koniec(); try { await l.naLetisko(); h.toast(t, c); } catch { h.toast('Letisko sa nepodarilo načítať, skús to znova.', 'bad'); } }
   von() {
