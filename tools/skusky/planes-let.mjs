@@ -82,6 +82,16 @@ if (!CAST || CAST === 'vietor') { // štart z Choča pri rôznom vetre: odlepí 
   }
   { const q = volania.filter((q) => q.akcia === 'vyvoz').pop(); ok('vietor: s platbou ide poloha štartu', !!q && Math.abs(q.lo - 19.3295) < 0.004 && Math.abs(q.la - 49.1179) < 0.004 && q.m === 'choc', q); }
 }
+if (CAST === 'trojkolka') { // vlastné motorové rogalo z hangára: model podľa typu, vlastné rýchlosti, vzlet z Liskovej (ROG=quikr, jeden stroj na spustenie)
+  for (const id of [process.env.ROG || 'xt582']) {
+    await g.evaluate(async (id) => { const s = document.createElement('script'); s.src = '/assets/planes-hangar.js'; await new Promise((r) => { s.onload = r; document.head.append(s); }); const h = (MYTN_CONFIG.hrac ||= {}); h.hangar = { moje: [{ kod: 'r1', id, d: {}, op: [] }], vyb: 'r1', dym: '' }; }, id);
+    await g.evaluate(() => { window.NL = 0; MYTN.letisko.letiet('liskova').then(() => { window.NL = 1; }); }); await cakaj(() => window.NL && MYTN.letisko.blizko && MYTN.land.ch.size > 40, 170); await krok(40); await g.evaluate(() => void MYTN.letisko.sadni()); await krok(5);
+    const q = await g.evaluate(() => ({ L: J().L, tr: J().mo.trieda, vl: !!J().mo.R, kok: !!J().kok.telo })); ok(id + ': model z hangára a vlastné rýchlosti', q.vl && q.tr === 'motor' && q.kok && q.L.vl > 24.5 && q.L.vz > 15, q);
+    let n = 0; for (; n < 60; n++) { await krok(10, 1); if ((await stav()).let) break; } const v0 = (await stav()).v; await krok(160, 1); await krok(300, 0); const s = await stav(); if (!s.let) console.log(await toast()); ok(id + ': odlepí sa nad vlastnou rýchlosťou a ustáli sa na cestovnej', n < 60 && v0 >= q.L.vz && Math.abs(s.v - q.L.vl) < 1.5, { v0, s, L: q.L });
+    await g.evaluate(() => { MYTN.look.yaw = T().a + 2.4; MYTN.look.pitch = -0.1; }); await snim('trojkolka-' + id);
+    await g.evaluate(() => { if (J()) MYTN.peso.von(); }); await krok(6);
+  }
+}
 if (!CAST || CAST === 'stromy') { // po štarte bez ovládania 45 s: hra vietor nepozná, bezvetrie alebo slabý vietor do chrbta; rogalo nesmie zachytiť stromy pod štartom (LET=choc,kopec,velky, ROG=)
   EUR = 1e6; const ROGY = (process.env.ROG || 'klub,alpha,magic').split(','); for (const id of (process.env.LET || 'choc,kopec,velky').split(',')) {
     await g.evaluate((id) => { window.NL = 0; MYTN.letisko.choc.letiet(id).then(() => { window.NL = 1; }); }, id); ok(id + ': načítal sa', await cakaj((0, eval)(`() => window.NL && MYTN.letisko.choc.id === '${id}' && MYTN.letisko.choc.blizko && MYTN.land.ch.size > 40`), 170)); await krok(200); await cakaj(() => !MYTN.land.jobs || !MYTN.land.jobs.length, 20);
