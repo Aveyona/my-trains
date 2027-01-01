@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Builder } from '../build.js';
 import { najdiLietadlo } from './lietadla.js';
+import { Doska, sestica } from './pristroje3d.js';
 
 const _f = new THREE.Color(), RAD = Math.PI / 180, GUMA = 0x17181a, TMAVA = 0x24272b, HLINIK = 0xb4b9be;
 const krat = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], mimo = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -207,7 +208,7 @@ function c172(F, lod) {
   if (!lod) { mat.rod([0.2, 0.86, -1.3], [0.2, 0.74, -1.22], 0.03, 0x3a3b3d, 10); for (const z of [0.25, 0.95]) lak.box(0.2 * (z > 0.5 ? -1 : 1), 2.27, z, 0.012, 0.22, 0.12, 0xf0f0ec, 0, -0.5); kov.rod([-2.6, 1.98 + 2.6 * VZ, -0.2], [-2.6, 1.9 + 2.6 * VZ, -0.2], 0.012, HLINIK, 6).rod([-2.6, 1.9 + 2.6 * VZ, -0.2], [-2.6, 1.9 + 2.6 * VZ, -0.42], 0.01, HLINIK, 6); for (const k of [-1, 1]) mat.rod([k * 1.25, 2.185 + 1.25 * VZ, 0.1], [k * 1.25, 2.195 + 1.25 * VZ, 0.1], 0.04, 0x8d2a20, 12); }
   if (!lod) { // vnútro kabíny: podlaha, prístrojová doska, dve sedadlá vpredu a lavica vzadu
     const KOZ = 0xa39279; mat.box(0, 0.92, 0.3, 0.84, 0.04, 2.2, 0x35383b).box(0, 1.2, -0.8, 0.9, 0.6, 0.05, 0x1b1c1e).box(0, 1.52, -0.84, 0.78, 0.03, 0.18, 0x141516).box(0, 1.0, 1.0, 0.92, 0.12, 0.42, KOZ).box(0, 1.33, 1.22, 0.92, 0.56, 0.09, KOZ, 0, -0.12);
-    for (const k of [-1, 1]) { sedadlo(mat, k * 0.26, 1.02, 0.12, KOZ); kov.rod([k * 0.26, 1.36, -0.8], [k * 0.26, 1.36, -0.55], 0.014, 0x2a2c2f, 6); mat.box(k * 0.26, 1.38, -0.54, 0.26, 0.12, 0.025, 0x17181a); } }
+    for (const k of [-1, 1]) { sedadlo(mat, k * 0.26, 1.02, 0.12, KOZ); kov.rod([k * 0.26, 1.2, -0.8], [k * 0.26, 1.2, -0.55], 0.014, 0x2a2c2f, 6); mat.box(k * 0.26, 1.22, -0.54, 0.26, 0.12, 0.025, 0x17181a); } }
   // vrtuľa: dva pevné listy, priemer 1,91 m
   const KU = rezy([[0, 0.012], [0.05, 0.07], [0.13, 0.115], [0.22, 0.14], [0.3, 0.15]].map(([z, r]) => ({ z: z - 0.3, y0: -r, y1: r, w: r, n: 2 })), lod ? 10 : 18); mriezka(KU, () => [vr, F.prk], true); veko(vr, KU[0], F.prk, true);
   for (const u of [0, Math.PI]) list(vr, 0.955, 0.16, u, 0x1d1f22, 0xe8e8e4);
@@ -215,6 +216,8 @@ function c172(F, lod) {
 }
 const TVARY = { wt9, c172, sr22, z50, pc12, z37 };
 /** oči pilota v súradniciach modelu (ľavé sedadlo, pri jednomiestnych stred), odhad podľa polohy sedadla */
+/** stred šestice prístrojov na prístrojovej doske pred pilotom */
+const DOSKA = { wt9: [-0.27, 1.16, -0.59], c172: [-0.26, 1.39, -0.77], sr22: [-0.28, 1.24, -0.79], z50: [0, 1.23, -0.39], pc12: [-0.36, 1.77, -2.95], z37: [0, 2.02, -1.39] };
 const OCI = { wt9: [-0.27, 1.45, 0.32], c172: [-0.26, 1.62, 0.2], sr22: [-0.28, 1.62, 0.1], z50: [0, 1.62, 0.4], pc12: [-0.36, 2.12, -2.3], z37: [0, 2.55, -0.6] };
 /** má lietadlo hotový model? */
 export const maModel = (id) => !!TVARY[id];
@@ -256,13 +259,13 @@ export class LietadloLet {
   }
   nastav() { const T = this.L.T, R = this.L.r.vrt || 0.95; /** oči pilota v súradniciach modelu */ this.oci = OCI[this.L.r.id] || [0, 1.5, 0]; this.di.position.set(T.os[0], T.os[1], T.os[2] - 0.02); this.di.scale.setScalar(R); }
   /** pohľad pilota: sklá sa nekreslia, aby nefarbili výhľad; vnútro kabíny a kapota ostávajú */
-  kabina(b) { this.vnu = !!b; if (this.L.sk) this.L.sk.visible = !b; }
+  kabina(b) { this.vnu = !!b; if (this.L.sk) this.L.sk.visible = !b; if (b && !this.dos) { const r = this.L.r; this.dos = new Doska(sestica(r)); this.dos.G.position.set(...(DOSKA[r.id] || [0, 1.2, -0.6])); this.L.S.add(this.dos.G); } if (this.dos) this.dos.G.visible = !!b; }
   /** iný stroj alebo farby */
-  zmen(i) { this.L.daj(i); this.nastav(); this.kabina(this.vnu); }
+  zmen(i) { const id = this.L.r.id; this.L.daj(i); if (this.dos && id !== this.L.r.id) { this.L.S.remove(this.dos.G); this.dos.uprac(); this.dos = null; } this.nastav(); this.kabina(this.vnu); }
   daj(T, dt, zem) {
-    const { G, L } = this; G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.p || 0, T.a || 0, -(T.r || 0)); const ot = T.ot || 0; this.f += dt * ot * 42; L.toc(this.f); L.vr.visible = ot < 0.55; this.di.visible = ot > 0.22; this.mD.opacity = 0.07 + 0.1 * Math.min(1, ot); if (T.kl !== undefined && T.kl !== L.kp) L.klapky(T.kl); if (T.pod !== undefined) L.podvozok(T.pod);
+    const { G, L } = this; G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.p || 0, T.a || 0, -(T.r || 0)); const ot = T.ot || 0; this.f += dt * ot * 42; L.toc(this.f); L.vr.visible = ot < 0.55; this.di.visible = ot > 0.22; this.mD.opacity = 0.07 + 0.1 * Math.min(1, ot); if (T.kl !== undefined && T.kl !== L.kp) L.klapky(T.kl); if (T.pod !== undefined) L.podvozok(T.pod); if (this.vnu && this.dos) this.dos.daj(T, dt);
     const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 400; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = L.T.tien + h * 0.01; this.tien.scale.set(s, 1, s); }
   }
   skry() { this.G.visible = this.tien.visible = false; }
-  uprac() { this.scene.remove(this.G, this.tien); this.L.uprac(); this.mD.dispose(); this.mT.dispose(); }
+  uprac() { this.scene.remove(this.G, this.tien); if (this.dos) this.dos.uprac(); this.L.uprac(); this.mD.dispose(); this.mT.dispose(); }
 }
