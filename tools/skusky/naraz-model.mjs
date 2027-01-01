@@ -12,5 +12,9 @@ r = q({ co: 'voda', v: 10, vz: -1.5 }); ok('rogalo: voda je mäkká, treba ho vy
 ok('rovnaký vstup dá rovnaký výsledok', JSON.stringify(q({ co: 'rogalo', v: 11, s: 7 })) === JSON.stringify(q({ co: 'rogalo', v: 11, s: 7 })));
 for (const t of Object.keys(STROJE)) { const S = STROJE[t], a = q({ typ: t, pristatie: 1, v: S.dobeh - 2, vz: -(S.dosad - 0.5) }), b = q({ typ: t, pristatie: 1, v: S.dobeh - 2, vz: -(S.dosad + 4) }), c = q({ typ: t, co: 'svah', v: S.smrt + 4, vz: -3 }); ok(t + ': dobré pristátie bez škody, tvrdé poškodí podvozok, náraz do svahu vo veľkej rýchlosti je smrteľný', a.stupen === 0 && b.stupen >= 1 && b.miesto === 'podvozok' && c.pilot === 'mrtvy' && c.sk.length === 6, [b.opis, c.opis]); }
 r = q({ typ: 'vrtulnik', pristatie: 1, v: 1, vz: -1, r: 0.5 }); ok('vrtuľník: dosadnutie v náklone zničí rotor', r.miesto === 'rotor' && r.stupen >= 1, r.opis);
+r = q({ typ: 'padak', pristatie: 1, v: 4, vz: -1.2, brzda: 1 }); ok('padák: mäkké pristátie bez škody', r.stupen === 0);
+r = q({ typ: 'padak', pristatie: 1, v: 5, vz: -6.5 }); ok('padák: dopad so zaklopenou plachtou zraní a zničí chránič', r.stupen >= 2 && r.casti.sedacka > 0.4 && r.pilot !== 'ok', [r.sila, r.pilot, r.opis]);
+r = q({ typ: 'padak', co: 'strom', v: 9, vz: -1 }); ok('padák: strom roztrhne plachtu a šnúry, bez rúrok', r.casti.plachta > 0.55 && r.casti.snury > 0.4 && r.sk[1] === 0 && r.pilot === 'otraseny', r.opis);
+r = q({ typ: 'padak', co: 'svah', v: 14, vz: -9 }); ok('padák: špirála do svahu je smrteľná', r.pilot === 'mrtvy', r.sila);
 ok('vlaky: sila zrážky a podiel podľa hmotnosti ako doteraz', silaVlakov(10) === 0.2 + 10 / 22 && Math.abs(podlaHmotnosti(10, 80, 80) - silaVlakov(10)) < 1e-9 && podlaHmotnosti(10, 40, 120) > podlaHmotnosti(10, 120, 40) && silaAutaVlak(20, true) < silaAutaVlak(20, false));
 console.log(zle ? 'ZLE: ' + zle : 'VŠETKO OK'); process.exit(zle ? 1 : 0);
