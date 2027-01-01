@@ -124,7 +124,7 @@ export class Havaria {
   }
   /** let sa skončil skôr, než havária dobehla (hráč sa vrátil tlačidlom) */
   zrus() { if (this.hot) return; this.hot = 1; this.J.caka = 0; const { scene } = this.J.h; this.tr.uprac(); if (this.pk) scene.remove(this.pk); oprav(this.J.mo); }
-  text() { const r = this.res, sk = opisSkod(r), o = this.o, kto = KTO[this.co] || 'záchranári ťa ošetrili'; return `${this.rezim0 === 'padak' ? 'Zrazil si sa s iným rogalom a hodil si záložný padák' : PRECO[this.co]}. ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '. ' : ''}${PILOT[r.pilot]}${r.pilot === 'mrtvy' ? ` Rýchlosť pri náraze bola ${Math.round(this.rych * 3.6)} km/h. V hre začínaš znova${o.kam ? ' ' + o.kam : ''}.` : o.kam ? ` ${kto[0].toUpperCase() + kto.slice(1)} a odviezli späť ${o.kam}.` : ''}${o.hangar && r.stupen ? ' Rogalo treba opraviť v hangári.' : ''}`; }
+  text() { const r = this.res, sk = opisSkod(r), o = this.o, kto = KTO[this.co] || 'záchranári ťa ošetrili'; return `${this.rezim0 === 'padak' ? 'Zrazil si sa s iným rogalom a hodil si záložný padák' : PRECO[this.co]}. ${sk.length ? sk[0][0].toUpperCase() + sk.join(', ').slice(1) + '. ' : ''}${PILOT[r.pilot]}${r.pilot === 'mrtvy' ? ` Rýchlosť pri náraze bola ${Math.round(this.rych * 3.6)} km/h. ${o.kam ? `Vraciaš sa späť ${o.kam} a začínaš znova.` : 'Začínaš znova.'}` : o.kam ? ` ${kto[0].toUpperCase() + kto.slice(1)} a odviezli späť ${o.kam}.` : ''}${o.hangar && r.stupen ? ' Rogalo treba opraviť v hangári.' : ''}`; }
   koniec() {
     const J = this.J, { scene } = J.h; this.hot = 1; this.tr.stopa(this.body); if (this.o.ostane) { J.hv = null; J.pristal = 1; nechaj(this.tr, null, scene); return; }
     // vrak bez pilota ostane ležať na mieste, pilota odvezú
