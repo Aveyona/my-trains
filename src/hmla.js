@@ -33,7 +33,7 @@ export class Hmla {
   /** s = { vis dohľadnosť m, E výška slnka °, h hodina, den v roku, sivo, prsi, mokro, efekt, presne = dohľad platí v každej výške, bez vrstvy v doline, inv = { nad, hust } inverzia: hmla v celej doline do výšky nad jej dnom } */
   krok(p, s) {
     const t = performance.now(), dt = Math.min(1, (t - this.t) / 1000); this.t = t;
-    if (t > this.T) { this.T = t + 900; const d = s.inv ? this.dolina(p) : null; this.ciel = d !== null ? d + s.inv.nad : this.dno(p) ?? this.ciel ?? p.y - 12; } if (this.inv !== (s.inv || null)) { this.inv = s.inv || null; this.y = null; this.k = 0; } if (this.y === null || Math.abs(this.ciel - this.y) > 120) this.y = this.ciel; this.y += (this.ciel - this.y) * Math.min(1, dt * 0.25);
+    if (t > this.T) { this.T = t + 900; const d = s.inv ? this.dolina(p) : null; this.ciel = d !== null ? d + s.inv.nad : this.dno(p) ?? this.ciel ?? p.y - 12; } if (!this.inv !== !s.inv) { this.y = null; this.k = 0; } this.inv = s.inv || null; if (this.y === null || Math.abs(this.ciel - this.y) > 120) this.y = this.ciel; this.y += (this.ciel - this.y) * Math.min(1, dt * 0.25);
     const hm = 1 - med(900, 2500, s.vis), jas = 1 - s.sivo * 0.8, rano = s.h < 12 ? med(-9, -2, s.E) * (1 - med(8, 24, s.E)) : 0;
     const D = s.inv ? s.inv.hust * NAJ : s.efekt && !s.presne ? Math.max(hm * 3 / s.vis, rano * 0.0030 * jas * (0.55 + 0.45 * Math.abs(Math.sin(s.den * 12.99))), (1 - med(-6, 1, s.E)) * 0.0005 * jas, s.prsi > 0 ? 0.0005 : s.mokro * 0.0012) : 0;
     this.d = this.k ? this.d + (D - this.d) * Math.min(1, dt * 0.2) : D; this.k = 1;

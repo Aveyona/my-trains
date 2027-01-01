@@ -3,7 +3,7 @@
 import { ikona } from '../menu-ikony.js';
 import { dotyk } from '../telefon.js';
 import { ODZNAKY, cas, dlzka } from './lety.js';
-import { PREDVOLBY, vybrana, zvol, riadky } from './predvolby.js';
+import { PREDVOLBY, vybrana, zvol, riadky, teraz } from './predvolby.js';
 import { PlanesVycvik, vysledokTestu } from './vycvik.js';
 
 /** stroje v hangári; kam = funkcia, ktorá ho pripraví (pozri h.let v main.js) */
@@ -67,7 +67,7 @@ export class PlanesMenu {
   /** stroj vybraný v hangári (src/planes/hangar.js); n = názov závesného rogala, vyber = prepnúť naň aj menu, vlastne = hráč ho vlastní */
   rogalo(n, motor, vyber, vlastne) { this.zav = n; this.vlastne = vlastne; if (vyber) { this.naStroj(motor ? 'motor' : 'zaves'); this.zlad('stroj'); } this.kresli(); }
   /** ceny a vlastníctvo letísk; po kúpe v časti Moje impérium sa načítajú pri ďalšom otvorení stránky Hrať */
-  async nacitaj() { const { h } = this; if (!h.letiska || !h.cfg.hrac) return; try { this.ceny = await h.letiska(); } catch { /* bez cien sa lietať dá */ } this.kresli(); }
+  async nacitaj() { const { h } = this; this.kresli(); if (!h.letiska || !h.cfg.hrac) return; try { this.ceny = await h.letiska(); } catch { /* bez cien sa lietať dá */ } this.kresli(); }
   /** miesta, z ktorých sa už dá štartovať [{ id, cena }]; kým ich engine nepošle, len Predný Choč */
   get starty() { return (this.h.starty && this.h.starty()) || [{ id: 'choc' }]; }
   /** cena vyvezenia na kopec v €; strhne ju server pri vyvezení. Bez prihlásenia sa lieta zadarmo (majiteľ 1. 1. 2027), majiteľ letiska má zadarmo blízke kopce */
@@ -93,8 +93,8 @@ export class PlanesMenu {
     const cena = (z) => (this.vyvoz(z) ? eur(this.vyvoz(z)) : 'Zadarmo'), vlek = !cfg.hrac || D.ja ? 'Aerovlek zadarmo' : `Aerovlek ${eur(VLEK)}`, zL = vyb.choc ? vlek : 'Zadarmo', stroj = (id) => (STROJE.find((s) => s.id === id).caka ? 'Pripravujeme' : id === 'zaves' && this.zav ? this.zav + (this.vlastne ? '' : ', požičané') : 'Požičané'), pocet = (id) => { const n = 1 + STARTY.filter((z) => z.l === id && je(z.id)).length; return `${n} ${n === 1 ? 'štart' : n < 5 ? 'štarty' : 'štartov'}`; };
     oznac('pk', 'ultra'); oznac('ps', vyb.id, stroj); oznac('pl', L.id, (id) => { const l = LETISKA.find((q) => q.id === id); return `${l.k}, ${c(id).ja ? 'tvoje letisko' : !h.uvod && !da(id) ? 'pripravujeme' : pocet(id)}`; });
     oznac('pz', this.start, (id) => (id === 'letisko' ? zL : je(id) ? cena(STARTY.find((z) => z.id === id)) : 'Pripravujeme'), (id) => id !== 'letisko' && !je(id)); el.querySelectorAll('[data-pz]').forEach((b) => { const z = STARTY.find((q) => q.id === b.dataset.pz); b.hidden = !!z && z.l !== L.id; }); oznac('pp', P.id);
-    const poc = riadky(P, cfg.vetry).map(([a, b]) => `${a}: ${b}`).join(' · '), rh = (k, n, p) => { const e = el.querySelector(`[data-rh=${k}]`); e.querySelector('b').textContent = n; e.querySelector('span').textContent = p; };
-    el.querySelector('.pl-pp').textContent = `${P.p} ${poc}`; rh('stroj', vyb.n, stroj(vyb.id)); rh('letisko', L.n, `${L.k}, ${pocet(L.id)}`); rh('start', K ? K.n : 'Letisko ' + L.n, K ? `${K.k}, ${this.vyvoz(K) ? 'vyvezenie ' + cena(K) : 'vyvezenie zadarmo'}` : zL); rh('pocasie', P.n, poc);
+    const T = teraz(P, cfg, h.cas ? h.cas() * 1000 : Date.now()), poc = riadky(P, cfg.vetry).map(([a, b]) => `${a}: ${b}`).join(' · '), rh = (k, n, p) => { const e = el.querySelector(`[data-rh=${k}]`); e.querySelector('b').textContent = n; e.querySelector('span').textContent = p; };
+    el.querySelector('.pl-pp').textContent = [P.p, poc + '.', T && T + '.'].filter(Boolean).join(' '); rh('stroj', vyb.n, stroj(vyb.id)); rh('letisko', L.n, `${L.k}, ${pocet(L.id)}`); rh('start', K ? K.n : 'Letisko ' + L.n, K ? `${K.k}, ${this.vyvoz(K) ? 'vyvezenie ' + cena(K) : 'vyvezenie zadarmo'}` : zL); rh('pocasie', P.n, T || poc);
     this.suhrn(); clearTimeout(this.tV); if (K && h.vietor) this.tV = setTimeout(() => this.suhrn(), 1200); // hra prepočíta vietor najviac raz za sekundu
     el.querySelector('.pl-kup').innerHTML = !cfg.hrac ? `Bez prihlásenia lietaš zadarmo na požičanom stroji. Lety, odznaky a vlastné stroje sa ukladajú len k účtu.${cfg.loginUrl ? ` <a href="${esc(cfg.loginUrl)}">Prihlásiť sa</a>` : ''}` : K ? (this.vyvoz(K) ? `Vyvezenie ${K.na} stojí ${cena(K)}.${K.moje ? ` Majiteľ letiska Lisková ho má zadarmo. ${kup('liskova', h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}` : ' Platí ho každý, aj majiteľ letiska.'}` : `Letisko Lisková je tvoje, vyvezenie ${K.na} máš zadarmo.`) : D.ja ? `Letisko ${L.n} je tvoje. ${kup(L.id, 'Otvoriť Moje impérium')}` : `Letisko ${L.n} vlastniť nemusíš.${D.caka ? ' Predávať sa začne neskôr.' : ` ${D.cena ? `Kúpiť sa dá za ${eur(D.cena)}` : 'Kúpiť sa dá'} v časti Moje impérium. ${kup(L.id, h.uvod ? 'Kúpiť v My Trains' : 'Kúpiť letisko')}`}`;
     this.karta();
@@ -110,7 +110,7 @@ const TEXTY = [[/^Skladám rušeň/, 'Skladám krídlo…'], [/^Staviam stanicu/
 const ROGALO = '<path class="kr" d="M116 12 L30 2 Q52 10 20 15 L62 17 Z"/><path class="pa" d="M116 12 L62 17 L20 15 Q44 11 62 11 Z"/><path class="la" d="M70 15 L58 38 H76 L70 15M116 12 L76 38M24 14 L58 38M66 15 L64 27"/><path class="po" d="M28 29 Q48 23 70 26 L80 27 Q82 31 78 33 L66 34 Q46 36 28 31Z"/><circle class="hl" cx="84" cy="27" r="4.6"/>';
 /** hangár, ktorého vráta sa otvárajú podľa toho, koľko je pripravené (trieda pl-vr, src/planes/vstup.js) */
 const VRATA = '<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet"><path class="h1" d="M0 190 V92 Q200 -50 400 92 V190Z"/><path class="h2" d="M34 190 V84 H366 V190Z"/><path class="h3" d="M34 190 L150 120 H250 L366 190Z"/><g class="h4"><path d="M200 118 L112 150 Q150 142 200 146 Q250 142 288 150Z"/><path d="M200 146 L184 176 H216Z" fill="none" stroke-width="2.5"/></g><svg x="34" y="84" width="332" height="106"><g class="v1"><path d="M0 0H166V106H0Z"/><path class="vs" d="M41 0V106M83 0V106M125 0V106"/></g><g class="v2"><path d="M166 0H332V106H166Z"/><path class="vs" d="M207 0V106M249 0V106M291 0V106"/></g></svg><path class="h5" d="M0 92 Q200 -50 400 92 L384 92 Q200 -32 16 92Z"/></svg>';
-const TIPY_H = ['V hangári chodíš pešo ako v depe. Klávesom C prepneš na voľnú kameru.', 'Pri stroji stlač E a pozri sa naň z miesta pilota.', 'Farby a vzory si v obchode vyskúšaš ešte pred kúpou.', 'Akrobatický dym kúpiš raz a máš ho na všetkých strojoch.', 'Klikni na ktorýkoľvek stroj v hale a kamera ťa k nemu prenesie.'];
+const TIPY_H = ['V hangári chodíš pešo ako v depe. Klávesom C prepneš na voľnú kameru.', 'Pri stroji stlač E a pozri sa naň z miesta pilota.', 'Farby a vzory si v obchode vyskúšaš ešte pred kúpou.', 'Klikni na ktorýkoľvek stroj v hale a kamera ťa k nemu prenesie.'];
 /** obrazovka načítania s letovými nápismi a tipmi */
 export function planesNacitanie(nac) {
   const stav = nac.stav, b = nac.q('.nc b'); if (b) b.textContent = 'My Planes'; nac.el.classList.add('pl-nac'); { const v = nac.q('.nk svg'); if (v) v.innerHTML = ROGALO; const d = document.createElement('div'); d.className = 'pl-ha'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = VRATA; nac.q('.nk').before(d); } nac.stav = function (p, t) { const q = t && TEXTY.find(([r]) => r.test(t)); stav.call(this, p, q ? q[1] : t); };

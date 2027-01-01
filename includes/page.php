@@ -260,6 +260,7 @@ function mytn_render( $planes = false ) {
 		'hra'     => $planes ? 'planes' : 'trains',
 		'pocasieApi' => $planes ? wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) : '',
 		'vetry'   => $planes && function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : null,
+		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,
 		'hangarJs' => $planes ? mytn_asset( 'planes-hangar.js' ) : '',
 		'trainsUrl' => $planes ? mytn_url() : '',
 		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',

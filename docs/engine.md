@@ -16,9 +16,9 @@ window.MYTN_HRA = {
 - `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
 - `sam()`: pravda = jazda alebo let je pre jedného hráča. Engine vtedy neposiela jeho polohu a skutočných hráčov nezobrazí ani na mape; počítačové postavy, vlaky podľa poriadku a platby idú ďalej. Bez prihlásenia sa dá začať pešo na letisku (`e.letisko.letiet`, `e.letisko.choc.letiet`), online časť vtedy nebeží vôbec.
 - `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
-- `predvolba()`: počasie, ktoré platí len tomuto hráčovi, alebo `null` pre živé. Tvar `{ id, rok, den, hod, obl, sivo, vis, dazd, sneh, burka, w: [východ, juh] m/s, hmla: null alebo { nad, hust } }`. Engine ju číta v každom kroku a zmenu spozná podľa toho, že dostal iný objekt, preto rovnaká voľba musí vracať ten istý. Hodina a obdobie menia len oblohu a krajinu, spoločný čas, ľudia a premávka idú ďalej. Keď hra funkciu má, na Prednom Choči sa nezapína pevné leto ani južný vietor; `e.letisko.choc.vietorStart()` vráti `{ w, text, ok, dovod }`, aby pilot vedel o vetre pred štartom.
+- `predvolba()`: počasie, ktoré platí len tomuto hráčovi, alebo `null` pre živé. Tvar `{ id, rok, den, hod, obl, sivo, vis, dazd, sneh, burka, w: [východ, juh] m/s, hmla: null alebo { nad, hust } }`. Engine ju číta v každom kroku a zmenu spozná podľa toho, že dostal iný objekt, preto rovnaká voľba musí vracať ten istý. Čísla v ňom (okrem `id`, `rok`, `den` a `hod`) sa smú priebežne prepisovať, engine k nim obraz plynulo dotiahne; takto sa počasie mení počas hry. Hodina a obdobie menia len oblohu a krajinu, spoločný čas, ľudia a premávka idú ďalej. Keď hra funkciu má, na Prednom Choči sa nezapína pevné leto ani južný vietor; `e.letisko.choc.vietorStart()` vráti `{ w, text, ok, dovod }`, aby pilot vedel o vetre pred štartom.
 - `predvolbaLet()`: to isté pre let v tvare editora počasia (`src/planes/pocasie-mapa.js`): vietor, termika a objekty; `null` = živé počasie.
-- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu.
+- `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu. Let ho zatiaľ nečíta, preto sa dym v hangári nepredáva (`dymVlete` v `src/planes/vstup.js`, `MYPL_HG_DYM_VLETE` v `includes/planes-hangar.php`).
 
 - `vopred()`: volá sa pri každej snímke v hlavnom menu, keď sa nič nenačítava. Hra si tu po malých krokoch pripraví vlastnú halu alebo obraz; kedy a ako často, rozhoduje sama. Keď chýba, pripravuje sa vlakové depo.
 - `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `naraz` = prečo sa let skončil núdzovo (`'strom'`, `'les'`, `'dom'`, `'voda'`, `'kolaj'`, `'svah'`, `'rogalo'`) alebo `''`, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let.
@@ -31,6 +31,7 @@ Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokraču
 |---|---|
 | `verzia` | číslo rozhrania |
 | `cfg` | údaje stránky a hráča (`window.MYTN_CONFIG`) |
+| `cas()` | spoločný čas hry v sekundách (Unix), rovnaký pre všetkých hráčov; pred načítaním hry čas počítača |
 | `esc(text)` | text bezpečný do HTML |
 | `store.get(kľúč, predvolené)`, `store.set(kľúč, hodnota)` | nastavenia v prehliadači |
 | `touch` | dotykové zariadenie |
