@@ -1,6 +1,6 @@
 // Letecká časť Mapy, spoločná pre obe hry a pre stránku /my-planes: letiská s dráhami, letové zóny, značky lietadiel a texty na kartu. Nepotrebuje Three.js ani spustenú hru.
 // Údaje sú v assets/letiska-mapa.json (tools/letiska-mapa.mjs). Zóny sú len pre hru, na skutočné lietanie neslúžia.
-export const VERZIA = 2, POZOR = 'Zóny sú len pre hru, neslúžia na skutočné lietanie.', ZDROJ_ZON = 'MIL AIP SR, Dopravný úrad';
+export const VERZIA = 3, POZOR = 'Zóny sú len pre hru, neslúžia na skutočné lietanie.', ZDROJ_ZON = 'MIL AIP SR, Dopravný úrad';
 const F = 'BarlowT, "Segoe UI", system-ui, sans-serif', FT = 0.3048, cis = (n) => Math.round(n).toLocaleString('sk-SK');
 /** farba čiary, výplň, čiarkovanie a slovné vysvetlenie */
 export const ZONA = {
