@@ -34,7 +34,7 @@ export class PlanesMenu {
     q('h1').textContent = 'My Planes'; q('nav [data-str=hrat] small').textContent = 'Voľné lietanie';
     // ponuka: letové položky na miestach vlakových
     const tl = (k, ik, t) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.str = k; b.innerHTML = t + ikona(ik); return b; }; skry('nav [data-str=vycvik],nav [data-str=depo],nav [data-str=karta],nav .nvt,nav [data-m=inst]'); { const v = tl('plvyc', 'vycvik', 'Výcvik'); v.hidden = !h.store.get('plVycvikVidno', 0); /* majiteľ 1. 1. 2027: výcvik pilota sa odkladá, položka je skrytá, kód aj výsledky hráčov ostávajú */ q('nav [data-str=hrat]').before(v); } q('nav [data-str=depo]').after(tl('hangar', 'depo', 'Hangár')); q('nav [data-str=karta]').after(tl('pilot', 'karta', 'Karta pilota'));
-    if (cfg.trainsUrl) { const a = document.createElement('button'); a.type = 'button'; a.className = 'vl'; a.onclick = () => { location.href = cfg.trainsUrl; }; a.innerHTML = '<span>Prejsť do </span>My Trains' + VLAK; nav.append(a); }
+    if (cfg.trainsUrl) { const a = document.createElement('button'); a.type = 'button'; a.className = 'vl hra2 h2-vl'; a.onclick = () => { location.href = cfg.trainsUrl; }; a.innerHTML = '<span>Prejsť do </span>My Trains' + VLAK; nav.append(a); }
     if (cfg.pocasieUrl) q('.foot .preh').insertAdjacentHTML('beforebegin', `<a href="${esc(cfg.pocasieUrl)}">Editor</a> · `); // len správca
     // stránka Hrať: vlastné režimy a riadok s výberom stroja, pôvodné ostanú skryté
     const S = q('section[data-s=hrat]'); skry('section[data-s=hrat]>:not(header):not(.dole):not([data-m=ide])'); skry('section[data-s=hrat] .dole>:not([data-m=leave])'); skry('.rezm,.sut');
