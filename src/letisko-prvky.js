@@ -4,6 +4,7 @@
 //   b: pôdorys [východ, sever] v dm od p (len plochy a budovy; l, w a a sú potom iba obal), vk: výška zeme na koncoch dráhy v m n. m., s: strecha 0 rovná, 1 sedlová, 2 oblúková, od: 1 = odhad, o: číslo prvku v OpenStreetMap }. Úprava s rovnakým k nahradí základ, x: 1 ho odstráni.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+import { poVetre } from './dym.js';
 
 export const DRUHY_LET = [
   { n: 'Dráha', l: 8000, w: 300, po: 2, ciara: 1, min: [1000, 60], max: [45000, 1000] },
@@ -97,7 +98,7 @@ function podorys(b, P, H, f, okna) {
   const S = THREE.ShapeUtils.triangulateShape(Q.map((p) => new THREE.Vector2(p[0], p[1])), []); for (const [i, j, k] of S) { const hore = (Q[j][1] - Q[i][1]) * (Q[k][0] - Q[i][0]) - (Q[j][0] - Q[i][0]) * (Q[k][1] - Q[i][1]) > 0, A = hore ? [i, j, k] : [i, k, j]; b.tri(...A.map((n) => [Q[n][0], H, Q[n][1]]), tma(f, 0.72), [0, 1, 0]); } // strecha musí byť lícom hore
 }
 /** tvar budovy v metroch: x = smer dĺžky, z = kolmica doprava, zem je y = 0; steny siahajú pod zem kvôli svahu */
-export function stavbaLet(u, pts) {
+export function stavbaLet(u, pts, cast) {
   const b = new Builder(), D = DRUHY_LET[u.q], L = u.l / 20, W = u.w / 20, H = (u.h || D.h || 60) / 10, f = u.f ?? D.f ?? 0xcccccc, s = u.b ? 0 : u.s ?? D.s ?? 0;
   if (u.q === 3 || u.q === 4) {
     const P = pts || [[L, -W], [L, W], [-L, W], [-L, -W]];
@@ -109,8 +110,8 @@ export function stavbaLet(u, pts) {
   } else if (u.q === 5) {
     const r = Math.min(L, W), k = H * 0.78; b.box(0, k / 2 - 1.5, 0, 1.3 * r, k + 3, 1.3 * r, f); for (let y = 3; y < k - 3; y += 3.6) b.box(0, y, 0, 1.3 * r + 0.1, 1, 0.9, SKLO); const c = k + 0.3; b.box(0, c, 0, 2.3 * r, 0.6, 2.3 * r, tma(f, 0.8)); b.box(0, c + 1.6, 0, 1.9 * r, 2.6, 1.9 * r, SKLO);
     for (const a of [-1, 1]) for (const e of [-1, 1]) b.box(a * 0.95 * r, c + 1.6, e * 0.95 * r, 0.16, 2.6, 0.16, 0xe8e8e4); b.box(0, c + 3.1, 0, 2.2 * r, 0.4, 2.2 * r, tma(f, 0.7)); b.rod([0, c + 3.2, 0], [0, H + 1.5, 0], 0.07, 0xd8d8d8);
-  } else if (u.q === 6) { // rukáv ukazuje v smere dĺžky
-    b.rod([0, -0.5, 0], [0, H, 0], 0.07, 0xe6e6e2, 6); for (let i = 0; i < 5; i++) { const a = 0.45 - i * 0.05, c = 0.45 - (i + 1) * 0.05, F = i % 2 ? 0xf4f4f0 : f, X = 0.15 + i * 0.7, Y = H - 0.45 - i * 0.14; for (let j = 0; j < 8; j++) { const q = j / 8 * 6.2832, v = (j + 1) / 8 * 6.2832, M = (x, y, r, g) => [x, y + Math.sin(g) * r, Math.cos(g) * r]; b.quad(M(X, Y, a, q), M(X, Y, a, v), M(X + 0.7, Y - 0.14, c, v), M(X + 0.7, Y - 0.14, c, q), F); b.quad(M(X, Y, a, v), M(X, Y, a, q), M(X + 0.7, Y - 0.14, c, q), M(X + 0.7, Y - 0.14, c, v), tma(F, 0.8)); } }
+  } else if (u.q === 6) { // rukáv ukazuje v smere dĺžky; cast 1 = len stožiar, 2 = len rukáv s počiatkom v úchyte (v hre sa natáča po vetre)
+    if (cast !== 2) b.rod([0, -0.5, 0], [0, H, 0], 0.07, 0xe6e6e2, 6); const Y0 = cast === 2 ? 0 : H - 0.45; if (cast !== 1) for (let i = 0; i < 5; i++) { const a = 0.45 - i * 0.05, c = 0.45 - (i + 1) * 0.05, F = i % 2 ? 0xf4f4f0 : f, X = 0.15 + i * 0.7, Y = Y0 - i * 0.14; for (let j = 0; j < 8; j++) { const q = j / 8 * 6.2832, v = (j + 1) / 8 * 6.2832, M = (x, y, r, g) => [x, y + Math.sin(g) * r, Math.cos(g) * r]; b.quad(M(X, Y, a, q), M(X, Y, a, v), M(X + 0.7, Y - 0.14, c, v), M(X + 0.7, Y - 0.14, c, q), F); b.quad(M(X, Y, a, v), M(X, Y, a, q), M(X + 0.7, Y - 0.14, c, q), M(X + 0.7, Y - 0.14, c, v), tma(F, 0.8)); } }
   } return b;
 }
 
@@ -147,7 +148,8 @@ export class LetiskoPrvky {
       else { // okraje biele, konce zelené a červené, aby bolo zo vzduchu vidno smer
         const P = [], C = [], b = new Builder(), bod = (s, t, r) => { const h = vy(s); b.box(s, h + 0.15, t, 0.22, 0.3, 0.22, 0xd8d8d0); P.push(s, h + 0.5, t); C.push(...r); }, n = Math.max(1, Math.round(2 * e.L / 60)); for (let i = 0; i <= n; i++) for (const t of [-1, 1]) bod(-e.L + 2 * e.L * i / n, t * e.W, [1, 0.97, 0.85]); const k = Math.max(2, Math.round(2 * e.W / 4)); for (let i = 1; i < k; i++) { bod(-e.L - 1, -e.W + 2 * e.W * i / k, [0.3, 1, 0.45]); bod(e.L + 1, -e.W + 2 * e.W * i / k, [1, 0.25, 0.2]); }
         svetM ||= new THREE.PointsMaterial({ size: 1.5, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false, fog: false }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); G.add(new THREE.Points(g, svetM), new THREE.Mesh(b.build(), this.land.deckM)); }
-    } else { const P = e.u.b ? e.pts.map(([x, z]) => [(x - e.x) * e.dx + (z - e.z) * e.dz, (x - e.x) * e.nx + (z - e.z) * e.nz]) : null, o = new THREE.Mesh(stavbaLet(e.u, P).build(), this.land.deckM); o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o); }
+    } else { const P = e.u.b ? e.pts.map(([x, z]) => [(x - e.x) * e.dx + (z - e.z) * e.dz, (x - e.x) * e.nx + (z - e.z) * e.nz]) : null, o = new THREE.Mesh(stavbaLet(e.u, P, e.q === 6 && !this.vrstva ? 1 : 0).build(), this.land.deckM); o.position.y = y; o.castShadow = o.receiveShadow = true; G.add(o);
+      if (e.q === 6 && !this.vrstva) { const r = poVetre(new THREE.Mesh(stavbaLet(e.u, null, 2).build(), this.land.deckM), 0, 1.1); r.position.y = y + e.H - 0.45; r.castShadow = true; G.add(r); } }
     if (this.vrstva) G.traverse((q) => q.layers.set(this.vrstva)); this.scene.add(G);
   }
 }
