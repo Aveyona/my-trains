@@ -24,10 +24,10 @@ export function cislaVlak(q, N, nas, z, co = ['vlak', 'vlaky', 'vlakov']) {
     q.ja ? ['Zaplatil si', suma(q.plat)] : ['Cena', suma(q.cena)], q.ja && ['Doteraz zarobil' + (co[3] || ''), suma(q.zar)],
     ['Za vlak iného hráča', suma(q.vlak * nas)], ['Za tvoju jazdu', suma(q.vlak)],
     ['Najviac za deň', suma(naj), zaDen(N.dopln) >= 1 ? mnoz(zaDen(N.dopln), co) + ' iných hráčov' : ''],
-    q.ja ? navrat(z) : naj > 0 && ['Cena sa vráti', `najskôr o ${dni(Math.ceil(q.cena / naj))}`, `po ${poVlakoch(po)} iných hráčov`]]);
+    q.ja ? navrat(z) : naj > 0 && ['Návratnosť', `najmenej ${dni(Math.ceil(q.cena / naj))}`, `po ${poVlakoch(po)} iných hráčov`]]);
 }
 /** návratnosť toho, čo už hráč má, podľa skutočného zisku */
-export const navrat = (z) => ['Cena sa vráti', !z || z.vrati === null ? 'ukáže sa po prvom zisku' : z.vrati ? `asi o ${dni(z.vrati)}` : 'už sa vrátila', z && z.den ? `zarába priemerne ${suma(z.den)} za deň` : ''];
+export const navrat = (z) => ['Návratnosť', !z || z.vrati === null ? 'ukáže sa po prvom zisku' : z.vrati ? `asi ${dni(z.vrati)}` : 'už sa vrátila', z && z.den ? `zarába priemerne ${suma(z.den)} za deň` : ''];
 
 const zopar = (L, st) => { const S = L.filter((q) => q !== st); return S.length > 4 ? `${S.slice(0, 4).join(', ')} a ďalšie stanice` : S.join(', '); };
 /** odkiaľ a kam sa vozí tovar podniku; miesta sú zo src/miesta-nakladky.js, kde nie sú doložené, platí ktorákoľvek stanica */
