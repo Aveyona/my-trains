@@ -52,7 +52,7 @@ export class MojeDepo {
   async otvor() {
     this.zrusNac();
     this.el.hidden = false; this.stranka(true); this.odist = 0; this.K.innerHTML = '<h2>Moje impérium</h2><p>Načítavam…</p><div class="go"><button type="button" data-x>Zavrieť</button></div>';
-    if (this.tab === 'ma') this.nac = new NacitanieMapy({ do: this.el, nazov: 'Moje impérium', kroky: POCET_CASTI + 1, mapa: this.h.hrac.mapa, relief: (this.h.hrac.mapa || '').replace('mapa-sr.json', 'relief-sr.webp') });
+    if (this.tab === 'ma') this.nac = new NacitanieMapy({ do: this.el, nazov: 'Moje impérium', kroky: POCET_CASTI + 1, mapa: this.h.hrac.mapa, relief: (this.h.hrac.mapa || '').replace('mapa-sr.json', 'relief-sr.webp'), hra: (window.MYTN_HRA || {}).nacitanieMapy });
     const T = (this.pokus = {}), stav = async (n) => { try { return await this.h.posli(this.h.url, { akcia: 'stav' }); } catch (e) { if (n > 2) throw e; await new Promise((r) => setTimeout(r, 1500 * 2 ** n)); if (this.pokus !== T || this.el.hidden) return null; return stav(n + 1); } }; /* krátky výpadok servera okno prečká samo */
     try { const r = await stav(0); if (r && this.pokus === T) { if (this.nac) this.nac.krok('účet'); this.prijmi(r); } } catch (e) { if (this.pokus !== T) return; this.zrusNac(); this.K.innerHTML = `<h2>Moje impérium</h2><p>${this.h.esc(e.message)}</p><div class="go"><button type="button" data-x>Zavrieť</button></div>`; }
   }

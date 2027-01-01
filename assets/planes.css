@@ -1019,6 +1019,11 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 #mytn-app .mt-prib{border-top-color:#d9b26a}.mt-prib .hl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.mt-prib .hl span{color:#d9b26a}.mt-prib p{margin:6px 0 0;line-height:1.4}#mytn-app .mt-prib button{margin-top:8px;min-height:36px;padding:4px 12px;font-size:13px}.mt-inmenu .mt-prib,.mt-vdepe .mt-prib,.mt-sled .mt-prib{display:none}
 .prib-k{margin:14px 0;padding:12px 0 0;border-top:1px solid var(--ln);text-align:left}.prib-k h3{margin:0 0 4px;font-size:17px}.prib-k p{margin:0 0 8px;line-height:1.45}.prib-k summary{cursor:pointer;min-height:36px;display:flex;align-items:center;text-decoration:underline}
 
+/* malé prepojenie na druhú hru v hlavnom menu, vo farbe tej hry (My Planes mätová, My Trains zlatá) */
+@media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-hm nav .hra2{align-self:flex-start;min-height:34px;margin:10px 0 0 32px;padding:0 13px;gap:8px;border:1px solid currentColor;border-radius:17px;font-size:17px;font-weight:600;letter-spacing:.01em;opacity:.92}#mytn-app .mt-hm nav .hra2 .mi{display:block;position:static;width:17px;height:17px}#mytn-app .mt-hm nav .hra2:hover{opacity:1;background:rgba(255,255,255,.07)}}
+#mytn-app .mt-hm nav button.h2-li,#mytn-app .mt-hm nav button.h2-li:hover{color:#7fe3c4!important}#mytn-app .mt-hm nav button.h2-vl,#mytn-app .mt-hm nav button.h2-vl:hover{color:#7fe3c4!important}
+@media (max-width:900px),(max-height:500px),(pointer:coarse){.mt-hm nav .hra2 span{display:none}}
+
 /* ---- My Planes: letové menu (src/planes/menu.js). Tento súbor sa pri zostavení pripojí za prefarbený trains.css do assets/planes.css. ---- */
 #mytn-app .pl-skry{display:none!important}
 .pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}
@@ -1093,6 +1098,11 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 
 /* rebríčky pilotov na hlavnej obrazovke, kým ešte nikto neletel */
 .mt-hm .naj .naj-nic{margin:10px 0 2px;font-size:14px;line-height:1.35;opacity:.75}
+
+/* načítanie Môjho impéria v My Planes: farby hry, rogalo letí ponad obláčiky namiesto rušňa na koľaji */
+.mt-nm.pl-nm p b{color:#7fe3c4}.mt-nm.pl-nm .nm-k i{background:#7fe3c4}.mt-nm.pl-nm .nm-k{height:64px}.mt-nm.pl-nm .nm-k::before{background:#2c4a47}
+.mt-nm.pl-nm .nm-k::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:26px;opacity:.45;background:radial-gradient(circle at 22px 28px,#dfeee9 15px,transparent 15.5px),radial-gradient(circle at 44px 24px,#f4f1e8 19px,transparent 19.5px),radial-gradient(circle at 68px 29px,#dfeee9 14px,transparent 14.5px),radial-gradient(circle at 128px 30px,#cfe3dd 11px,transparent 11.5px),radial-gradient(circle at 144px 27px,#dfeee9 13px,transparent 13.5px);background-size:230px 26px;background-repeat:repeat-x}
+.mt-nm.pl-nm .nm-k svg{left:calc((100% - 110px)*var(--p));bottom:24px;width:110px;z-index:1}.pl-nm .kr{fill:#f4f1e8}.pl-nm .pa{fill:#2fa98c}.pl-nm .la{fill:none;stroke:#a9bdb8;stroke-width:1}.pl-nm .po{fill:#1f5fa8}.pl-nm .hl{fill:#f2b21c}
 /* Hangár (src/planes/hangar.js), panel má vzhľad depa */
 .pl-hg .dp-pl{touch-action:none}.pl-ob{flex:none;width:76px;height:auto;max-height:44px;object-fit:contain}.pl-hg .dp-vz .pl-ob{width:100%;max-height:48px}.pl-hg .pl-od{font-style:normal;font-size:12px;color:var(--ti);border:1px solid var(--cr);border-radius:3px;padding:0 4px;margin-left:4px}.pl-hg .pl-zl{color:var(--zl);font-weight:600}
 .pl-hg .pl-stup{display:flex;align-items:center;gap:5px;margin:8px 0;color:var(--ti)}.pl-stup span{margin-right:8px}.pl-stup i{width:26px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}.pl-hg .pl-stup i.ma{background:var(--zl)}

@@ -43,6 +43,7 @@ function mytn_lis_moje( $uid ) {
 
 /** Je letisko pre nezaplatenú dotáciu zatvorené? Značka patrí ku konkrétnej kúpe, preto po predaji a novej kúpe neplatí. */
 function mytn_lis_zatvorene( $r ) {
+	return false; // denná dotácia je od 1. 1. 2027 zrušená (letisko sa kupuje po akciách), zatvorené letiská sú znova otvorené
 	return $r && (string) $r->cas === (string) get_user_meta( (int) $r->user_id, 'mytn_lis_zatv', true );
 }
 
@@ -68,6 +69,7 @@ function mytn_lis_zaplat( $r, $now ) {
 
 /** Denná dotácia všetkých majiteľov, volá sa každú hodinu. V deň kúpy sa neplatí a zatvorené letisko nestojí nič. */
 function mytn_lis_dotacie( $now ) {
+	return; // zrušené rozhodnutím majiteľa 1. 1. 2027: dotáciou letisku je kúpa akcií (includes/planes-letiska.php)
 	foreach ( mytn_let_prehlad() as $r ) {
 		if ( MYTN_LIS === $r->letisko && wp_date( 'Y-m-d', (int) $r->cas ) < wp_date( 'Y-m-d', $now ) && ! mytn_lis_zatvorene( $r ) && ! mytn_lis_zaplat( $r, $now ) ) {
 			update_user_meta( (int) $r->user_id, 'mytn_lis_zatv', (string) $r->cas );

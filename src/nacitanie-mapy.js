@@ -12,16 +12,18 @@ export function polohy(r) {
 }
 
 export class NacitanieMapy {
-  /** h = { do: prvok, ktorý prekryje, nazov, kroky: počet krokov, mapa, relief: adresy súborov } */
+  /** h = { do: prvok, ktorý prekryje, nazov, kroky: počet krokov, mapa, relief: adresy súborov, hra: vzhľad hry nad enginom (MYTN_HRA.nacitanieMapy) alebo nič }
+   *  hra = { trieda, stroj: kresba SVG namiesto rušňa, text: prvý nápis, miesta: adresa súboru { L: [{ p: [lo, la] }] } s miestami, ktoré svietia od začiatku, trate: jas tratí 0 až 1 } */
   constructor(h) {
     this.h = h; this.n = 0; this.p = 0; this.body = []; this.klud = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const E = (this.el = document.createElement('div')); E.className = 'mt-nm'; E.innerHTML = `<canvas aria-hidden="true"></canvas><button type="button" data-x>Späť do hry</button><div class="nm-t"><h2></h2><p><b>0 %</b><span role="status">Načítavam</span></p><div class="nm-k"><i></i>${RUSEN}</div></div>`;
+    const E = (this.el = document.createElement('div')); const H = (this.hra = h.hra || {}); E.className = 'mt-nm' + (H.trieda ? ' ' + H.trieda : ''); E.innerHTML = `<canvas aria-hidden="true"></canvas><button type="button" data-x>Späť do hry</button><div class="nm-t"><h2></h2><p><b>0 %</b><span role="status">Načítavam</span></p><div class="nm-k"><i></i>${H.stroj || RUSEN}</div></div>`; if (H.text) E.querySelector('p span').textContent = H.text;
     E.querySelector('h2').textContent = h.nazov; this.pct = E.querySelector('p b'); this.co = E.querySelector('p span'); this.kol = E.querySelector('.nm-k'); this.c = E.firstChild; h.do.append(E); h.do.classList.add('nm-on'); h.do.scrollTop = 0;
     this.ro = new ResizeObserver(() => this.podklad()); this.ro.observe(E); this.subory(); this.cas = performance.now(); this.raf = requestAnimationFrame((t) => this.snimka(t));
   }
   subory() {
     fetch(this.h.mapa).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { this.hr = rozbal(d.h); this.tr = d.t.map((t) => rozbal(t, 1)); this.podklad(); }).catch(() => { /* ostane len text a rušeň */ });
     const i = new Image(); i.onload = () => { this.rel = i; this.podklad(); }; i.src = this.h.relief;
+    if (this.hra.miesta) fetch(this.hra.miesta).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { const t = performance.now(); for (const q of d.L || []) if (q.p) this.body.push({ lo: q.p[0], la: q.p[1], t: t + Math.random() * 500 }); }).catch(() => { /* bez miest ostane mapa */ });
   }
   /** hotová časť: čo = jej názov pre hráča, miesta = [[lo, la]] na rozsvietenie */
   krok(co, miesta = []) { if (this.el.isConnected) { this.n++; if (co) this.co.textContent = `Načítané: ${co}`; const t = performance.now(); for (const [lo, la] of miesta) this.body.push({ lo, la, t: t + Math.random() * 300 }); } }
@@ -44,7 +46,7 @@ export class NacitanieMapy {
   }
   maluj(t) {
     const { c, d, p } = this; if (!d) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height);
-    if (this.zem) { g.globalAlpha = 0.25 + 0.75 * p; g.drawImage(this.zem, 0, 0); } if (this.cary) { g.globalAlpha = 1; g.drawImage(this.cary[0], 0, 0); g.globalAlpha = 0.2 + 0.7 * p; g.drawImage(this.cary[1], 0, 0); }
+    if (this.zem) { g.globalAlpha = 0.25 + 0.75 * p; g.drawImage(this.zem, 0, 0); } if (this.cary) { g.globalAlpha = 1; g.drawImage(this.cary[0], 0, 0); g.globalAlpha = (0.2 + 0.7 * p) * (this.hra.trate ?? 1); g.drawImage(this.cary[1], 0, 0); }
     g.globalCompositeOperation = 'lighter'; for (const b of this.body) { const a = this.klud ? 1 : Math.max(0, Math.min(1, (t - b.t) / 400)); if (!a) continue; const [x, y] = this.na(b.lo, b.la), R = this.r * d * (1 + 0.6 * (1 - a)); g.globalAlpha = a * 0.85; g.drawImage(this.ziara, x * d - R, y * d - R, R * 2, R * 2); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
 }

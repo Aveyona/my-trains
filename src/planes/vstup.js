@@ -1,7 +1,8 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
-import { PlanesMenu, planesNacitanie } from './menu.js';
+import { PlanesMenu, planesNacitanie, planesNacitanieMapy } from './menu.js';
 import { Lety } from './lety.js';
 import { zapniMost } from './most.js';
+import { Sutaz } from './sutaz.js';
 import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
 import { letoveS } from './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba, udaje, ubytok } from './rogala.js';
@@ -37,6 +38,8 @@ window.MYTN_HRA = {
   /** to isté pre let: vietor, termika a objekty v tvare editora počasia; null = živé počasie aj s objektmi z editora */
   predvolbaLet() { const P = priebeh(pocasieV(), CFG); return P && (P.t === undefined ? P.krok(Date.now()) : P).let; },
   nacitanie: planesNacitanie,
+  /** vzhľad načítania Môjho impéria */
+  nacitanieMapy: planesNacitanieMapy(CFG),
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
   /** vlastný vetroň, lietadlo alebo vrtuľník na let z letiska (docs/engine.md) */
   stroj() { const v = mojeS(), K = window.MYPL_HANGAR; if (!v) return null; const r = najdiRogalo(v.id), M = K && K.LETY && K.LETY[r.druh]; return { druh: r.druh, id: r.id, n: (v.d && v.d.m) || r.n, letove: (() => { const L = letoveS(udaje(r, v.d)), z = ubytok(v.op).klz; if (L.sto) L.sto = +(L.sto * z).toFixed(2); if (L.klz) L.klz = +(L.klz * z).toFixed(1); if (L.kles) L.kles = +(L.kles / z).toFixed(2); return L; })(), ...(M ? { model: (scene) => new M(scene, { id: v.id, d: v.d, op: v.op }) } : {}) }; },
@@ -51,6 +54,8 @@ window.MYTN_HRA = {
   vopred() { if (this.vop) this.vop(); },
   /** dym sa dá za letu zapnúť, preto ho obchod ponúka (na serveri MYPL_HG_DYM_VLETE) */
   dymVlete: true,
+  /** súťaž o dolet z Veľkého Choča: doplnok panela na štarte { text, volby } (src/planes/sutaz.js) */
+  sutaz(id) { return this.sut ? this.sut.panel(id) : null; },
   menu(el, e) {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
@@ -77,7 +82,8 @@ window.MYTN_HRA = {
         e.zavriMenu(); await (start !== 'letisko' ? L().choc.letiet(start) : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });
-    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, zapis: (r) => { CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
+    if (CFG.hrac && CFG.hrac.sutaz) this.sut = new Sutaz({ data: () => CFG.hrac.sutaz, zmen: (s) => { if (s.reb) Object.assign(CFG.hrac.sutaz, { reg: s.reg || '', reb: s.reb, ...(s.kolo ? { kolo: s.kolo, pohare: s.pohare || [], vitazi: s.vitazi || [] } : {}) }); }, posli: e.posli, toast: e.toast, esc: e.esc, pocasie: () => pocasieV().id });
+    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, plus: () => (this.sut ? this.sut.plus() : {}), zapis: (r) => { if (r.sutaz && this.sut) this.sut.zapis(r.sutaz); CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
     // príprava haly vopred: nie na dotyku, nie na pozadí, až po 2,5 s bez pohybu a najviac tri kroky za sekundu; pri chybe sa hala pripraví až pri otvorení
     let tP = performance.now(), tK = 0, koniecV = e.touch ? 1 : 0; for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { tP = performance.now(); }, { passive: true, capture: true });
     this.vop = () => { const t = performance.now(); if (koniecV || ide || document.hidden || t - tP < 2500 || t - tK < 300) return; tK = t; if (!hg) { koniecV = 1; vytvor().then(() => { koniecV = 0; }, (q) => console.warn('Hangár vopred', q)); return; } try { if (hg.vopred()) koniecV = 1; } catch (q) { koniecV = 1; console.warn('Hangár vopred', q); } };
