@@ -1,6 +1,7 @@
 // Rogalo bez motora (závesný klzák) s pilotom a padák paraglajdistu. Nos k −z, y = 0 sú nohy stojaceho pilota, jednotky metre.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+import { Pilot } from './pilot.js';
 
 const RAM = 0x2b2f34, KOZA = 0xe2b48c, FARBY = [[0xe8b21e, 0xf4f4ef, 0x1f5fa8], [0xd23a2a, 0xf4f4ef, 0x23262b], [0x2f8f5a, 0xf4f4ef, 0xe07a1e], [0x7a3fa0, 0xf0d040, 0xf4f4ef], [0x2a86c8, 0xf4f4ef, 0xd23a2a]];
 const GEO = {}, M = new THREE.MeshLambertMaterial({ vertexColors: true }), MD = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -11,28 +12,32 @@ function kridlo(f) {
     k.rod(nos, Z(kon), 0.032, RAM, 6); k.rod([0, 0, -0.1], Z([2.5, 0.05, 0]), 0.022, RAM, 5); k.rod([0, 0, 0], Z([0.7, -1.55, -0.12]), 0.016, 0x3b4046, 6); for (const e of [[0, 0.05, -1.5], [0, 0.1, 1], Z([2.5, 0.05, 0])]) k.rod(Z([0.7, -1.55, -0.12]), e, 0.005, 0x777c80, 3); }
   k.rod([-0.7, -1.55, -0.12], [0.7, -1.55, -0.12], 0.017, 0x3b4046, 6); k.rod(nos, zad, 0.028, RAM, 6); return k.build();
 }
-/** pilot v závese: leží na bruchu v kokóne, hlava k −z; počiatok = závesný bod */
-function leziaci(c) { const b = new Builder(); b.rod([0, -1.2, -0.35], [0, -1.24, 0.35], 0.2, c, 9); b.rod([0, -1.24, 0.35], [0, -1.18, 1.35], 0.15, 0x26292e, 9); b.geo(new THREE.SphereGeometry(0.15, 11, 8), 0xf0f0ea, new THREE.Matrix4().setPosition(0, -1.08, -0.6)); b.box(0, -1.09, -0.72, 0.2, 0.09, 0.06, 0x20262c); for (const s of [-1, 1]) { b.rod([s * 0.2, -1.2, -0.25], [s * 0.38, -1.42, -0.15], 0.05, c, 6); b.rod([s * 0.38, -1.42, -0.15], [s * 0.42, -1.53, -0.13], 0.045, KOZA, 6); b.rod([s * 0.08, -1.05, 0], [0, 0, 0], 0.008, 0x20242a, 3); } return b.build(); }
-/** pilot na nohách pod krídlom, bez nôh (tie sa hýbu zvlášť); počiatok = závesný bod vo výške 1,95 m */
-function stojaci(c) { const b = new Builder(); b.rod([0, -1.1, 0.12], [0, -0.52, 0], 0.17, c, 9); b.rod([0, -1.15, 0.2], [0, -0.75, 0.32], 0.14, 0x26292e, 8); b.geo(new THREE.SphereGeometry(0.15, 11, 8), 0xf0f0ea, new THREE.Matrix4().setPosition(0, -0.27, -0.06)); b.box(0, -0.28, -0.18, 0.2, 0.09, 0.06, 0x20262c); for (const s of [-1, 1]) { b.rod([s * 0.2, -0.58, 0], [s * 0.42, -0.8, -0.05], 0.05, c, 6); b.rod([s * 0.42, -0.8, -0.05], [s * 0.36, -0.68, -0.2], 0.045, KOZA, 6); } return b.build(); }
-function noha() { const b = new Builder(); b.rod([0, 0, 0], [0, -0.78, 0], 0.075, 0x2a3444, 7); b.box(0, -0.8, -0.05, 0.11, 0.09, 0.27, 0x1c1c1c); return b.build(); }
 const tien = () => [GEO.t ||= new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), GEO.tm ||= new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })];
+const med = (x, a, b) => Math.max(a, Math.min(b, x)), NIC = { y: 0, p: 0, a: 0, r: 0 };
 const daj = (k, f) => (GEO[k] ||= f());
 
-/** rogalo bez motora; rozhranie ako RogaloModel: daj({ x, y, z, a, p, r, let, beh }, dt, zem) */
+/** plachta sa prehýba podľa zaťaženia a pri veľkej rýchlosti sa jej odtoková hrana chveje; U = { uO: prehnutie, uV: chvenie, uT: čas } */
+export const ohyb = () => ({ uO: { value: 0 }, uV: { value: 0 }, uT: { value: 0 } });
+const PREHNI = (sh) => { sh.vertexShader = 'uniform float uO, uV, uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += uO * position.x * position.x + uV * sin( uT * 46.0 + position.x * 5.0 ) * smoothstep( 0.1, 1.0, position.z ) * smoothstep( 0.3, 1.2, abs( position.x ) ) * step( - 0.5, position.y );'); };
+export function prehybne(mat, U) { mat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); PREHNI(sh); }; mat.customProgramCacheKey = () => 'krídlo'; mat.userData.ohyb = 1; return mat; }
+
+/** rogalo bez motora; rozhranie ako RogaloModel: daj({ x, y, z, a, p, r, let, v, po }, dt, zem). po = výpočet z src/let-pocit.js (len rogalo hráča), bez neho si model vystačí s polohou a náklonom. */
 export class ZavesModel {
   constructor(scene, i = 0) {
-    const f = FARBY[i % FARBY.length]; this.scene = scene; this.G = new THREE.Group(); this.G.rotation.order = 'YXZ'; this.kr = new THREE.Mesh(daj('k' + i % FARBY.length, () => kridlo(f)), MD); this.kr.position.y = 1.95; this.telo = new THREE.Group(); this.telo.position.y = 1.95; this.lz = new THREE.Mesh(daj('l' + i % FARBY.length, () => leziaci(f[2] === 0xf4f4ef ? f[0] : f[2])), M); this.st = new THREE.Mesh(daj('s' + i % FARBY.length, () => stojaci(f[2] === 0xf4f4ef ? f[0] : f[2])), M);
-    this.no = [-1, 1].map((s) => { const m = new THREE.Mesh(daj('n', noha), M); m.position.set(s * 0.1, -1.1, 0.1); return m; }); this.telo.add(this.lz, this.st, ...this.no); this.kr.castShadow = this.lz.castShadow = this.st.castShadow = true; this.G.add(this.kr, this.telo); this.di = this.vr = { visible: false }; this.tien = new THREE.Mesh(...tien()); this.tien.renderOrder = 2; scene.add(this.G, this.tien); this.f = 0;
+    const f = FARBY[i % FARBY.length], c = f[2] === 0xf4f4ef ? f[0] : f[2]; this.scene = scene; this.G = new THREE.Group(); this.G.rotation.order = 'YXZ'; this.U = ohyb(); this.kr = new THREE.Mesh(daj('k' + i % FARBY.length, () => kridlo(f)), prehybne(MD.clone(), this.U)); this.kr.position.y = 1.95; this.telo = new THREE.Group(); this.telo.position.y = 1.95; this.pilot = new Pilot(c); this.telo.add(this.pilot.G);
+    this.trieda = 1; this.farba = c; this.hr = { bx: 0.7, by: -1.55, bz: -0.12 }; this.kr.castShadow = true; this.G.add(this.kr, this.telo); this.di = this.vr = { visible: false }; this.tien = new THREE.Mesh(...tien()); this.tien.renderOrder = 2; scene.add(this.G, this.tien); this.cl = 0; this.vy = 0; this.rs = 0;
   }
   daj(T, dt, zem) {
-    this.G.visible = true; this.G.position.set(T.x, T.y, T.z); this.G.rotation.set((T.p || 0) * 0.7, T.a, -(T.r || 0)); const l = !!(T.let || T.brucho); this.lz.visible = l; this.st.visible = !l; const v = l ? 0 : T.v || 0; this.f += dt * v * 1.7; this.no.forEach((n, i) => { n.visible = !l; n.rotation.x = v > 0.3 ? Math.sin(this.f + i * Math.PI) * Math.min(0.9, 0.25 + v * 0.09) : 0; }); this.telo.position.x = l ? -(T.r || 0) * 0.35 : 0;
-    const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 2.6 + h * 0.01; this.tien.scale.set(s, 1, s); }
+    const l = !!(T.let || T.brucho), P = T.po, v = T.v || 0, h = zem === null || zem === undefined ? 1e9 : T.y - zem; if (this.y0 !== undefined && dt > 0) this.vy += (med((T.y - this.y0) / dt, -9, 9) - this.vy) * Math.min(1, dt * 3); this.y0 = T.y; if (l && !this.bol) this.cl = this.cl0 === undefined ? 9 : 0; this.cl0 = 1; this.bol = l; if (l) this.cl += dt;
+    const o = P || NIC; this.G.visible = true; this.G.position.set(T.x, T.y + o.y, T.z); this.G.rotation.set((T.p || 0) * 0.7 + o.p, T.a + o.a, -(T.r || 0) - o.r);
+    const pris = l && !T.lezi && !T.brucho && this.cl > 3 && h < 9 && this.vy < -0.1, dosad = pris && h < 2.6 ? 1 - med(h / 2.6, 0, 1) : 0, rs = P ? P.ri : med((T.r || 0) * 1.6, -1, 1); this.pris = pris; this.pilot.krok(Math.min(dt, 0.1), { lez: l && this.cl > 0.7 && !pris ? 1 : 0, v: l ? 0 : v, kmit: l && this.cl < 1.5 ? 1 : pris ? 0.35 + dosad * 0.5 : 0, vzduch: l, f: P ? P.fi : 0, r: l ? rs : 0, flare: dosad, hup: o.r * 3, ...this.hr });
+    this.kr.position.y = 1.95 + this.pilot.hop * 0.7; const U = this.U; U.uO.value = l ? 0.0035 * (o.n ?? 1 / Math.cos(T.r || 0)) : -0.0025 + Math.min(1, v / 9) * 0.003; U.uV.value = l ? med((v - 13) / 12, 0, 1) * 0.016 : 0; U.uT.value = (U.uT.value + dt) % 100;
+    this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 2.6 + h * 0.01; this.tien.scale.set(s, 1, s); }
   }
   /** bez pilota: krídlo odložené na zemi, nos dole proti vetru */
   odlozene(x, y, z, a, sk = 0) { this.telo.visible = this.tien.visible = false; this.G.visible = true; this.G.position.set(x, y, z); this.G.rotation.set(sk, a, 0); this.kr.position.y = 1.55; }
   skry() { this.G.visible = this.tien.visible = false; }
-  uprac() { this.scene.remove(this.G, this.tien); }
+  uprac() { this.scene.remove(this.G, this.tien); if (this.kr.material) this.kr.material.dispose(); }
 }
 
 /** vrchlík padáka: oblúk z komôr, šnúry a sediaci pilot; počiatok = nohy stojaceho pilota */
