@@ -1,5 +1,5 @@
 // Kokpity, pilot a mapka pri lietaní: každé rogalo z Hangára z vlastných očí aj zvonku, motorové rogalo, hádzanie vzduchom, postava pri behu a pristávaní.
-// node tools/skusky/rogalo-kokpit.mjs [mobil]   (zostavená hra a internet kvôli mape, server je napodobený) ROG=alpha,motor len niektoré, LEN=kokpit len prístroje vo vzduchu, SNIM=0 bez obrázkov, VYSTUP=priečinok, MIERKA=2 ostré obrázky
+// node tools/skusky/rogalo-kokpit.mjs [mobil]   (zostavená hra a internet kvôli mape, server je napodobený) ROG=alpha,motor len niektoré, LEN=kokpit len prístroje vo vzduchu, ZV=1 k tomu pohľady zvonku zblízka, SNIM=0 bez obrázkov, VYSTUP=priečinok, MIERKA=2 ostré obrázky
 import http from 'node:http';
 import { mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -29,9 +29,10 @@ const mob = process.argv.includes('mobil'); if (mob) await g.setViewportSize({ w
 const poh = (tret, dx = 0, p = -0.2, dl = 9) => g.evaluate(([t, dx, p, dl]) => { J().tret = t; J().dl = dl; MYTN.look.yaw = T().a + dx; MYTN.look.pitch = p; J().mys = 0; }, [tret, dx, p, dl]);
 const S = (process.env.ROG || 'alpha,target,discus,litesport,litespeed,magic,motor').split(','), zav = S.filter((q) => q !== 'motor');
 if (zav.length) { await g.evaluate(() => { window.NL = 0; MYTN.letisko.choc.letiet().then(() => { window.NL = 1; }); }); ok('Choč sa načítal', await cakaj(() => window.NL && MYTN.letisko.choc.blizko && MYTN.letisko.choc.smie(), 170), await toast()); await krok(60); await cakaj(() => MYTN.letisko.choc.L && MYTN.letisko.choc.stoj, 40); }
-for (const [i, id] of zav.entries()) {
+const den = () => g.evaluate(() => { const P = MYTN.pocasie; Object.defineProperty(P, 'real', { get: () => false, set: () => 0, configurable: true }); P.volba = { rok: 'leto', typ: 'jasno' }; P.a = null; MYTN.setHour(13); }); /* snímky vždy za letného dňa */
+for (const [i, id] of zav.entries()) { await den();
   await g.evaluate((id) => { MYTN_CONFIG.hrac.hangar = { moje: [{ kod: 'r1', id, d: { x: [] } }], vyb: 'r1' }; const c = MYTN.letisko.choc; if (c.stoj) { c.stoj.uprac(); c.stoj = null; } c.sadni(); }, id); await krok(6);
-  if (process.env.LEN === 'kokpit') { await g.evaluate(() => { Object.assign(J(), { let: 1, tV: -60, vz: 0 }); T().y += 330; T().z += 500; T().v = J().kridlo.vt; }); await krok(50, 0, 0.5); await poh(0); await snim(id + '-3-kokpit'); } else {
+  if (process.env.LEN === 'kokpit') { await g.evaluate(() => { Object.assign(J(), { let: 1, tV: -60, vz: 0 }); T().y += 330; T().z += 500; T().v = J().kridlo.vt; }); await krok(50, 0, 0.5); await poh(0); await snim(id + '-3-kokpit'); if (process.env.ZV) { await poh(1, 1.6, -0.02, 6); await snim(id + '-z1-bok'); await poh(1, 2.8, 0.22, 6); await snim(id + '-z2-spredu'); await poh(1, 0.35, -0.45, 6.5); await snim(id + '-z3-zhora'); await krok(30, 0, 1); ok(id + ': v zákrute sa vydutie plachty presunie', await g.evaluate(() => Math.abs(J().mo.U.uR.value) > 0.008), await g.evaluate(() => J().mo.U.uR.value)); await poh(1, 0.2, -0.1, 7); await snim(id + '-z4-zakruta'); await krok(50, -1, 0); ok(id + ': pretiahnuté krídlo sa chveje, nos ide hore', await g.evaluate(() => J().po.o.mu > 0.5), await g.evaluate(() => [J().po.o.mu, +J().po.o.p.toFixed(3)])); await poh(0); await snim(id + '-z5-pritah'); } } else {
   ok(id + ': má svoj kokpit', await g.evaluate(() => !!J() && !!J().kok && J().kok.t), await g.evaluate(() => J() && J().kok.t)); if (!i) { await poh(0, 0, -0.35); await snim(id + '-0-stoji'); }
   for (let k = 0; k < 40 && !await g.evaluate(() => J().let); k++) { await krok(5, 1); if (!i && k === 4) { await poh(1, 1.9, -0.05, 6); await snim(id + '-1-beh'); } } ok(id + ': odlepil sa', await g.evaluate(() => !!J().let)); if (!i) { await krok(7, 1); await poh(1, 1.9, -0.05, 6); await snim(id + '-2-kmit'); }
   await krok(110); await g.evaluate(() => { T().y += 260; }); await krok(60, 0, 0.5); await poh(0); await snim(id + '-3-kokpit'); if (i < 1 || i === 4) { await poh(1, 2.4, 0.06, 6); await snim(id + '-4-zvonku'); await poh(1, 0.5, -0.3, 8); await snim(id + '-5-zozadu'); }
@@ -42,6 +43,6 @@ for (const [i, id] of zav.entries()) {
 }
 if (S.includes('motor')) {
   await g.evaluate(() => { window.NL = 0; MYTN.letisko.letiet('liskova').then(() => { window.NL = 1; }); }); ok('letisko sa načítalo', await cakaj(() => window.NL && MYTN.letisko.blizko && MYTN.land.ch.size > 40, 170)); await g.evaluate(() => MYTN.letisko.h.letny([0, -3])); await krok(40); await g.evaluate(() => void MYTN.letisko.sadni()); await krok(5); ok('motor: má svoj kokpit', await g.evaluate(() => J().kok.t) === 'motor');
-  await krok(160, 1); ok('motor: vzlietol', await g.evaluate(() => J().let === 1)); await krok(300, 1); await krok(20, 0, -0.5); await poh(0); await snim('motor-3-kokpit'); await poh(1, 2.5, 0, 7); await snim('motor-4-zvonku');
+  await den(); await krok(160, 1); ok('motor: vzlietol', await g.evaluate(() => J().let === 1)); await krok(300, 1); await krok(20, 0, -0.5); await poh(0); await snim('motor-3-kokpit'); await poh(1, 2.5, 0, 7); await snim('motor-4-zvonku');
 }
 ok('bez chýb', !chyby.length, chyby); console.log(zle ? 'ZLE: ' + zle : 'VŠETKO OK'); await b.close(); srv.close(); process.exit(zle ? 1 : 0);

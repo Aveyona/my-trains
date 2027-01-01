@@ -38,7 +38,7 @@ export class Hraci {
   volne() { const o = [...this.P.values()].map((g) => g.miesto), L = [...STOLICKY, ...STOJI], i = Math.max(0, L.findIndex((q) => !o.includes(q))), q = L[i]; q.sedadlo = i < STOLICKY.length; return q; }
   chod(g, b) { const a = g.cesta.length ? g.cesta[g.cesta.length - 1] : [g.x, g.y, g.z]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) + Math.abs(b[1] - a[1]) < 0.05) return; if (this.izba) g.cesta.push(...okolo(a, b)); g.cesta.push(b); let l = 0, p = [g.x, g.y, g.z]; for (const q of g.cesta) { l += Math.hypot(q[0] - p[0], q[2] - p[2]); p = q; } g.v = Math.min(4.5, Math.max(1.3, l / 2.4)); }
   /** hlásenie nad hlavou */
-  povedal(g, t) { this.ticho(g); const s = (g.rec = menovka(t, 40)); s.t = 6; s.material.toneMapped = false; g.G.add(s); }
+  povedal(g, t) { this.ticho(g); const s = (g.rec = menovka(t, 40, 0.17)); s.t = 6; s.material.toneMapped = false; g.G.add(s); }
   /** výsledok kola: L = [{ id, e, v }] */
   vysledok(L) { for (const q of L) { const g = this.P.get(q.id), c = (q.v || 0) - q.e; if (g && q.e) this.povedal(g, c > 0 ? `Vyhral ${c.toLocaleString('sk')} €` : c < 0 ? `Prehral ${(-c).toLocaleString('sk')} €` : 'Vklad späť'); } }
   ticho(g) { if (!g.rec) return; g.rec.removeFromParent(); g.rec.material.map.dispose(); g.rec.material.dispose(); g.rec = null; }

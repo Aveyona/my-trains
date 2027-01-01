@@ -1,5 +1,5 @@
-// Letisko Lisková: rogalo len pre majiteľa letiska, vzlet, let, pristátie, núdzové pristátie, dolet, poloha pre server, rogalo iného hráča, Cessna Chmelko a vírnik.
-// node tools/skusky/rogalo.mjs [mobil]   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 1 až 2 min, KOD='výraz' len vypíše jeho hodnotu na letisku)   SNIM=1 uloží snímky do VYSTUP, SNIM=8-cessna len vybrané, MIERKA=2 ostrejšie
+// Letisko Lisková: rogalo len pre majiteľa letiska, vzlet, let, pristátie, núdzové pristátie, dolet, poloha pre server, rogalo iného hráča a vírnik.
+// node tools/skusky/rogalo.mjs [mobil]   (treba zostavenú hru a internet kvôli mape, server je napodobený, asi 1 až 2 min, KOD='výraz' len vypíše jeho hodnotu na letisku)   SNIM=1 uloží snímky do VYSTUP, SNIM=1-stojisko len vybrané, MIERKA=2 ostrejšie
 import http from 'node:http';
 import { mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -49,5 +49,5 @@ await g.evaluate(() => MYTN.peso.von()); await krok(4); ok('vystúpi, rogalo je 
 await g.evaluate(() => { window.NL = 0; MYTN.letisko.naLetisko().then(() => { window.NL = 1; }); }); await cakaj(() => window.NL && MYTN.letisko.blizko); await krok(4); await g.evaluate(() => { MYTN.peso.von(); const L = MYTN.letisko, e = MYTN.net.around(L.x - 200, L.z - 500, 260)[0]; Object.assign(T(), { x: (e[2] + e[4]) / 2, z: (e[3] + e[5]) / 2, v: 0, y: 0 }); T().y = MYTN.land.y(T().x, T().z) + 0.6; Object.assign(J(), { let: 1, tV: -9, vz: -1 }); }); await krok(20, -1); ok('na koľajach núdzovo pristane bez zranenia', await cakaj(() => !J() && MYTN.peso.on && Math.hypot(MYTN.peso.x - MYTN.letisko.sx, MYTN.peso.z - MYTN.letisko.sz) < 12), await toast());
 // lietadlá
 const lety = await g.evaluate(() => { const P = MYTN.lietadla, o = {}; o.je = !!P; return o; }); ok('lietadlá bežia', lety.je);
-ok('Chmelko stojí alebo letí', await cakaj(() => MYTN.lietadla.V.has('lch'), 30), await g.evaluate(() => [...MYTN.lietadla.V.keys()])); await g.evaluate(() => MYTN.letisko.naLetisko()); await krok(4); await g.evaluate(() => { const q = MYTN.lietadla.V.get('lch').G.position, p = MYTN.peso; MYTN.look.yaw = Math.atan2(-(q.x - p.x), -(q.z - p.z)); }); await krok(130); await g.waitForTimeout(400); await snim('8-cessna');
+ok('Cessna s menom na letisku už nie je', await g.evaluate(() => !MYTN.lietadla.V.has('lch')));
 ok('bez chýb v prehliadači', !chyby.length, chyby); console.log(zle ? zle + ' chýb' : 'všetko v poriadku'); await b.close(); srv.close(); process.exit(zle ? 1 : 0);

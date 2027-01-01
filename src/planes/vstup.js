@@ -12,10 +12,11 @@ const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 /** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };
 let pocV = null; /* počasie vybrané pred štartom, počas letu sa nedá vymeniť, len sa samo mení */ const pocasieV = () => (pocV ||= vybrana(store));
+let online = false; // zvolený režim Lietať online (src/planes/menu.js)
 window.MYTN_HRA = {
   id: 'planes',
   /** Voľné lietanie je pre jedného hráča ako Voľná jazda vo vlakoch, skutoční piloti budú až v režime Lietať online */
-  sam: () => true,
+  sam: () => !online, // Voľné lietanie je pre jedného, Lietať online posiela polohu a ukáže ostatných
   /** za hlavným menu krúži kamera okolo Predného Choča a štartujú rogalisti (src/choc-menu.js) */
   pohladMenu: 'choc',
   /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
@@ -59,7 +60,7 @@ window.MYTN_HRA = {
       } catch (q) { if (hg) hg.zavri(); e.otvorMenu(); e.toast('Hangár sa nepodarilo otvoriť: ' + e.esc(q.message), 'bad'); } N.zavri(); setTimeout(() => N.el.classList.remove('pl-vr'), 460); ide = false;
     };
     const pm = new PlanesMenu(el, {
-      cfg: e.cfg, esc: e.esc, store: e.store, touch: e.touch, cas: e.cas, hangar, letiska: e.letiska, imperium: e.imperium,
+      cfg: e.cfg, esc: e.esc, store: e.store, touch: e.touch, cas: e.cas, hangar, rezim: (k) => { if (!stav.run) online = k === 'spolu'; }, letiska: e.letiska, imperium: e.imperium,
       lety: () => { if (stav.ready) zL = L().letiska || zL; return zL; }, poplatok: () => stav.ready ? L().choc.poplatok : undefined, starty: () => { if (stav.ready && L().choc.miesta_) zS = L().choc.miesta_; return zS; }, vietor: (id) => { if (!stav.ready || stav.run) return null; pocV = null; return L().choc.vietorStart(id); },
       async let(stroj, letisko, start) {
         if (stav.run) return; for (let i = 0; i < 300 && !stav.ready; i++) { if (!i) e.toast('Krajina sa ešte načítava, o chvíľu letíš…'); await new Promise((r) => setTimeout(r, 100)); } if (!stav.ready || stav.run) return;

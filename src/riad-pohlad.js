@@ -1,6 +1,7 @@
 // Živý pohľad na pulte výpravcu: vybraná stanica alebo vlak v malom okienku. Kreslí ho tá istá hra do zmenšeného plátna, nie druhá krajina.
 // Kamera je po otvorení pultu vždy vypnutá, zapne ju len hráč. S vypnutou kamerou beží na pulte iba mapa a spojenie, hra v pozadí stojí.
 // Jednoduchá kvalita má vlastný ľahký obraz (src/riad-obraz.js), ostatné kreslia celú hru.
+import { teraz } from './hodiny.js';
 const KV = [ // úspora krajiny (usporit v main.js), snímky za sekundu, rozlíšenie
   { n: 'Jednoduchá', u: 3, fps: 8, pr: 1, lahky: 1 }, { n: 'Stredná', u: 1, fps: 25, pr: 1 }, { n: 'Pekná', u: 0, fps: 50, pr: 2 }];
 
@@ -39,7 +40,7 @@ export class Pohlad {
   nadpis(c) { const o = this.o, id = +c.slice(1), T = c[0] === 'v' && o.graf.vlak(id), q = c[0] === 'h' && o.hraci.find((x) => x.id === id); this.el.querySelector('b').textContent = T ? T.cislo : q ? q.meno : c[0] === 's' ? o.meno(id) : ''; }
   /** kamera je vypnutá: obrázok vybraného vlaku z depa, pri stanici vlak, ktorý v nej stojí alebo príde najskôr. Nič sa nekreslí */
   obrazok(c) {
-    const Z = this.zapni, o = this.o, G = o.graf, id = +c.slice(1); Z.querySelector('button').textContent = c[0] === 's' ? 'Zapnúť pohľad na stanicu' : 'Zapnúť pohľad na vlak'; if (!this.dis) return; const t = Date.now(); if (this.obK === c && t - this.obT < 5000) return; this.obK = c; this.obT = t;
+    const Z = this.zapni, o = this.o, G = o.graf, id = +c.slice(1); Z.querySelector('button').textContent = c[0] === 's' ? 'Zapnúť pohľad na stanicu' : 'Zapnúť pohľad na vlak'; if (!this.dis) return; const t = teraz(); if (this.obK === c && t - this.obT < 5000) return; this.obK = c; this.obT = t;
     let T = null, hore = c[0] === 's' ? o.meno(id) : '', dolu = ''; if (c[0] === 'v') T = G && G.vlak(id); else if (c[0] === 's' && G) { let m = 1e18; for (const q of G.dnes(t)) { const i = q.Z.findIndex((z) => z.st === id); if (i < 0) continue; const p = G.poloha(q, t); if (!p || p.havaria || p.i > i || (p.i === i && !p.stoji)) continue; const k = p.i === i && p.stoji ? 0 : G.casy(q)[i].pr; if (k < m) { m = k; T = q; } } dolu = !T ? 'Teraz sem nejde žiadny vlak.' : m === 0 ? 'V stanici stojí ' + T.cislo : `Najbližší vlak ${T.cislo} príde o ${new Date(m).toLocaleTimeString('sk-SK', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Bratislava' })}`; }
     const q = c[0] === 'h' && o.hraci.find((x) => x.id === id); if (T && !hore) hore = T.cislo; if (q) hore = q.meno; Z.querySelector('b').textContent = hore; const F = Z.querySelector('.mh-f'), st = [o.vybV, o.vyb, o.vStan]; o.vybV = T ? T.id : 0; o.vyb = q ? id : 0; try { o.fotoH(F, o.h.esc); } catch (e) { F.innerHTML = '<p></p>'; } [o.vybV, o.vyb, o.vStan] = st; if (dolu) { F.hs = ''; F.querySelector('p').textContent = dolu; }
   }

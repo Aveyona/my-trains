@@ -1,5 +1,6 @@
 // Online: mapa SR s hráčmi, sledovanie cudzieho vlaku, vlaky ostatných v krajine, cestovný poriadok a riadenie premávky.
 import { kartaDvoch } from './kosice-vlaky.js';
+import { teraz } from './hodiny.js';
 import { odstavVozen } from './kosice-ulohy.js';
 import { sCasom } from './zdroj.js';
 import { sPauzou, zahltene, odmietnute } from './cakaj.js';
@@ -130,9 +131,11 @@ export class Online {
   /** odchod zo stanice ešte nie je povolený */
   zakaz() { const c = this.cp, p = c && c.body[c.i - 1]; if (c && this.praca.drzi(c)) return true; if (c && c.zav) return !!(p && c.i > 1 && p.zast && !p.povol && !c.hotovo && this.h.S.stopped === p.st); return !!(p && c.gvd && !c.hotovo && !p.povol && this.h.S.stopped === p.st); }
   /** hra pre jedného hráča (docs/engine.md, sam): poloha sa neposiela a ostatní hráči nie sú; akcie, napríklad platba, idú ďalej cez api */
+  /** ostatní hráči ma vidia: mám to zapnuté na mape, vediem vlak online, alebo hrám online v inej hre na tomto engine (docs/engine.md, sam) */
+  vidno() { return !!(this.ukaz || this.rezim === 'online' || (this.h.zivo && this.h.zivo())); }
   sam() { if (!(this.h.sam && this.h.sam())) return false; if (this.bolZivo) { this.bolZivo = 0; const s = this.h.spojenie && this.h.spojenie(); if (s) s.posli({ k: 'stoj' }); } this.hraci = []; this.vezu = []; this.auta = []; return true; }
   async sync(ak) {
-    const sam = this.sam(); if ((!ak && sam) || this.bezi || zahltene()) return; this.bezi = true; if (ak) ak.poslane = 1; this.tS = performance.now(); const dis = this.rezim === 'dispecer' /* odpoveď patrí režimu, v ktorom požiadavka odišla */, ja = sam || dis || (!this.ukaz && this.rezim !== 'online') || this.skryty() ? null : this.poloha(), von = this.von; this.von = [];
+    const sam = this.sam(); if ((!ak && sam) || this.bezi || zahltene()) return; this.bezi = true; if (ak) ak.poslane = 1; this.tS = performance.now(); const dis = this.rezim === 'dispecer' /* odpoveď patrí režimu, v ktorom požiadavka odišla */, ja = sam || dis || !this.vidno() || this.skryty() ? null : this.poloha(), von = this.von; this.von = [];
     try {
       const pos = () => sCasom(this.cfg.sync, 20000, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': this.cfg.nonce }, body: JSON.stringify({ rezim: dis ? 'dispecer' : ja ? this.rezim : 'mapa', ja, vez: ja || sam ? null : this.h.kam ? this.h.kam().stav() : null, auto: this.h.auto && !sam ? this.h.auto() : null, kde: this.h.kde && !sam ? this.h.kde() : null, od: this.od, poslat: von, ...(ak ? { ak: ak.b } : {}), ...(dis && this.plan.otvoreny && !this.plan.ma ? { st: this.vStan } : {}), ...(dis && this.plan.otvoreny ? { pl: this.meno(this.plan.st) } : {}), zv: this.graf ? this.graf.zv : -1, zt: this.h.spojenie && this.h.spojenie() && this.h.spojenie().chceListok() ? 1 : 0 }) });
       let r = await pos(); if (r.status === 403 || r.status === 401) { const n = await sCasom(this.cfg.nonceUrl, 20000, { credentials: 'same-origin' }).then((q) => q.text()); if (!/^[a-f0-9]{8,12}$/.test(n)) throw new Error('odhlásený'); this.cfg.nonce = n; r = await pos(); }
@@ -158,12 +161,12 @@ export class Online {
       let z = this.zivo.get(m.i); if (!z) { if (!m.cele) continue; this.zivo.set(m.i, z = {}); } z.d = m.cele ? m.d : { ...z.d, ...m.d }; z.vek = m.o / 1000 + 0.05; z.t = t; if (q) { Object.assign(q.d, z.d); q.vek = z.vek; q.t = t; } else if (!(this.odtH && this.odtH.id === m.i) && t - this.tS > 1000) this.sync(); }
   }
   /** server hlási zmenu vozňov alebo nehody: nečakať na ďalšiu pravidelnú otázku; rozptyl, aby sa web nepýtali všetci naraz */
-  obnovHned() { const { S } = this.h; if (this.tOb || (this.map.hidden && !S.sleduj && !(S.run && (this.ukaz || this.rezim === 'online')))) return; this.tOb = setTimeout(() => { this.tOb = 0; this.sync(); }, 100 + Math.random() * 500); }
+  obnovHned() { const { S } = this.h; if (this.tOb || (this.map.hidden && !S.sleduj && !(S.run && this.vidno()))) return; this.tOb = setTimeout(() => { this.tOb = 0; this.sync(); }, 100 + Math.random() * 500); }
   /** pošle vlastnú polohu 4-krát za sekundu, stojaci vlak raz za 2 sekundy; koľaje len keď sa zmenia */
   /** v nočnej misii sa poloha neposiela: drezina ani rušeň, ktoré treba nájsť, by boli na mape a druhý hráč by na ne nastúpil ako na voľnú jazdu */
   skryty() { return !!(this.h.skryty && this.h.skryty()); }
   posliZivo(now) {
-    const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || (!this.ukaz && this.rezim !== 'online') || this.skryty() ? null : this.poloha(), n = this.h.net, c = this.h.center;
+    const s = this.h.spojenie && this.h.spojenie(); if (!s || !s.prihl || now - (this.tP || 0) < 240) return; const ja = this.rezim === 'dispecer' || !this.vidno() || this.skryty() ? null : this.poloha(), n = this.h.net, c = this.h.center;
     if (!ja) { if (this.bolZivo) { this.bolZivo = 0; s.posli({ k: 'stoj' }); } if (now - (this.tP || 0) < 2000) return; this.tP = now; s.posli({ k: 'kde', x: +(n.raw.lon + c.x / n.raw.kx).toFixed(5), y: +(n.raw.lat - c.z / n.raw.ky).toFixed(5) }); return; }
     const { P, c: vp, cs, voz, nl, nk, ns, rus, ciel, pl, vlak, misia, gvd, zav, pes, neh, dv, rad, ...d } = ja, kol = JSON.stringify([P, vp, cs, voz]), cele = s.cele || !this.bolZivo || kol !== this.kolZ, k = JSON.stringify(d); void pes; void neh; void dv; void rad; void nl; void nk; void ns; void rus; void ciel; void pl; void vlak; void misia; void gvd; void zav; if (!cele && k === this.polZ && now - this.tP < 2000) return; this.tP = now;
     if (s.posli({ k: 'ja', cele: cele ? 1 : 0, d: cele ? { ...d, P, c: vp, cs, voz } : d })) { this.bolZivo = 1; this.kolZ = kol; this.polZ = k; s.cele = 0; }
@@ -172,7 +175,7 @@ export class Online {
 
   // ---------------------------------------------------------------- každý snímok
   update(dt) {
-    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.sam() && (!this.map.hidden || !!(this.h.spol && this.h.spol.d) /* dvojica: výzva do misie príde aj v menu */ || S.sleduj || S.pohlad || (S.run && (S.cest || this.ukaz || this.rezim === 'online'))); this.treba = treba; if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
+    if (this.slPr && !this.h.S.sleduj) this.slKoniec(); const { S, center } = this.h, now = performance.now(), treba = !this.sam() && (!this.map.hidden || !!(this.h.spol && this.h.spol.d) /* dvojica: výzva do misie príde aj v menu */ || S.sleduj || S.pohlad || (S.run && (S.cest || this.vidno()))); this.treba = treba; if (treba && now - this.tS > (this.chyba ? 8000 : this.von.length ? 700 : this.rychlo ? 1800 : 3000)) this.sync();
     if (treba || this.bolZivo) this.posliZivo(now); this.kol.krok(now); if (this.h.stret) this.h.stret.krok(now); if (this.graf && now - (this.tZi || 0) > 3000) { this.tZi = now; this.zive(); }
     if (this.cp && S.run && !S.sleduj && !S.havaria) { if (this.cp.zav) this.zavodKrok(dt); else this.poriadokBezi(); } else if (this.cielM) this.prisielPoMisiu(); if (!this.map.hidden && this.graf && now - (this.tK || 0) > 400) { this.tK = now; this.kresli(); if (now - (this.tZ || 0) > 2500) { this.tZ = now; this.zoznam(); } }
     // vlaky ostatných hráčov v okolí
@@ -400,7 +403,7 @@ export class Online {
   zabrate() { return new Set(this.hraci.filter((q) => q.d.gvd && this.vek(q) < 25).map((q) => q.d.gvd)); }
   vyberVlak(id, tu) { this.vybV = id; this.vyb = 0; this.vStan = -1; this.vTrasa = null; const T = this.graf.vlak(id), p = T && this.graf.poloha(T); if (p && !tu && !this.schema) this.priblizNa(p.x, p.y, 5); else if (p && !tu) { this.zoom = Math.max(this.zoom, 1.6); const [x, y] = this.xy(p.x, p.y); this.px += this.cv.clientWidth / 2 - x; this.py += this.cv.clientHeight / 2 - y; } this.zoznam(true); this.kresli(); }
   vlakyHtml() {
-    if (!this.graf) return '<p>Načítavam grafikon…</p>'; const e = this.h.esc, h = this.hlad.trim().toLowerCase(), t = Date.now(), Z = this.zabrate(), s = this.st[this.h.sel.st], A = this.graf.dnes(t).filter((T) => !Z.has(T.id)).map((T) => ({ T, p: this.graf.poloha(T, t) })).filter((q) => q.p); this.pocetA = A.length; const o = (h ? A.filter((q) => (q.T.cislo + ' ' + q.T.nazov + ' ' + q.T.z + ' ' + q.T.ciel).toLowerCase().includes(h)) : A).sort((a, b) => Math.hypot((a.p.x - s.lon / 1e7) * 0.66, a.p.y - s.lat / 1e7) - Math.hypot((b.p.x - s.lon / 1e7) * 0.66, b.p.y - s.lat / 1e7));
+    if (!this.graf) return '<p>Načítavam grafikon…</p>'; const e = this.h.esc, h = this.hlad.trim().toLowerCase(), t = teraz() /* čas servera, aby vlaky stáli tam, kde ich vidia ostatní */, Z = this.zabrate(), s = this.st[this.h.sel.st], A = this.graf.dnes(t).filter((T) => !Z.has(T.id)).map((T) => ({ T, p: this.graf.poloha(T, t) })).filter((q) => q.p); this.pocetA = A.length; const o = (h ? A.filter((q) => (q.T.cislo + ' ' + q.T.nazov + ' ' + q.T.z + ' ' + q.T.ciel).toLowerCase().includes(h)) : A).sort((a, b) => Math.hypot((a.p.x - s.lon / 1e7) * 0.66, a.p.y - s.lat / 1e7) - Math.hypot((b.p.x - s.lon / 1e7) * 0.66, b.p.y - s.lat / 1e7));
     return `<p><small>${A.length} vlakov je práve na trati, ${h ? 'nájdených ' + o.length : 'najbližšie k stanici ' + e(s.name)}</small></p>` + o.slice(0, 10).map(({ T, p }) => { const m = this.graf.meska(T, p.i); return `<div class="hr"><button data-a="av" data-id="${T.id}"><b>${e(T.cislo)}${T.nazov ? ' <i>' + e(T.nazov) + '</i>' : ''}</b><small>${e(T.z)} › ${e(T.ciel)}<br>${p.stoji ? 'stojí: ' : 'ide: '}${e(this.meno(T.Z[p.i].st))}${m ? ', mešká ' + m + ' min' : ''}</small></button>${this.rezim === 'dispecer' ? '' : `<button data-a="pozriv" data-id="${T.id}">Pozerať</button>`}</div>`; }).join('');
   }
   /** výpravca zadrží AI vlak: s = sekundy, -1 do odvolania, -2 pustiť */

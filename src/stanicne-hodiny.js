@@ -1,6 +1,7 @@
 // Hodiny a tabule na staniciach a v staničných halách ukazujú skutočné hodnoty: ručičky čas jazdy, tabule najbližšie odchody a príchody z grafikonu aj s koľajou a meškaním.
 // Vlaky v krajine idú vždy podľa skutočného slovenského času. Keď si hráč vo voľnej jazde zvolí inú hodinu, o rovnaký rozdiel sa posunú hodiny aj časy na tabuli,
 // takže hodiny, tabuľa a vlak pri nástupišti vždy sedia. Prekresľuje sa len to, čo je v zábere a blízko, a len keď sa údaj zmenil (onBeforeRender), nič nebeží v slučke hry.
+import { teraz } from './hodiny.js';
 import * as THREE from 'three';
 
 const PI = Math.PI, DEN = 1440, DOPREDU = 12 * 36e5, BLIZKO = 80, OBNOV = 5000, HLADAJ = 600; // metre: odkiaľ sa ešte dá tabuľa čítať, ako ďaleko od zastávky môže byť odchodové návestidlo
@@ -14,7 +15,7 @@ const minuty = (ms) => { const k = Math.floor(ms / 36e5); let p = PAS.get(k); if
 /** o koľko minút sa hodina jazdy líši od skutočného času */
 const posun = (now) => { const j = h && h.hodina(); return j === null || j === undefined ? 0 : ((Math.round(j * 60 - minuty(now)) % DEN) + DEN) % DEN; };
 /** čas na staničných hodinách, celé minúty od polnoci */
-export const casStanice = (now = Date.now()) => { const j = h && h.hodina(); return Math.floor(j === null || j === undefined ? minuty(now) : j * 60 + 1e-6) % DEN; };
+export const casStanice = (now = teraz()) => { const j = h && h.hodina(); return Math.floor(j === null || j === undefined ? minuty(now) : j * 60 + 1e-6) % DEN; };
 const hm = (ms, p) => { const m = Math.floor(minuty(ms) + p + 0.01) % DEN; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
 // ---------------------------------------------------------------- koľaj
@@ -35,10 +36,10 @@ export function zmenaKolaje(T, i) { const X = h && h.trate(), R = X && X.t[T.id 
 /** koľaj, na ktorej hrane vlak hráča stojí; '' = nevie sa */
 export const kolajHrany = (e) => (h ? cislo(e) : '');
 /** čas z poriadku tak, ako ho ukazuje tabuľa */
-export const casTabule = (ms) => hm(ms, posun(Date.now()));
+export const casTabule = (ms) => hm(ms, posun(teraz()));
 // ---------------------------------------------------------------- riadky tabule
 /** najbližšie vlaky s cestujúcimi: [{ cas podľa poriadku, vlak, kam = konečná alebo odkiaľ ide, kol, m = meškanie v minútach }] */
-export function vlakyStanice(st, typ, kolko, now = Date.now()) {
+export function vlakyStanice(st, typ, kolko, now = teraz()) {
   const G = h && h.graf(); if (!G || st < 0) return []; const o = [], pr = typ === 'prichody', p = posun(now);
   for (const T of G.dnes(now)) {
     if (!S_LUDMI(T)) continue; const n = T.Z.length; if (T.Z[n - 1].pr < now - 12 * 36e5) continue; let C = null;
