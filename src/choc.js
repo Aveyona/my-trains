@@ -63,14 +63,14 @@ export class LetZ extends Let {
 
 export class Choc {
   /** l = LetiskoLiskova */
-  constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = null; this.npc = null; this.po = 0; this.rez = false; }
+  constructor(l) { this.l = l; this.h = l.h; this.t = 0; this.blizko = false; this.O = []; this.F = null; this.npc = null; this.po = 0; this.rez = this.tam = false; /* tam = hráč je na Choči alebo odtiaľ letí, rez = k tomu leto a južný vietor */ }
   miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* nový počiatok krajiny */ this.zmaz(); this.odides(); this.blizko = false; this.D = 1e9; this.t = 0; const X = ([lo, la]) => [net.X(lo * 1e7), net.Z(la * 1e7)]; [this.sx, this.sz] = X(STRED); [this.rx, this.rz] = X(ROZBEH); [this.px, this.pz] = X(PRISTATIE); this.mx = this.sx + MOJE[0]; this.mz = this.sz + MOJE[1]; return true; }
   /** lieta sa len v lete, cez deň a za sucha */
   leta() { const { rok, poc, E } = this.h, a = (poc && poc()) || {}; return !!rok && rok() === 'leto' && (a.dazd || 0) < 0.08 && (a.sneh || 0) < 0.05 && (E ? E() : 40) > 9; }
   /** režim lietania zapne alebo vypne: leto a vietor z juhu len pre tohto hráča */
-  leto(v) { if (this.rez === !!v) return; this.rez = !!v; if (this.h.letny) this.h.letny(v ? [0, -6] : null); this.t = 0; }
+  leto(v) { if (this.tam === !!v) return; this.tam = !!v; this.rez = this.tam && !this.h.pocasieHry; /* v My Planes si počasie vyberá hráč */ if (this.h.letny) this.h.letny(v ? [0, -6] : null); this.t = 0; }
   /** vietor na Choči [východ, juh] v m/s */
-  vetrik() { return this.rez ? vietor(this.h.cas() % 1e5) : (this.h.vietor && this.h.vietor()) || [0, 0]; }
+  vetrik() { return this.rez || (this.tam && !this.h.predvolba()) /* živé počasie v My Planes: na Choči aj tak fúka z juhu, rovnako ako pri lete */ ? vietor(this.h.cas() % 1e5) : (this.h.vietor && this.h.vietor()) || [0, 0]; }
   y(x, z) { return this.h.land.y(x, z); }
   // ------------------------------------------------------------ čistina
   /** lavičky s výhľadom na dolinu sú tu celý rok */
@@ -110,7 +110,7 @@ export class Choc {
   // ------------------------------------------------------------ každý snímok
   krok(dt) {
     if (!this.miesta()) return; const { center, land, cas, scene } = this.h; if ((this.t -= dt) <= 0) {
-      this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.rez && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
+      this.t = 0.9; const D = Math.hypot(center.x - this.sx, center.z - this.sz), p = this.h.peso(); if (this.tam && !this.ide && !(this.l.J instanceof LetZ) && (!this.h.S.run || !p.on || (D > 2500 && (p.vo || p.auto)))) this.leto(false); const je = D < 1500 && !!land.at(this.sx, this.sz) && !!land.at(this.sx, this.sz + 25) && !!land.at(this.sx, this.sz - 25); this.D = D; this.blizko = je; if (je && !this.O.length) this.postav(); else if (D > 2000 && this.O.length) this.zmaz(); const l = this.rez || this.leta(); this.lt = l; if (je && D < 700 && l && !this.L) this.prides(); else if (this.L && (D > 900 || !l || !je)) this.odides();
       const uz = je && D < 900 && !this.l.J && this.l.moj(); if (uz) { this.stoj ||= new ZavesModel(scene, 0); const y = this.y(this.mx, this.mz); this.stoj.odlozene(this.mx, y, this.mz, Math.PI, 0.42); } else if (this.stoj) this.stoj.skry();
     }
     const T = cas(); if (this.L) { const t = T % 1e5; for (const q of [this.L.t, ...this.L.r.map((k) => k.o), ...this.L.p.map((k) => k.o)]) if (q.G.visible) q.G.userData.hyb(0, 0, t + q.id); } if (this.st && this.D < 400) this.vlaj(T % 1e5); this.lietaj(T, dt);

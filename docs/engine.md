@@ -15,6 +15,9 @@ window.MYTN_HRA = {
 
 - `vzdialenost`: násobok vzdialenosti kreslenia 1 až 4, nižší sa berie ako 1. Použije sa len pri kreslení, do spoločných nastavení sa neuloží, a výsledok je najviac 7 000 m.
 - `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`.
+- `predvolba()`: počasie, ktoré platí len tomuto hráčovi, alebo `null` pre živé. Tvar `{ id, rok, den, hod, obl, sivo, vis, dazd, sneh, burka, w: [východ, juh] m/s, hmla: null alebo { nad, hust } }`. Engine ju číta v každom kroku a zmenu spozná podľa toho, že dostal iný objekt, preto rovnaká voľba musí vracať ten istý. Hodina a obdobie menia len oblohu a krajinu, spoločný čas, ľudia a premávka idú ďalej. Keď hra funkciu má, na Prednom Choči sa nezapína pevné leto.
+- `predvolbaLet()`: to isté pre let v tvare editora počasia (`src/planes/pocasie-mapa.js`): vietor, termika a objekty; `null` = živé počasie.
+- `choc(v)`: engine hlási, že hráč prišiel na Predný Choč alebo odtiaľ letí (`true`), a že to skončilo (`false`).
 - `dym()`: farba akrobatického dymu `'#rrggbb'`, alebo `null`, keď ho hráč nemá kúpený. Platí pre každý stroj a farba sa môže medzi letmi zmeniť, preto sa číta pri zapnutí dymu.
 
 - `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let. Zapojí ju úprava letu.
