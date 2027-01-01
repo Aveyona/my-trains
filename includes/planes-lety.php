@@ -71,6 +71,23 @@ function mypl_lety_vzd( $a, $b ) {
 	return hypot( ( $a[0] - $b[0] ) * cos( deg2rad( ( $a[1] + $b[1] ) / 2 ) ) * 111320, ( $a[1] - $b[1] ) * 111250 );
 }
 
+/**
+ * Poistka: let z Veľkého Choča sa zapíše len po zaplatenom vyvezení naň (mytn_choc_vyvoz v planes-let.php ukladá čas a miesto platby).
+ * Overuje sa až na konci letu, takže platba oneskorená výpadkom spojenia stačí. Platba spred verzie s miestom (miesto prázdne) sa uzná.
+ */
+function mypl_lety_zaplateny( $uid, $d ) {
+	if ( ! defined( 'MYTN_STARTY' ) || ! isset( MYTN_STARTY['velky'] ) || ! defined( 'MYTN_START_KM' ) ) {
+		return true;
+	}
+	$v = MYTN_STARTY['velky'];
+	if ( mypl_lety_vzd( array( (float) $d['lo'], (float) $d['la'] ), array( $v['lo'], $v['la'] ) ) > MYTN_START_KM * 1000 ) {
+		return true; // štart inde
+	}
+	$kedy = (int) get_user_meta( $uid, 'mytn_choc_vyvoz', true );
+	$kde  = (string) get_user_meta( $uid, 'mytn_vyvoz_miesto', true );
+	return $kedy >= intdiv( (int) $d['k'], 1000 ) - 6 * HOUR_IN_SECONDS && ( '' === $kde || 'velky' === $kde );
+}
+
 function mypl_lety_miesto( $p ) {
 	foreach ( MYPL_LT_MIESTA as $k => $q ) {
 		if ( mypl_lety_vzd( $p, $q ) <= $q[2] * 1000 ) {
@@ -178,6 +195,10 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	if ( $s > MYPL_LT_NAJV || $rovno > $s * $vmax + 300 ) {
 		delete_user_meta( $uid, 'mypl_let' );
 		return $zle( 'Údaje o lete nesedia, let sa nezapísal.', 409 );
+	}
+	if ( ! mypl_lety_zaplateny( $uid, $d ) ) {
+		delete_user_meta( $uid, 'mypl_let' );
+		return $zle( 'Vyvezenie na Veľký Choč nebolo zaplatené, let sa nezapísal.', 409 );
 	}
 	$m   = (int) round( min( max( 0, $c( 'm' ) ), $s * $vmax ) );
 	$nm  = (int) round( max( (int) $d['nm'], min( $c( 'nm' ), $strop, (int) $d['nm'] + $s * $stup ) ) );
