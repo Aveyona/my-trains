@@ -7,6 +7,12 @@
 defined( 'ABSPATH' ) || exit;
 
 const MYTN_CHOC_POPLATOK  = 50; // € za jedno vyvezenie na Predný Choč, mení sa len tu
+/** Štartoviská závesných rogál: cena v €, za čo sa platí a či ho má majiteľ letiska Lisková zadarmo. Poloha je v src/startoviska.js. */
+const MYTN_STARTY = array(
+	'choc'  => array( 'eur' => MYTN_CHOC_POPLATOK, 'za' => 'Vyvezenie na Predný Choč', 'lisk' => 1 ),
+	'kopec' => array( 'eur' => 40, 'za' => 'Vyvezenie na Jakubcovú', 'lisk' => 1 ),
+	'velky' => array( 'eur' => 1200, 'za' => 'Vyvezenie na Veľký Choč', 'lisk' => 0 ),
+);
 const MYTN_VLEK_POPLATOK = 30; // € za jeden aerovlek z letiska, majiteľ toho letiska ho má zadarmo
 const MYTN_VLEKY = array( 'liskova', 'poprad' ); // letiská s aerovlekom
 const MYTN_PLANES_LETISKA = array( 'liskova', 'kosice', 'poprad' );
@@ -36,9 +42,10 @@ function mytn_choc_vyvoz( $uid, $in ) {
 	}
 	$raz = 'vyvoz-' . $uid . '-' . $k;
 	$l    = in_array( $in['l'] ?? '', MYTN_VLEKY, true ) ? $in['l'] : '';
-	$cena = $l ? MYTN_VLEK_POPLATOK : MYTN_CHOC_POPLATOK;
-	$za   = $l ? 'Aerovlek, ' . MYTN_LETISKA[ $l ]['n'] : 'Vyvezenie na Predný Choč';
-	if ( $l ? mytn_let_riadok( $l, $uid ) : mytn_lis_moje( $uid ) ) {
+	$st   = MYTN_STARTY[ is_string( $in['m'] ?? null ) && isset( MYTN_STARTY[ $in['m'] ] ) ? $in['m'] : 'choc' ];
+	$cena = $l ? MYTN_VLEK_POPLATOK : $st['eur'];
+	$za   = $l ? 'Aerovlek, ' . MYTN_LETISKA[ $l ]['n'] : $st['za'];
+	if ( $l ? mytn_let_riadok( $l, $uid ) : ( $st['lisk'] && mytn_lis_moje( $uid ) ) ) {
 		update_user_meta( $uid, 'mytn_choc_vyvoz', time() );
 		return array( 'eur' => 0 );
 	}
