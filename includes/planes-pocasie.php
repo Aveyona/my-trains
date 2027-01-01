@@ -15,7 +15,7 @@ const MYPL_POC_DRUHY = array(
 	'oblak'  => array( 'q' => array( 0, 9 ), 'r' => array( 200, 30000 ), 'dno' => array( 200, 12000 ), 'vrch' => array( 300, 14000 ), 'kr' => array( 5, 100 ), 'mn' => array( 0, 100 ) ), // q = druh zo src/planes/oblaky-druhy.js
 	'vietor' => array( 'r' => array( 300, 60000 ), 'sm' => array( 0, 359 ), 'v' => array( 0, 30 ), 'turb' => array( 0, 100 ) ),
 	'zrazky' => array( 'r' => array( 300, 60000 ), 'dazd' => array( 0, 100 ), 'vid' => array( 0.1, 60 ) ),
-	'uprava' => array( 'r' => array( 100, 20000 ), 'vr' => array( 0, 2 ), 'h' => array( 0, 255 ) ), // ručná oprava vlastností mapy (prehrievanie, miesto vzniku stupákov, povrch), platí celý deň
+	'uprava' => array( 'r' => array( 100, 20000 ), 'vr' => array( 0, 4 ), 'h' => array( 0, 255 ) ), // ručná oprava vlastností mapy (prehrievanie, miesto vzniku stupákov, povrch), platí celý deň
 );
 
 function mypl_poc_editor_url() {
