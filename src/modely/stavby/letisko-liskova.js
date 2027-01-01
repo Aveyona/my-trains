@@ -110,3 +110,11 @@ export const letiskoStanok = blok({
     for (const y of [0.45, 0.95]) b.rod([-31, y, 23.2], [-27.4, y - 0.5, 22.6], 0.07, 0x6d4a34, 5); for (const [x, k, h] of [[-31, 23.2, 1.2], [-29.2, 22.9, 0.9], [-27.4, 22.6, 0.7]]) b.box(x, h / 2 - 0.5, k, 0.16, h + 1, 0.16, 0x6d4a34); for (const x of [-27, -20.6]) b.box(x, 0, 22.3, 0.14, 2.8, 0.14, 0x2f7a45); S.svetlo(-35.1, F + 2.15, z + 0.1, 1);
   },
 });
+
+/** bod stavby [x, z] → [dĺžka, šírka] × 1e7 pre okolie (autá, zvodidlo) */
+const geo = (x, z) => { const e = HANGAR[0] + x * OS[0] - z * OS[1], n = HANGAR[1] - (x * OS[1] + z * OS[0]); return [Math.round((REF[0] + e / L) * 1e7), Math.round((REF[1] + n / 111250) * 1e7)]; };
+/** zaparkované autá na štrkovom dvore a oceľové zvodidlo pri ceste východne od haly (pohľad z cesty 8/2026, letecká snímka 2018) */
+letiskoLiskova.okolie = () => ({
+  auta: [[-35.5, -8.2, 74, 2, 0xb8352d], [-35.5, -5.4, 74, 0, 0xd9dcde], [-35.5, -2.6, 74, 1, 0x2c3f6b], [-35.5, 0.4, 74, 1, 0x4a4f55], [-17.6, -6, 254, 0, 0xe8e6df], [-17.6, -3.1, 254, 2, 0x6d7478], [-17.6, 2.4, 254, 0, 0x1f2326]].map(([x, z, a, k, c]) => ({ p: geo(x, z), a, k, c })),
+  zvodidla: [{ t: 'plech', p: [[26, 27.1], [60, 27.1], [95, 27.1], [125, 27.1]].map((q) => geo(...q)) }],
+});
