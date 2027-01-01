@@ -299,6 +299,10 @@ function mytn_poz_zle( $O, $m, $n ) {
 
 /** Meno majiteľa pre ostatných hráčov. */
 function mytn_poz_meno( $uid ) {
+	$ja = get_current_user_id();
+	if ( (int) $uid !== $ja && ( ! function_exists( 'mytn_biz_tajne' ) || mytn_biz_tajne( $ja ) ) ) {
+		return ''; // kto čo vlastní, vidí len správca; hra napíše „Patrí inému hráčovi“
+	}
 	$u = get_userdata( $uid );
 	return $u ? mytn_text_von( $u->display_name, 40 ) : '';
 }

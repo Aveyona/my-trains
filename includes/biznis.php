@@ -172,8 +172,15 @@ function mytn_biznis( $uid ) {
 function mytn_biz_majitelia( $uids, $uid ) {
 	$uids = array_map( 'intval', $uids );
 	$uids && cache_users( $uids );
-	return array_map( fn( $u ) => array( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', $u === (int) $uid ), $uids );
+	$t = mytn_biz_tajne( $uid );
+	return array_map( fn( $u ) => array( $t && $u !== (int) $uid ? MYTN_BIZ_INY : ( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč' ), $u === (int) $uid ), $uids );
 }
+
+/** Kto čo vlastní, je tajné (majiteľ hry 1. 1. 2027): meno cudzieho majiteľa dostane zo servera len správca. Hráč vidí svoj majetok a pri cudzom len to, že je obsadený. */
+function mytn_biz_tajne( $uid = 0 ) {
+	return ! user_can( (int) $uid ?: get_current_user_id(), 'manage_options' );
+}
+const MYTN_BIZ_INY = 'iný hráč';
 
 // hra volá POST s kľúčom (X-WP-Nonce): bez neho WordPress prihláseného hráča nepozná a odpovie 401
 add_action( 'rest_api_init', function () {
