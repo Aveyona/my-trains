@@ -282,7 +282,15 @@ function mytn_let_stav( $uid ) {
 			+ ( empty( $b['dot'] ) ? array() : array( 'dot' => $n[ 'dot_' . $id ], 'zatv' => mytn_lis_zatvorene( $r ?: null ), 'mis' => mytn_lis_stav( $uid )['m'] ) )
 			+ ( $r ? array( 'plat' => (int) $r->plat, 'zar' => (int) $r->zar, 'vykup' => mytn_let_vykup( $r, $n ) ) : array() );
 	}
-	return array( 'p' => $o ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
+	$mp = array(); // letiská kúpené v My Planes, len hráčove
+	foreach ( array_diff_key( $K, MYTN_LETISKA ) as $id => $V ) {
+		foreach ( isset( mytn_let_vsetky()[ $id ] ) ? $V : array() as $r ) {
+			if ( (int) $r->user_id === (int) $uid ) {
+				$mp[] = array( 'id' => $id, 'n' => mytn_let_vsetky()[ $id ]['n'], 'dr' => mytn_let_vsetky()[ $id ]['dr'] ?? 0, 'plat' => (int) $r->plat, 'vykup' => mytn_let_vykup( $r, $n ) );
+			}
+		}
+	}
+	return array( 'p' => $o, 'mp' => $mp ) + array_intersect_key( $n, MYTN_LET_CISLA + array( 'zap' => 1, 'jazd' => 1, 'maj' => 1, 'majx' => 1 ) );
 }
 
 function mytn_let_zmaz( $r ) {
