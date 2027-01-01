@@ -220,8 +220,11 @@ html body :is(input,textarea,[contenteditable]){-webkit-touch-callout:default!im
 	<?php
 }
 
-/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. */
+/** Kto vidí hru My Planes: od 1.0.18 každý. Voľba mytn_planes_zap s hodnotou 0 ju znova zavrie pre všetkých okrem správcu. Pri vypnutom doplnku My Planes nikto. */
 function mytn_planes_smie() {
+	if ( ! function_exists( 'mytn_my_planes_render' ) ) {
+		return false;
+	}
 	return '0' !== (string) get_option( 'mytn_planes_zap', '1' ) || current_user_can( 'manage_options' );
 }
 
@@ -246,6 +249,7 @@ function mytn_render( $planes = false ) {
 	$cfg   = array(
 		'version' => MYTN_VERSION,
 		'hra'     => $planes ? 'planes' : 'trains',
+		'ceny'    => $planes && function_exists( 'mypl_ceny' ) ? mypl_ceny() : null, // meniteľný cenník My Planes (includes/planes-ceny.php)
 		'pocasieApi' => $planes ? wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) : '',
 		'vetry'   => $planes && function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : null,
 		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,

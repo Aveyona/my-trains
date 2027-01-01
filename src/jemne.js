@@ -23,8 +23,8 @@ vec3 jemPl(vec3 w,vec3 N,float v,float mier,float sila,float ton,inout vec3 dif)
 const SV = 'inverseTransformDirection(normal,viewMatrix)', PH = '(viewMatrix*vec4(jN,0.0)).xyz';
 const DRUHY = {
   // koľajové lôžko: kamene s výškou, pohľad sa do medzier medzi nimi posunie
-  strk: `{ float jd=length(vViewPosition), jk=(1.0-smoothstep(16.0,48.0,jd))*(1.0-clamp(sneh(vSw,vSy)*uSila*1.4,0.0,1.0)); vec2 ju=vSw.xz/1.9, jx=dFdx(ju), jy=dFdy(ju); if(jk>0.01){ vec3 jV=(vSw-cameraPosition)/jd;
-    if(jd<11.0){ float jl=log2(max(length(jx),length(jy))*1024.0+1e-6), kr=0.034*(1.0-smoothstep(6.0,11.0,jd)); vec2 js=jV.xz/max(0.22,-jV.y)*kr/1.9/12.0; float jh=1.0, jp=0.0; for(int i=0;i<12;i++){ float a=textureLod(uJem,vec3(ju,0.0),jl).w-jh; if(a>=0.0){ ju-=js*(a/max(a-jp,1e-4)); break; } jp=a; ju+=js; jh-=1.0/12.0; } }
+  strk: `{ float jd=length(vViewPosition), jk=(1.0-smoothstep(16.0,48.0,jd))*(1.0-clamp(sneh(vSw,vSy)*uSila*1.4,0.0,1.0)); vec2 ju=vSw.xz/1.15, jx=dFdx(ju), jy=dFdy(ju); if(jk>0.01){ vec3 jV=(vSw-cameraPosition)/jd;
+    if(jd<11.0){ float jl=log2(max(length(jx),length(jy))*1024.0+1e-6), kr=0.022*(1.0-smoothstep(6.0,11.0,jd)); vec2 js=jV.xz/max(0.22,-jV.y)*kr/1.15/12.0; float jh=1.0, jp=0.0; for(int i=0;i<12;i++){ float a=textureLod(uJem,vec3(ju,0.0),jl).w-jh; if(a>=0.0){ ju-=js*(a/max(a-jp,1e-4)); break; } jp=a; ju+=js; jh-=1.0/12.0; } }
     vec4 s=textureGrad(uJem,vec3(ju,0.0),jx,jy); vec3 pr=textureLod(map,vMapUv,7.0).rgb*(0.8+0.4*texture(uJem,vec3(vSw.xz/23.0,1.0)).z); vec3 c=pr*(0.12+2.35*s.z)*mix(0.06,1.15,smoothstep(0.16,0.66,s.w)); c=mix(c,c*vec3(1.12,0.98,0.84),fract(s.z*37.0)*0.7); diffuseColor.rgb=mix(diffuseColor.rgb,c,jk);
     vec3 jN=${SV}; vec2 n=(s.xy*2.0-1.0)*1.5; jN=normalize(jN+vec3(n.x,0.0,n.y)*jk); normal=normalize(${PH}); } }`,
   // betónové podvaly

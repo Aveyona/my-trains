@@ -106,6 +106,12 @@ function vtak(jem, o) {
   return { b, krk: [y], krkZ: -0.4 * l, hl: [hy, hz], tl: [hy - r * 0.3, hz - r * 1.2 - zl], pn: [y, 0, y / 2], zn: [y, 0.04 * l, y * 0.45], pz: 0.07 * l, ch: [y, 0.5 * l], lez: y * 0.7, kr: 0.3, vtak: 1 };
 }
 D.holub = (j) => vtak(j, { y: 0.135, l: 0.25, w: 0.062, h: [0.225, -0.115], r: 0.024, kr: 0.028, zb: [0.018, 0.006, 0x3a3634], nh: 0.004, nc: 0xb8483a, roz: 0.33, kc: 0x3c4048 });
+/* dlhý chvost: pierka od konca tela po d dĺžok tela */
+const dlhyChvost = (b, y, l, w, d, c) => b.list([[0, y + w * 0.05, 0.5 * l], [w * 0.3, y, 0.7 * l], [w * 0.2, y - w * 0.25, d * l], [-w * 0.2, y - w * 0.25, d * l], [-w * 0.3, y, 0.7 * l]], 0, 0, c);
+D.straka = (j) => vtak(j, { y: 0.16, l: 0.3, w: 0.062, h: [0.245, -0.14], r: 0.027, kr: 0.032, zb: [0.03, 0.009, 0x1a1a1c], nh: 0.005, nc: 0x141416, roz: 0.29, kc: 0xf2f2ee, cc: 0x16242e, navyse: (b) => { dlhyChvost(b, 0.16, 0.3, 0.062, 1.5, 0x14222c); for (const s of [-1, 1]) b.list([[s * 0.058, 0.105, -0.1], [s * 0.072, 0.185, -0.09], [s * 0.07, 0.19, 0.07], [s * 0.05, 0.11, 0.08]], 10, 0, 0xf2f2ee); /* biele boky */ } });
+D.sojka = (j) => vtak(j, { y: 0.15, l: 0.27, w: 0.064, h: [0.235, -0.125], r: 0.027, kr: 0.032, zb: [0.022, 0.008, 0x2a2624], nh: 0.005, nc: 0x8a6a58, roz: 0.27, kc: 0x1a1a1c, cc: 0x151517, navyse: (b) => { for (const s of [-1, 1]) b.list([[s * 0.07, 0.14, -0.05], [s * 0.074, 0.18, -0.045], [s * 0.07, 0.18, 0.03], [s * 0.066, 0.14, 0.025]], 10, 0, 0x3f7fd0); /* modré zrkadielko na krídle */ } });
+D.bazant = (j) => vtak(j, { y: 0.24, l: 0.42, w: 0.095, h: [0.4, -0.2], r: 0.03, kr: 0.036, zb: [0.022, 0.009, 0xd8d0b0], nh: 0.007, nc: 0x6a5a4a, roz: 0.38, kc: 0x7a5a3a, cc: 0xb08a50, navyse: (b) => dlhyChvost(b, 0.24, 0.42, 0.095, 1.75, 0xb08a50) });
+D.jarabica = (j) => vtak(j, { y: 0.13, l: 0.24, w: 0.085, h: [0.2, -0.1], r: 0.026, kr: 0.034, zb: [0.014, 0.008, 0x8a8478], nh: 0.005, nc: 0x8a7a68, roz: 0.24, kc: 0x7a5a40, cc: 0xa85a30 });
 D.havran = (j) => vtak(j, { y: 0.19, l: 0.36, w: 0.08, h: [0.29, -0.17], r: 0.034, kr: 0.042, zb: [0.05, 0.011, 0x5a5654], nh: 0.006, nc: 0x141416, roz: 0.46, kc: 0xffffff });
 D.bocian = (j) => vtak(j, { y: 0.68, l: 0.6, w: 0.13, h: [1.02, -0.38], r: 0.045, kr: 0.035, zb: [0.2, 0.014, 0xc43c22], nh: 0.01, nc: 0xc43c22, roz: 1.02, kc: 0x141416, cc: 0xffffff });
 D.kacka = (j) => vtak(j, { y: 0.17, l: 0.36, w: 0.088, h: [0.31, -0.215], r: 0.034, kr: 0.034, zb: [0.055, 0.015, 0xd2a428], nh: 0.006, nc: 0xd8702a, roz: 0.45, kc: 0x6a625a, cc: 0xd8d4ca, navyse: (b) => { for (const s of [-1, 1]) b.list([[s * 0.086, 0.18, 0.02], [s * 0.088, 0.2, 0.03], [s * 0.075, 0.2, 0.1], [s * 0.076, 0.18, 0.09]], 10, 0, 0x2f56a8); } });
@@ -152,6 +158,27 @@ D.medved = (jem) => {
   return { b, krk: [0.92], krkZ: -0.55, hl: [0.98, -0.88], tl: [0.86, -1.33], pn: [0.75, -0.42, 0.4], zn: [0.78, 0.42, 0.28], pz: 0.46, ch: [0.92, 0.68], lez: 0.42, kr: 1.1 };
 };
 /** ježko: nízka kopka pichliačov, svetlý ňufák a krátke nohy */
+/* veverička: telo zajaca zmenšené na 0,6, uši skrátené, k tomu huňatý chvost nad chrbtom */
+D.veverica = (jem) => {
+  const o = D.zajac(jem), b = o.b, k = 0.6; for (let i = 0; i < b.p.length; i += 3) { const y = b.p[i + 1]; b.p[i] *= k; b.p[i + 1] = (y > 0.3 ? 0.3 + (y - 0.3) * 0.3 : y) * k; b.p[i + 2] *= k; }
+  b.rura([[0.1, 0.115, 0.012, 0.012], [0.12, 0.165, 0.03, 0.03], [0.18, 0.185, 0.042, 0.042], [0.245, 0.16, 0.04, 0.04], [0.28, 0.115, 0.028, 0.028], [0.285, 0.085, 0.008, 0.008]], 7, SRST, null, { n: jem ? 9 : 5 });
+  for (const q of Object.keys(o)) if (q !== 'b') o[q] = Array.isArray(o[q]) ? o[q].map((v) => v * k) : o[q] * k; return o;
+};
+/* kamzík: telo jeleňa (zmenšuje ho mierka druhu v src/zver.js, DR), na hlave dva čierne rožky zahnuté dozadu */
+/* z tela jeleňa sa stane podsaditý kamzík: kratší krk a hlava, kratšie nohy, širší trup */
+const KAM = (y, z) => [y * 0.88, z < -0.45 ? -0.45 + (z + 0.45) * 0.7 : z * 0.94];
+D.kamzik = (jem) => {
+  const o = D.jelen(jem), b = o.b; for (const s of [-1, 1]) b.rura([[1.71, -0.87, 0.017, 0.017, s * 0.045], [1.87, -0.88, 0.014, 0.014, s * 0.05], [1.985, -0.85, 0.011, 0.011, s * 0.056], [2.0, -0.77, 0.005, 0.005, s * 0.06]], 2, 0, 0x16130f, { n: 5 });
+  for (let i = 0; i < b.p.length; i += 3) { const [y, z] = KAM(b.p[i + 1], b.p[i + 2]); b.p[i] *= 1.12; b.p[i + 1] = y; b.p[i + 2] = z; }
+  for (const k of ['hl', 'tl', 'pn', 'zn', 'ch']) { const [y, z] = KAM(o[k][0], o[k][1]); o[k] = [y, z, ...o[k].slice(2).map((v) => v * 0.88)]; } o.krk = [o.krk[0] * 0.88]; o.krkZ = KAM(0, o.krkZ)[1]; o.pz *= 0.88; o.lez *= 0.88; return o;
+};
+/* svišť: telo zajaca bez dlhých uší, širšie a nižšie, s krátkym chvostom */
+D.svist = (jem) => {
+  const o = D.zajac(jem), b = o.b; for (let i = 0; i < b.p.length; i += 3) { const x = b.p[i], y = b.p[i + 1], z = b.p[i + 2], biely = Math.abs(x) < 0.035 && y > 0.165 && y < 0.235 && z > 0.195 /* biely chvostík zajaca sa schová v tele */; b.p[i] = biely ? 0 : x * 1.3; b.p[i + 1] = (biely ? 0.18 : y > 0.29 ? 0.29 + (y - 0.29) * 0.02 : y) * 0.95; b.p[i + 2] = (biely ? 0.16 : z) * 1.15; }
+  b.rura([[0.15, 0.24, 0.03, 0.03], [0.13, 0.31, 0.026, 0.024], [0.11, 0.37, 0.008, 0.008]], 7, SRST, 0x3a3026, { n: jem ? 7 : 4 });
+  for (const q of ['hl', 'tl', 'pn', 'zn', 'ch']) o[q] = [o[q][0] * 0.95, o[q][1] * 1.15, ...o[q].slice(2)]; o.krk = [o.krk[0] * 0.95]; o.krkZ *= 1.15; return o;
+};
+D.zlna = (j) => vtak(j, { y: 0.16, l: 0.31, w: 0.07, h: [0.255, -0.14], r: 0.028, kr: 0.034, zb: [0.042, 0.01, 0x4a4a48], nh: 0.005, nc: 0x6a6a60, roz: 0.3, kc: 0x3a4226, cc: 0x30361f, navyse: (b) => { b.gula(0, 0.282, -0.135, 0.02, 0.008, 0.026, 2, 0, 0xc02a22); /* červená čiapočka */ b.list([[0.03, 0.17, 0.12], [0.04, 0.2, 0.13], [0.0, 0.215, 0.17], [-0.04, 0.2, 0.13], [-0.03, 0.17, 0.12]], 0, 0, 0xc8c83a); /* žltý chrbát nad chvostom */ } });
 D.jezko = (jem) => {
   const b = new Telo(jem), pich = (u, a, i) => 1 + (Math.cos(a) > -0.35 ? 0.1 * Math.sin(a * 11 + i * 2.3) + 0.06 * Math.sin(a * 5 - i * 4.1) : 0);
   b.rura([[0.075, -0.1, 0.03, 0.03], [0.085, -0.075, 0.06, 0.06], [0.092, -0.01, 0.078, 0.078], [0.088, 0.06, 0.07, 0.07], [0.075, 0.105, 0.035, 0.038], [0.07, 0.118, 0.01, 0.01]], 0, SRST, null, { n: jem ? 16 : 7, f: jem ? pich : null, tien: 0.3 });
