@@ -13,7 +13,8 @@ export class LetPocit {
     this.fi += (med(f || 0, -1, 1) - this.fi) * Math.min(1, dt * 4); this.ri += (med(r || 0, -1, 1) - this.ri) * Math.min(1, dt * 4);
     if (l) {
       if ((this.t -= dt) <= 0) { this.t = 0.2; const s = Math.sin(T.a), k = Math.cos(T.a), d = 14, L = this.h.up(T.x - k * d, T.y, T.z + s * d), Q = this.h.up(T.x + k * d, T.y, T.z - s * d), u = (L + Q) / 2; this.hr = (L - Q) * 0.3; if (this.uP !== null) { const du = u - this.uP; P.y.v += med(du, -1, 1) * 0.9; P.p.v += med(du, -1, 1) * 0.22; } this.uP = u; }
-      const zem = H < 70 ? (1 - H / 70) * Math.min(1, W / 6) : 0; this.I += (med(0.3 + W * 0.05 + Math.abs(this.uP || 0) * 0.3 + zem * 0.7, 0.3, 1.7) - this.I) * Math.min(1, dt); const I = this.I * mot;
+      const zem = H < 70 ? (1 - H / 70) * Math.min(1, W / 6) : 0; const tb = med(((this.tb || 0) - 0.15) / 0.85, 0, 1); /* do 0,15 nič, potom jemné až výrazné trasenie */ if (tb > 0 && (this.tt = (this.tt || 0) - dt) <= 0) { this.tt = 0.07 + Math.random() * 0.12; P.d.v += R() * 0.16 * tb; P.r.v += R() * 0.1 * tb; }
+      this.I += (med(0.3 + W * 0.05 + Math.abs(this.uP || 0) * 0.3 + zem * 0.7 + tb * 1.3, 0.3, 2.4) - this.I) * Math.min(1, dt); const I = this.I * mot;
       if ((this.tr -= dt) <= 0) { this.tr = 0.25 + Math.random() * 1.6 / (0.5 + I); const q = I * (0.35 + Math.random() * 0.65); P.r.v += R() * 0.2 * q; P.p.v += R() * 0.11 * q; P.a.v += R() * 0.06 * q; P.y.v += R() * 0.5 * q; if (Math.random() < 0.25) P.d.v += R() * 0.09 * q; }
     } else { this.I *= 1 - Math.min(1, dt * 2); this.uP = null; this.hr = 0; const v = T.v || 0; if (v > 0.5 && (this.tr -= dt) <= 0) { this.tr = this.h.motor ? 0.9 / (v + 2) : 1.6 / (v + 2); const q = this.h.motor ? Math.min(1, v / 9) : 0.35; P.d.v += R() * 0.34 * q; P.r.v += R() * 0.09 * q; P.p.v += R() * 0.05 * q; } }
     // pretiahnuté krídlo (hrazda odtlačená) letí s nosom hore, mäkne a chveje sa; vo veľkej rýchlosti drobne vibruje
