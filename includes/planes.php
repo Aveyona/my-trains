@@ -26,6 +26,15 @@ function mytn_planes_pocasie_url() {
 	return current_user_can( 'manage_options' ) && function_exists( 'mytn_poc_editor_url' ) ? (string) mytn_poc_editor_url() : '';
 }
 
+/** Letiská, na ktorých sa v My Planes začína: cena, či je letisko hráčovo a koľko dní ostáva do začiatku predaja. Vlastniť ich netreba. */
+function mytn_planes_letiska( $uid ) {
+	if ( ! function_exists( 'mytn_let_nast' ) ) {
+		return array();
+	}
+	$n = mytn_let_nast();
+	return array_map( fn( $id ) => array( 'id' => $id, 'cena' => (int) $n[ 'cena_' . $id ], 'caka' => (int) mytn_let_caka( $id ), 'ja' => $uid && mytn_let_riadok( $id, $uid ) ), array( 'kosice', 'poprad', 'liskova' ) );
+}
+
 function mytn_my_planes_render() {
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true ); // je na nej meno prihláseného hráča
@@ -44,7 +53,10 @@ function mytn_my_planes_render() {
 		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
+		'poplatok'   => defined( 'MYTN_CHOC_POPLATOK' ) ? (int) MYTN_CHOC_POPLATOK : 50, // vyvezenie na Predný Choč
+		'letiska'    => mytn_planes_letiska( $uid ),
 		'hrac'       => $uid ? array( 'meno' => mytn_meno( $uid ), 'eur' => (int) mytn_profil( $uid )['peniaze'] ) : null,
+		'loginUrl'   => $uid ? '' : mytn_login_url( $url ),
 		'ucet'       => $uid ? array( 'odhlas' => html_entity_decode( wp_logout_url( $url ) ) ) + (array) mytn_ucet_cfg() : null,
 	);
 	?>

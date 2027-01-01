@@ -254,6 +254,7 @@ function mytn_render( $planes = false ) {
 	$cfg   = array(
 		'version' => MYTN_VERSION,
 		'hra'     => $planes ? 'planes' : 'trains',
+		'pocasieApi' => $planes ? wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) : '',
 		'trainsUrl' => $planes ? mytn_url() : '',
 		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',
 		'track'   => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
@@ -344,6 +345,9 @@ function mytn_render( $planes = false ) {
 <div id="mytn-nac"><div class="nc"><b><?php echo $planes ? 'My Planes' : 'My Trains'; ?></b><p role="status">Sťahujem hru…</p><div class="nk"><i></i><svg viewBox="0 0 120 44" aria-hidden="true"><path class="lu" d="M118 24 L170 14 V38 L118 30Z"/><path d="M6 12h92l14 12v10H2V20z"/><path class="ok" d="M92 15h6l9 8H92zM14 16h10v7H14zM34 16h10v7H34zM54 16h10v7H54zM74 16h10v7H74z"/><path class="pa" d="M2 27h110v3H2z"/><circle cx="18" cy="37" r="5"/><circle cx="34" cy="37" r="5"/><circle cx="80" cy="37" r="5"/><circle cx="96" cy="37" r="5"/></svg></div><small></small></div></div>
 <script>window.MYTN_CONFIG = <?php echo wp_json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 window.MYTN_INST = {}; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.MYTN_INST.e = e; }); // ponuka na inštaláciu, použije ju src/instalacia.js</script>
+<?php if ( $planes ) : // prihlási sa enginu, preto pred ním (docs/engine.md) ?>
+<script src="<?php echo esc_url( mytn_asset( 'planes.js' ) ); ?>"></script>
+<?php endif; ?>
 <?php mytn_nacitavac( mytn_asset( 'hudba.js' ), mytn_asset( 'trains.js' ) ); ?>
 </body>
 </html>
