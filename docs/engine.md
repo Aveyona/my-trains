@@ -28,6 +28,8 @@ window.MYTN_HRA = {
 
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
 
+Hra môže pred načítaním enginu nastaviť aj `window.MYTN_PRED = (pokracuj) => …`. Engine sa začne sťahovať, až keď hra zavolá `pokracuj()`. My Planes tak na vlastnej adrese najprv prevezme nastavenia z adresy vlakov (`src/planes/most.js`), čaká najviac 1,5 s.
+
 ## Čo hra dostane v `e`
 
 | Názov | Čo to je |
