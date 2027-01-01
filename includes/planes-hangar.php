@@ -155,6 +155,7 @@ function mypl_hangar_cena( $stare, $nove ) {
  */
 function mypl_hangar_znacka( $uid, $id, $vrat ) {
 	for ( $i = 0; $i < 5; $i++ ) {
+		wp_cache_delete( $uid, 'user_meta' ); // pri opakovaní treba čítať z databázy, nie z pamäte
 		$bolo = (string) get_user_meta( $uid, 'mypl_hangar', true );
 		$D    = mypl_hangar_data( $uid );
 		$n    = 0;
