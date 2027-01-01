@@ -35,3 +35,4 @@ html,body{background:#041a1e}
 .p-pov{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px;font-size:12.5px}.p-pov li{display:flex;align-items:center;gap:7px}.p-pov i,.p-pvs i{flex:none;width:13px;height:13px;border-radius:3px;border:1px solid rgba(255,255,255,.6)}.p-pov small,.p-pvs small{margin-left:auto;color:#b9d6cf}
 .p-dni{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 2px}#mytn-editor .p-dni button{padding:4px 6px;min-height:32px;font-size:13px}.p-pvs{display:grid;gap:4px;margin:8px 0}#mytn-editor .p-pvs button{justify-content:flex-start;gap:8px;min-height:34px;padding:4px 10px;font-size:13.5px}#mytn-editor .p-pvs button[aria-pressed=true] small{color:inherit}
 .p-ohrev{background:#e8541e}.p-spust{background:#be28eb}.p-povrch{background:#96c86e;border-radius:3px!important}
+.p-svah{background:#ff7814}.p-rotor{background:#961ec8}

@@ -35,7 +35,7 @@ export function miesto(zem, lon, lat, U, S, d, zdroj) {
   if (Z) { for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const q = zdroj.bod(lon + a * dx, lat + b * dy) || Z; Z.ohrev += q.ohrev / 4; Z.spust += q.spust / 4; Z.dolina += q.dolina / 4; } Z.ohrev /= 2; Z.spust /= 2; Z.dolina /= 2; } // mriežka vrstiev má asi 230 m, okraje buniek sa zjemnia
   if (Z) return { povrch: Z.povrch, faktor: Z.ohrev / 100, ohrev: med((S[2] <= 0.02 ? 0 : Math.max(0, (-gx * S[0] - gn * S[1] + S[2]) / dl) * hl(0.02, 0.25, S[2])) * Z.ohrev / 100 * d.k, 0, 1.6), spust: Z.povrch === 0 ? 0 : Z.spust / 255, dolina: Z.dolina / 255, sklon };
   let sp = Z ? Z.spust / 255 : med(hl(3, 28, vyp) * 0.75 + hl(0.12, 0.45, sklon) * hl(0, 10, vyp) * 0.35, 0, 1);
-  for (const u of U) { const x = (lon - u.p[0] / 1e7) * 111320 * Math.cos(lat * Math.PI / 180), y = (lat - u.p[1] / 1e7) * 111320, k = 1 - hl(u.r * 0.7, u.r, Math.hypot(x, y)); if (!k) continue; if (u.vr === 0) fak += (u.h / 100 - fak) * k; else if (u.vr === 1) sp += (u.h / 255 - sp) * k; else if (k > 0.5) { pov = u.h; fak = povrch(u.h).ohrev / 100; } }
+  for (const u of U) { const x = (lon - u.p[0] / 1e7) * 111320 * Math.cos(lat * Math.PI / 180), y = (lat - u.p[1] / 1e7) * 111320, k = 1 - hl(u.r * 0.7, u.r, Math.hypot(x, y)); if (!k) continue; if (u.vr === 0) fak += (u.h / 100 - fak) * k; else if (u.vr === 1) sp += (u.h / 255 - sp) * k; else if (u.vr === 2 && k > 0.5) { pov = u.h; fak = povrch(u.h).ohrev / 100; } }
   const sl = S[2] <= 0.02 ? 0 : Math.max(0, (-gx * S[0] - gn * S[1] + S[2]) / dl) * hl(0.02, 0.25, S[2]);
   return { povrch: pov, faktor: fak, ohrev: med(sl * fak * d.k, 0, 1.6), spust: pov === 0 ? 0 : sp, dolina: 0, sklon };
 }

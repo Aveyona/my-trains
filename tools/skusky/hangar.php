@@ -52,5 +52,5 @@ $SMU = array(); foreach ( array( array( true, true ), array( true, false ), arra
 
 // ceny z administrácie: cenník (includes/planes-ceny.php) má prednosť pred konštantami
 $over( 'bez cenníka predvolené ceny', array( mypl_hangar_ceny()['r']['xt582'], mypl_hangar_ceny()['dym'] ), array( 15000, 1500 ) ); $over( 'motorové rogalo nemá vylepšenia', mypl_hangar_clean( array( 'x' => array( 'pos', 'kar' ) ), 'gt450' ), array() );
-$META = ''; $EUR = 100000; $q( array( 'akcia' => 'kup', 'id' => 'quikr', 'cena' => 48000 ) ); $over( 'kúpené motorové rogalo', array( $EUR, mypl_hangar_stav( 1 )['moje'][0]['id'] ), array( 52000, 'quikr' ) ); $over( 'let na závesnom vlastné motorové neopotrebuje', mypl_hangar_let( 1, 600, 1, false, null, 'zaves' ), array() ); mypl_hangar_let( 1, 600, 1, false, null, 'motor' ); $over( 'let na motorovom ho opotrebuje', mypl_hangar_stav( 1 )['moje'][0]['op'][0], 50 );
+$META = ''; $EUR = 100000; $q( array( 'akcia' => 'kup', 'id' => 'quikr', 'cena' => 48000 ) ); $over( 'kúpené motorové rogalo', array( $EUR, mypl_hangar_stav( 1 )['moje'][0]['id'] ), array( 52000, 'quikr' ) ); $over( 'let na závesnom vlastné motorové neopotrebuje', mypl_hangar_let( 1, 600, 1, false, 'zaves' ), array() ); mypl_hangar_let( 1, 600, 1, false, 'motor' ); $over( 'let na motorovom ho opotrebuje', mypl_hangar_stav( 1 )['moje'][0]['op'][0], 50 );
 exit( $zle ? 1 : 0 );

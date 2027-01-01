@@ -8,12 +8,14 @@ import { REF } from './letisko-udaje.js';
 import { LETISKA } from './letiska-start.js';
 import { zoStavby, KX, KY } from './letisko-lety.js';
 import { RogaloMisie } from './rogalo-misie.js';
-import { Let, stred, uhol, km } from './rogalo-let.js';
+import { Let, stroj, stred, uhol, km } from './rogalo-let.js';
 import { RogaloModel } from './rogalo-model.js';
 import { PadakHrac, FARBY_PADAK } from './padak-model.js';
 import { Stupaky } from './stupaky.js';
 import { Choc } from './choc.js';
 import { LetV } from './aerovlek.js';
+import { LetVetron } from './let-vetron.js';
+import { LetLietadlo, LetVrtulnik } from './let-lietadlo.js';
 import { eura } from './startoviska.js';
 import { AkroDym, ZDROJE } from './akro-dym.js';
 import { VietorLet } from './vietor-let.js';
@@ -49,7 +51,7 @@ export class LetiskoLiskova {
   /** hráč bez prihlásenia v My Planes: lieta sám a zadarmo, server sa nevolá */
   sam() { return planes() && !this.h.uid; }
   /** rogalo, ku ktorému hráč pešo prišiel */
-  pri(x, z, y) { const p = this.h.peso(); if (this.J || !this.moj() || !p.on || p.vo || !this.miesta() || this.h.zamknute()) return null; const n = this.nechane && Math.hypot(x - this.nechane.x, z - this.nechane.z) < 3.2, s = !n && Math.hypot(x - this.sx, z - this.sz) < 3.4; return (n || s) && Math.abs(this.h.land.y(x, z, y) - y) < 2.5 ? { meno: 'Motorové rogalo', co: 'Sadnúť si a letieť', vojdi: () => this.sadni() } : this.choc.pri(x, z, y); }
+  pri(x, z, y) { const p = this.h.peso(); if (this.J || !this.moj() || !p.on || p.vo || !this.miesta() || this.h.zamknute()) return null; const n = this.nechane && Math.hypot(x - this.nechane.x, z - this.nechane.z) < 3.2, s = !n && Math.hypot(x - this.sx, z - this.sz) < 3.4; return (n || s) && Math.abs(this.h.land.y(x, z, y) - y) < 2.5 ? { meno: this.mojStroj(), co: 'Sadnúť si a letieť', vojdi: () => this.sadni() } : this.choc.pri(x, z, y); }
   /** letiská s aerovlekom (menu My Planes) */
   get vleky() { return planes() ? Object.keys(LETISKA).filter((q) => LETISKA[q].vlek) : []; }
   /** cena vleku v €: 0 = zadarmo pre majiteľa tohto letiska, null = ešte nevieme */
@@ -60,7 +62,7 @@ export class LetiskoLiskova {
     const p = this.h.peso(), { land, net, look, online, toast } = this.h, c = this.vlekCena(), v = this.A.vlek; if (this.J || !this.vleky.includes(this.id) || c === null || !p.on || p.vo) return null; if (c && this.misie.D.eur < c) return toast(`Vlek stojí ${c} € a toľko na účte nemáš.`, 'bad'); if (this.ideVlek) return; this.ideVlek = 1; const id = this.id, c0 = Math.cos(v.smer), s0 = Math.sin(v.smer);
     try { await this.naMiesto(v.lo + (2 * c0 + s0) / KX, v.la + (2 * s0 - c0) / KY, () => [net.X(v.lo * 1e7), net.Z(v.la * 1e7)]); } catch (e) { return toast(this.h.esc(e.message || 'Skús to znova.'), 'bad'); } finally { this.ideVlek = 0; }
     const x = net.X(v.lo * 1e7), z = net.Z(v.la * 1e7); if (this.J || this.id !== id || !p.on || p.vo || Math.hypot(p.x - x, p.z - z) > 30) return; if (!land.at(x, z)) return toast('Dráha sa ešte načítava, skús to o chvíľu.');
-    this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new LetV(this, { x, z, y: land.y(x, z), a: v.smer, v: 0, p: 0, r: 0 }); look.yaw = v.smer; look.pitch = -0.1; this.h.zmena(); if (online()) online().skor(); if (c) toast(`Vlek stojí ${c} €, zaplatíš ho až po odlepení.`); return this.J;
+    this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new (stroj('vetron') ? LetVetron : LetV)(this, { x, z, y: land.y(x, z), a: v.smer, v: 0, p: 0, r: 0 }); look.yaw = v.smer; look.pitch = -0.1; this.h.zmena(); if (online()) online().skor(); if (c) toast(`Vlek stojí ${c} €, zaplatíš ho až po odlepení.`); return this.J;
   }
   /** chodec na letisku: čo má urobiť, aby letel */
   pesi(p) {
@@ -73,7 +75,7 @@ export class LetiskoLiskova {
   }
   /** m = misia zo src/rogalo-misie.js */
   sadni(m = null) {
-    const p = this.h.peso(), { land, look, online, toast } = this.h; if (this.J || !this.moj() || !p.on || p.vo) return null; const n = !m && this.nechane && Math.hypot(p.x - this.nechane.x, p.z - this.nechane.z) < 6 ? this.nechane : null, x = n ? n.x : this.sx, z = n ? n.z : this.sz; this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new Let(this, { x, z, y: land.y(x, z, p.y), a: n ? n.a : this.A.stoj.smer, v: 0, p: 0, r: 0, ot: 0 }, m); look.yaw = this.J.T.a; look.pitch = -0.13; this.h.zmena(); if (online()) online().skor(); if (!m) toast(this.h.touch ? 'Kruhom vľavo dole letíš: hore plyn a stúpanie, dole klesanie a brzda, do strán zatáčanie.' : 'W = plyn a stúpanie, S = klesanie a brzda, A a D = zatáčanie, C = pohľad.'); return this.J;
+    const p = this.h.peso(), { land, look, online, toast } = this.h; if (this.J || !this.moj() || !p.on || p.vo) return null; const n = !m && this.nechane && Math.hypot(p.x - this.nechane.x, p.z - this.nechane.z) < 6 ? this.nechane : null, x = n ? n.x : this.sx, z = n ? n.z : this.sz; this.nechane = null; this.pan = 0; this.h.volby.ukaz('rogalo', null); this.J = p.auto = new (stroj('lietadlo') ? LetLietadlo : stroj('vrtulnik') ? LetVrtulnik : Let)(this, { x, z, y: land.y(x, z, p.y), a: n ? n.a : this.A.stoj.smer, v: 0, p: 0, r: 0, ot: 0 }, m); look.yaw = this.J.T.a; look.pitch = -0.13; this.h.zmena(); if (online()) online().skor(); if (!m) toast(this.h.touch ? 'Kruhom vľavo dole letíš: hore plyn a stúpanie, dole klesanie a brzda, do strán zatáčanie.' : 'W = plyn a stúpanie, S = klesanie a brzda, A a D = zatáčanie, C = pohľad.'); return this.J;
   }
   koniec(nechaj = null) { const J = this.J, p = this.h.peso(); if (!J) return; this.J = p.auto = null; J.uprac(); p.way = null; this.nechane = nechaj; this.h.zmena(); const on = this.h.online(); if (on) on.skor(); }
   /** z karty v Mojom biznise, zo stanice alebo z menu My Planes (kam = id letiska): rozbehnutú jazdu to nesmie prerušiť */
@@ -96,6 +98,8 @@ export class LetiskoLiskova {
   dymFarba() { const H = window.MYTN_HRA; return (H && H.dym && H.dym()) || null; }
   /** kláves stieračov alebo tlačidlo v paneli: zapne a vypne dym */
   dymPrepni() { const J = this.J; if (!J || J.caka || !this.dymFarba()) return; J.dym = J.dym ? 0 : 1; this.h.toast(J.dym ? (J.let ? 'Dym je zapnutý.' : 'Dym je zapnutý, začne po odlepení.') : 'Dym je vypnutý.'); J.panel(); const o = this.h.online(); if (o) o.skor(); }
+  /** čím hráč z letiska poletí: lietadlo alebo vrtuľník z hangára, inak motorové rogalo */
+  mojStroj() { const S = stroj('lietadlo') || stroj('vrtulnik'); return (S && S.n) || 'Motorové rogalo'; }
   vgPrepni() { const J = this.J; if (J && J.vgPrepni) J.vgPrepni(); }
   dymTlacidlo() { const J = this.J; return J && this.dymFarba() ? [{ t: (J.dym ? 'Vypnúť dym' : 'Zapnúť dym') + (this.h.touch ? '' : ` (${this.h.klaves('wiper')})`), f: () => this.dymPrepni() }] : []; }
   pustDym(id, T, b, farba, zem) { this.dym ||= new AkroDym(this.h.scene, this.h.lahke()); const g = zem ?? T.y, q = this.vetry.daj(T, T.y - g, g, false); this.dym.pust(id, T, b ? ZDROJE.zaves : ZDROJE.motor, farba, q && q.w); }
@@ -113,7 +117,7 @@ export class LetiskoLiskova {
   som() {
     const J = this.J; if (!J || J.caka) return null; const r = this.h.net.raw, T = J.T, t = performance.now(), a = uhol(T.a), S = this.sm || (this.sm = { a, t }), ds = (t - S.t) / 1000; if (ds > 0.2) { S.w = stred(uhol(a - S.a) / ds, -3, 3); S.a = a; S.t = t; }
     const e = (J.let ? 1 : 0) | (J.dym && J.let && this.dymFarba() ? 2 : 0) | (T.brucho ? 4 : 0) | (J.vlecie ? 8 : 0) | (T.pad ? 16 : 0) | ((T.vg || 0) > 0.4 ? 32 : 0) | (T.start && T.start.zd > 0.5 ? 64 : 0) | (T.pk && T.pk.n > 0.5 ? 128 : 0) /* padák: plachta je hore */;
-    return { t: 'lietadlo', ms: T.v < 0.3 && !J.let ? 5000 : !J.let || T.v < 8.3 || (J.ag || 0) < 15 ? 250 : 1000, d: { x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), z: +(T.y + r.h0).toFixed(1), a: +a.toFixed(3), v: +T.v.toFixed(1), vz: +(J.let ? J.vz || 0 : 0).toFixed(1), w: +(S.w || 0).toFixed(2), n: +(T.r || 0).toFixed(2), s: +(T.p || 0).toFixed(2), e, m: J.stroj || (J.nazov ? 'zaves' : 'motor') } };
+    return { t: 'lietadlo', ms: T.v < 0.3 && !J.let ? 5000 : !J.let || T.v < 8.3 || (J.ag || 0) < 15 ? 250 : 1000, d: { x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), z: +(T.y + r.h0).toFixed(1), a: +a.toFixed(3), v: +T.v.toFixed(1), vz: +(J.let ? J.vz || 0 : 0).toFixed(1), w: +(S.w || 0).toFixed(2), n: +(T.r || 0).toFixed(2), s: +(T.p || 0).toFixed(2), e, m: J.druh || J.stroj || (J.nazov ? 'zaves' : 'motor') } };
   }
   /** správa obj zo servera premávky: O = [{ i hráč, t druh, o vek údaja v ms, d }], X = hráči, ktorí zmizli. Berú sa len lietadlá, ostatné patrí iným. */
   prijmi({ O = [], X = [] } = {}) { const t = performance.now(), ja = this.h.uid || 0; for (const q of O) if (q && q.t === 'lietadlo' && q.d && q.i !== ja) this.obj.set(q.i, { d: q.d, t: t - (q.o || 0) }); for (const i of X) this.obj.delete(i); }
