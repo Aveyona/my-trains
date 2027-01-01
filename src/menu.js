@@ -1,6 +1,7 @@
 // Hlavné menu: obrazovky, prepínanie medzi nimi a nastavenie klávesov. Hodnoty číta a mení main.js cez data-m.
 import { AKCIE } from './klavesy.js';
 import { ZVUKY } from './sound.js';
+import { UBERA, ULTRA } from './stupne.js';
 import { ikona } from './menu-ikony.js';
 
 const seg = (k, meno, L, on) => `<div class="seg" data-m="${k}" role="group" aria-label="${meno}">${L.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(on)}">${t}</button>`).join('')}</div>`;
@@ -38,6 +39,7 @@ export function menuHtml(o) {
   <section data-s="nast" class="pl"><div class="jhl"><h2>Nastavenia</h2><button type="button" class="main" data-j="spat">Späť do jazdy</button></div><p class="mt-ide jid"></p>${hlava('Nastavenia')}<div class="kar" role="tablist" aria-label="Nastavenia">${[['graf', 'Grafika'], ['zvuk', 'Zvuk'], ['hra', 'Hra'], ...(cfg.push ? [['upo', 'Upozornenia']] : [])].map(([k, t], i) => `<button type="button" role="tab" data-kar="${k}" aria-selected="${!i}">${t}</button>`).join('')}</div>
     <div class="mr" data-k2="graf"><p class="popis sir">${o.mobil ? 'Tieto nastavenia platia pre mobil a tablet. Na počítači má hra vlastné.' : 'Tieto nastavenia platia pre počítač. Na mobile a tablete má hra vlastné.'}</p>
       ${pole('Grafika<output data-m="qT"></output>', seg('q', 'Grafika', Object.entries(o.qual).map(([k, v]) => [k, v.name]), ''), 'Mobil kreslí jednoduchšie a šetrí pamäť, PC je plná grafika, PC Ultra je pre výkonný počítač. Ostatné nastavenia sa tým nemenia.')}
+      <div class="po sir ult" data-m="ult" hidden><b>Vylepšenia PC Ultra<output data-m="ultT"></output></b><small>Má ich navyše len PC Ultra. Keď chceš viac FPS, vypni najprv tie, ktoré uberajú najviac.</small><div class="ug">${ULTRA.map(([k, n, t, f]) => `<label><input type="checkbox" data-u="${k}"><span><b>${n}</b><small>${t}</small><i class="u${f}">${UBERA[f]}</i></span></label>`).join('')}</div><div class="seg"><button type="button" data-v="1">Zapnúť všetky</button><button type="button" data-v="0">Vypnúť všetky</button></div></div>
       ${pole('Tiene', seg('tien', 'Tiene', [['vyp', 'Vypnuté'], ['niz', 'Nízke'], ['norm', 'Normálne']], ''), 'Normálne sú najkrajšie a ich jemnosť sa riadi voľbou Grafika. Nízke šetria grafickú kartu.')}
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
       <label class="po"><b>Vzdialenosť generovania objektov<output data-m="dohladT"></output></b><small>Domy, stromy, stĺpy a stanice okolo vlaku</small><input type="range" min="400" max="4000" step="100" data-m="dohlad"></label>
