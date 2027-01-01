@@ -508,6 +508,9 @@ land.sceneD = scene; land.baliky(renderer); // krajina sa kreslí v balíkoch
     // vozidlo bez ozubených kolies zastane na začiatku ozubnice
     for (const q of net.edges[p.e].oz) { const x = p.sign > 0 ? q[0] - p.from : p.from - q[1]; if (x > -1 && x < p.len) { probeOz = true; probeOpen = false; return p.d0 + Math.max(0, x); } } } return d; }
 
+  // cudzie vozidlá pri kamere zvonka: kamera nesmie prejsť cez vlak, ktorý stojí na vedľajšej koľaji, zdvihne sa ponad neho
+  let cudzie = [], cudzieT = 0; const cudzieV = new THREE.Vector3(), vCudzom = (p) => { const t = performance.now(); if (t - cudzieT > 500) { cudzieT = t; try { cudzie = peso ? peso.vozidla.call({ h: peso.h, x: center.x, z: center.z, cest: () => true }, look.dist + 40) : []; } catch (e) { cudzie = []; } }
+    for (const q of cudzie) { const m = q.G.worldToLocal(cudzieV.set(p[0], p[1], p[2])); if (Math.abs(m.x) < 2.7 && Math.abs(m.z) < q.L + 1.6 && m.y > -2 && m.y < 5.4) return true; } return false; };
   let peso = null; const center = new THREE.Vector3(), loko = new THREE.Vector3(), fwd = new THREE.Vector3(), pf = {}, pr = {};
   function pose() {
     if (S.rv && !vlak.riadiaci) setRv(0);
@@ -785,7 +788,7 @@ land.sceneD = scene; land.baliky(renderer); // krajina sa kreslí v balíkoch
       cam.position.copy(side.pos); const d = side.pos.distanceTo(center); side.fov = Math.max(14, Math.min(58, 1500 / Math.max(20, d))); cam.lookAt(center.x, center.y + 2.2, center.z);
     } else if (chocM && chocM.h.aktivny()) { const t = performance.now(); chocM.kamera(cam, Math.min(0.1, (t - (chocT || t)) / 1000)); chocT = t;
     } else {
-      if (!S.run && mn && !mn.str.replace(/hrat|karta/, '')) look.oy += 0.0006; const y = S.yaw + look.oy, d = look.dist * (vMenu() && innerWidth < innerHeight ? Math.min(1.9, 0.55 + 0.55 * innerHeight / innerWidth) : 1) /* na výšku je obraz úzky, celý rušeň sa zmestí až z väčšej diaľky */, P = (w, o) => [center.x - Math.sin(w) * Math.cos(o) * d, center.y + 2.0 + Math.sin(o) * d, center.z - Math.cos(w) * Math.cos(o) * d], free = (w, o) => { const p = P(w, o); return !land.hit(center.x, center.y + 3, center.z, p[0], p[1], p[2]); }, need = (w) => { let o = look.op; while (o < 1.35 && !free(w, o)) o += 0.06; return o; };
+      if (!S.run && mn && !mn.str.replace(/hrat|karta/, '')) look.oy += 0.0006; const y = S.yaw + look.oy, d = look.dist * (vMenu() && innerWidth < innerHeight ? Math.min(1.9, 0.55 + 0.55 * innerHeight / innerWidth) : 1) /* na výšku je obraz úzky, celý rušeň sa zmestí až z väčšej diaľky */, P = (w, o) => [center.x - Math.sin(w) * Math.cos(o) * d, center.y + 2.0 + Math.sin(o) * d, center.z - Math.cos(w) * Math.cos(o) * d], free = (w, o) => { const p = P(w, o); return !land.hit(center.x, center.y + 3, center.z, p[0], p[1], p[2]) && !vCudzom(p); }, need = (w) => { let o = look.op; while (o < 1.35 && !free(w, o)) o += 0.06; return o; };
       // budovy: kamera sa zdvihne ponad ne, s predstihom, aby to bolo plynulé
       const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000), want = Math.max(need(y), need(y + 0.16), need(y - 0.16)); camT = now; if (opE === null) opE = want; opE += (want - opE) * (1 - Math.exp(-dt * (want > opE ? 5 : 2))); if (!free(y, opE)) opE = Math.max(opE, need(y));
       const q = P(y, opE); cam.position.set(q[0], q[1], q[2]); cam.position.y = Math.max(cam.position.y, center.y + 0.6, land.y(cam.position.x, cam.position.z, -99) + 1.2); cam.lookAt(center.x, center.y + 2.0, center.z); if (S.run) kt.uprav(cam, center, P(y, look.op), SPEC.len / 2, dt);
