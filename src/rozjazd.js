@@ -1,6 +1,7 @@
 // Nápoveda k rozjazdu: rušeň je spustený, ale vlak sa nepohne. Ukáže jeden najbližší krok a zvýrazní prvok v kabíne, po splnení ďalší.
 // Používa okno a krúžok zo src/start.js. V náročnej misii len radí, inak krok na tlačidlo aj urobí.
 import { dotyk } from './telefon.js';
+import { PARA, priloz, tlakBar } from './kotol.js';
 
 const NECINNY = 12, POKUS = 3, DOZVUK = 20; // sekundy: nový vlak bez pohybu, márny pokus o rozjazd, ako dlho po poslednom dotyku pák radiť
 
@@ -20,6 +21,7 @@ export class Rozjazd {
     if (!el && !pr.p('cerpadlo')) return { id: 'cerpadlo', prvok: 'cerpadlo', n: 'Zapni palivové čerpadlo', p: 'Motor nedostáva naftu.' + (ma('cerpadlo') ? ' Klikni na označený prepínač.' : ''), urob: zap };
     if (!el && S.hv === false) return { id: 'motor', prvok: 'motorzap', n: 'Naštartuj motor', p: 'Motor stojí.' + (ma('motorzap') ? ' Stlač označené tlačidlo štartu.' : ''), urob: zap };
     if (v) return null;
+    if (this.st.spec().para && !PARA.sam && !PARA.druhy && (PARA.tlak < 6 || PARA.ohen < 0.3)) return { id: 'kotol', cakaj: PARA.prik > 0 && PARA.ohen >= 0.3 ? 1 : 0, n: PARA.ohen < 0.3 ? 'Oheň v kotle dohasína' : 'Kotol má málo pary', p: `Tlak je len ${tlakBar().toFixed(1).replace('.', ',')} baru a rušeň vlak neutiahne. Choď do kabíny, ${dotyk ? 'ťukni' : 'klikni'} niekoľkokrát po sebe na <b>dvierka ohniska</b> a so stiahnutým ťahom počkaj, kým tlak vystúpi. Potom prikladaj priebežne.`, urob: () => { priloz(); PARA.ohen = Math.max(PARA.ohen, 0.6); PARA.tlak = Math.max(PARA.tlak, 6.5); } }; // parný rušeň v náročnej misii kúri hráč sám: s vyhasnutým ohňom vlak stojí a nebolo z čoho zistiť prečo
     if (!el && pr.h.ot() < 200) return { id: 'ot', cakaj: 1, n: 'Motor sa rozbieha', p: 'Chvíľu počkaj.' };
     if (S.rucka) return { id: 'rucka', prvok: 'rucka', n: 'Povoľ ručnú brzdu', p: 'Ručná brzda drží rušeň na mieste.', urob: () => { S.rucka = 0; this.st.h.snd.hit(0.14, 130); } };
     if (S.vzd < 4.8) return pr.p('kompresor') ? { id: 'vzduch', cakaj: 1, prvok: 'vzduch', n: 'Počkaj na vzduch', p: 'Bez vzduchu sa brzdy nepovolia. Kompresor ho práve dopĺňa.' } : { id: 'kompresor', prvok: 'kompresor', n: 'Zapni kompresor', p: 'Vo vzduchojeme nie je vzduch a brzdy sa nepovolia.', urob: () => { P.kompresor = 1; this.st.h.snd.click(0.4); } };
