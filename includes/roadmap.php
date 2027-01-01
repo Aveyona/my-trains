@@ -76,6 +76,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '1.0.33', '1. 1. 2027', 'Les a sneh pod lietadlom a ďalej od neho majú podobnejšie farby. V lete z výšky zmizol svetlý kruh okolo hráča, v zime je menej výrazný.' ),
 		array( '1.0.32', '1. 1. 2027', 'Oprava: pri lete vysoko nad zemou už nezmizne povrch krajiny. Parný rušeň drží tlak pary dlhšie, pri slabom tlaku utiahne viac a hra povie, keď vlak stojí pre málo pary. Tlačidlo bdelosti sa riadi typom vozidla, parné rušne ho v náročnej misii nemajú.' ),
 		array( '1.0.31', '1. 1. 2027', 'Počas načítavania už nehrajú zvuky hry ani hlasy. Ozvú sa až po načítaní, dovtedy môže hrať len hudba z hlavného menu. Skúška brzdy je rýchlejšia, vozmajster prejde vozne asi o štvrtinu rýchlejšie. Zväčšená mapa v jazde je už len jedna. Ukazuje tvoju trasu, hráčov online a všetko, čo sa práve deje: vlaky z cestovného poriadku, lietadlá, autá hráčov, odstavené vozne a nehody. Keď parnému rušňu v náročnej misii vyhasne oheň a vlak sa nepohne, nápoveda k rozjazdu povie, že kotol nemá paru a čo robiť.' ),
 		array( '1.0.30', '1. 1. 2027', 'V Mojom impériu sa misia dá spustiť priamo z karty stanice: tlačidlo Spustiť otvorí výber misie s nastaveniami. V časti Moje impérium sa okienko Cena sa vráti volá Návratnosť a ukazuje počet dní. Pri kúpe podielu stanice vidíš návratnosť aj pri výbere percent. Kamera v hlavnom menu a pri pohľade zvonka už neprechádza cez vlak stojaci na vedľajšej koľaji, zdvihne sa ponad neho.' ),
