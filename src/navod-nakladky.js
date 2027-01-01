@@ -15,6 +15,7 @@ export function rozbehni(S, sm, dotyk, p) {
   if (S.dr) return { t: `Pumpuj${K(' (W)', ' tlačidlom Zaber')} a rozbehni sa.`, p: 'Brzda sa prvým záberom povolí sama. ' + (p || '') };
   if (S.emerg) return { t: `Povoľ rýchlobrzdu${K(' (X)', ' jej tlačidlom')}.`, p };
   if (S.brake > 0.5) return { t: `Stiahni brzdu úplne dole${K(': stláčaj (W)', '')}.`, p };
+  { const m = S.paraMalo; if (m && performance.now() - m[1] < 1500) return { t: `Para má len ${m[0].toFixed(1).replace('.', ',')} baru, vlak sa nepohne. ${m[2] ? 'Uber paru a počkaj, kurič tlak zdvihne.' : `Uber paru, prilož ${m[3]} a počkaj, kým tlak stúpne.`}`, p: 'So slabým tlakom má parný rušeň málo sily. Keď tlak stúpne, pridaj paru znova.', zle: 1 }; } // parný rušeň so slabým tlakom (src/kotol.js)
   if (S.power < 10) return { t: S.power ? `Pridávaj ťah${K(' (W)', ' pákou Ťah')}, kým sa vlak nepohne ${kam}.` : `Pridaj ťah${K(' (W)', ' pákou Ťah')} a rozbehni sa ${kam}.`, p };
   return { t: 'Vlak sa rozbieha, drž ťah.', p };
 }
