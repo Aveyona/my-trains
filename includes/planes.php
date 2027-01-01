@@ -26,13 +26,24 @@ function mytn_planes_pocasie_url() {
 	return current_user_can( 'manage_options' ) && function_exists( 'mypl_mapa_editor_url' ) ? (string) mypl_mapa_editor_url() : '';
 }
 
-/** Odkiaľ fúka v predvoľbách počasia My Planes: na každý deň náhodný smer, rovnaký pre všetkých hráčov. Dnes a dva dni dopredu, aby platil aj po polnoci v otvorenej hre. */
+/** Odkiaľ fúka v predvoľbách počasia My Planes: na každý deň náhodný smer, rovnaký pre všetkých hráčov. Od včera po pozajtra, aby platil aj po polnoci v otvorenej hre. */
 function mytn_planes_vetry() {
 	$tz = new DateTimeZone( 'Europe/Bratislava' );
 	$o  = array();
-	for ( $i = 0; $i < 3; $i++ ) {
-		$d       = ( new DateTimeImmutable( "now +$i day", $tz ) )->format( 'Y-m-d' );
+	for ( $i = -1; $i < 3; $i++ ) {
+		$d       = ( new DateTimeImmutable( "now $i day", $tz ) )->format( 'Y-m-d' );
 		$o[ $d ] = hexdec( substr( wp_hash( 'mypl-vietor-' . $d ), 0, 7 ) ) % 72 * 5;
+	}
+	return $o;
+}
+
+/** Náhodné číslo dňa, podľa ktorého sa predvoľby počasia My Planes počas hry menia (src/planes/predvolby.js). Rovnaké pre všetkých, server si nič neukladá. Od včera, aby sedel aj úsek cez polnoc. */
+function mytn_planes_semena() {
+	$tz = new DateTimeZone( 'Europe/Bratislava' );
+	$o  = array();
+	for ( $i = -1; $i < 3; $i++ ) {
+		$d       = ( new DateTimeImmutable( "now $i day", $tz ) )->format( 'Y-m-d' );
+		$o[ $d ] = hexdec( substr( wp_hash( 'mypl-priebeh-' . $d ), 0, 7 ) );
 	}
 	return $o;
 }
@@ -79,6 +90,7 @@ function mytn_my_planes_render() {
 		'trainsUrl'  => mytn_url(),
 		'pocasieUrl' => mytn_planes_pocasie_url(),
 		'vetry'      => mytn_planes_vetry(),
+		'semena'     => mytn_planes_semena(),
 		'novinky'    => array( 'url' => mytn_novinky_url(), 'c' => array() ), // len odkaz na denník zmien
 		'homeUrl'    => 'https://' . mytn_base_host() . '/',
 		'ochranaUrl' => mytn_ochrana_url(),
