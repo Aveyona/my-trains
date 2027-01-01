@@ -297,7 +297,7 @@ function mytn_render( $planes = false ) {
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
 		'hrac'    => $planes ? array_reduce( array_filter( array( 'mypl_hangar_cfg', 'mypl_lety_cfg' ), 'function_exists' ), fn( $h, $f ) => $f( $h ), mytn_hrac_cfg() ) : mytn_hrac_cfg(),
 		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
-		'naj'     => mytn_najlepsi(),
+		'naj'     => $planes && function_exists( 'mypl_lety_naj' ) ? mypl_lety_naj() : mytn_najlepsi(), // v My Planes piloti podľa zápisu letov
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
 		'riadenie' => array( 'od' => mytn_riadenie_xp(), 'vzdy' => current_user_can( 'manage_options' ), 'os' => mytn_vycvik_riadenie( get_current_user_id() ), 'kurz' => mytn_vycvik_nast()['vypr'] ),
 		'server'  => mytn_server_cfg(),

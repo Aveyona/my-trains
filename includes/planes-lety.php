@@ -63,6 +63,7 @@ add_action( 'deleted_user', function ( $uid ) {
 	if ( (int) $uid > 0 && MYPL_LT_DB === (int) get_option( 'mypl_lety_db' ) ) {
 		$wpdb->delete( mypl_lety_tab(), array( 'user_id' => (int) $uid ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		delete_transient( 'mypl_lety_reb' );
+	delete_transient( 'mypl_lety_naj' );
 	}
 } );
 
@@ -150,6 +151,23 @@ function mypl_lety_rebricek( $uid ) {
 	return $v;
 }
 
+/** Traja najlepší piloti podľa skúseností a traja najaktívnejší podľa počtu letov za 30 dní, na hlavnú obrazovku ako mytn_najlepsi() vo vlakoch. */
+function mypl_lety_naj() {
+	global $wpdb;
+	$o = get_transient( 'mypl_lety_naj' );
+	if ( ! is_array( $o ) ) {
+		$o = array( 'piloti' => 1, 'naj' => array(), 'akt' => array() );
+		if ( MYPL_LT_DB === (int) get_option( 'mypl_lety_db' ) ) {
+			$bez = function_exists( 'mytn_bez_testerov' ) ? mytn_bez_testerov() : '';
+			$f   = fn( $r ) => array( 'meno' => mytn_meno( (int) $r->user_id ), 'xp' => (int) $r->xp, 'n' => (int) $r->n );
+			$o['naj'] = array_map( $f, (array) $wpdb->get_results( 'SELECT user_id, SUM(xp) xp, COUNT(*) n FROM ' . mypl_lety_tab() . " WHERE 1 = 1$bez GROUP BY user_id HAVING xp > 0 ORDER BY xp DESC, user_id LIMIT 3" ) ); // phpcs:ignore WordPress.DB
+			$o['akt'] = array_map( $f, (array) $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, SUM(xp) xp, COUNT(*) n FROM ' . mypl_lety_tab() . " WHERE cas >= %d$bez GROUP BY user_id ORDER BY n DESC, xp DESC, user_id LIMIT 3", ( time() - 30 * DAY_IN_SECONDS ) * 1000 ) ) ); // phpcs:ignore WordPress.DB
+		}
+		set_transient( 'mypl_lety_naj', $o, 5 * 60 );
+	}
+	return $o;
+}
+
 /** Doplní kartu pilota a rebríček do údajov hráča pre hru. */
 function mypl_lety_cfg( $hrac ) {
 	$uid = get_current_user_id();
@@ -210,6 +228,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	}
 	delete_user_meta( $uid, 'mypl_let' );
 	delete_transient( 'mypl_lety_reb' );
+	delete_transient( 'mypl_lety_naj' );
 	$je = mypl_lety_pilot( $uid );
 	$hg = in_array( $d['stroj'], array( 'zaves', 'motor', 'vetron', 'lietadlo', 'vrtulnik' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
 	return $hg + array( 'let' => array( 's' => $s, 'm' => $m, 'nm' => $nm, 'pristal' => $pr, 'xp' => $xp ), 'vyssie' => $je['uroven'] > $bol['uroven'] ? 1 : 0, 'nove' => array_values( array_diff( $je['odznaky'], $bol['odznaky'] ) ), 'pilot' => $je, 'piloti' => mypl_lety_rebricek( $uid ) );
