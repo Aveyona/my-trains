@@ -13,8 +13,10 @@ import { hangarHala, menovka, smie, ZONY, VYSTAVA } from './hala.js';
 import { Kresba, uplne } from './hangar-kresba.js';
 import { DRUHY, druhStroja } from './stroje.js';
 import { Padak3D } from './padak3d.js';
+import { Vetron3D } from './vetron3d.js';
+import { Lietadlo3D } from './lietadlo3d.js';
 /** modely do haly pre druhy strojov zo src/planes/stroje.js: new M({ id, d, op }) s G, daj(), uprac(), nepovinne krok(dt) */
-const MODELY = { padak: Padak3D };
+const MODELY = { padak: Padak3D, vetron: Vetron3D, lietadlo: Lietadlo3D };
 import { Pohyb, KLAVESY } from './hangar-peso.js';
 
 const kopia = (o) => JSON.parse(JSON.stringify(o || {})), cis = (n, d = 0) => n.toLocaleString('sk-SK', { maximumFractionDigits: d }), stred = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -58,7 +60,7 @@ export class Hangar {
   /** miesto druhu stroja s poradím i; keď sú miesta plné, zostane v hale bez miesta a ukáže sa na otočnej ploche */
   volne(kat) { const Z = ZONY.find((q) => q.k === kat), M = Z.M, ob = new Set([...this.S.values()].map((q) => q.m.join())), i = M.findIndex((m) => !ob.has(m.join())); return i < 0 ? null : { m: M[i], c: String(ZONY.slice(0, ZONY.indexOf(Z)).reduce((a, q) => a + q.M.length, 0) + i + 1) }; }
   /** obrys na zemi: je bod (x, z) pri stroji bližšie než r? */
-  tvar(v, x, z) { const r = v.id && najdiRogalo(v.id); if (druhStroja(r)) { const h = r.roz / 2; return (X, Z, o = 0.3) => Math.abs(X - x) < h + o && Math.abs(Z - z) < 2 + o; } const P = r && podorys(r), h = r ? P.h : 5; return (X, Z, o = 0.3) => { const dx = Math.abs(X - x), dz = Z - z; if (dx > h + o) return false; if (!r) { const t = dx / h; return dz > -1.5 + 2.75 * t - o && dz < 1.65 + 0.35 * t + o; } const t = Math.min(1, dx / h); return dz > P.nab(t) - o && dz < P.nab(t) + P.hl(t) + o; }; }
+  tvar(v, x, z) { const r = v.id && najdiRogalo(v.id); if (druhStroja(r)) { const h = r.roz / 2, dz = (r.dl || r.dlz || 4) / 2; return (X, Z, o = 0.3) => Math.abs(X - x) < h + o && Math.abs(Z - z) < dz + o; } const P = r && podorys(r), h = r ? P.h : 5; return (X, Z, o = 0.3) => { const dx = Math.abs(X - x), dz = Z - z; if (dx > h + o) return false; if (!r) { const t = dx / h; return dz > -1.5 + 2.75 * t - o && dz < 1.65 + 0.35 * t + o; } const t = Math.min(1, dx / h); return dz > P.nab(t) - o && dz < P.nab(t) + P.hl(t) + o; }; }
   /** nový model stroja na mieste m */
   model(v, m, sirka) {
     const g = new THREE.Group(); g.position.set(m[0], 0, m[1]); this.scene.add(g); const q = { kod: v.kod, v, G: g, m, x: m[0], z: m[1], mot: !v.id, tvar: this.tvar(v, ...m) };
@@ -106,7 +108,7 @@ export class Hangar {
   polozkaObchodu(id) { return { kod: '', id, d: {} }; }
 
   // ---------------------------------------------------------------- pohľad
-  pohlad(k, hned) { this.ph = k; this.po.nastav('okolo'); this.y = [...UHLY[k]]; if ((this.h.cam.aspect || 1) < 1) this.y[2] *= k === 'hrazda' ? 1.1 : 1.75; if (this.co && druhStroja(najdiRogalo(this.co.id))) this.y[2] *= 1.8; /* padák je vysoký */ while (this.y[0] - this.c[0] > Math.PI) this.y[0] -= 2 * Math.PI; while (this.y[0] - this.c[0] < -Math.PI) this.y[0] += 2 * Math.PI; if (hned) this.c = [...this.y]; this.ozn(); }
+  pohlad(k, hned) { this.ph = k; this.po.nastav('okolo'); this.y = [...UHLY[k]]; if ((this.h.cam.aspect || 1) < 1) this.y[2] *= k === 'hrazda' ? 1.1 : 1.75; { const r = this.co && najdiRogalo(this.co.id), Dr = druhStroja(r); if (Dr) this.y[2] *= Dr.dalej(r); } /* padák je vysoký, vetroň široký */ while (this.y[0] - this.c[0] > Math.PI) this.y[0] -= 2 * Math.PI; while (this.y[0] - this.c[0] < -Math.PI) this.y[0] += 2 * Math.PI; if (hned) this.c = [...this.y]; this.ozn(); }
   ozn() { this.el.querySelectorAll('[data-ph]').forEach((b) => b.setAttribute('aria-pressed', String(this.po.rez === 'okolo' && b.dataset.ph === this.ph))); }
   krok(dt) {
     dt = Math.min(dt, 0.1); const k = 1 - Math.exp(-dt * 7), k3 = 1 - Math.exp(-dt * 5); for (let i = 0; i < 3; i++) { this.c[i] += (this.y[i] - this.c[i]) * k; this.c3[i] += (this.y3[i] - this.c3[i]) * k3; }
@@ -114,7 +116,7 @@ export class Hangar {
   }
   /** miesto kamery pri obchádzaní stroja [x, y, z, yaw, pitch]; steny a strecha ju pritiahnu bližšie, cez vráta môže von */
   okolo() {
-    const [a, p] = this.c, c = Math.cos(p), v = [Math.sin(a) * c, Math.sin(p), Math.cos(a) * c], [X, , Z] = this.c3, Y = this.ph === 'hrazda' ? 1.0 : this.miesto().ine ? 4.2 : 1.75; let d = this.c[2]; while (d > 1.2 && !smie(X + v[0] * d, Y + v[1] * d, Z + v[2] * d)) d -= 0.1; const K = [X + v[0] * d, Y + v[1] * d, Z + v[2] * d, a, -p];
+    const [a, p] = this.c, c = Math.cos(p), v = [Math.sin(a) * c, Math.sin(p), Math.cos(a) * c], [X, , Z] = this.c3, Y = this.ph === 'hrazda' ? 1.0 : (druhStroja(najdiRogalo((this.co || {}).id)) || {}).vyska || 1.75; let d = this.c[2]; while (d > 1.2 && !smie(X + v[0] * d, Y + v[1] * d, Z + v[2] * d)) d -= 0.1; const K = [X + v[0] * d, Y + v[1] * d, Z + v[2] * d, a, -p];
     // stroj, ktorý by stál medzi kamerou a vybraným, sa na chvíľu skryje
     for (const q of this.S.values()) { let s = true; if (this.po.rez === 'okolo' && q !== this.miesto()) for (let t = 0.3; t <= 1.02 && s; t += 0.05) { const y = Y + v[1] * d * t; if (y > 0.3 && y < (this.uzke ? 4.2 : 3.1) && q.tvar(X + v[0] * d * t, Z + v[2] * d * t, this.uzke ? 2.2 : 0.7)) s = false; } if (q.G.visible !== s) { q.G.visible = s; if (q.T) q.T.visible = s; this.tZ = Math.max(this.tZ || 0, performance.now() - 1100); } } return K;
   }

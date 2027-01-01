@@ -2,7 +2,7 @@
 import { PlanesMenu, planesNacitanie } from './menu.js';
 import { Lety } from './lety.js';
 import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
-import './stroje.js';
+import { letoveS } from './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
 /** hangár a modely rogál sa sťahujú, až keď ich treba */
@@ -10,7 +10,7 @@ let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) =>
 /** vlastné rogalo vybrané v hangári { kod, id, d }, pri požičanom null */
 const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.find((v) => v.kod === G.vyb)) || null; };
 /** vybrané vlastné závesné rogalo, alebo vlastné motorové; s iným druhom stroja sa letí na požičanom */
-const mojeZ = () => { const v = moje(); return v && !najdiRogalo(v.id).druh ? v : null; }, mojeP = () => { const v = moje(); return v && najdiRogalo(v.id).druh === 'padak' ? v : null; }, mojeM = () => { const v = moje(); return v && jeMotor(v.id) ? v : null; };
+const mojeZ = () => { const v = moje(); return v && !najdiRogalo(v.id).druh ? v : null; }, mojeP = () => { const v = moje(); return v && najdiRogalo(v.id).druh === 'padak' ? v : null; }, mojeS = () => { const v = moje(); return v && ['vetron', 'lietadlo', 'vrtulnik'].includes(najdiRogalo(v.id).druh) ? v : null; }, mojeM = () => { const v = moje(); return v && jeMotor(v.id) ? v : null; };
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 /** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };
@@ -36,6 +36,8 @@ window.MYTN_HRA = {
   predvolbaLet() { const P = priebeh(pocasieV(), CFG); return P && (P.t === undefined ? P.krok(Date.now()) : P).let; },
   nacitanie: planesNacitanie,
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
+  /** vlastný vetroň, lietadlo alebo vrtuľník na let z letiska (docs/engine.md) */
+  stroj() { const v = mojeS(), K = window.MYPL_HANGAR; if (!v) return null; const r = najdiRogalo(v.id), M = K && K.LETY && K.LETY[r.druh]; return { druh: r.druh, id: r.id, n: (v.d && v.d.m) || r.n, letove: letoveS(r), ...(M ? { model: (scene) => new M(scene, { id: v.id, d: v.d, op: v.op }) } : {}) }; },
   /** vlastné motorové rogalo na let z letiska: { letove: { vz, vl, sto } } alebo null = požičané z letiska */
   trojkolka() { const v = mojeM(), K = window.MYPL_HANGAR; return v ? { letove: letoveM(v), ...(K && K.TrikeLet ? { model: (scene) => new K.TrikeLet(scene, { id: v.id, d: v.d, op: v.op }) } : {}) } : null; },
   rogalo() { const v = mojeZ(), K = window.MYPL_HANGAR, pk = mojeP(); if (pk) return K && K.padak ? K.padak({ id: pk.id, d: pk.d, op: pk.op }) : null; /* vlastný padákový klzák z Hangára */ if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
@@ -51,7 +53,7 @@ window.MYTN_HRA = {
     if (e.verzia !== 1) return null;
     const { stav } = e, L = () => e.letisko;
     this.THREE = e.THREE; this.stav = stav; this.cas = e.cas; this.toast = e.toast; let hg = null, ide = false, zL = ['liskova'], zS = null;
-    const meno = () => { const v = moje(); return (v && v.d.m) || najdiRogalo(v ? v.id : KLUBOVE).n; }, motor = () => !!(CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.vyb === 'motor') || !!mojeM(), zmena = (vyber) => pm.rogalo(meno(), motor(), vyber, !!moje());
+    const meno = () => { const v = moje(); return (v && v.d.m) || najdiRogalo(v ? v.id : KLUBOVE).n; }, motor = () => !!(CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.vyb === 'motor') || !!mojeM() || !!mojeS(), zmena = (vyber) => pm.rogalo(meno(), motor(), vyber, !!moje());
     const vytvor = async () => { const { Hangar } = await casti();
       if (!hg) { hg = this.hangar = new Hangar({ app: e.app, renderer: e.renderer, cam: e.cam, store: e.store, esc: e.esc, touch: e.touch, cfg: e.cfg, suma: e.suma, svetla: e.svetla, obraz: e.obraz, kupa: () => e.snd.kupa && e.snd.kupa({}), zmena: () => zmena(true),
           menu: () => { hg.zavri(); e.otvorMenu(); }, lietaj: () => { hg.zavri(); e.otvorMenu(); zmena(true); pm.leti(); },
@@ -69,7 +71,7 @@ window.MYTN_HRA = {
       lety: () => { if (stav.ready) zL = L().letiska || zL; return zL; }, poplatok: () => stav.ready ? L().choc.poplatok : undefined, starty: () => { if (stav.ready && L().choc.miesta_) zS = L().choc.miesta_; return zS; }, vietor: (id) => { if (!stav.ready || stav.run) return null; pocV = null; return L().choc.vietorStart(id); },
       async let(stroj, letisko, start) {
         if (stav.run) return; for (let i = 0; i < 300 && !stav.ready; i++) { if (!i) e.toast('Krajina sa ešte načítava, o chvíľu letíš…'); await new Promise((r) => setTimeout(r, 100)); } if (!stav.ready || stav.run) return;
-        if (stroj === 'zaves' || mojeM()) try { await casti(); } catch (q) { if (stroj === 'zaves' && mojeZ()) return e.toast(q.message, 'bad'); }
+        if (stroj === 'zaves' || mojeM() || mojeS()) try { await casti(); } catch (q) { if (stroj === 'zaves' && mojeZ()) return e.toast(q.message, 'bad'); }
         e.zavriMenu(); await (start !== 'letisko' ? L().choc.letiet(start) : L().letiska ? L().letiet(letisko) : L().letiet()); if (!stav.run) e.otvorMenu();
       },
     });

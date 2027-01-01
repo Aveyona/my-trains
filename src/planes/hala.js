@@ -13,8 +13,8 @@ export const ZONY = [
   { k: 'zaves', n: 'Závesné rogalá', s: 11, d: 7.4, M: [-5, 3.5, 12, 20.5].flatMap((z) => [[-12, z], [-23.6, z]]) },
   { k: 'motor', n: 'Motorové rogalá', s: 11, d: 7.4, M: [-5, 3.5, 12, 20.5].map((z) => [12, z]) },
   { k: 'padak', n: 'Padákové klzáky', s: 11, d: 7.4, M: [-5, 3.5, 12, 20.5].map((z) => [23.6, z]) },
-  { k: 'klzak', n: 'Klzáky', s: 18, d: 9, M: [[-15, 33], [15, 33]], caka: 1 },
-  { k: 'lietadlo', n: 'Lietadlá', s: 18, d: 12, M: [[-15, 45.5], [15, 45.5]], caka: 1 },
+  { k: 'klzak', n: 'Klzáky', s: 18, d: 9, M: [[-15, 33], [15, 33]] },
+  { k: 'lietadlo', n: 'Lietadlá', s: 18, d: 12, M: [[-15, 45.5], [15, 45.5]] },
 ];
 /** otočná plocha pri vrátach, na ktorej stojí stroj z obchodu */
 export const VYSTAVA = [0, -17];
