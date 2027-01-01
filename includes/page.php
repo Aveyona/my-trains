@@ -253,6 +253,7 @@ function mytn_render() {
 		'modely'  => (object) mytn_modely_verejne(),
 		'depoSprava' => current_user_can( 'manage_options' ) ? array( 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/model' ) ), 'modely' => (object) mytn_modely() ) : null,
 		'grafikon' => mytn_data( 'grafikon.json' ),
+		'vietor'   => array( 'mapa' => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ), 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ) ), // lietanie (src/vietor-let.js)
 		'mimoriadne' => mytn_mimoriadnosti()['naklad'],
 		'trate'   => mytn_data( 'trate.json' ),
 		'auto'    => array( 'js' => mytn_data( 'auto.js' ), 'cesty' => mytn_data( 'cesty/kostra.json' ), 'st' => mytn_data( 'auto-stanice.json' ) ), // jazda autom sa načíta až po nasadnutí
