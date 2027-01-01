@@ -1,0 +1,40 @@
+# My Trains ako engine pre ďalšiu hru, rozhranie verzia 1
+
+Iná hra (napríklad My Planes) môže použiť svet, let, účty a eurá z My Trains. Prihlási sa skôr, než sa načíta `assets/trains.js`. Bez prihlásenej hry beží My Trains ako vždy.
+
+```js
+window.MYTN_HRA = {
+  id: 'planes',
+  nacitanie(nac) {},
+  menu(el, e) { if (e.verzia !== 1) return null; return { skonci: 'Skončiť lietanie' }; },
+};
+```
+
+- `nacitanie(nac)`: úprava načítacej obrazovky (trieda `Nacitanie` v `src/nacitanie.js`).
+- `menu(el, e)`: volá sa raz, keď je hlavné menu v stránke. Prvky s `data-m` a `data-s` sa smú skryť, nie zmazať, engine ich číta. Vrátiť môže `skonci`, nápis tlačidla na ukončenie jazdy.
+
+Obe funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
+
+## Čo hra dostane v `e`
+
+| Názov | Čo to je |
+|---|---|
+| `verzia` | číslo rozhrania |
+| `cfg` | údaje stránky a hráča (`window.MYTN_CONFIG`) |
+| `esc(text)` | text bezpečný do HTML |
+| `store.get(kľúč, predvolené)`, `store.set(kľúč, hodnota)` | nastavenia v prehliadači |
+| `touch` | dotykové zariadenie |
+| `toast(text, druh)` | hláška na obrazovke, druh `bad` je chyba |
+| `THREE` | Three.js, ktoré používa engine |
+| `stav` | stav hry: `ready` = načítaná, `run` = práve sa hrá |
+| `letisko` | `letisko.letiet()` letisko Lisková, `letisko.choc.letiet()` Predný Choč |
+| `otvorMenu()`, `zavriMenu()` | hlavné menu |
+
+## Pravidlá
+
+- Hra skontroluje `e.verzia`. Keď ju nepozná, menu neupraví.
+- `e.letisko` čítaj až vtedy, keď platí `e.stav.ready`. Skôr skončí chybou.
+- Hra volá engine, engine o konkrétnej hre nič nevie.
+- Three.js nebaľ do súboru, ktorý beží v hre, použi `e.THREE`.
+- PHP: funkcie `mytn_*` volaj len cez `function_exists()`, vlastné funkcie, tabuľky a voľby nech majú vlastnú predponu.
+- Nová vec sa do `e` len pridá a zapíše sem. Číslo rozhrania sa zvýši, keď sa niečo zmení alebo odoberie.
