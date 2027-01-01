@@ -1,5 +1,6 @@
 // Posledná para: v noci v depe Prievidza hráč nájde páku regulátora, zakúri v rušni 475.1, otočí ho na točni a ujde s ním inou koľajou, než na ktorej ho čaká polícia.
 // Pravidlá hliadky sú v src/straznici.js (spoločné s misiou vo Vrútkach), útek v src/para-utek.js, odmenu a pokutu určuje server (includes/para-misie.php). Osi: x na východ, z na juh, 0 je stred točne, v metroch.
+import { vyzvi, cakajVodica } from './vyzva-misie.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Baterka } from './baterka.js';
@@ -113,8 +114,8 @@ export class ParaMisia {
   }
   /** druhý z dvojice sa pridá k misii, ktorú začal vodič */
   async pripoj() {
-    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
-      const r = await this.h.api({ akcia: this.A + 'prid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: this.A + 'noc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
+    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) { toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); return false; } this.bezi = 1; if (this.h.aktivuj) this.h.aktivuj(this); try {
+      const r = await this.h.api({ akcia: this.A + 'prid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; const d = await cakajVodica(this, this.A + 'noc', this.z); this.h.odVodica();
       this.va = Math.max(0, d.V | 0); await this.zacni(3); this.strazi(); this.prislo(d, 0); this.uvodDruhy();
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
   }
@@ -122,7 +123,7 @@ export class ParaMisia {
     }
   uvodDruhy() { this.h.radio('Rušňovodič Karol', `Pomôž hráčovi ${this.meno} zachrániť Šľachtičnú. Páku som schoval ${this.V.t}. Pri nej aj pri rušni stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom. Potom otočíš točňu a prehodíš výhybky.`); }
   /** vodič vo dvojici začal misiu: druhému hráčovi príde výzva */
-  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d[this.A]; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, this.vyzvaT, () => this.pripoj()); }
+  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d[this.A]; vyzvi(this, z, this.vyzvaT); }
   zrus() { if (this.on && this.dvaja) this.h.api({ akcia: this.A + 'prec', z: this.z }).catch(() => 0); this.uprac(); this.h.koniec(); }
   async odznova() { if (this.bezi) return; if (this.on && !this.vedie) return this.h.toast('Misiu začína odznova ten, kto vedie rušeň.', 'bad'); if (this.on) this.zrus(); await new Promise((q) => setTimeout(q, 300)); return this.start(); }
   uprac() {

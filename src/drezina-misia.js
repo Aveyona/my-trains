@@ -1,6 +1,7 @@
 // Nočná zmena vo Vrútkach: hráč pešo nájde kľúč a drezinu, ktorú majú ráno odviezť do šrotu, a nesmie ho chytiť hliadka. Potom ujde polícii tak, že prehodí výhybku.
 // Kľúč ani drezina sa nikde neukazujú, hráč má len slovný popis (src/drezina-miesta.js). Pravidlá hliadky sú v src/straznici.js, útek v src/drezina-utek.js, rozhovor so strážnikom v src/drezina-rec.js,
 // odmenu, pokutu a spojenie dvojice určuje server (includes/drezina-misie.php). Vo dvojici hliadku aj drezinu počíta hra vodiča, druhý hráč ju len zobrazuje a posiela svoju polohu.
+import { vyzvi, cakajVodica } from './vyzva-misie.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
 import { Baterka } from './baterka.js';
@@ -47,14 +48,14 @@ export class DrezinaMisia {
   /** sam = hráč ide sám, aj keď má dvojicu */
   async start(sam = false) {
     if (this.on || this.bezi) return; this.bezi = 1; const { toast, esc } = this.h; try {
-      this.sam = sam ? 1 : 0; this.ob = this.h.obt()[0] || 'normalna'; const r = await this.h.api({ akcia: 'drezzac', ...(sam ? { sam: 1 } : {}), ...(this.h.obt()[0] ? { obt: this.h.obt()[0] } : {}) }); let k = Math.random() * (KLUCE.length - 1) | 0; if (k >= this.va) k++; this.va = this.chceme ?? k; this.vedie = 1; this.z = r.z || 0; this.dvaja = !!r.druhy; this.meno = r.druhy || ''; await this.zacni();
+      this.sam = sam ? 1 : 0; this.ob = this.h.obt()[0] || 'normalna'; const r = await this.h.api({ akcia: 'drezzac', ...(sam ? { sam: 1 } : {}), ...(this.h.obt()[0] ? { obt: this.h.obt()[0] } : {}) }); let k = Math.random() * (KLUCE.length - 1) | 0; if (k >= this.va) k++; this.va = this.chceme ?? k; this.vedie = 1; this.z = r.z || 0; this.dvaja = !!r.druhy; this.meno = r.druhy || ''; { const s = this.h.spol(); this.druhyId = s && s.d ? s.d.s : 0; } await this.zacni();
       this.h.radio('Traťmajster', `Tu traťmajster z Oravy. Vo Vrútkach majú moju starú drezinu a ráno ju chcú odviezť do šrotu. Zachráň ju, prosím. Kľúč vraj visí ${this.V.kde}. Drezina má stáť ${KDE_DREZINA}. Viac neviem.`); if (this.dvaja) this.h.toast(`<b>${esc(this.meno)}</b> dostal výzvu, že má prísť za tebou. Kým nepríde, stálych strážnikov pri kľúči a drezine tu niet.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); this.h.koniec(); } finally { this.bezi = 0; }
   }
   /** druhý z dvojice sa pridá k misii, ktorú začal vodič */
   async pripoj() {
-    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) return toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); this.bezi = 1; try {
-      const r = await this.h.api({ akcia: 'drezprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; let d = null; for (let i = 0; i < 20 && !d; i++) { d = (await this.h.api({ akcia: 'dreznoc', z: this.z, d: { ja: [0, 0, 0, 0] } })).d; if (!d || d.V === undefined) { d = null; await new Promise((q) => setTimeout(q, 1000)); } } if (!d) throw new Error('Spojenie s druhým hráčom sa nepodarilo.');
+    if (this.on || this.bezi) return; const { toast, esc } = this.h; if (this.h.jazdim()) { toast('Najprv opusti vlak, v ktorom ideš, potom sa môžeš pridať.', 'bad'); return false; } this.bezi = 1; try {
+      const r = await this.h.api({ akcia: 'drezprid' }); this.vedie = 0; this.z = r.z; this.ob = r.ob || 'normalna'; this.dvaja = true; this.meno = r.druhy || 'druhý hráč'; const d = await cakajVodica(this, 'dreznoc', this.z); this.h.odVodica();
       this.va = Math.max(0, Math.min(KLUCE.length - 1, d.V)); await this.zacni(3); this.prislo(d, 0); this.h.radio('Traťmajster', `Pomôž hráčovi ${this.meno} zachrániť moju drezinu. Kľúč vraj visí ${this.V.kde}. Pri ňom aj pri drezine stojí strážnik, ktorý sa nehne. Zabav ho rozhovorom, alebo hľadaj ty a rozpráva sa on. Keď ťa zastaví hliadka, niečo si vymysli a pošli ju preč.`);
     } catch (e) { this.uprac(); toast(esc(e.message), 'bad'); if (this.p0) this.h.koniec(); } finally { this.bezi = 0; }
   }
@@ -74,7 +75,7 @@ export class DrezinaMisia {
         if (za) { this.u = d.u; this.vet = d.vet ?? this.T.vetva; this.h.vlak().zPolohy(this.T.poloha(this.u, this.vet)); this.h.locs(); }
         if (d.pes) this.h.pesVrat(d.pes); else if (this.vedie) { p.spat(''); Object.assign(S, { v: d.v || 0, brake: d.br, emerg: !!d.em }); } if (d.pos) { const [x, y] = svetom(net, d.pos); this.pos = [x, y, p.on ? p.y : this.h.loko.y, 0]; } this.bol = p.on ? 1 : 0; this.ox = undefined; this.h.dokresli();
       }
-      if (r.druhy || !this.vedie) { this.dvaja = true; this.spoj(); }
+      { const s = this.h.spol(); this.druhyId = r.druhy && s && s.d ? s.d.s : 0; } if (r.druhy || !this.vedie) { this.dvaja = true; this.spoj(); }
     } catch (e) { this.uprac(); if (this.p0) this.h.koniec(); throw e; } finally { this.bezi = 0; }
   }
   async zacni(bok = 0) {
@@ -83,8 +84,14 @@ export class DrezinaMisia {
   }
   /** pôvodná poloha výhybky je zakaždým iná; polícia pôjde tam, kam viedla */
   vyh(v = Math.random() * 2 | 0) { this.povodna = v; this.preh = 0; this.vyZle = 0; this.T.postav(v); this.NA = new Nahanacka(this.ob, this.T.uzol, v); if (this.muv) { this.muv.zrus(); this.muv = null; } }
+  /** vodič už hrá a druhý sa k nemu do dvojice pridal až teraz: server mu pošle výzvu a misia pokračuje vo dvojici */
+  async neskoro(d) {
+    if (!this.on || !this.vedie || !d || !d.vediem || d.s === this.druhyId || this.krk > 2 || this.konc || this.pridava) return; const z = this.z; this.pridava = 1; try {
+      const r = await this.h.api({ akcia: 'drezpar', z }); if (!this.on || this.z !== z) return; this.druhyId = d.s; this.sam = 0; this.meno = r.druhy || d.meno; this.par = null; this.bezStrazi(); this.dvaja = true; this.h.toast(`<b>${this.h.esc(this.meno)}</b> ide do misie za tebou.`); this.spoj();
+    } catch (e) { this.druhyId = d.s; } finally { this.pridava = 0; }
+  }
   /** vodič vo dvojici začal misiu: druhému hráčovi príde výzva */
-  pozvanka() { const s = this.h.spol(), d = s && s.d, z = d && !d.vediem && d.noc; if (!z || z === this.vyzvany || this.on || this.bezi) return; this.vyzvany = z; this.h.vyzva(d.meno, 'Som vo Vrútkach a idem po drezinu pre traťmajstra. Poď mi pomôcť, treba zabaviť strážnika.', () => this.pripoj()); }
+  pozvanka() { const s = this.h.spol(), d = s && s.d; this.neskoro(d); const z = d && !d.vediem && d.noc; vyzvi(this, z, 'Som vo Vrútkach a idem po drezinu pre traťmajstra. Poď mi pomôcť, treba zabaviť strážnika.'); }
   priprav() {
     this.uprac(); const { scene, ces, net } = this.h, g = (this.g = new THREE.Group()), b = new Builder(), zem = (x, z) => ces.zem(x, z, net.yNear(x, z, 60) ?? 0), y0 = net.yNear(...this.svet(60, -10), 60) ?? 0; this.y0 = y0; const os = new THREE.Matrix4().makeBasis(v3.set(C, 0, D).clone(), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-D, 0, C)), M = (x, y, z) => { const [X, Z] = this.svet(x, z); return os.clone().setPosition(X, y, Z); }, box = (x, y, z, l, h, w, c) => b.geo(new THREE.BoxGeometry(l, h, w), c, M(x, y, z));
     this.K = KRYTY.filter(([x, z]) => { const [X, Z] = this.svet(x, z); return !this.h.land.vDome(X, Z, 1) && net.near(X, Z, 9) > 2.4; });

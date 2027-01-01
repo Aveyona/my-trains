@@ -15,7 +15,7 @@ const stanica = (h) => (h < 5 ? 0.22 : h < 7 ? 0.45 : h < 16 ? 0.78 : h < 19 ? 0
 export function obsad(L, t, hod, cam, doma, pred) {
   let zm = false; const po = (doma ? dom : stanica)(hod) * PARK.podiel; for (const c of L) {
     if (c.id === undefined || c.rob) continue; const T = t / (doma ? DOBA : STAN) + nah(c.id, 41), e = Math.floor(T), kl = e + (nah(c.id, e, 42) < po ? 0 : 0.5); if (kl === c.kl) continue; const blizko = c.kl !== undefined && Math.hypot(c.x - cam.x, c.z - cam.z) < ZMENA; if (blizko && (!pred || c.skus === kl)) continue;
-    const h = cislo(c.id, doma ? 1 : e, 43), u = nah(h, 1), nie = kl % 1 > 0, k = u < 0.26 ? 0 : u < 0.46 ? 1 : u < 0.62 ? 5 : u < 0.78 ? 6 : u < 0.92 ? 7 : u < 0.96 ? 8 : 2, farba = FARBY[nah(h, 2) * FARBY.length | 0]; if (blizko) { c.skus = kl; if (nie !== !!c.nie && (T - e) * STAN < 25 && pred(c, { nie, k, c: farba, h })) c.kl = kl; continue; } c.kl = kl; c.nie = nie; c.k = k; c.c = farba; zm = true;
+    const h = cislo(c.id, doma ? 1 : e, 43), u = nah(h, 1), nie = kl % 1 > 0, k = u < 0.26 ? 0 : u < 0.46 ? 1 : u < 0.62 ? 5 : u < 0.78 ? 6 : u < 0.92 ? 7 : u < 0.96 ? 8 : 2, farba = FARBY[nah(h, 2) * FARBY.length | 0]; if (blizko) { if (!nie && c.zab) continue; /* na mieste stojí iné auto */ c.skus = kl; if (nie !== !!c.nie && (T - e) * STAN < 25 && pred(c, { nie, k, c: farba, h })) c.kl = kl; continue; } c.kl = kl; c.nie = nie; c.k = k; c.c = farba; zm = true;
   } return zm;
 }
 

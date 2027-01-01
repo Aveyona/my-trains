@@ -10,6 +10,7 @@ import { Let, stred, uhol, km } from './rogalo-let.js';
 import { RogaloModel } from './rogalo-model.js';
 import { Stupaky } from './stupaky.js';
 import { Choc } from './choc.js';
+import { VietorLet } from './vietor-let.js';
 import { ZavesModel } from './zaves-model.js';
 
 export const STOJ = [8, -45], SMER = 0.285; // stojisko v súradniciach areálu a smer k dráhe
@@ -18,7 +19,7 @@ const RUKAV = [22.6, 4.85], TABULE = [[71, 109.3, 2.05], [113.1, -32.6, -1.05]];
 export class LetiskoLiskova {
   static Let = Let;
   /** h = rozhranie šoféra z main.js (src/sofer.js) a cas() = spoločný čas servera */
-  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.choc = new Choc(this); this.lon = REF[0] + zoStavby(STOJ)[0] / KX; this.lat = REF[1] + zoStavby(STOJ)[1] / KY; }
+  constructor(h) { Object.assign(this, { h, J: null, t: 0, blizko: 0, O: [], cudzie: new Map(), nechane: null }); this.misie = new RogaloMisie(h, this); this.vetry = new VietorLet(h.vietorCfg, () => h.net.raw, () => h.cas()); this.stup = new Stupaky({ scene: h.scene, land: h.land, net: h.net, cas: h.cas, E: h.E || (() => 0), rok: h.rok || (() => 'leto'), poc: h.poc || (() => null), lahke: h.lahke || (() => h.touch), pilot: () => this.J && this.J.T }); this.choc = new Choc(this); this.lon = REF[0] + zoStavby(STOJ)[0] / KX; this.lat = REF[1] + zoStavby(STOJ)[1] / KY; }
   /** miesta v súradniciach scény, až keď je načítaná sieť */
   miesta() { const { net } = this.h; if (!net.raw) return false; if (this.raw === net.raw) return true; this.raw = net.raw; /* pri štarte v inej stanici sa posunie počiatok krajiny, miesta sa musia prepočítať */ this.zmaz(); this.nechane = null; this.blizko = 0; this.t = 0; const P = (q) => { const [E, N] = zoStavby(q); return [net.X((REF[0] + E / KX) * 1e7), net.Z((REF[1] + N / KY) * 1e7)]; }; this.x = net.X(REF[0] * 1e7); this.z = net.Z(REF[1] * 1e7); [this.sx, this.sz] = P(STOJ); [this.rx, this.rz] = P(RUKAV); return true; }
   /** vetrový rukáv na stožiari a dve tabule pri poľnej ceste cez dráhu */
@@ -51,7 +52,7 @@ export class LetiskoLiskova {
   /** tlačidlo do panela cestujúceho v stanici Lisková zastávka */
   tlacidlo() { const p = this.h.peso(); if (this.J || !this.moj() || !this.miesta() || !p.on || p.vo || p.auto) return null; const s = (this.sta ||= this.h.net.stations.find((q) => q.name === 'Lisková zastávka')); return s && Math.hypot(s.x - p.x, s.z - p.z) < 300 ? { t: 'Na letisko k rogalu', f: () => this.letiet() } : null; }
   /** hráč sa ocitne pešo pri rogale na letisku */
-  async naLetisko() { this.miesta(); await this.naMiesto(this.lon - 2.2 / KX, this.lat + 1.6 / KY, this.sx, this.sz); }
+  async naLetisko() { this.choc.leto(false); this.miesta(); await this.naMiesto(this.lon - 2.2 / KX, this.lat + 1.6 / KY, this.sx, this.sz); }
   /** presun pešo na miesto na mape, hráč pozerá na bod [cx, cz] */
   async naMiesto(lon, lat, cx, cz) { const { S, net, land, cestStart, presunBod, peso, look } = this.h; if (!S.run || !peso().on || peso().vo) await cestStart(net.stations.findIndex((s) => s.name === 'Lisková zastávka')); await presunBod(lon, lat); look.yaw = Math.atan2(-(cx - peso().x), -(cz - peso().z)); this.nechane = null;
     const p = peso(); for (let i = 0; i < 200 && p.on && !p.auto && !land.at(p.x, p.z); i++) { p.y = p.oko = 0; p.vy = 0; p.drzY = 1; await new Promise((r) => setTimeout(r, 100)); } if (p.on && !p.auto && land.at(p.x, p.z)) { p.y = p.oko = land.y(p.x, p.z); p.vy = 0; p.drzY = 0; } }
@@ -67,6 +68,8 @@ export class LetiskoLiskova {
     const on = this.h.online(), { net, center, land } = this.h, je = new Set(); for (const q of (on && on.auta) || []) { if (q.t !== 'rogalo') continue; const vek = q.vek + (performance.now() - (on.tAuta || 0)) / 1000; if (vek > 25) continue; const e = Math.min(vek, 5) * q.v, X = net.X(q.x * 1e7) - Math.sin(q.a) * e, Z = net.Z(q.y * 1e7) - Math.cos(q.a) * e; if (Math.hypot(X - center.x, Z - center.z) > 4000) continue; je.add(q.id); let g = this.cudzie.get(q.id); if (g && g.b !== !!q.b) { g.M.uprac(); g = null; } if (!g) this.cudzie.set(q.id, (g = { b: !!q.b, M: q.b ? new ZavesModel(this.h.scene, q.id) : new RogaloModel(this.h.scene), T: { x: X, z: Z, y: (q.h || 0) - net.raw.h0, a: q.a, p: 0, r: 0, ot: 1 } })); const T = g.T, j = 1 - Math.exp(-dt * 1.8), da = uhol(q.a - T.a); T.x += -Math.sin(T.a) * q.v * dt; T.z += -Math.cos(T.a) * q.v * dt; T.x += (X - T.x) * j; T.z += (Z - T.z) * j; T.y += ((q.h || 0) - net.raw.h0 - T.y) * j; T.a += da * Math.min(1, dt * 2); T.r += (stred(-da * 1.4, -0.5, 0.5) - T.r) * Math.min(1, dt * 2); const m = land.at(T.x, T.z), z = m ? m[0] : null; if (z !== null && T.y < z) T.y = z; T.ot = q.v > 2 ? 1 : 0.4; T.let = q.z; T.v = q.v; g.M.daj(T, dt, z); }
     for (const [id, g] of this.cudzie) if (!je.has(id)) { g.M.uprac(); this.cudzie.delete(id); }
   }
+  /** ostatní vo vzduchu: hráči a rogalista nad Predným Chočom */
+  voVzduchu() { const o = []; for (const g of this.cudzie.values()) if (g.T.let) o.push(g.T); if (this.choc.npc) o.push(this.choc.npc); return o; }
   /** rogalo hráča pre server a mapu v tvare auta */
   moje() { const J = this.J; if (!J) return null; const r = this.h.net.raw, T = J.T, on = this.h.online(); return { id: this.h.uid || 0, meno: this.h.meno || '', x: +(r.lon + T.x / r.kx).toFixed(6), y: +(r.lat - T.z / r.ky).toFixed(6), a: +uhol(T.a).toFixed(3), v: +T.v.toFixed(1), t: 'rogalo', k: 0, c: 0, n: J.nazov || 'Rogalo', ...(J.nazov ? { b: 1 } : {}), h: Math.round(T.y + r.h0), z: J.let, ciel: -1, vek: 0, ...(on && !on.ukaz ? { taj: 1 } : {}) }; }
 }

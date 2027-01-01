@@ -22,12 +22,14 @@ export class Pocasie {
     this.luce = new Luce(scene, u); this.prasenie = new Prasenie(scene, u); this.popras = null; this.vlaky = null; /* () => [{ o: teleso, l: dĺžka, prvy }], dá ho hra */ for (const o of [this.sn, this.dz]) { o.frustumCulled = false; o.visible = false; o.renderOrder = 5; scene.add(o); }
     this.mokro = 0; this.fuk = 1; this.burka = new Burka(scene, sky); this.strecha = new Strecha(scene); this.R = null; /* dá ho hra */
   }
-  rok() { return this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
-  den() { if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
-  skut() { return this.real || this.volba.typ === 'teraz'; }
+  /** režim lietania (src/choc.js): leto, jasno a stály vietor [východ, juh] len pre tohto hráča; null = vypnuté */
+  get let() { return this.let_ || null; }
+  rok() { return this.let_ ? 'leto' : this.real || this.volba.rok === 'teraz' ? obdobie() : this.volba.rok; }
+  den() { if (this.let_) return DEN.leto; if (!this.real && this.volba.rok !== 'teraz') return DEN[this.volba.rok]; const d = new Date(); return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5); }
+  skut() { return !this.let_ && ( this.real || this.volba.typ === 'teraz'); }
   /** cieľový stav: oblačnosť, sivosť, dohľadnosť, dážď, sneženie, hranica a pokrytie snehom, vietor */
   ciel() {
-    const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
+    if (this.let_) { const [, obl, sivo, vis] = TYPY.jasno; return { obl, sivo, vis, dazd: 0, sneh: 0, w: this.let_, burka: 0, ...this.snehRoka('leto', 'jasno') }; } const o = this.zaklad(), t = this.real && TYPY[this.mis]; if (!t || !t.length || t.length < 4) return o; const sn = t[5] && this.rok() !== 'zima' ? TYPY.dazd : t; /* mimo zimy namiesto snehu prší */
     Object.assign(o, { obl: sn[1], sivo: sn[2], vis: sn[3], dazd: sn[4] || 0, sneh: sn[5] || 0, burka: this.mis === 'burka' ? 1 : 0 }); if (o.sneh) Object.assign(o, { hr: -500, pok: 1 }); if (o.burka) o.w = [6, 3.2]; return o;
   }
   zaklad() {

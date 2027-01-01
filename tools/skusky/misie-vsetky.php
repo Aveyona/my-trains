@@ -47,6 +47,7 @@ $dvojica = function ( $id, $praca ) use ( $roly, $ms ) {
 	$r = $roly( $id );
 	$D = array( 'vodic' => 1, 'rola' => $r ?: 'cestujuci', 'od' => $ms() - 9e6, 'cis' => 5, 'st' => array(), 'voz' => 0, 'kar' => $praca, 'karn' => 3, 'dr' => $praca );
 	mytn_spol_uloz( 1, array( 's' => 2 ) + $D ); mytn_spol_uloz( 2, array( 's' => 1 ) + $D );
+	update_user_meta( 2, 'mytn_vezie', wp_json_encode( array( 'k' => 'h1', 'cas' => $ms() ) ) ); // pomocník sedí vo vlaku, inak ho zrušenie misie uvoľní
 };
 /** vlak naozaj prejde cestu: server dostáva polohu každých 10 sekúnd, na každej tretine cesty $vyp sekúnd nič; $cast = akú časť cesty prešiel */
 $jazda = function ( $id, $z, $c, $cast = 1, $vyp = 0 ) use ( $wpdb, $st, $ms ) {

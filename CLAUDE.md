@@ -4,6 +4,7 @@
 - Tento repozitár (Aveyona/my-trains, verejný, GPL-2.0) je **hlavný zdroj**. Doplnok sa upravuje len tu, nie v Aveyona/hedlajner-my.
 - Pracuje tu viac agentov naraz: pred prácou aj pred odoslaním `git pull --rebase`, potom znova načítať číslo verzie. Nikdy `push --force`. Väčšiu prácu robiť vo vlastnej vetve.
 - `assets/trains.js`, `modely.js` a `editor.js` sú zostavené súbory. Konflikt v nich sa nerieši ručne, zlúči sa `src/` a spustí `npm run build`.
+- Verejná stránka hedlajner.sk/my-planes ukazuje hlavné menu novej hry My Planes bez hry (`includes/planes.php`, `src/planes/`). `assets/planes.css` je zostavený z `trains.css` a `src/planes/planes.css`.
 - Pri každej zmene zvýšiť verziu (hlavička `Version` aj `MYTN_VERSION` v `my-trains.php`) a pridať riadok do `includes/roadmap.php`. Pomocník je v hedlajner-my (`plugins/my-help/includes/docs/my-trains.php`, zvýšiť `MYHELP_VERSION`).
 - Po odoslaní sa zmena preberie do hedlajner-my nástrojom `tools/sync-my-trains.sh` a odtiaľ sa nahrá na hosting. Otestované zmeny sa nahrávajú hneď, robia sa len rýchle kontroly.
 - Na hosting sa nahráva len nástrojom `tools/upload.py` z hedlajner-my v aktuálnej kópii. Má zámok (naraz nahráva jeden) a staršiu verziu cez novšiu nenahrá. Kód 75 = nahráva niekto iný, skúsiť neskôr. Kód 76 = na webe je novšia verzia, treba zlúčiť najnovší git. V zozname musí byť aj `my-trains.php`.

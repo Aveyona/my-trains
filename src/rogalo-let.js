@@ -1,5 +1,7 @@
 // Let rogalom: ovládanie, výškomer, variometer, pristátie. Motorové rogalo je tu, bez motora ho upravuje LetZ v src/choc.js.
 import { RogaloModel } from './rogalo-model.js';
+import { odkial } from './vietor-let.js';
+import { blizko, narazStrom } from './lietanie.js';
 
 export const stred = (x, a, b) => Math.max(a, Math.min(b, x)), uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const DOLET = 20000, VAROVANIE = 18000, STROP = 350; // m od letiska a m nad terénom
@@ -7,14 +9,14 @@ const V_VZLET = 13.5, V_LET = 24;
 export const km = (d) => (d < 950 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km');
 /** údaj variometra: +1,2 alebo -0,8 m/s */
 const vario = (v) => (v > 0.04 ? '+' : v < -0.04 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',');
-const CSS = '.mt-rog{position:absolute;right:16px;bottom:16px;z-index:3;min-width:150px;padding:10px 14px;border-radius:14px;background:rgba(12,15,10,.72);color:#f4f1e8;text-align:center;pointer-events:none}.mt-rog b{font:600 30px/1 BarlowC,sans-serif;font-variant-numeric:tabular-nums}.mt-rog small{display:block;font-size:12px;color:#c3cbb9}.mt-rog .r{display:flex;gap:16px;justify-content:center}.mt-rog .s{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:7px;font-size:13px}.mt-rog svg{width:20px;height:20px;fill:#ffd84a}@media(max-height:480px){.mt-rog{padding:6px 10px;min-width:130px}.mt-rog b{font-size:23px}}';
+const CSS = '.mt-rog{position:absolute;right:16px;bottom:16px;z-index:3;min-width:150px;padding:10px 14px;border-radius:14px;background:rgba(12,15,10,.72);color:#f4f1e8;text-align:center;pointer-events:none}.mt-rog b{font:600 30px/1 BarlowC,sans-serif;font-variant-numeric:tabular-nums}.mt-rog small{display:block;font-size:12px;color:#c3cbb9}.mt-rog .r{display:flex;gap:14px;justify-content:center}.mt-rog .s{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:7px;font-size:13px}.mt-rog svg{width:20px;height:20px;fill:#ffd84a}@media(max-height:480px){.mt-rog{padding:6px 10px;min-width:130px}.mt-rog b{font-size:21px}.mt-rog .r{gap:10px}.mt-rog small{font-size:11px}}';
 
 /** let rogalom; správa sa ako auto hráča (peso.auto), kláves E alebo tlačidlo vystúpiť volá von() */
 export class Let {
   constructor(l, T, m = null) {
     Object.assign(this, { l, h: l.h, T, m, vz: 0, let: 0, dl: 9, dk: 9, tret: 1, tM: 1, mys: 9, ly: T.a, lp: -0.12, cas: 0, naj: 0, km: 0, dom: 0, zv: 0, ag: 0, vr: 0 });
     if (!document.getElementById('mt-rog-css')) { const c = document.createElement('style'); c.id = 'mt-rog-css'; c.textContent = CSS; document.head.append(c); }
-    const e = (this.hud = document.createElement('div')); e.className = 'mt-rog'; e.innerHTML = '<div class="r"><span><b></b><small>km/h</small></span><span><b></b><small>m nad zemou</small></span><span><b></b><small>m/s zvislo</small></span></div><div class="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg><span></span></div>'; this.h.ui.append(e); this.mo = this.model(); this.zvukZap();
+    const e = (this.hud = document.createElement('div')); e.className = 'mt-rog'; e.innerHTML = '<div class="r"><span><b></b><small>km/h</small></span><span><b></b><small>m nad zemou</small></span><span><b></b><small>m/s zvislo</small></span><span><b></b><small>m n. m.</small></span></div><div class="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg><span></span></div>'; this.h.ui.append(e); this.mo = this.model(); this.zvukZap();
   }
   model() { return new RogaloModel(this.h.scene); }
   uprac() { this.uz = 1; this.hud.remove(); this.mo.uprac(); this.h.volby.ukaz('auto', null); this.zvukVyp(); }
@@ -30,6 +32,14 @@ export class Let {
   /** prečo sa tu nedá bezpečne pristáť; '' = dá sa */
   zle(x, z) {
     const { land, net } = this.h, m = land.at(x, z); if (!m) return ''; if (m[2] > 140) return 'voda'; if (land.vDome(x, z, 1.2)) return 'dom'; if (net.near(x, z, 5) < 3.5) return 'kolaj'; if (m[3] > 120) return 'les'; const s = Math.sin(this.T.a), k = Math.cos(this.T.a), a = this.zem(x - s * 6, z - k * 6), b = this.zem(x + s * 6, z + k * 6), c = this.zem(x + k * 6, z - s * 6), d = this.zem(x - k * 6, z + s * 6); return Math.max(Math.abs((a ?? m[0]) - (b ?? m[0])), Math.abs((c ?? m[0]) - (d ?? m[0]))) > 3.4 ? 'svah' : '';
+  }
+  /** vietor a zvislý prúd v mieste letu, null = údaje ešte nie sú */
+  vetry(H, zem, juh = false) { return this.l.vetry.daj(this.T, H, zem, juh); }
+  /** kreslené stromy okolo bodu, pre zrážky */
+  stromy(x, z, R) { const { land } = this.h, o = [], C = 200, K = land.trees && land.trees.types; if (!K) return o; for (let i = Math.floor((x - R) / C); i <= Math.floor((x + R) / C); i++) for (let j = Math.floor((z - R) / C); j <= Math.floor((z + R) / C); j++) { const c = land.ch.get(i + ',' + j); for (const t of (c && c.trees) || []) if (Math.abs(t[0] - x) < R && Math.abs(t[2] - z) < R) o.push({ x: t[0], z: t[2], r: K[t[3]].W * t[4] * 0.5, vrch: t[1] + K[t[3]].H * t[4] }); } return o; }
+  /** zrážka so stromom alebo s iným rogalom vo vzduchu; true = let sa skončil */
+  zrazka(od) {
+    if (od < 6) return false; if (narazStrom(this.T, (x, z, R) => this.stromy(x, z, R))) { this.nudzove('strom'); return true; } const n = blizko(this.T, this.l.voVzduchu()); this.pri = n && n.D < 90 ? n.D : 0; if (n && n.naraz) { this.nudzove('rogalo'); return true; } return false;
   }
   krok(dt, f, r) {
     const T = this.T, p = this.h.peso(), { look } = this.h; dt = Math.min(dt, 0.1); this.cas += dt; if (this.caka) f = r = 0; const a0 = T.a, g = this.zem(T.x, T.z), dal = Math.max(20, T.v * 3), g1 = this.zem(T.x - Math.sin(T.a) * dal, T.z - Math.cos(T.a) * dal);
@@ -51,15 +61,15 @@ export class Let {
     if (D > DOLET) this.dom = 1; else if (D < DOLET - 900) this.dom = 0; if (this.dom) { const u = uhol(this.kLetisku() - T.a); if (Math.abs(u) > 0.15) r = u > 0 ? -1 : 1; }
     T.r += (r * 0.52 - T.r) * Math.min(1, dt * 1.8); T.a -= 9.81 * Math.tan(T.r) / Math.max(14, T.v) * dt * 1.15; const vm = dolu ? (H < 14 ? 16 : 27) : f > 0.2 ? 20 : V_LET; T.v += stred(vm - T.v, -2.2 * dt, 2 * dt);
     // nad kopcom rogalo stúpa samo, nízko nad zemou mäkko dosadne
-    const dom = !dolu && land.vDome(T.x - Math.sin(T.a) * 45, T.z - Math.cos(T.a) * 45, 4), min = dom ? 32 : 13, H1 = T.y - Math.max(g, g1); let vc = f > 0.2 ? 4 * f : dolu ? -4.2 : 0; if (dolu) vc = Math.max(vc, -Math.max(0.7, H * 0.32)); else if (H1 < min) vc = Math.max(vc, Math.min(9, 1.5 + (min - H1) * 0.6)); if (dolu && H1 < 4 && H > 12) vc = Math.max(vc, -0.5); this.up = H > 30 ? this.l.stup.vz(T.x, T.y, T.z) : 0; vc += this.up * 0.6; /* stupák rogalo nadnáša */ if (H > STROP && vc > 0) vc = 0; if (H > STROP + 25) vc = Math.min(vc, -2.5);
+    const pr = land.at(T.x - Math.sin(T.a) * 45, T.z - Math.cos(T.a) * 45), dom = !dolu && (land.vDome(T.x - Math.sin(T.a) * 45, T.z - Math.cos(T.a) * 45, 4) || (pr && pr[3] > 120) || this.stromy(T.x - Math.sin(T.a) * 30, T.z - Math.cos(T.a) * 30, 14).length > 0), min = dom ? 34 : 13, H1 = T.y - Math.max(g, g1); let vc = f > 0.2 ? 4 * f : dolu ? -4.2 : 0; if (dolu) vc = Math.max(vc, -Math.max(0.7, H * 0.32)); else if (H1 < min) vc = Math.max(vc, Math.min(9, 1.5 + (min - H1) * 0.6)); if (dolu && H1 < 4 && H > 12) vc = Math.max(vc, -0.5); this.up = H > 30 ? this.l.stup.vz(T.x, T.y, T.z) : 0; vc += this.up * 0.6; /* stupák rogalo nadnáša */ const vt = this.vetry(H, g), vk = stred((H - 8) / 30, 0, 1); this.vt = vt && vt.w; if (vt) { vc += stred(vt.up, -2, 3) * 0.5 * vk; T.x += vt.w[0] * vk * dt; T.z += vt.w[1] * vk * dt; } /* skutočný vietor rogalo unáša, pri zemi nie, aby sa dalo pristáť */ if (H > STROP && vc > 0) vc = 0; if (H > STROP + 25) vc = Math.min(vc, -2.5);
     this.vz += stred(vc - this.vz, -5 * dt, 5 * dt); const d = T.v * dt; T.x -= Math.sin(T.a) * d; T.z -= Math.cos(T.a) * d; T.y += this.vz * dt; this.km += d; T.p += (stred(this.vz * 0.05, -0.22, 0.24) - T.p) * Math.min(1, dt * 2.5); const z = this.zem(T.x, T.z) ?? g;
-    if (!dolu && T.y < z + 1.5 && this.cas - this.tV > 4) T.y = z + 1.5; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w) return void this.nudzove(w); if (T.y <= z + 0.05 && (dolu || this.vz <= 0) && this.cas - this.tV > 1) { T.y = z; this.let = 0; this.vz = 0; T.r *= 0.3; this.h.snd.hit(0.25, 70); this.pristal = 1; }
+    if (this.zrazka(this.cas - this.tV)) return; if (!dolu && T.y < z + 1.5 && this.cas - this.tV > 4) T.y = z + 1.5; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w) return void this.nudzove(w); if (T.y <= z + 0.05 && (dolu || this.vz <= 0) && this.cas - this.tV > 1) { T.y = z; this.let = 0; this.vz = 0; T.r *= 0.3; this.h.snd.hit(0.25, 70); this.pristal = 1; }
   }
   odLetiska() { return Math.hypot(this.T.x - this.l.x, this.T.z - this.l.z); }
   kLetisku() { return this.k(this.l.sx, this.l.sz); }
   k(x, z) { return Math.atan2(-(x - this.T.x), -(z - this.T.z)); }
   /** pristátie tam, kde sa nedá: nikomu sa nič nestane, hráč je späť na letisku */
-  nudzove(w) { const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
+  nudzove(w) { const t = { voda: 'Pod tebou bola voda', dom: 'Priletel si príliš nízko k budove', kolaj: 'Na koľajach sa pristávať nedá', les: 'Medzi stromami sa pristávať nedá', strom: 'Zachytil si krídlom o strom', rogalo: 'Zrazil si sa s iným rogalom', svah: 'Svah bol príliš strmý' }[w]; this.h.snd.hit(0.5, 60); this.spat(`${t}, bolo to núdzové pristátie. Nič sa ti nestalo, záchranári ťa odviezli späť na letisko.`, 'bad'); }
   /** koniec letu a návrat pešo na letisko */
   async spat(t, c = 'ok') { if (this.caka) return; this.caka = 1; const { l, h } = this; if (this.m) this.m.prerus(c === 'bad' ? 'nudz' : 'spat'); l.koniec(); try { await l.naLetisko(); h.toast(t, c); } catch { h.toast('Letisko sa nepodarilo načítať, skús to znova.', 'bad'); } }
   von() {
@@ -77,12 +87,12 @@ export class Let {
   stav() { return { cas: Math.round(this.cas), km: +(this.km / 1000).toFixed(2), vyska: Math.round(this.ag) }; }
   /** čo má hráč teraz urobiť */
   teraz() {
-    const { touch } = this.h, T = this.T, D = this.odLetiska(), h = touch ? 'kruh vľavo hore' : 'W', d = touch ? 'kruh dole' : 'S', b = touch ? 'kruhom do strán' : 'A a D'; if (this.nac) return 'Pripravuje sa krajina…'; if (this.dom) return 'Ďalej palivo nestačí, rogalo sa samo otáča k letisku.'; if (this.let && D > VAROVANIE) return `Palivo sa míňa, otoč sa späť k letisku. Zatáčaš ${b}.`;
+    const { touch } = this.h, T = this.T, D = this.odLetiska(), h = touch ? 'kruh vľavo hore' : 'W', d = touch ? 'kruh dole' : 'S', b = touch ? 'kruhom do strán' : 'A a D'; if (this.nac) return 'Pripravuje sa krajina…'; if (this.dom) return 'Ďalej palivo nestačí, rogalo sa samo otáča k letisku.'; if (this.let && D > VAROVANIE) return `Palivo sa míňa, otoč sa späť k letisku. Zatáčaš ${b}.`; if (this.let && this.pri) return `Pozor, ${km(this.pri)} od teba letí iné rogalo. Vyhni sa mu ${b}.`;
     if (!this.let) return T.v > 2 ? this.pristal && T.v < 13 ? `Brzdi: drž ${d}. Ak chceš letieť ďalej, drž ${h}.` : `Drž ${h}, pri 50 km/h sa rogalo samo odlepí. Smer drž ${b}.` : `Na vzlet drž ${h} a mier na voľnú lúku alebo dráhu.${this.vzlet ? '' : ' Pri 50 km/h sa rogalo samo zdvihne.'}`;
     if (this.ag < 25 && this.vz < 0) return `Pristávaš. Drž ${d}, tesne nad zemou rogalo samo spomalí.`; if (this.cas - (this.tV || 0) < 14) return `Letíš! Drž ${h} a stúpaj, zatáčaš ${b}. Keď pustíš, rogalo drží výšku.`; if (this.up > 0.9) return `Si v stúpavom prúde, rogalo stúpa samo. ${h} stúpa ešte rýchlejšie, ${d} klesá.`; return `Výšku drží samo. ${h} stúpa, ${d} klesá a pristane, ${b} zatáčaš.`;
   }
   panel() {
-    const T = this.T, B = this.hud.querySelectorAll('b'), s = this.hud.querySelector('.s'), C = (this.m && this.m.ciel && this.m.ciel()) || { x: this.l.sx, z: this.l.sz, n: 'letisko' }, D = Math.hypot(C.x - T.x, C.z - T.z), da = (e, t) => { if (e.textContent !== t) e.textContent = t; }; da(B[0], '' + Math.round(T.v * 3.6)); da(B[1], '' + Math.max(0, Math.round(this.ag))); da(B[2], this.let ? vario(this.vz) : '0,0'); s.firstChild.style.transform = `rotate(${-uhol(this.k(C.x, C.z) - this.h.look.yaw)}rad)`; da(s.lastChild, `${C.n} ${km(D)}`);
+    const T = this.T, B = this.hud.querySelectorAll('b'), s = this.hud.querySelector('.s'), C = (this.m && this.m.ciel && this.m.ciel()) || { x: this.l.sx, z: this.l.sz, n: 'letisko' }, D = Math.hypot(C.x - T.x, C.z - T.z), da = (e, t) => { if (e.textContent !== t) e.textContent = t; }; da(B[0], '' + Math.round(T.v * 3.6)); da(B[1], '' + Math.max(0, Math.round(this.ag))); da(B[2], this.let ? vario(this.vz) : '0,0'); da(B[3], '' + Math.round(T.y + this.h.net.raw.h0)); s.firstChild.style.transform = `rotate(${-uhol(this.k(C.x, C.z) - this.h.look.yaw)}rad)`; da(s.lastChild, `${C.n} ${km(D)}${this.let && this.vt ? ', ' + odkial(this.vt) : ''}`);
     if (this.caka) return this.h.volby.ukaz('auto', null); const dom = { t: 'Vrátiť sa na letisko', f: () => this.spat('Si späť na letisku.') }, ra = { t: 'Rádio', f: () => this.h.radio() }, M = this.m; if (M) return this.h.volby.ukaz('auto', M.panel(this, [dom, ra]));
     const V = this.l.misie.vysledok(); if (V) return this.h.volby.ukaz('auto', V); this.h.volby.ukaz('auto', { nadpis: 'Motorové rogalo', text: '<b>Teraz:</b> ' + this.teraz(), volby: [...(this.let ? [] : this.l.misie.tlacidla()), dom, ra] });
   }

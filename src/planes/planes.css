@@ -1,0 +1,21 @@
+
+/* ---- My Planes: letové menu (src/planes/menu.js). Tento súbor sa pri zostavení pripojí za prefarbený trains.css do assets/planes.css. ---- */
+#mytn-app .pl-skry{display:none!important}
+.pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}.pl-poz:has(+.mt-pl:not([hidden]) [data-m=back][hidden]){display:block}
+#mytn-app .mt-pl .rez button:disabled{opacity:1;color:#b9c4bf;border-style:dashed}#mytn-app .mt-pl .rez button:disabled:hover{border-color:var(--cr);background:var(--pn)}.mt-pl .rez em{margin-top:auto;font-style:normal;font-size:14px;color:var(--zl)}
+.mt-pl .pl-str{grid-template-columns:repeat(3,minmax(0,1fr))}.mt-pl .pl-str small{margin-top:auto;font-size:14px;color:var(--ti)}
+#mytn-app .mt-pl .mt-ide{display:none}.mt-pl .pl-ide{display:none;flex:1;margin:0}.mt-pl .dole:has([data-m=leave]:not([hidden])) .pl-ide{display:block;order:-1}.mt-pl .dole:has([data-m=leave]:not([hidden])) :is(.pl-go,.pl-suh,.pl-zm){display:none}
+#mytn-app .mt-pl:has([data-m=leave]:not([hidden])) [data-s=hangar] .pl-go{display:none}
+/* úroveň a skúsenosti na karte hráča sú rušňovodičove, pilot ich ešte nemá */
+.mt-pl .mt-prof :is(span:nth-of-type(1),i,small,button){display:none!important}#mytn-app .mt-pl .mt-prof span:nth-of-type(2),#mytn-app .mt-pl .mt-prof [data-vycvik]{display:none}
+.mt-pl .pl-ovl{margin:0 0 18px}.mt-pl .pl-ovl h3{margin:14px 0 4px;font-size:17px;color:var(--zl)}
+#mytn-nac svg circle{display:none}
+@media (min-width:901px) and (min-height:501px){#mytn-app .mt-pl .pl-sp{display:none}}
+@media (min-width:901px) and (min-height:781px) and (max-height:960px) and (pointer:fine){#mytn-app .mt-pl nav button{min-height:44px;font-size:34px}}
+@media (max-width:900px),(max-height:500px){.mt-pl .pl-str{grid-template-columns:1fr}}
+@media (min-width:901px) and (min-height:501px) and (pointer:fine){#mytn-app .mt-pl nav .vl{gap:.22em;color:var(--zl)}}
+@media (max-width:900px),(max-height:500px),(pointer:coarse){.mt-pl nav .vl span{display:none}}
+#mytn-app .mt-pl .rezm button:disabled{opacity:1;color:#b9c4bf;cursor:default}
+/* stránka /my-planes: menu bez hry */
+.pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
+.pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
