@@ -34,6 +34,9 @@ function mypl_cennik() {
 	if ( defined( 'MYTN_VLEK_POPLATOK' ) ) {
 		$o['vlek'] = $eur( 'Aerovlek z letiska', MYTN_VLEK_POPLATOK, 'Štart' );
 	}
+	foreach ( defined( 'MYPL_POPLATKY' ) ? MYPL_POPLATKY : array() as $k => $e ) { // malé letiská, od poplatkov oslobodia akcie
+		$o[ 'letisko.' . $k ] = 'zlava' === $k ? array( 'n' => MYPL_POPL_NAZVY[ $k ], 'd' => (float) $e, 'od' => 0, 'do' => 90, 'j' => '%', 'sk' => 'Malé letiská' ) : $eur( MYPL_POPL_NAZVY[ $k ], $e, 'Malé letiská' );
+	}
 	foreach ( array_merge( array( '' ), array_keys( MYPL_CENY_DRUHY ) ) as $dr ) { // stroje po druhoch, závesné rogalá druh nemajú
 		foreach ( defined( 'MYPL_HG_ROGALA' ) ? MYPL_HG_ROGALA : array() as $k => $q ) {
 			if ( ( isset( MYPL_CENY_DRUHY[ $q[2] ?? '' ] ) ? $q[2] : '' ) === $dr ) {

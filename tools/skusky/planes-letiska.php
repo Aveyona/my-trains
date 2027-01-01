@@ -39,4 +39,10 @@ $v = (int) floor( 10 * $c * 3 / 10 * .8 ); $r = $P( array( 'akcia' => 'predaj', 
 over( 'predaj troch akcií za 80 %', array( 7, 2000000 - 10 * $c + $v, 0 ), array( $n['ks'], $ma(), $n['prava']['pozemok'] ) );
 $v2 = (int) floor( 7 * $c * .8 ); $r = $P( array( 'akcia' => 'predaj', 'letisko' => 'lzni', 'ks' => 7, 'cena' => $v2 ) ); over( 'predaj zvyšku, riadok zmizne', array( false, 2000000 - 10 * $c + $v + $v2 ), array( $L( $r, 'lzni' )['ja'], $ma() ) );
 over( 'bez akcie sa nepredáva', 'Na tomto letisku nemáš žiadnu akciu.', $P( array( 'akcia' => 'predaj', 'letisko' => 'lzni', 'ks' => 1, 'cena' => 1 ) ) );
+// poplatky malého letiska: bez akcie platí štart, pristátie a hangár, s 1 akciou len hangár, s 5 nič a má zľavu z opráv
+$n = $D['lzni']; $b = array( $n['lo'], $n['la'] ); $let = fn( $k ) => array( 'k' => $k, 'lo' => $n['lo'], 'la' => $n['la'] ); $GLOBALS['UID'] = 1; $e = $ma();
+over( 'bez akcie: štart 20, pristátie 20, hangár 10', array( array( 20, 20, 10 ), $e - 50 ), array( array_column( mypl_popl_let( 1, $let( 11 ), $b, 1 ), 1 ), $ma() ) );
+over( 'ten istý let druhýkrát neplatí, bez pristátia len štart, inde nič', array( array(), $e - 50, array( 20 ), array() ), array( mypl_popl_let( 1, $let( 11 ), $b, 1 ), $ma(), array_column( mypl_popl_let( 1, $let( 12 ), $b, 0 ), 1 ), mypl_popl_let( 1, array( 'k' => 13, 'lo' => 19.0, 'la' => 48.0 ), array( 19.0, 48.0 ), 1 ) ) );
+$P( array( 'akcia' => 'kup', 'letisko' => 'lzni', 'ks' => 1, 'cena' => $c ) ); over( 's 1 akciou len hangár, zľava z opráv nie', array( array( 10 ), 0 ), array( array_column( mypl_popl_let( 1, $let( 14 ), $b, 1 ), 1 ), mypl_akcie_zlava( 4 ) ) );
+$wpdb->query( "UPDATE wp_mytn_letiska SET ks = 5 WHERE letisko = 'lzni' AND user_id = 1" ); over( 's 5 akciami nič a opravy o 20 % lacnejšie', array( array(), 20 ), array( mypl_popl_let( 1, $let( 15 ), $b, 1 ), (int) mypl_akcie_zlava( 1 ) ) );
 echo $zle ? "CHYBY: $zle\n" : "všetko v poriadku\n"; exit( $zle ? 1 : 0 );

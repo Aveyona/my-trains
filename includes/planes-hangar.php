@@ -92,7 +92,8 @@ function mypl_hangar_op( $r ) {
 
 /** Ceny opravy jednotlivých častí v eurách, 0 = nie je čo opravovať. */
 function mypl_hangar_casti( $r ) {
-	return array_map( fn( $op, $p ) => $op ? max( 1, (int) round( (int) $r['cena'] * $p / 100 * $op / 10000 ) ) : 0, mypl_hangar_op( $r ), array_map( fn( $i ) => (float) mypl_hg_c( 'oprava.' . $i, MYPL_HG_OPRAVA[ $i ] ), array_keys( MYPL_HG_OPRAVA ) ) );
+	$z = function_exists( 'mypl_akcie_zlava' ) ? 1 - mypl_akcie_zlava( get_current_user_id() ) / 100 : 1; // 5 akcií malého letiska = lacnejšie opravy
+	return array_map( fn( $op, $p ) => $op ? max( 1, (int) round( (int) $r['cena'] * $p / 100 * $op / 10000 * $z ) ) : 0, mypl_hangar_op( $r ), array_map( fn( $i ) => (float) mypl_hg_c( 'oprava.' . $i, MYPL_HG_OPRAVA[ $i ] ), array_keys( MYPL_HG_OPRAVA ) ) );
 }
 
 /**
