@@ -2,7 +2,7 @@
 """Zrušenie účtu na skutočnom WordPresse s vlastnou dočasnou databázou MariaDB: všetky záznamy hráča zmiznú, ostatným hráčom sa nič nezmení.
 
 python3 tools/skusky/ucet-zmaz.py <priečinok s rozbaleným WordPressom> <hedlajner-my/plugins>   (WordPress ako pri wordpress.py, beží do minúty)
-Každej tabuľke mytn_ aj myc_ vloží riadky dvoch hráčov a správcu. Nová tabuľka s číslom hráča, na ktorú sa pri rušení účtu zabudlo, sa tu nahlási."""
+Každej tabuľke mytn_, myc_ aj mypl_ vloží riadky dvoch hráčov a správcu. Nová tabuľka s číslom hráča, na ktorú sa pri rušení účtu zabudlo, sa tu nahlási."""
 import json, os, re, shutil, subprocess, sys, tempfile, time
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); WP0, PL = map(os.path.realpath, sys.argv[1:3])
 D = tempfile.mkdtemp(prefix='mytn-zmaz-'); W, S = D + '/w', D + '/s'; ZLE = []; ja = subprocess.run(['id', '-un'], capture_output=True, text=True).stdout.strip()
@@ -46,7 +46,7 @@ if(!defined('ABSPATH')){{define('ABSPATH',__DIR__.'/');}}require_once ABSPATH.'w
     U = json.loads(php("$o=array();foreach(array('adam','beata','cyril','prazdny') as $n){$u=wp_create_user($n,'skuska-heslo',$n.'@example.test');wp_update_user(array('ID'=>$u,'display_name'=>'Hráč '.$n));$o[]=$u;}$s=wp_create_user('spravca2','skuska-heslo','s2@example.test');(new WP_User($s))->set_role('administrator');$o[]=$s;echo '@@'.json_encode($o);"))
     A, B, C, E, Z = U
     T = {}
-    for t in [x for x in sql('SHOW TABLES').split() if re.match(r'wp_(mytn|myc)_', x)]:
+    for t in [x for x in sql('SHOW TABLES').split() if re.match(r'wp_(mytn|myc|mypl)_', x)]:
         T[t[3:]] = [l.split('\t') for l in sql(f'SHOW COLUMNS FROM {t}').splitlines()]
     H = {t: [c[0] for c in S_ if c[0] in KTO and (t, c[0]) not in NIE] for t, S_ in T.items()}; H = {t: v for t, v in H.items() if v}
     print('     tabuľky s číslom hráča:', len(H))

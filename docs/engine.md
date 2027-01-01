@@ -15,6 +15,8 @@ window.MYTN_HRA = {
 
 - `rogalo()`: závesné rogalo na let, `{ letove, model(scene) }` alebo `null` pre predvolené. `letove` sú vlastnosti krídla pre `krokKridla` (`src/lietanie.js`), `model` vráti potomka `ZavesModel`. Engine ju zatiaľ nevolá, zapojí ju úprava letu.
 
+- `let(co, u)`: engine ohlási let. `('start', { stroj, lo, la, nm })` pri odlepení od zeme, `('koniec', { pristal, lo, la, nm, m, max, s })` po lete: `pristal` 1 = riadne pristátie, `m` nalietané metre, `max` najvyššie m n. m., `s` sekundy vo vzduchu. Každý vzlet je nový let. Zapojí ju úprava letu.
+
 Funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokračuje.
 
 ## Čo hra dostane v `e`

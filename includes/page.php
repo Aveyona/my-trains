@@ -293,7 +293,7 @@ function mytn_render( $planes = false ) {
 		'lietadla' => wp_make_link_relative( rest_url( 'my-trains/v1/lietadla' ) ),
 		'noviny'  => wp_make_link_relative( rest_url( 'my-trains/v1/noviny' ) ),
 		'zaznamUrl' => wp_make_link_relative( rest_url( 'my-trains/v1/zaznam' ) ),
-		'hrac'    => $planes && function_exists( 'mypl_hangar_cfg' ) ? mypl_hangar_cfg( mytn_hrac_cfg() ) : mytn_hrac_cfg(),
+		'hrac'    => $planes ? array_reduce( array_filter( array( 'mypl_hangar_cfg', 'mypl_lety_cfg' ), 'function_exists' ), fn( $h, $f ) => $f( $h ), mytn_hrac_cfg() ) : mytn_hrac_cfg(),
 		'rdepa'   => function_exists( 'mytn_rdp_cfg' ) ? mytn_rdp_cfg( get_current_user_id() ) : null, // kúpené rušňové depá a zámok štartu z haly
 		'naj'     => mytn_najlepsi(),
 		'sutaz'   => mytn_sutaz_cfg( get_current_user_id() ),
