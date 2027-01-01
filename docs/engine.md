@@ -27,8 +27,10 @@ Obe funkcie sú nepovinné. Chyba v nich sa vypíše do konzoly a spustenie pokr
 | `toast(text, druh)` | hláška na obrazovke, druh `bad` je chyba |
 | `THREE` | Three.js, ktoré používa engine |
 | `stav` | stav hry: `ready` = načítaná, `run` = práve sa hrá |
-| `letisko` | `letisko.letiet()` letisko Lisková, `letisko.choc.letiet()` Predný Choč |
+| `letisko` | `letisko.letiet()` letisko Lisková, `letisko.letiska` zoznam letísk, z ktorých sa dá letieť cez `letisko.letiet(id)` (kým chýba, platí len Lisková bez `id`), `letisko.choc.letiet()` Predný Choč |
 | `otvorMenu()`, `zavriMenu()` | hlavné menu |
+| `letiska()` | prísľub so zoznamom letísk pre prihláseného hráča: `id`, `n` názov, `cena`, `ja` = je jeho, `caka` = dni do začiatku predaja |
+| `imperium(druh, id)` | otvorí Moje impérium na mape pri danom mieste, napríklad `('letisko', 'kosice')`, len pre prihláseného |
 
 ## Pravidlá
 

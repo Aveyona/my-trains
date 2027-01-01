@@ -21,3 +21,7 @@
 /* stránka /my-planes: menu bez hry */
 .pl-poz:has(+.pl-uvod){display:block}#mytn-app .mt-pl .pl-go:disabled{opacity:1;background:#2a5a55;color:#e6f5ef;cursor:default}
 .pl-uvod h1 small{display:block;margin-top:5px;font:600 15px/1.2 BarlowT,sans-serif;color:var(--zl);white-space:nowrap}
+/* výber letiska na stránke Hrať */
+.mt-pl .pl-lv h3{margin:12px 0 6px;font-size:17px;color:var(--zl)}.mt-pl .pl-let{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}#mytn-app .mt-pl .pl-let button{min-height:0;padding-top:10px;padding-bottom:10px}.mt-pl .pl-let em:empty{display:none}.mt-pl .pl-kup{margin:8px 0 10px;font-size:15px;line-height:1.35;color:#f4f1e8;text-shadow:0 1px 4px #000}#mytn-app .mt-pl .pl-kup :is(a,.od){color:var(--zl);font-size:15px;white-space:nowrap}
+.mt-pl section:has([data-m=leave]:not([hidden])) .pl-lv{display:none}
+@media (max-width:900px),(max-height:500px){.mt-pl .pl-let{grid-template-columns:1fr 1fr}#mytn-app .mt-pl .pl-let button{padding:10px}.mt-pl:not([data-str=""]) section[data-s=hrat].on{display:flex;flex-direction:column}.mt-pl section[data-s=hrat]>*{flex:none}.mt-pl section[data-s=hrat]>.pl-rez{order:1;margin-top:8px}.mt-pl section[data-s=hrat]>.dole{order:2}#mytn-app .mt-pl .pl-kup :is(a,.od){display:inline-block;padding:11px 0}}
