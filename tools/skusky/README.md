@@ -172,6 +172,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `kamera-mapa.py`: obrázok ktoréhokoľvek miesta mapy z ľubovoľného pohľadu, aj na porovnanie pred a po (`KOREN`). `python3 tools/skusky/kamera-mapa.py /tmp/obr -120_-210_75_60_0_10 49.0572,19.6935`.
 - `steny-tvar.py výstup.json [miesta.json | šírka,dĺžka …]`: protihlukové steny v hre: schody, diery, rozpojené a skrútené dieliky, stena cez koľaj alebo vo vozovke mosta. Bez miest prejde celú mapu (asi 360 miest, na 4 jadrách vyše hodiny), jedno miesto trvá pár sekúnd.
 - `mosty-tvar.mjs`: celá mapa asi za dve minúty bez kreslenia: hrby a zlomy mostov, schod pri delení a spájaní mostov, piliere nad zemou, lávky končiace vo vzduchu. Zoznam miest vyrobí `MIESTA=miesta.json python3 tools/skusky/mosty-vzduch.py <priečinok na dlaždice>`, potom `node tools/skusky/mosty-tvar.mjs miesta.json`.
+- `node tools/skusky/vysky-spice.mjs`: osamotené zlé výšky (ihlan alebo jama v rovine). Čisté dlaždice sa nesmú zmeniť, pokazené sa musia vrátiť na pôvodnú výšku, asi 10 s.
 - `mosty-vzduch.py`: piliere a konce lávok nad skutočne nakresleným terénom, na jednotlivé miesta.
 - `rovnaky-svet.mjs [stanica] [susedná stanica]`: dvaja hráči na tom istom mieste s iným časovým pásmom a začiatkom súradníc vidia tie isté čaty, pochôdzkara, autá a zver.
 - `caty.mjs /tmp/obr [zima|leto] [druh,druh] [stanica]`: pracovné čaty pri trati, každý druh postaví na skutočné miesto, odfotí a overí, že do 9 s všetci ustúpia z koľaje.
