@@ -26,5 +26,7 @@
 "straka":{"n":"Straka","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň pri dedinách a na poliach."},
 "sojka":{"n":"Sojka","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň pri okraji lesa."},
 "bazant":{"n":"Bažant","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Cez deň na poliach v nížinách."},
-"jarabica":{"n":"Jarabica","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Kŕdlik na poli, v zime častejšie."}
+"jarabica":{"n":"Jarabica","sk":"vtak","hry":["vlaky","lietadla"],"kde":"Kŕdlik na poli, v zime častejšie."},
+"veverica":{"n":"Veverička","sk":"zver","hry":["vlaky","lietadla"],"kde":"Cez deň pri okraji lesa."},
+"kamzik":{"n":"Kamzík","sk":"zver","hry":["vlaky","lietadla"],"kde":"Čriedy vysoko v Tatrách nad hranicou lesa."}
 }

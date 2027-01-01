@@ -158,6 +158,14 @@ D.medved = (jem) => {
   return { b, krk: [0.92], krkZ: -0.55, hl: [0.98, -0.88], tl: [0.86, -1.33], pn: [0.75, -0.42, 0.4], zn: [0.78, 0.42, 0.28], pz: 0.46, ch: [0.92, 0.68], lez: 0.42, kr: 1.1 };
 };
 /** ježko: nízka kopka pichliačov, svetlý ňufák a krátke nohy */
+/* veverička: telo zajaca zmenšené na 0,6, uši skrátené, k tomu huňatý chvost nad chrbtom */
+D.veverica = (jem) => {
+  const o = D.zajac(jem), b = o.b, k = 0.6; for (let i = 0; i < b.p.length; i += 3) { const y = b.p[i + 1]; b.p[i] *= k; b.p[i + 1] = (y > 0.3 ? 0.3 + (y - 0.3) * 0.3 : y) * k; b.p[i + 2] *= k; }
+  b.rura([[0.1, 0.115, 0.012, 0.012], [0.12, 0.165, 0.03, 0.03], [0.18, 0.185, 0.042, 0.042], [0.245, 0.16, 0.04, 0.04], [0.28, 0.115, 0.028, 0.028], [0.285, 0.085, 0.008, 0.008]], 7, SRST, null, { n: jem ? 9 : 5 });
+  for (const q of Object.keys(o)) if (q !== 'b') o[q] = Array.isArray(o[q]) ? o[q].map((v) => v * k) : o[q] * k; return o;
+};
+/* kamzík: telo jeleňa (zmenšuje ho mierka druhu v src/zver.js, DR), na hlave dva čierne rožky zahnuté dozadu */
+D.kamzik = (jem) => { const o = D.jelen(jem); for (const s of [-1, 1]) o.b.rura([[1.71, -0.87, 0.017, 0.017, s * 0.045], [1.87, -0.88, 0.014, 0.014, s * 0.05], [1.985, -0.85, 0.011, 0.011, s * 0.056], [2.0, -0.77, 0.005, 0.005, s * 0.06]], 2, 0, 0x16130f, { n: 5 }); return o; };
 D.jezko = (jem) => {
   const b = new Telo(jem), pich = (u, a, i) => 1 + (Math.cos(a) > -0.35 ? 0.1 * Math.sin(a * 11 + i * 2.3) + 0.06 * Math.sin(a * 5 - i * 4.1) : 0);
   b.rura([[0.075, -0.1, 0.03, 0.03], [0.085, -0.075, 0.06, 0.06], [0.092, -0.01, 0.078, 0.078], [0.088, 0.06, 0.07, 0.07], [0.075, 0.105, 0.035, 0.038], [0.07, 0.118, 0.01, 0.01]], 0, SRST, null, { n: jem ? 16 : 7, f: jem ? pich : null, tien: 0.3 });
