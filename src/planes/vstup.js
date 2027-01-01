@@ -9,6 +9,8 @@ let subor = null; const casti = () => subor || (subor = new Promise((ok, zle) =>
 const moje = () => { const G = CFG.hrac && CFG.hrac.hangar; return (G && G.moje.find((v) => v.kod === G.vyb)) || null; };
 window.MYTN_HRA = {
   id: 'planes',
+  /** z výšky vidno ďalej: násobok vzdialenosti z nastavení, engine ho použije len pri kreslení */
+  vzdialenost: 1.5,
   /** zverejnené počasie z editora, číta ho let */
   pocasie: CFG.pocasieApi || '/wp-json/my-planes/v1/pocasie',
   nacitanie: planesNacitanie,
