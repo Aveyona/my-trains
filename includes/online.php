@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MYTN_ZIVY = 20; // sekúnd od posledného ozvania
+const MYTN_OKOLIE_KM = 30; // hra s novým serverom premávky dostane z webu len hráčov do tejto vzdialenosti
 
 function mytn_online_install() {
 	global $wpdb;
@@ -548,6 +549,21 @@ function mytn_sync( WP_REST_Request $q ) {
 			unset( $d['sod'], $d['cb'], $d['sk'] );
 			$hr[] = array( 'id' => (int) $r->user_id, 'meno' => mytn_meno( (int) $r->user_id ), 'rezim' => $r->rezim, 'vek' => round( ( $now - (int) $r->cas ) / 1000, 2 ), 'd' => $d );
 		}
+	}
+	// Hra s novým serverom premávky (okolie: 1) dostane len hráčov do 30 km a tých, čo sa jej týkajú; vzdialených nesie server premávky a mená adresa /mena.
+	$tu = ! empty( $in['okolie'] ) ? ( $data ? $data : ( is_array( $in['auto'] ?? null ) ? $in['auto'] : null ) ) : null;
+	if ( $tu && is_numeric( $tu['x'] ?? null ) && is_numeric( $tu['y'] ?? null ) && count( $hr ) > 1 ) {
+		$moji = array_column( $spr, 'od' );
+		$dvo  = mytn_spol( $uid, $now );
+		if ( $dvo ) {
+			$moji[] = (int) $dvo['s'];
+		}
+		if ( $dis ) {
+			$moji[] = (int) $dis['id'];
+		}
+		$hr = array_values( array_filter( $hr, function ( $h ) use ( $tu, $moji, $uid ) {
+			return $h['id'] === $uid || in_array( $h['id'], $moji, true ) || ! isset( $h['d']['x'], $h['d']['y'] ) || mytn_vzd( (float) $tu['x'], (float) $tu['y'], (float) $h['d']['x'], (float) $h['d']['y'] ) < MYTN_OKOLIE_KM;
+		} ) );
 	}
 	$ur = mytn_profily( array_merge( array_column( $hr, 'id' ), $dis ? array( $dis['id'] ) : array() ) );
 	if ( $hr ) {

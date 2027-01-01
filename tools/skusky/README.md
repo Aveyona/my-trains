@@ -576,3 +576,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `zive-objekty.mjs` a `mena.php`: živé polohy cez server premávky 1.16 (správy v, som, nesom, obj), zriedkavejšie otázky na web a adresa /mena s menami hráčov pre Mapu.
 - `planes-admin.py`: administrácia My Planes (ponuka, Prehľad, Piloti, Lety, Stroje a hangár, Letiská, Ceny, Zvieratá a vtáky, prepínač hry) na skutočnom WordPresse. `python3 -I tools/skusky/planes-admin.py /wordpress /tmp/obr`, do minúty. Stráži aj to, aby v `data/zvierata.json` nechýbal druh, ktorý hra pozná.
 - `php tools/skusky/my-planes-doplnok.php`: doplnok My Planes a poistka v my-trains.php (zapnutý, vypnutý, pred oddelením, starý My Trains). Potrebuje vedľa seba kópiu hedlajner-my alebo cestu k my-planes.php.
+- `okolie.php`: menšia odpoveď /sync pre hru s novým serverom premávky (len hráči do 30 km).
