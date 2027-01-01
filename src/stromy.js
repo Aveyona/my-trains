@@ -63,6 +63,11 @@ export function listie(druh, rok = 'leto') {
   if (druh === 'vrba') return platno(256, 512, (g, w, h) => { // previsnuté prúty s úzkymi listami
     const r = rng(29), F = VRBA[rok]; for (let i = 0; i < 26; i++) { let x = w * (0.08 + r() * 0.84), y = h * (0.02 + 1.1 * (x / w - 0.5) ** 2 + r() * 0.07); const x0 = x, L = h * (0.4 + r() * 0.36), s = (r() - 0.5) * 0.22; g.strokeStyle = F ? '#8a8446' : '#a08a4c'; g.lineWidth = F ? 1.6 : 2.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x0 + s * L * 0.4, y + L); g.stroke();
       if (F) for (let k = 0; k < L; k += 7) { const b = 1.57 + (r() < 0.5 ? -1 : 1) * (0.3 + r() * 0.45), l = 22 + r() * 14, X = x0 + s * k * 0.4, Y = y + k; g.save(); g.translate(X, Y); g.rotate(b); g.scale(l, l); g.fillStyle = css(F, 0.6 + 0.4 * i / 26 + r() * 0.25); oval(0.11)(g); g.restore(); } } });
+  if (druh === 'kosa') return platno(256, 256, (g, w) => { // vzpriamené výhonky kosodreviny: z každého trčia husté ihlice ako z kefy
+    const r = rng(61), X = []; for (let i = 0; i < 11; i++) { const k = (i % 6) / 5 - 0.5; X.push([w * (0.5 + k * 0.34), w * 0.97, k * 1.0 + (r() - 0.5) * 0.35, w * (i < 6 ? 0.62 + r() * 0.24 : 0.34 + r() * 0.2)]); }
+    g.lineCap = 'round'; for (const [x, y, a, L] of X) { const dx = Math.sin(a), dy = -Math.cos(a); g.strokeStyle = '#4d3b28'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx * L, y + dy * L); g.stroke();
+      for (let i = 0; i < 210; i++) { const k = 0.2 + 0.8 * Math.sqrt(r()), s = r() < 0.5 ? -1 : 1, b = a + s * (0.95 - k * 0.55) * (0.5 + r() * 0.6), l = w * (0.075 + r() * 0.05), v = 0.5 + 0.38 * k + r() * 0.3, px = x + dx * L * k, py = y + dy * L * k; g.strokeStyle = `rgb(${70 * v | 0},${98 * v | 0},${50 * v | 0})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.sin(b) * l, py - Math.cos(b) * l); g.stroke(); } }
+  });
   if (druh === 'tuft') return platno(256, 256, (g, w) => { const r = rng(23); for (let i = 0; i < 34; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * w * 0.3, x = w / 2 + Math.cos(a) * d, y = w / 2 + Math.sin(a) * d, v = 0.62 + r() * 0.55; for (let k = 0; k < 46; k++) { const b = r() * 6.28, l = w * (0.09 + r() * 0.09); g.strokeStyle = css([68 + r() * 12, 100, 52], v); g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); g.stroke(); } } });
   // vetva ihličnana: vľavo pri kmeni, vpravo koniec
   return platno(512, 256, (g, w, h) => {
@@ -177,11 +182,14 @@ function borovica(seed) {
   const nb = Math.round(26 * DET), zb = Math.pow(1 / DET, 0.36); for (const [P, R] of T) for (let i = 0; i < nb; i++) { const a = r() * 6.28, h = Math.min(1, r() * 1.35 - 0.35), w = Math.sqrt(1 - h * h), d = V(Math.cos(a) * w, h, Math.sin(a) * w), q = P.clone().add(V(d.x * R, d.y * R * 0.5, d.z * R).multiplyScalar(0.6 + r() * 0.45)), z = (0.5 + r() * 0.24) * zb, u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(d).normalize(), v = d.clone().cross(u).normalize().addScaledVector(d, (r() - 0.5) * 1.1).normalize(); c.quad(q, u.multiplyScalar(z), v.multiplyScalar(z), d.clone().add(V(0, 0.55, 0)).normalize(), 0.6 + 0.46 * (d.y * 0.5 + 0.5) + r() * 0.14); }
   return vysledok(c, D, { tex: 'tuft', kora: 'supiny' });
 }
-/** kosodrevina: nízky široký vankúš ihličia */
+/** kosodrevina: nízky široký porast z piatich vankúšov, vysoký do 2 m; konáre ležia pri zemi a na koncoch sa dvíhajú, vetvičky preto smerujú nahor a von */
 function kosodrevina(seed) {
-  const r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(0x5d4b3c); for (let i = 0; i < 6; i++) { const a = i * 1.05 + r(), d = 1 + r() * 0.9; D.rura([V(0, 0, 0), V(Math.cos(a) * d * 0.5, 0.16, Math.sin(a) * d * 0.5), V(Math.cos(a) * d, 0.8, Math.sin(a) * d)], [0.08, 0.06, 0.03], 4, () => col); }
-  const nk = Math.round(170 * DET), zk = 0.48 * Math.pow(1 / DET, 0.36); for (let i = 0; i < nk; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 2.4, hr = 0.72 + 0.28 * Math.sin(a * 3 + d * 2.2), y = 0.22 + (1 - (d / 2.6) ** 2) * 1.6 * hr * (0.45 + r() * 0.55), n = V(Math.cos(a) * d * 0.4, 1, Math.sin(a) * d * 0.4).normalize(), u = V(r() - 0.5, r() - 0.5, r() - 0.5).cross(n).normalize(), v = n.clone().cross(u).addScaledVector(n, 0.6 + r() * 0.5).normalize(); c.quad(V(Math.cos(a) * d, y, Math.sin(a) * d), u.multiplyScalar(zk), v.multiplyScalar(zk), n, 0.5 + y * 0.3 + r() * 0.14); }
-  return vysledok(c, D, { tex: 'tuft', kora: 'supiny' });
+  const r = rng(seed), c = new Karty(), D = new Drevo(), col = farba(0x5d4b3c), V5 = [[0, 0, 2.1, 1.5]]; for (let i = 0; i < 5; i++) { const a = i * 1.257 + r() * 0.5, d = 1.75 + r() * 0.45; V5.push([Math.cos(a) * d, Math.sin(a) * d, 1.45 + r() * 0.45, 0.9 + r() * 0.45]); }
+  for (const [x, z, R, H] of V5) { const a = Math.atan2(z, x) + 0.4, q = Math.hypot(x, z) ? 1 : 0; D.rura([V(x * 0.25, 0, z * 0.25), V(x * 0.7, 0.16, z * 0.7), V(x + Math.cos(a) * R * 0.55 * q, H * 0.62, z + Math.sin(a) * R * 0.55 * q)], [0.09, 0.07, 0.03], 4, () => col); }
+  const vrch = (x, z) => { let y = 0; for (const [a, b, R, H] of V5) { const d = Math.hypot(x - a, z - b) / R; if (d < 1) y = Math.max(y, H * Math.sqrt(1 - d * d * 0.94)); } return y; }, nk = Math.round(210 * DET), zk = 0.52 * Math.pow(1 / DET, 0.36);
+  for (let i = 0; i < nk; i++) { const q = V5[i % 9 < 3 ? 0 : i % 5 + 1], a = r() * 6.28, d = Math.sqrt(r()) * q[2] * 0.97, x = q[0] + Math.cos(a) * d, z = q[1] + Math.sin(a) * d, H = vrch(x, z), y = Math.max(0.14, H * (0.42 + r() * 0.58)), e = 0.25, n = V((vrch(x - e, z) - vrch(x + e, z)) / (2 * e), 1, (vrch(x, z - e) - vrch(x, z + e)) / (2 * e)).normalize(), v = n.clone().multiplyScalar(0.55).add(V(0, 0.75, 0)).add(V((r() - 0.5) * 0.9, 0, (r() - 0.5) * 0.9)).normalize(), u = V(r() - 0.5, (r() - 0.5) * 0.3, r() - 0.5).cross(v).normalize(); // vankúše majú vlastný tvar, medzi nimi ostáva tmavšia medzera
+    c.quad(V(x, y, z), u.multiplyScalar(zk * (0.85 + r() * 0.3)), v.multiplyScalar(zk * 0.9), n, 0.42 + 0.4 * y / 1.75 + 0.14 * n.y + r() * 0.13); }
+  return vysledok(c, D, { tex: 'kosa', kora: 'supiny', nizky: 1 }); // nizky: do diaľky má aj obrázok zhora a na svahu sa sklopí podľa terénu
 }
 
 /** detail 0–1 podľa nastavenia kvality */
