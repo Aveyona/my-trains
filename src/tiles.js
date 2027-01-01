@@ -5,6 +5,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
+import { nacitajKoso } from './kosodrevina.js';
 import { nacitajParcely } from './parcely.js';
 import { nacitajArealy } from './arealy-povrch.js';
 import { nacitajIhriska } from './ihriska.js';
@@ -24,7 +25,7 @@ function okruh(g) {
 }
 export class Tiles {
   constructor(raw, polia) {
-    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
+    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.k = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
   }
   /** metre -> svetové súradnice dlaždíc pri danom priblížení */
@@ -64,6 +65,8 @@ export class Tiles {
   loadAre(z, x, y) { return this.polia ? nacitajArealy(this.polia.replace(/polia\/$/, 'arealy/'), this, x, y) : Promise.reject(new Error('404')); }
   okr(z, x, y) { return this.get(this.o, 'loadOkr', z, x, y); }
   loadOkr(z, x, y) { return this.polia ? nacitajOkraj(this.polia.replace(/polia\/$/, 'okraj/'), x, y) : Promise.reject(new Error('404')); }
+  koso(z, x, y) { return this.get(this.k, 'loadKoso', z, x, y); }
+  loadKoso(z, x, y) { return nacitajKoso(this.polia && this.polia.replace(/polia\/$/, 'kosodrevina/'), x, y); }
   les(z, x, y) { return this.get(this.l, 'loadLes', z, x, y); }
   loadLes(z, x, y) { return this.polia ? nacitajLes(this.polia.replace(/polia\/$/, 'les/'), x, y) : Promise.reject(new Error('404')); }
 
