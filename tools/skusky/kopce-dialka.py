@@ -27,7 +27,7 @@ def zmenene(lon, lat, Q10, Q12):
     mx = 40075016.7 * math.cos(math.radians(lat)); X, Y = np.meshgrid(U / mx, U / mx)
     f = lambda Q, z: vzorka(Q, (tx(lon, z) + X * 2 ** z) * 512 - .5, (ty(lat, z) + Y * 2 ** z) * 512 - .5); h = f(Q10, 10)
     if Q12 is not None: n = (abs(U)[None] < 8800) & (abs(U)[:, None] < 8800); q = f(Q12, 12); h = np.where(n & ~np.isnan(q), q, h)
-    m = np.maximum.reduce([h[1:-1, :-2], h[1:-1, 2:], h[:-2, 1:-1], h[2:, 1:-1]]); c = np.minimum(krok[1:][None], krok[1:][:, None]); r = h[1:-1, 1:-1] - m; lim = np.maximum(60, c * .8)
+    m = np.maximum.reduce([h[1:-1, :-2], h[1:-1, 2:], h[:-2, 1:-1], h[2:, 1:-1]]); c = np.minimum(krok[1:][None], krok[1:][:, None]); r = h[1:-1, 1:-1] - m; lim = np.maximum(120, c * 1.6)
     for j, i in np.argwhere(r > lim):
         s = (h[j + 1, i] + h[j + 1, i + 2] + h[j, i + 1] + h[j + 2, i + 1]) / 4; ZN.append((float(h[j + 1, i + 1] - s), float(h[j + 1, i + 1]), lat - (U[j + 1]) / 111320, lon + U[i + 1] / (111320 * math.cos(math.radians(lat))), math.hypot(U[i + 1], U[j + 1]) / 1000))
     return int((r > lim).sum()), float(np.nanmax(r / lim))
