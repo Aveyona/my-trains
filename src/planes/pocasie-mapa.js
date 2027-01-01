@@ -11,7 +11,7 @@ export const DRUHY = {
   oblak: { q: [0, POCET_DRUHOV - 1], r: [200, 30000], dno: [200, 12000], vrch: [300, 14000], kr: [5, 100], mn: [0, 100] }, // q = druh zo src/planes/oblaky-druhy.js, kr = hustota, mn = množstvo v oblasti
   vietor: { r: [300, 60000], sm: [0, 359], v: [0, 30], turb: [0, 100] },
   zrazky: { r: [300, 60000], dazd: [0, 100], vid: [0.1, 60] },
-  uprava: { r: [100, 20000], vr: [0, 4], h: [0, 255] }, // ručná oprava vlastností mapy: vr 0 = prehrievanie (h v % oproti lúke, najviac 200), 1 = ochota odtrhnúť stupák (h 0 až 255), 2 = povrch (h = id povrchu, 0 voda), 3 = nosnosť svahu (h v % zvislého prúdu vyrátaného z terénu, najviac 200), 4 = rotor (h 0 až 255 = turbulencia 0 až 1); vr 3 a 4 uplatní opravVzduch(); platí celý deň, nemá od a do
+  uprava: { r: [100, 20000], vr: [0, 4], h: [0, 255] }, // ručná oprava vlastností mapy: vr 0 = prehrievanie (h v % oproti lúke, najviac 200), 1 = ochota odtrhnúť stupák (h 0 až 255), 2 = povrch (h = id povrchu, 0 voda), 3 = nosnosť svahu (h v % zvislého prúdu vyrátaného z terénu, najviac 200), 4 = rotor (h v % vyrátaného rotora v závetrí, najviac 200); vr 3 a 4 uplatní opravVzduch(); platí celý deň, nemá od a do
 };
 export const OBLAKY = Array.from({ length: POCET_DRUHOV }, (_, q) => druhOblaku(q).n);
 export const prazdne = () => ({ z: { rezim: 'skut', ter: 100, od: 10, do: 18, obl: 35, dno: 1800, vid: 40, dazd: 0, vie: [[180, 2], [180, 5], [190, 7], [200, 10]] }, o: [] });
@@ -26,8 +26,8 @@ export function cyklus(u, cas) { if (!u.cyk) return 1; const T = u.cyk * 60, a =
 export function tvar(R, W, H, r, v) { if (v < 0 || v >= H) return 0; const q = r / R, t = Math.min(220, H * 0.3); return W * (0.35 + 0.65 * hl(20, 220, v)) * (1 - hl(H - t, H, v)) * (1.2 * Math.exp(-q * q) - 0.2 * Math.exp(-q * q / 5)); }
 const okraj = (u, r) => 1 - hl(u.r * 0.7, u.r, r);
 
-/** ručné opravy toho, ako vietor obteká kopce: a = výsledok Vzduch.vzduch() { v, s, h, t }, U = objekty 'uprava' (MapaPocasia.L.uprava). V kruhu opravy vr 3 sa zvislý prúd násobí (h %), vr 4 nastaví turbulenciu; k okraju plynule. Mení a vracia a. */
-export function opravVzduch(U, a, lon, lat) { for (const u of U) { if (u.vr !== 3 && u.vr !== 4) continue; const [x, y] = metre(u, lon, lat), k = okraj(u, Math.hypot(x, y)); if (!k) continue; if (u.vr === 3) a.h *= 1 + (Math.min(200, u.h) / 100 - 1) * k; else a.t += (u.h / 255 - a.t) * k; } return a; }
+/** ručné opravy toho, ako vietor obteká kopce: a = výsledok Vzduch.vzduch() { v, s, h, t }, U = objekty 'uprava' (MapaPocasia.L.uprava). V kruhu opravy vr 3 sa zvislý prúd násobí (h %), vr 4 rovnako násobí turbulenciu rotora; k okraju plynule. Mení a vracia a. */
+export function opravVzduch(U, a, lon, lat) { for (const u of U) { if (u.vr !== 3 && u.vr !== 4) continue; const [x, y] = metre(u, lon, lat), k = okraj(u, Math.hypot(x, y)); if (!k) continue; const f = 1 + (Math.min(200, u.h) / 100 - 1) * k; if (u.vr === 3) a.h *= f; else a.t = Math.min(1, a.t * f); } return a; }
 export class MapaPocasia {
   constructor(d) { this.d = d || prazdne(); this.L = { stup: [], oblak: [], vietor: [], zrazky: [], uprava: [] }; for (const u of this.d.o) if (this.L[u.t]) this.L[u.t].push(u); }
   /** sila samočinnej termiky hry 0 až 2 v danú hodinu */
