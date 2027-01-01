@@ -1,5 +1,6 @@
 // Letisko Lisková naživo: vetrový rukáv, tabule „POZOR LETISKO!“, rogalo na stojisku a let hráča s ním. Každý majiteľ letiska má svoje rogalo, preto ho nikto nemôže obsadiť.
 // Areál je v src/modely/stavby/letisko-liskova.js, vírnik v src/letisko-lety.js, misie v src/rogalo-misie.js. Lietať smie len majiteľ letiska.
+import { VIETOR } from './dym.js';
 import { Vlastnosti } from './planes/mapa-vlastnosti.js';
 import * as THREE from 'three';
 import { Builder } from './build.js';
@@ -95,7 +96,7 @@ export class LetiskoLiskova {
   // ------------------------------------------------------------ každý snímok
   krok(dt) {
     const { S, center, land, cas } = this.h, p = this.h.peso(); if (!this.miesta()) return; if (!S.run && this.J) { if (this.J.m) this.J.m.prerus('koniec'); this.koniec(); } if ((this.t -= dt) <= 0) { this.t = 0.7; const D = Math.hypot(center.x - this.x, center.z - this.z), li = this.id === 'liskova', b = D < 2600 && !!land.at(this.sx, this.sz) && (!li || !!land.at(this.rx, this.rz)); if (b && li && !this.O.length && land.at(this.x + 71, this.z - 109)) this.postav(); else if ((D > 3200 || !li) && this.O.length) this.zmaz(); this.blizko = b; this.okolie = ((li || planes()) && D < 3200) || this.choc.blizko; if (this.nechane && !p.on) this.nechane = null; this.misie.tik(0.7); this.pesi(p); }
-    if (this.kus && this.blizko) { const t = cas(), v = 0.55 + 0.25 * Math.sin(t * 0.21) + 0.12 * Math.sin(t * 1.3); this.kus.forEach((k, i) => { k.rotation.set(0, i ? 0.06 * Math.sin(t * 2.6 - i) : 0.5 + 0.25 * Math.sin(t * 0.13), -(1 - v) * (i ? 0.16 : 0.75) + 0.05 * Math.sin(t * 5 - i * 0.9)); }); }
+    if (this.kus && this.blizko) { const t = cas(), W = VIETOR.value, v = Math.min(1, Math.max(0.06, Math.hypot(W.x, W.y) / 7)) * (0.9 + 0.1 * Math.sin(t * 1.3)), kam = Math.atan2(-W.y, W.x); /* rukáv ukazuje, kam fúka vietor sveta, a čím je silnejší, tým je vodorovnejší */ this.kus.forEach((k, i) => { k.rotation.set(0, i ? 0.06 * Math.sin(t * 2.6 - i) : kam + 0.12 * Math.sin(t * 0.13), -(1 - v) * (i ? 0.16 : 0.75) + 0.05 * Math.sin(t * 5 - i * 0.9)); }); }
     const st = this.J ? null : this.nechane, vid = this.blizko || st; if (vid) { this.stoj ||= new RogaloModel(this.h.scene); if (st || !this.J) { const x = st ? st.x : this.sx, z = st ? st.z : this.sz; this.stoj.daj({ x, z, y: land.y(x, z), a: st ? st.a : this.A.stoj.smer, p: 0, r: 0, ot: 0 }, 0, null); } else this.stoj.skry(); } else if (this.stoj) this.stoj.skry();
     if (this.stoj && !this.J && !p.on && !this.blizko) this.stoj.skry(); if (this.dym) this.dym.krok(dt, this.h.net.raw); this.ostatni(dt); this.mojDym(); this.stup.krok(dt); this.choc.krok(dt); this.zivot.krok(dt);
   }
