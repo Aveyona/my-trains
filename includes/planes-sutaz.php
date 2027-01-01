@@ -5,7 +5,8 @@
  * (a pri inom druhu než 'dolet' vetva v mypl_sutaz_vysledok()). Každá kategória má vlastný rebríček.
  * Pilot sa prihlási na štarte, prihláška platí na jeden zapísaný let. Výsledok meria server: pri dolete priama vzdialenosť
  * od štartu po miesto riadneho pristátia. Let zapisuje includes/planes-lety.php, ten volá mypl_sutaz_start() a mypl_sutaz_koniec().
- * Vstupné ani výhra nie sú, platí sa len bežné vyvezenie na štart.
+ * Vstupné nie je, platí sa len bežné vyvezenie na štart. Súťaží sa v mesačných kolách: po skončení mesiaca dostane víťaz každej kategórie
+ * zlatý pohár, druhý strieborné a tretí bronzové ocenenie. Eurá sa nevyhrávajú. Poháre vidno na karte pilota aj rušňovodiča.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -20,6 +21,24 @@ const MYPL_SUTAZE   = array(
 	'velky' => array( 'n' => 'Dolet z Veľkého Choča', 'druh' => 'dolet', 'start' => 'velky', 'lo' => 19.34338, 'la' => 49.15086, 'km' => 0.6, 'stroje' => array( 'zaves' ), 'kat' => array( 'zive' => 'Živé počasie', 'leto' => 'Leto s termikou' ), 'pocasie' => array( 'zive' => 'zive', 'termika' => 'leto' ), 'od' => '', 'do' => '', 'vmax' => 30, 'najm' => 300 ),
 );
 const MYPL_SU_PLATI = 7200;  // prihláška čaká na let najviac dve hodiny (s)
+const MYPL_SU_CENY  = array( 1 => 'Zlatý pohár', 2 => 'Strieborné ocenenie', 3 => 'Bronzové ocenenie' ); // miesto v kole => čo zaň pilot dostane
+const MYPL_SU_MES   = array( 1 => 'január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december' );
+
+/** Kolo (mesiac) ako 'RRRR-MM': terajšie, alebo posunuté o n mesiacov. */
+function mypl_sutaz_kolo( $n = 0 ) {
+	return ( new DateTimeImmutable( 'first day of this month 00:00', new DateTimeZone( 'Europe/Bratislava' ) ) )->modify( ( $n >= 0 ? '+' : '' ) . (int) $n . ' month' )->format( 'Y-m' );
+}
+
+/** Začiatok a koniec kola v ms. */
+function mypl_sutaz_kolo_cas( $kolo ) {
+	$d = new DateTimeImmutable( $kolo . '-01 00:00', new DateTimeZone( 'Europe/Bratislava' ) );
+	return array( $d->getTimestamp() * 1000, $d->modify( '+1 month' )->getTimestamp() * 1000 );
+}
+
+/** Kolo slovom: január 2027. */
+function mypl_sutaz_kolo_n( $kolo ) {
+	return MYPL_SU_MES[ (int) substr( $kolo, 5, 2 ) ] . ' ' . substr( $kolo, 0, 4 );
+}
 
 /** Beží súťaž q práve teraz? */
 function mypl_sutaz_bezi( $q ) {
@@ -145,16 +164,17 @@ function mypl_sutaz_naj( $uid, $id, $kat ) {
 	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(m) FROM ' . mypl_sutaz_tab() . ' WHERE user_id = %d AND sut = %s AND kat = %s', $uid, $id, $kat ) ); // phpcs:ignore WordPress.DB
 }
 
-/** Rebríčky: súťaž => kategória => piloti. Každému sa ráta jeho najlepší výsledok. Najviac 10 pilotov a k nim vždy ten, kto sa pozerá. Skúšobné účty v nich nie sú. */
+/** Rebríčky terajšieho kola: súťaž => kategória => piloti. Každému sa ráta jeho najlepší výsledok v kole. Najviac 10 pilotov a k nim vždy ten, kto sa pozerá. Skúšobné účty v nich nie sú. */
 function mypl_sutaz_rebricek( $uid ) {
 	global $wpdb;
 	$o = get_transient( 'mypl_sutaz_reb' );
 	if ( ! is_array( $o ) ) {
 		$bez = function_exists( 'mytn_bez_testerov' ) ? mytn_bez_testerov() : '';
 		$o   = array();
+		list( $od, $do ) = mypl_sutaz_kolo_cas( mypl_sutaz_kolo() );
 		foreach ( MYPL_SUTAZE as $id => $q ) {
 			foreach ( array_keys( $q['kat'] ) as $k ) {
-				$o[ $id ][ $k ] = array_map( fn( $r ) => array( (int) $r->user_id, (int) $r->m, (int) $r->n ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, MAX(m) m, COUNT(*) n FROM ' . mypl_sutaz_tab() . " WHERE sut = %s AND kat = %s$bez GROUP BY user_id ORDER BY m DESC, user_id LIMIT 500", $id, $k ) ) ); // phpcs:ignore WordPress.DB
+				$o[ $id ][ $k ] = array_map( fn( $r ) => array( (int) $r->user_id, (int) $r->m, (int) $r->n ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, MAX(m) m, COUNT(*) n FROM ' . mypl_sutaz_tab() . " WHERE sut = %s AND kat = %s AND cas >= %d AND cas < %d$bez GROUP BY user_id ORDER BY m DESC, user_id LIMIT 500", $id, $k, $od, $do ) ) ); // phpcs:ignore WordPress.DB
 			}
 		}
 		set_transient( 'mypl_sutaz_reb', $o, 60 );
@@ -178,9 +198,80 @@ function mypl_sutaz_zoznam() {
 	return array_map( fn( $q ) => array( 'n' => $q['n'], 'druh' => $q['druh'], 'start' => $q['start'], 'kat' => $q['kat'], 'pocasie' => $q['pocasie'], 'od' => $q['od'], 'do' => $q['do'], 'bezi' => mypl_sutaz_bezi( $q ) ? 1 : 0 ), MYPL_SUTAZE );
 }
 
-/** Čo hra o súťaži ukazuje: prihláška hráča a rebríčky. */
+/**
+ * Uzavrie skončené kolá: traja najlepší v každej kategórii dostanú zlatý pohár, strieborné a bronzové ocenenie. Beží pri načítaní webu,
+ * každé kolo sa uzavrie práve raz (zámok vo voľbe). Ocenenia hráča sú v jeho údaji mypl_pohare, poslední víťazi vo voľbe mypl_sutaz_vitazi.
+ */
+function mypl_sutaz_uzavri() {
+	global $wpdb;
+	$kolo = mypl_sutaz_kolo( -1 );
+	if ( get_option( 'mypl_sutaz_uzavrete' ) === $kolo || MYPL_SU_DB !== (int) get_option( 'mypl_sutaz_db' ) || ! add_option( 'mypl_sutaz_zamok_' . $kolo, 1, '', false ) ) {
+		return;
+	}
+	list( $od, $do ) = mypl_sutaz_kolo_cas( $kolo );
+	$bez = function_exists( 'mytn_bez_testerov' ) ? mytn_bez_testerov() : '';
+	$V   = (array) get_option( 'mypl_sutaz_vitazi', array() );
+	foreach ( MYPL_SUTAZE as $id => $q ) {
+		foreach ( array_keys( $q['kat'] ) as $k ) {
+			$L = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, MAX(m) m FROM ' . mypl_sutaz_tab() . " WHERE sut = %s AND kat = %s AND cas >= %d AND cas < %d$bez GROUP BY user_id ORDER BY m DESC, user_id LIMIT 3", $id, $k, $od, $do ) ); // phpcs:ignore WordPress.DB
+			foreach ( $L as $i => $r ) {
+				$c   = array( 'sut' => $id, 'kat' => $k, 'kolo' => $kolo, 'miesto' => $i + 1, 'm' => (int) $r->m );
+				$P   = json_decode( (string) get_user_meta( (int) $r->user_id, 'mypl_pohare', true ), true );
+				$P   = is_array( $P ) ? $P : array();
+				$P[] = $c;
+				update_user_meta( (int) $r->user_id, 'mypl_pohare', wp_json_encode( $P ) );
+				if ( 0 === $i ) {
+					$V[] = $c + array( 'uid' => (int) $r->user_id );
+				}
+			}
+		}
+	}
+	update_option( 'mypl_sutaz_vitazi', array_slice( $V, -40 ), false );
+	update_option( 'mypl_sutaz_uzavrete', $kolo, true );
+}
+add_action( 'init', 'mypl_sutaz_uzavri', 20 );
+
+/** Poháre a ocenenia hráča pre hru, najnovšie prvé: { sut, kat, kolo, miesto, m, n = celý názov, co = Zlatý pohár }. */
+function mypl_sutaz_pohare( $uid ) {
+	$P = json_decode( (string) get_user_meta( $uid, 'mypl_pohare', true ), true );
+	$o = array();
+	foreach ( is_array( $P ) ? array_reverse( $P ) : array() as $c ) {
+		$q = MYPL_SUTAZE[ $c['sut'] ?? '' ] ?? null;
+		if ( $q && isset( $q['kat'][ $c['kat'] ?? '' ], MYPL_SU_CENY[ $c['miesto'] ?? 0 ] ) && preg_match( '/^\d{4}-\d{2}$/', (string) ( $c['kolo'] ?? '' ) ) ) {
+			$co  = MYPL_SU_CENY[ $c['miesto'] ];
+			$o[] = array( 'sut' => $c['sut'], 'kat' => $c['kat'], 'kolo' => $c['kolo'], 'miesto' => (int) $c['miesto'], 'm' => (int) $c['m'], 'co' => $co, 'n' => $co . ': ' . $q['n'] . ', ' . $q['kat'][ $c['kat'] ] . ', ' . mypl_sutaz_kolo_n( $c['kolo'] ) );
+		}
+	}
+	return $o;
+}
+
+/** Poháre vidno aj na karte rušňovodiča medzi odznakmi (profil hráča, pole odzn). */
+function mypl_sutaz_odznaky( $n, $uid ) {
+	$n = is_array( $n ) ? $n : array();
+	foreach ( mypl_sutaz_pohare( (int) $uid ) as $c ) {
+		$n['odzn'][ 'pohar-' . $c['sut'] . '-' . $c['kat'] . '-' . $c['kolo'] ] = $c['n'];
+	}
+	return $n;
+}
+add_filter( 'mytn_profil_navyse', 'mypl_sutaz_odznaky', 20, 2 );
+
+/** Víťazi naposledy uzavretého kola: [ { sut, kat, meno, m } ]. */
+function mypl_sutaz_vitazi() {
+	$k = (string) get_option( 'mypl_sutaz_uzavrete' );
+	$o = array();
+	foreach ( (array) get_option( 'mypl_sutaz_vitazi', array() ) as $c ) {
+		if ( is_array( $c ) && ( $c['kolo'] ?? '' ) === $k && isset( MYPL_SUTAZE[ $c['sut'] ] ) ) {
+			$o[] = array( 'sut' => $c['sut'], 'kat' => $c['kat'], 'meno' => mytn_meno( (int) $c['uid'] ), 'm' => (int) $c['m'] );
+		}
+	}
+	return $o;
+}
+
+/** Čo hra o súťaži ukazuje: prihláška hráča, rebríčky terajšieho kola, kolo, poháre hráča a víťazi minulého kola. */
 function mypl_sutaz_stav( $uid ) {
-	return array( 'reg' => mypl_sutaz_prihlaska( $uid ), 'reb' => mypl_sutaz_rebricek( $uid ) );
+	$k = mypl_sutaz_kolo();
+	$p = (string) get_option( 'mypl_sutaz_uzavrete' );
+	return array( 'reg' => mypl_sutaz_prihlaska( $uid ), 'reb' => mypl_sutaz_rebricek( $uid ), 'kolo' => array( 'id' => $k, 'n' => mypl_sutaz_kolo_n( $k ), 'do' => gmdate( 'j. n.', (int) ( mypl_sutaz_kolo_cas( $k )[1] / 1000 ) - 86400 + 7200 ), 'min' => preg_match( '/^\d{4}-\d{2}$/', $p ) ? mypl_sutaz_kolo_n( $p ) : '' ), 'pohare' => mypl_sutaz_pohare( $uid ), 'vitazi' => mypl_sutaz_vitazi() );
 }
 
 /** Doplní súťaž do údajov hráča pre hru. */

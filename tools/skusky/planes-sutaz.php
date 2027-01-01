@@ -1,6 +1,6 @@
 <?php
 // Súťaž o dolet z Veľkého Choča (includes/planes-sutaz.php) na napodobnenej databáze: prihláška, kategórie, dolet meraný serverom, neplatné lety, rebríček. php tools/skusky/planes-sutaz.php (treba pdo_sqlite)
-require __DIR__ . '/server-zaklad.php'; require_once MYTN_DIR . 'includes/planes-sutaz.php'; require_once MYTN_DIR . 'includes/planes-lety.php';
+require __DIR__ . '/server-zaklad.php'; if ( ! function_exists( 'add_filter' ) ) { function add_filter( $k, $f ) { $GLOBALS['FILTRE'][ $k ][] = $f; } } if ( ! function_exists( 'add_option' ) ) { function add_option( $k, $v ) { global $OPT; if ( isset( $OPT[ $k ] ) ) { return false; } $OPT[ $k ] = $v; return true; } } require_once MYTN_DIR . 'includes/planes-sutaz.php'; require_once MYTN_DIR . 'includes/planes-lety.php';
 mypl_lety_install(); update_option( 'mypl_lety_db', 1 ); mypl_sutaz_install(); update_option( 'mypl_sutaz_db', 1 ); $zle = 0; $V = array( MYPL_SUTAZE['velky']['lo'], MYPL_SUTAZE['velky']['la'] ); $C = array( 19.5, 49.08 ); // cieľ asi 14 km od vrcholu
 function je( $co, $je, $ma ) { global $zle; $ok = $je === $ma; $zle += $ok ? 0 : 1; echo $ok ? 'ok   ' : 'ZLE  ', $co, $ok ? '' : ': ' . json_encode( $je, 256 ) . ' namiesto ' . json_encode( $ma, 256 ), "\n"; }
 $q = fn( $b ) => mypl_lety_rest( new WP_REST_Request( $b ) ); $s = fn( $b ) => mypl_sutaz_rest( new WP_REST_Request( $b ) );
@@ -32,5 +32,12 @@ $p = json_decode( get_user_meta( 1, 'mypl_sutaz', true ), true ); $s( array( 'ak
 $s( array( 'akcia' => 'prihlas', 'sut' => 'velky', 'kat' => 'zive' ) ); je( 'odhlásenie', $s( array( 'akcia' => 'odhlas' ) )['reg'], '' );
 if ( ! function_exists( 'wp_make_link_relative' ) ) { function wp_make_link_relative( $u ) { return $u; } } if ( ! function_exists( 'rest_url' ) ) { function rest_url( $u ) { return '/wp-json/' . $u; } }
 $h = mypl_lety_cfg( array( 'x' => 1 ) ); je( 'údaje pre hru', array( isset( $h['sutaz']['url'] ), $h['sutaz']['zoznam']['velky']['kat'], $h['sutaz']['reb']['velky']['zive'][0]['por'] ), array( true, MYPL_SUTAZE['velky']['kat'], 1 ) );
-mypl_sutaz_zmaz( 1 ); je( 'zrušený účet nemá súťažné lety', (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mypl_sutaz' ), 0 );
+// kolá a poháre: tri lety z minulého mesiaca od troch hráčov, uzavretie kola rozdá ocenenia práve raz
+$min = mypl_sutaz_kolo_cas( mypl_sutaz_kolo( -1 ) )[0] + 5000; foreach ( array( 1 => 9000, 2 => 30000, 3 => 12000, 4 => 500 ) as $u => $m ) { $wpdb->insert( mypl_sutaz_tab(), array( 'user_id' => $u, 'sut' => 'velky', 'kat' => 'zive', 'cas' => $min, 'm' => $m, 's' => 3000, 'lo' => 19.5, 'la' => 49 ), array( '%d', '%s', '%s', '%d', '%d', '%d', '%f', '%f' ) ); }
+delete_transient( 'mypl_sutaz_reb' ); $pred = count( mypl_sutaz_rebricek( 1 )['velky']['zive'] ); mypl_sutaz_uzavri(); mypl_sutaz_uzavri(); $P = mypl_sutaz_pohare( 2 );
+je( 'lety z minulého kola nie sú v terajšom rebríčku', $pred, 1 ); je( 'víťaz má zlatý pohár, raz', array( count( $P ), $P[0]['co'] ?? '', $P[0]['m'] ?? 0, $P[0]['n'] ?? '' ), array( 1, 'Zlatý pohár', 30000, 'Zlatý pohár: Dolet z Veľkého Choča, Živé počasie, ' . mypl_sutaz_kolo_n( mypl_sutaz_kolo( -1 ) ) ) );
+je( 'druhý a tretí majú ocenenie, štvrtý nič', array( mypl_sutaz_pohare( 3 )[0]['co'], mypl_sutaz_pohare( 1 )[0]['co'], mypl_sutaz_pohare( 4 ) ), array( 'Strieborné ocenenie', 'Bronzové ocenenie', array() ) );
+$st = mypl_sutaz_stav( 2 ); je( 'stav pre hru má kolo, poháre a víťazov', array( $st['kolo']['id'], $st['kolo']['min'], count( $st['pohare'] ), $st['vitazi'][0]['m'] ), array( mypl_sutaz_kolo(), mypl_sutaz_kolo_n( mypl_sutaz_kolo( -1 ) ), 1, 30000 ) );
+$f = mypl_sutaz_odznaky( array( 'odzn' => array( 'x' => 'Iný' ) ), 2 ); je( 'pohár je aj medzi odznakmi rušňovodiča', array( count( $f['odzn'] ), isset( $f['odzn']['x'] ) ), array( 2, true ) );
+mypl_sutaz_zmaz( 1 ); je( 'zrušený účet nemá súťažné lety', (int) $wpdb->get_var( 'SELECT COUNT(*) FROM wp_mypl_sutaz WHERE user_id = 1' ), 0 );
 echo $zle ? "\nZLE: $zle\n" : "\nVšetko sedí.\n"; exit( $zle ? 1 : 0 );

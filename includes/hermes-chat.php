@@ -645,9 +645,9 @@ function mytn_hc_v_nakup( $q ) {
 	list( $u, $od, $druh, $n ) = $q['kup'];
 	$co = 'stanica' === $druh ? $q['ks'] . ' % v stanici ' . $n : ( 'cbanka' === $druh ? $n . ', ' . $q['ks'] . ' %' : $n . ( $q['ks'] > 1 && 'Stavba v depe' !== $n ? ', ' . $q['ks'] . ' ks' : '' ) );
 	if ( 'Stavba v depe' === $n ) {
-		return mytn_nak_meno( $u ) . ': stavba vo vlastnom depe za ' . mytn_rv_eur( $q['eur'] );
+		return 'Nová stavba vo vlastnom depe za ' . mytn_rv_eur( $q['eur'] ); // bez mena: kto čo vlastní, je tajné
 	}
-	return 'Nákup, ' . mytn_nak_meno( $u ) . ( $od ? ' od hráča ' . mytn_nak_meno( $od ) : '' ) . ': ' . $co . ( $q['eur'] ? ' za ' . mytn_rv_eur( $q['eur'] ) : '' );
+	return 'Nákup' . ( $od ? ' od iného hráča' : '' ) . ': ' . $co . ( $q['eur'] ? ' za ' . mytn_rv_eur( $q['eur'] ) : '' );
 }
 
 /** Všetky čakajúce udalosti ako jedna správa: nehody sú samostatné odseky, ostatné sú spolu pod nadpisom. */
