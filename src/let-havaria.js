@@ -97,7 +97,7 @@ class Trosky {
   uprac() { this.scene.remove(this.G); this.G.traverse((o) => { if (o.material) o.material.dispose(); if (o === this.ryha) o.geometry.dispose(); }); }
 }
 /** vraky po haváriách ostanú chvíľu ležať; naraz najviac dva, najstarší zmizne */
-function nechaj(tr, vrak, scene) { const z = { tr, vrak, t: setTimeout(() => zmaz(z, scene), 300000) }; VRAKY.push(z); while (VRAKY.length > 2) zmaz(VRAKY[0], scene); }
+function nechaj(tr, vrak, scene, kod) { const z = { tr, vrak, kod, t: setTimeout(() => zmaz(z, scene), 300000) }; VRAKY.push(z); while (VRAKY.length > 2) zmaz(VRAKY[0], scene); }
 function zmaz(z, scene) { const i = VRAKY.indexOf(z); if (i < 0) return; VRAKY.splice(i, 1); clearTimeout(z.t); z.tr.uprac(); if (z.vrak) { scene.remove(z.vrak); z.vrak.traverse((o) => { if (o.userData.hvG && o.geometry) o.geometry.dispose(); }); } }
 export const pocetVrakov = () => VRAKY.length;
 
@@ -131,7 +131,7 @@ export class Havaria {
     const J = this.J, T = J.T, v = this.v, sila = this.res.sila, k = (c, r) => c * (1 - Math.exp(-dt * r)), zem = (x, z) => J.zem(x, z); this.t += dt; g = g ?? T.y; let stoji = false;
     if (this.rezim === 'zem') {
       const s = Math.hypot(v.x, v.z), n = Math.max(0, s - (10 + 9 * sila) * dt), q = s > 0.01 ? n / s : 0; v.x *= q; v.z *= q; T.x += v.x * dt; T.z += v.z * dt; T.y = zem(T.x, T.z) ?? g; if (n > 0.5 && (!this.body.length || Math.hypot(T.x - this.bx, T.z - this.bz) > 0.45)) { this.bx = T.x; this.bz = T.z; this.body.push([T.x, T.y, T.z]); }
-      const nos = this.res.miesto === 'nos' || this.res.miesto === 'hrazda', cp = nos ? (sila > 0.78 && n < 0.3 ? -2.95 : -0.45 - sila) : -0.2, cr = nos ? 0.12 * this.strana : this.strana * (0.35 + 0.4 * sila); this.ep += k(cp - this.ep, nos ? 7 : 4); this.er += k(cr - this.er, 5); if (!nos) this.ea += -this.strana * n * 0.3 * dt; stoji = n < 0.15;
+      const nos = this.res.miesto === 'nos' || this.res.miesto === 'hrazda', trup = TRUP[this.typ], cp = nos ? (sila > (trup ? 0.93 : 0.78) && n < 0.3 ? -2.95 : trup ? -0.3 - 0.5 * sila : -0.45 - sila) : -0.2, /* lietadlo ostane stáť na nose s chvostom hore, na chrbát sa prevráti len pri najťažšom náraze */ cr = nos ? 0.12 * this.strana : this.strana * (0.35 + 0.4 * sila); this.ep += k(cp - this.ep, nos ? 7 : 4); this.er += k(cr - this.er, 5); if (!nos) this.ea += -this.strana * n * 0.3 * dt; stoji = n < 0.15;
     } else if (this.rezim === 'strom') {
       const c = this.ciel; T.x += k(c[0] - T.x, 5); T.y += k(c[1] - T.y, 5); T.z += k(c[2] - T.z, 5); const kyv = Math.exp(-this.t / 2.2) * Math.sin(this.t * 2.1); this.ep += k(-0.5 - this.ep, 4); this.er = this.strana * (0.62 + 0.16 * kyv) * Math.min(1, this.t * 3); this.ea += k(this.strana * -0.5 - this.ea, 2); stoji = this.t > 1.2;
       if (this.t < 2 && (this.tl = (this.tl || 0) + dt) > 0.12) { this.tl = 0; this.tr.kus('list', new THREE.Vector3(T.x + (Math.random() - 0.5) * 5, T.y + 1 + Math.random() * 2, T.z + (Math.random() - 0.5) * 5), new THREE.Vector3(Math.random() - 0.5, 0, Math.random() - 0.5), 0x4b6f2b); }
@@ -160,7 +160,7 @@ export class Havaria {
   /** vrak bez pilota ostane ležať na mieste, pilota odvezú */
   odloz() {
     const J = this.J, { scene } = J.h; let vrak = null; const zdroj = this.typ === 'padak' ? null : TRUP[this.typ] ? J.mo.G : J.mo.kr; try { if (!zdroj) throw 0; J.mo.G.updateMatrixWorld(true); vrak = new THREE.Group(); zdroj.traverse((m) => { if (!m.isMesh || !m.visible || !m.geometry || m.isSkinnedMesh || m.isInstancedMesh || (m.material && m.material.transparent && m.material.depthWrite === false)) return; let p = m.parent; while (p && p !== zdroj) { if (!p.visible) return; p = p.parent; } const k = new THREE.Mesh(m.geometry.clone(), m.material); k.userData = { hvG: 1 }; k.matrixAutoUpdate = false; k.matrix.copy(m.matrixWorld); vrak.add(k); }); /* len siete v polohe, v akej ležia: kopírovanie celého modelu by ťahalo aj jeho údaje */ scene.add(vrak); } catch { vrak = null; }
-    if (this.zal) { scene.remove(this.zal); this.zal.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } oprav(J.mo); nechaj(this.tr, vrak, scene);
+    if (this.zal) { scene.remove(this.zal); this.zal.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); } oprav(J.mo); nechaj(this.tr, vrak, scene, this.kodC);
   }
 }
 
@@ -177,8 +177,8 @@ export const preOstatnych = (J) => (J && J.hvKod && (J.hv || J.cas < J.hvDo) ? J
 export function cudzia(h, g, k, dt, z) {
   try {
     if (!k) { if (g.hv) { if (!g.hv.hot) g.hv.zrus(); else g.hv.odloz(); g.hv = null; g.hvK = ''; } return; }
-    if (g.hvK !== k) { if (g.hv) g.hv.zrus(); const a = String(k).split(','), n = a.slice(1).map(Number); if (!PRECO[a[0]] || n.length !== 6 || n.some((x) => !Number.isFinite(x))) return; g.hvK = k; const T = g.T, zem = (x, y) => { const m = h.land.at(x, y); return m ? m[0] : null; }, J = { T, mo: g.M, h, vz: n[1] / 10, zem, stromy: () => [], cas: 0 }; T.v = n[0] / 10;
-      const res = narazLietadla({ co: a[0], v: n[0] / 10, vz: n[1] / 10, r: n[2] / 100, kolesa: !!(n[3] & 1), pristatie: !!(n[3] & 4), brzda: !!(n[3] & 8), typ: TYPY[n[4]] || 'zaves', s: n[5] }); J.stroj = TYPY[n[4]] === 'padak' ? 'padak' : ''; g.hv = new Havaria(J, a[0], res, { cudzi: 1, ostane: n[3] & 2 ? 1 : 0, s: n[5], ticho: Math.hypot(T.x - h.center.x, T.z - h.center.z) > 400 }); }
+    if (g.hvK !== k) { if (g.hv) g.hv.zrus(); for (const w of VRAKY.filter((w) => w.kod === k)) zmaz(w, h.scene); /* pilot zmizol a vrátil sa s tou istou haváriou: starý vrak preč, inak by ležali dva */ const a = String(k).split(','), n = a.slice(1).map(Number); if (!PRECO[a[0]] || n.length !== 6 || n.some((x) => !Number.isFinite(x))) return; g.hvK = k; const T = g.T, zem = (x, y) => { const m = h.land.at(x, y); return m ? m[0] : null; }, J = { T, mo: g.M, h, vz: n[1] / 10, zem, stromy: () => [], cas: 0 }; T.v = n[0] / 10;
+      const res = narazLietadla({ co: a[0], v: n[0] / 10, vz: n[1] / 10, r: n[2] / 100, kolesa: !!(n[3] & 1), pristatie: !!(n[3] & 4), brzda: !!(n[3] & 8), typ: TYPY[n[4]] || 'zaves', s: n[5] }); J.stroj = TYPY[n[4]] === 'padak' ? 'padak' : ''; g.hv = new Havaria(J, a[0], res, { cudzi: 1, ostane: n[3] & 2 ? 1 : 0, s: n[5], ticho: Math.hypot(T.x - h.center.x, T.z - h.center.z) > 400 }); g.hv.kodC = k; }
     if (!g.hv.hot) g.hv.krok(dt, z); else g.hv.tr.krok(dt, () => null); g.hv.poloz();
   } catch (e) { console.warn('cudzia havária', e); g.hv = null; }
 }
