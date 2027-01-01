@@ -18,10 +18,16 @@ export const ROGALA = [
   // najvyššiu rýchlosť uvádza zdroj pre väčšiu veľkosť 177, farby a vzor sú náš návrh v štýle 80. rokov
   { id: 'magic', n: 'Magic IV 166', vyr: 'aw', kat: 'Špeciálne', spec: 'Rekordné rogalo', stup: 3, cena: 18000, roz: 10.4, plo: 15.8, uhol: 126, kg: 28, pilot: '70 – 79', pad: 28, let: 33, vne: 80, klz: 11, kles: 1, obrat: 1.05, vg: 1, odhad: ['uhol', 'pad', 'let', 'vne', 'klz', 'kles'], ds: 0.62, vez: 1, zub: 0.32, lat: 8, zv: 1,
     p: 'Britská legenda z 80. rokov. S rogalom tohto typu padol v roku 1986 svetový rekord: prelet dlhý 321,5 kilometra.', far: { nab: '#5b2a8c', str: '#fbf6e6', kon: '#f0427a', spo: '#fbf6e6', prk: '#f7a21b', pos: '#5b2a8c', pri: '#f7a21b' } },
+  // MOTOROVÉ ROGALÁ (druh: 'motor'): krídlo je rogalo, pod ním trojkolka s motorom. kg = prázdna hmotnosť, mtow = najvyššia vzletová, hp = výkon motora, sto = stúpanie m/s, nad = nádrž v litroch.
+  // Zdroje XT-582: airborne.com.au (motor, nádrž, krídlo Cruze, cestovná rýchlosť 52 uzlov), en.wikipedia.org/wiki/Airborne_XT (rozmery a rýchlosti udáva pre verziu s motorom Rotax 912, preto sú v poli odhad).
+  { id: 'xt582', druh: 'motor', n: 'XT-582', vyr: 'ab', kat: 'Školské', stup: 1, cena: 15000, roz: 9.9, plo: 15, uhol: 125, kg: 216, mtow: 450, pilot: '2 osoby', pad: 56, let: 96, vne: 120, klz: 7, kles: 2.5, sto: 3, hp: 65, mot: 'Rotax 582, dvojtaktný dvojvalec', nad: 70, obrat: 1, odhad: ['roz', 'plo', 'uhol', 'kg', 'mtow', 'pad', 'vne', 'klz', 'sto'], ds: 0.45, vez: 1, zub: 0.32, lat: 9,
+    p: 'Austrálska trojkolka do leteckých škôl. Jednoduchý dvojtaktný motor, pevný rám a krídlo, ktoré odpúšťa chyby.', far: { nab: '#c62828', str: '#f4f4ef', kon: '#1f3f77', spo: '#f1f1ec', prk: '#1f3f77', pos: '#c62828', pri: '#f0f0ea' } },
 ];
 export const najdiRogalo = (id) => ROGALA.find((r) => r.id === id);
 /** klubové rogalo, ktoré má každý pilot požičané zadarmo */
 export const KLUBOVE = 'alpha';
+/** je to motorové rogalo (trojkolka)? */
+export const jeMotor = (id) => (najdiRogalo(id) || {}).druh === 'motor';
 
 export const PLOCHY = [['nab', 'Nábežná hrana'], ['str', 'Stred krídla'], ['kon', 'Konce krídla'], ['spo', 'Spodná strana'], ['prk', 'Farba vzoru a nápisu'], ['pos', 'Postroj'], ['pri', 'Prilba']];
 /** hotové farebné kombinácie: nábežná hrana, stred, konce, spodok, vzor, postroj, prilba */
@@ -47,7 +53,7 @@ export const NAPIS_MAX = 14;
 /** cena zmien zo stare na nove, rovnako ju ráta server */
 export function cenaUprav(r, stare, nove) {
   const a = stare.f || {}, b = nove.f || {}; let e = 0; for (const [k] of PLOCHY) if ((a[k] || r.far[k]) !== (b[k] || r.far[k])) e += CENY.plocha;
-  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
+  if (nove.k && nove.k !== stare.k) e += CENY.kresba; if (nove.t && nove.t !== stare.t) e += CENY.napis; for (const k of r.druh ? [] : nove.x || []) if (!(stare.x || []).includes(k) && !(k === 'kol' && maKolieska(r.id))) e += VYL[k][2];
   const mam = (stare.v || []).map((v) => JSON.stringify(v)); for (const v of nove.v || []) { const i = mam.indexOf(JSON.stringify(v)); if (i < 0) e += CENY[v.t]; else mam.splice(i, 1); } return e; // nová alebo zmenená vrstva sa platí, zmazanie je zadarmo
 }
 /** časti, ktoré sa lietaním opotrebúvajú, a názov ich opravy; poradie, ceny a pribúdanie sú na serveri (MYPL_HG_OPRAVA) */
@@ -60,10 +66,12 @@ export const treba = (op) => { const o = op || [], T = []; if (najviac(o) >= 60)
 /** ako stav zhoršuje let: násobky kĺzavosti a obratnosti. Do 20 % opotrebenia nijako, zničená plachta a laná uberú 12 % a špina 3 % kĺzavosti, zničené rúrky 10 % obratnosti. Lietať sa dá vždy. */
 export const ubytok = (op) => { const o = op || [], k = (i) => Math.max(0, ((o[i] || 0) - 2000) / 8000); return { klz: 1 - 0.12 * Math.max(k(0), k(2)) - 0.03 * k(CISTOTA), obrat: 1 - 0.1 * k(1) }; };
 /** údaje rogala aj s vylepšeniami */
-export function udaje(r, d = {}) { const o = { ...r }; for (const k of d.x || []) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
+export function udaje(r, d = {}) { const o = { ...r }; for (const k of r.druh ? [] : d.x || []) { const z = (VYL[k] || [])[3] || {}; for (const q of ['klz', 'vne', 'obrat']) if (z[q]) o[q] *= z[q]; if (z.kg) o.kg += z.kg; } return o; }
 /** pre let (krokKridla v src/lietanie.js): rýchlosti v m/s (vt bez zásahu, vmin odtlačená hrazda, vmax pritiahnutá), kles najmenšie klesanie v m/s, klz kĺzavosť, obrat násobok rýchlosti nakláňania, vg: 1 = plachta sa dá v lete napnúť.
  *  klesanie() v lete dopočíta krivosť z klz a kles; kles sa preto upraví tak, aby kĺzavosť naozaj vyšla a pri vmax krídlo neklesalo rýchlejšie ako 6 m/s. */
 export function letove(moje) {
   const r = moje && najdiRogalo(moje.id); if (!r) return null; const u = udaje(r, moje.d), z = ubytok(moje.op), q = (v) => +(v / 3.6).toFixed(2), vt = q(u.let), vmax = q(u.vne), K = u.klz * z.klz, v0 = vt - 1, k = (c) => v0 / K + 1 / (4 * K ** 2 * c);
   return { vt, vmin: q(u.pad), vmax, kles: +Math.max(k((6 - u.kles) / (vmax - v0) ** 2), Math.min(u.kles, k(0.0045))).toFixed(3), klz: +K.toFixed(2), obrat: +(u.obrat * z.obrat).toFixed(2), ...(r.vg ? { vg: 1 } : {}) };
 }
+/** motorové rogalo pre let z letiska (src/rogalo-let.js): vz = rýchlosť odlepenia, vl = cestovná, sto = stúpanie na plný plyn, všetko v m/s; opotrebenie uberá zo stúpania */
+export function letoveM(moje) { const r = moje && najdiRogalo(moje.id); if (!r || r.druh !== 'motor') return null; const z = ubytok(moje.op); return { vz: +(r.pad * 1.1 / 3.6).toFixed(2), vl: +(r.let / 3.6).toFixed(2), sto: +(r.sto * z.klz).toFixed(2) }; }
