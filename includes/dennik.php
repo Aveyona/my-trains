@@ -101,13 +101,23 @@ function mytn_clanky_web() {
 	return $o;
 }
 
-/** Tri najväčšie novinky do hlavného menu (src/menu.js). */
-function mytn_novinky_cfg() {
+/** Tri najväčšie novinky do hlavného menu (src/menu.js). $hra = 'planes' dá dopredu články o lietaní, inak idú prvé články o vlakoch. */
+function mytn_novinky_cfg( $hra = '' ) {
+	$C = array_values( array_filter( mytn_clanky(), function ( $c ) {
+		return mytn_na_webe( $c['v'] );
+	} ) );
+	$moje = array();
+	$ine  = array();
+	foreach ( $C as $c ) {
+		if ( ( $c['h'] ?? '' ) === $hra ) {
+			$moje[] = $c;
+		} else {
+			$ine[] = $c;
+		}
+	}
 	return array( 'url' => mytn_novinky_url(), 'c' => array_map( function ( $c ) {
 		return array( 't' => $c['t'], 'p' => $c['p'], 'u' => mytn_novinky_url( $c['s'] ) );
-	}, array_slice( array_values( array_filter( array_map( function ( $c ) {
-		return mytn_na_webe( $c['v'] ) ? $c : null;
-	}, mytn_clanky() ) ) ), 0, 3 ) ) );
+	}, array_slice( array_merge( $moje, $ine ), 0, 3 ) ) );
 }
 
 /** Jedna strana údajov pre základný kameň; celé dni, kým sa strana nenaplní. */

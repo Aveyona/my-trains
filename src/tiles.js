@@ -5,6 +5,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import { nacitaj } from './polia.js';
 import { nacitajLes } from './les.js';
+import { nacitajKoso } from './kosodrevina.js';
 import { nacitajParcely } from './parcely.js';
 import { nacitajArealy } from './arealy-povrch.js';
 import { nacitajIhriska } from './ihriska.js';
@@ -24,7 +25,7 @@ function okruh(g) {
 }
 export class Tiles {
   constructor(raw, polia) {
-    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
+    this.p = new Map(); this.o = new Map(); this.l = new Map(); this.k = new Map(); this.i = new Map(); this.r = new Map(); this.a = new Map(); this.polia = polia;
     this.lat0 = raw.lat; this.lon0 = raw.lon; this.kx = raw.kx; this.ky = raw.ky; this.h0 = raw.h0; this.v = new Map(); this.d = new Map(); this.bytes = 0; this.fail = 0;
   }
   /** metre -> svetové súradnice dlaždíc pri danom priblížení */
@@ -64,6 +65,8 @@ export class Tiles {
   loadAre(z, x, y) { return this.polia ? nacitajArealy(this.polia.replace(/polia\/$/, 'arealy/'), this, x, y) : Promise.reject(new Error('404')); }
   okr(z, x, y) { return this.get(this.o, 'loadOkr', z, x, y); }
   loadOkr(z, x, y) { return this.polia ? nacitajOkraj(this.polia.replace(/polia\/$/, 'okraj/'), x, y) : Promise.reject(new Error('404')); }
+  koso(z, x, y) { return this.get(this.k, 'loadKoso', z, x, y); }
+  loadKoso(z, x, y) { return nacitajKoso(this.polia && this.polia.replace(/polia\/$/, 'kosodrevina/'), x, y); }
   les(z, x, y) { return this.get(this.l, 'loadLes', z, x, y); }
   loadLes(z, x, y) { return this.polia ? nacitajLes(this.polia.replace(/polia\/$/, 'les/'), x, y) : Promise.reject(new Error('404')); }
 
@@ -75,6 +78,7 @@ export class Tiles {
     const im = await createImageBitmap(bl, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), n = im.width, c = document.createElement('canvas'); c.width = c.height = n;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close(); const p = g.getImageData(0, 0, n, n).data, h = new Float32Array(n * n);
     for (let i = 0; i < h.length; i++) h[i] = p[i * 4] * 256 + p[i * 4 + 1] + p[i * 4 + 2] / 256 - 32768 - this.h0;
+    bezSpicov(h, n);
     if (z === 14) for (let q = 0; q < 2; q++) { const w = new Float32Array(n), st = q ? n : 1, ln = q ? 1 : n; for (let a = 0; a < n; a++) { for (let i = 0; i < n; i++) w[i] = h[a * ln + i * st]; for (let i = 0; i < n; i++) { const g = (k) => w[k < 0 ? 0 : k >= n ? n - 1 : k]; h[a * ln + i * st] = (g(i - 3) + g(i - 2) * 2 + g(i - 1) * 3 + w[i] * 4 + g(i + 1) * 3 + g(i + 2) * 2 + g(i + 3)) / 16; } } } // výšky sú po štvrť metri, vyhladiť schodíky
     return { n, h };
   }
@@ -104,6 +108,16 @@ export class Tiles {
   prune(x, y, keep) {
     for (const m of [this.v, this.d]) for (const [k, t] of m) if (t.z === 14 && t.ok && Math.max(Math.abs(t.x + 0.5 - this.tx(x, 14)), Math.abs(t.y + 0.5 - this.ty(y, 14))) > keep) m.delete(k);
   }
+}
+
+/** Prehliadač občas prečíta farbu bodu o stupeň inak a v červenej je stupeň 256 m: z roviny trčí ihlan alebo je v nej jama. Osamotený bod, ktorý sa od oboch susedov v riadku aj v stĺpci líši o 256 m, sa vráti na svoju výšku. Skutočný svah taký nie je (najstrmší v Tatrách má medzi bodmi do 100 m). */
+export function bezSpicov(h, n) {
+  let k = 0; const zle = (i, a, b) => { const d = h[i] - h[a], e = h[i] - h[b]; return d > 150 && e > 150 ? 1 : d < -150 && e < -150 ? -1 : 0; };
+  for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) {
+    const d = h[i] - h[x ? i - 1 : i + 1]; if (d < 150 && d > -150) continue; // takmer všetky body skončia tu
+    const s = zle(i, x ? i - 1 : i + 1, x < n - 1 ? i + 1 : i - 1); if (s && zle(i, y ? i - n : i + n, y < n - 1 ? i + n : i - n) === s) { h[i] -= 256 * s; k++; }
+  }
+  return k;
 }
 
 const AUTA = { motorway: 1, trunk: 1, primary: 1, secondary: 1, tertiary: 1, minor: 1, service: 1 };

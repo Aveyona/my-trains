@@ -1,0 +1,21 @@
+{
+ "miesto": "Letisko Plášťovce",
+ "zdroj": "letecká snímka 2018",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "stromy",
+   "sirka": 10,
+   "body": [
+    [
+     48.13209,
+     19.0
+    ],
+    [
+     48.13211,
+     19.00145
+    ]
+   ]
+  }
+ ]
+}

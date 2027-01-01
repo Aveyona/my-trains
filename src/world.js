@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OKRAJ } from './net.js';
 import { VR } from './upravy.js';
 import { osadKominy } from './vystrazne.js';
+import { jemnyPovrch } from './jemne.js';
 import { Stavbar as Builder, TYCE, drobneNaKoniec } from './build.js';
 import { obnovTvary } from './trolej.js';
 import { navestiPrudu } from './napatie.js';
@@ -18,7 +19,8 @@ import { nacitajZastavenia } from './zastavenie.js';
 import { Cisla, cisloMat, znacka, vybava, kryte } from './znacky.js';
 import { MEADOW, GROUND_Y, rng, hash2 } from './nature.js';
 import { uzka, uzkeKolaje } from './uzke.js';
-import { zasnez } from './rocne.js';
+import { zasnez, POC, SNEH } from './rocne.js';
+import { splyn } from './hlbka.js';
 import { mur } from './tunel.js';
 import { trolej, stoziarTrate } from './trolej.js';
 import { vchody } from './modely/stanice/stavebnica.js';
@@ -97,6 +99,8 @@ export class World {
       mast: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 }),
     };
     zasnez(this.m.ballast, 'lozko', 0.62, MEADOW); zasnez(this.m.sleeper, 'podval', 0.5, MEADOW); zasnez(this.m.stat, 'stanica', 0.92, MEADOW, 'smoothstep(0.965,0.995,vSy)*(1.0-sneh(vSw,vSy))');
+    jemnyPovrch(this.m.ballast, 'strk'); jemnyPovrch(this.m.sleeper, 'podval'); jemnyPovrch(this.m.stat, 'stanica'); // len PC Ultra
+    { const q = { u: POC, hlava: MEADOW + SNEH }; splyn(this.m.sleeper, 0.27, false, q); splyn(this.m.top, 0.072, true, q); splyn(this.m.side, 0.1, true, q); } // z diaľky splynú so štrkom, inak z výšky blikajú
     this.sleeperG = new THREE.BoxGeometry(2.5, 0.2, 0.27); this.sleeperG.translate(0, -0.27, 0);
     this.mastG = this.mast(); this.mastG2 = this.mast(2); this.mastG2.userData.spol = 1; this.mastM = [this.mast(1, true), this.mast(2, true)]; for (const g of this.mastM) g.userData.spol = 1; // 25 kV má dlhšie izolátory
     this.reset();
@@ -303,7 +307,7 @@ export class World {
     const MZ = this.medzera, RN = (MZ ? bezMedzery(d.runs, MZ) : d.runs).filter((r) => !uzka(this.net.edges[r.e])), RU = d.runs.filter((r) => uzka(this.net.edges[r.e]));
     if (RU.length) yield* voP('kolaje', function* () { yield* uzkeKolaje(this, RU, G, ox, oz, add); });
     if (RN.length) yield* voP('kolaje', function* () {
-      add(this.sweep(RN, [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]], ox, oz, true), this.m.ballast, false);
+      add(this.sweep(RN, this.lahky ? [[-3.1, GROUND_Y - 0.05, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 3.1, GROUND_Y - 0.05]] : [[-3.15, GROUND_Y - 0.06, -2.7, -0.55], [-2.7, -0.55, -1.95, -0.2], [-1.95, -0.2, 1.95, -0.2], [1.95, -0.2, 2.7, -0.55], [2.7, -0.55, 3.15, GROUND_Y - 0.06]] /* PC: strmší bok lôžka a pod ním plochá päta násypu, na Mobile pôvodný jednoduchý tvar */, ox, oz, true), this.m.ballast, false);
       yield; const R = 0.7535, top = [], side = [];
       for (const s of [-R, R]) { top.push([s - 0.036, 0, s + 0.036, 0]); if (TYCE.hrube) side.push([s - 0.036, -0.17, s - 0.036, 0], [s + 0.036, 0, s + 0.036, -0.17]); /* Mobil: koľajnica bez profilu */ else side.push([s - 0.036, -0.045, s - 0.036, 0], [s - 0.012, -0.15, s - 0.012, -0.045], [s - 0.072, -0.17, s - 0.012, -0.145], [s + 0.036, 0, s + 0.036, -0.045], [s + 0.012, -0.045, s + 0.012, -0.15], [s + 0.012, -0.145, s + 0.072, -0.17]); }
       add(this.sweep(RN, top, ox, oz), this.m.top, false); yield; add(this.sweep(RN, side, ox, oz), this.m.side, false);
@@ -326,7 +330,7 @@ export class World {
     const zdvih = (n, y) => { for (let j = n; j < this.LA.length; j++) { const q = this.LA[j]; q[1] += y; if (!q[4]) q[3] += y; } }; // lampy na budove idú do výšky s ňou
     const upP = (v, y, fn) => voP(v, function* (b, glow, glowN) { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; yield* fn.call(this, b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
     const up = (v, y, fn) => vo(v, (b, glow, glowN) => { const m = [b, glow, glowN].map((q) => q.p.length), k = G.children.length, nl = this.LA.length; fn(b, glow, glowN); [b, glow, glowN].forEach((q, i) => { for (let j = m[i] + 1; j < q.p.length; j += 3) q.p[j] += y; }); for (let j = k; j < G.children.length; j++) G.children[j].position.y += y; zdvih(nl, y); });
-    for (const x of d.blds) { yield; if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) yield* upP('stanice', x.y, function* (b, glow, glowN) { if (x.m) yield* this.predloha(glowN, G, x, ox, oz); else this.building(b, glowN, G, x, ox, oz); }); } yield;
+    for (const x of d.blds) { yield; if (x.m && x.m.naZemi && this.land) { const q = this.land.at(x.x ?? x.c[0], x.z ?? x.c[1]); if (q) x.y = q[0]; } /* drobnosť na vrchole stojí na zemi, ktorú hráč vidí: terén je podľa stupňa grafiky inak podrobný a pevná výška by ju zapustila */ if (!this.obj(x.st < 0 ? 'stavba' : 'stanica', x.c[0], x.c[1], x.y + (x.nad ? 7.3 : -1), x.r, x.l * 3.5 + 2, { pts: x.pts, st: x.st, meno: x.m && x.m.nazov })) yield* upP('stanice', x.y, function* (b, glow, glowN) { if (x.m) yield* this.predloha(glowN, G, x, ox, oz); else this.building(b, glowN, G, x, ox, oz); }); } yield;
     for (const s of d.sigs) { this.obj('navestidlo', s.x - s.fz * (s.o || 2.36), s.z + s.fx * (s.o || 2.36), s.y, 0.7, s.dwarf ? 1 : 5.6, { kind: s.kind, ref: s.ref }); up('navestidla', s.y, (b, glow) => this.signal(b, glow, s, ox, oz)); yield; }
     for (const s of d.stops) this.obj('zarazadlo', s.x, s.z, s.y - 0.5, 1.6, 2); for (const [l, k] of [[d.decks, 'most'], [d.tubes, 'tunel']]) for (const q of l) { const p = this.net.at(q.e, (q.a + q.b) / 2); this.obj(k, p.x, p.z, this.net.y(q.e, (q.a + q.b) / 2) - 1.8, 2.6, k === 'most' ? 1.6 : 8, { dl: q.L }); }
     for (const s of d.stops) up('kolaje', s.y, (b) => this.buffer(b, s, ox, oz));
@@ -379,7 +383,15 @@ export class World {
       const n = Math.max(1, Math.round(D / 1.1)), m = Math.max(1, Math.round((W - 0.64) / 0.8)), sw = (W - 0.64) / m; for (let j = 0; j < n; j++) for (let e = 0; e < m; e++) { const t = 0.86 + hash2(Math.round((a[0] + j) * 3 + e * 7), Math.round(a[1] * 3 + j)) % 28 / 100; pas(j / n, (j + 1) / n, 0.32 + e * sw, 0.32 + (e + 1) * sw, 0, F2.set(PS.dlazba).multiplyScalar(t).getHex()); }
       const r = Math.max(2, Math.round(D / (PS.krok || 0.45))), PF = PS.pas || [0x3b3a36, 0xe2c42e], od = Math.min(PS.odstup || 0.03, W * 0.3), hr = [[od, a[0], a[1]], [W - 0.14 - od, a[2], a[3]]].filter((q) => this.net.near(q[1], q[2], 4) < 2.4).slice(0, PS.odstup && W < 2.6 ? 1 : 2); for (let j = 0; j < r; j++) for (const [w] of hr) pas(j / r, (j + 1) / r, w, w + 0.14, 0.006, PF[(j + i) % 2]);
     }
-    b.quad(at(L, B), at(L2, B), at(L2, Y2), at(L, Y), sc); b.quad(at(R, Y), at(R2, Y2), at(R2, B), at(R, B), sc);
+    if (this.lahky || W < 0.9) { b.quad(at(L, B), at(L2, B), at(L2, Y2), at(L, Y), sc); b.quad(at(R, Y), at(R2, Y2), at(R2, B), at(R, B), sc); } else { // bok z betónových dielcov: svetlé čelo dosky hrany, tmavý pás pod jej presahom a stena z metrových panelov so škárami. Všetko v jednej rovine (skutočný presah by tieňoval zrnito) a vo farbách bodov, takže kreslení nepribudne; na Mobile ostáva jedna plocha
+      const FB = new THREE.Color(), ton = (k) => FB.set(sc).multiplyScalar(k).getHex();
+      for (const [P, P2, zn] of [[L, L2, 1], [R, R2, -1]]) {
+        const D = Math.hypot(P2[0] - P[0], P2[1] - P[1]), bod = (k, h) => [P[0] + (P2[0] - P[0]) * k, h === null ? B : Y + (Y2 - Y) * k - h, P[1] + (P2[1] - P[1]) * k];
+        const pas = (k0, k1, h0, h1, col) => { const A = bod(k0, h0), C = bod(k1, h0), E = bod(k1, h1), F = bod(k0, h1); if (zn > 0) b.quad(F, E, C, A, col); else b.quad(A, C, E, F, col); };
+        pas(0, 1, 0, 0.09, ton(1.12)); pas(0, 1, 0.09, 0.15, ton(0.5));
+        const np = Math.max(1, Math.round(D / 1.0)), sk = Math.min(0.3, 0.022 / D * np) / np; for (let j = 0; j < np; j++) { const k0 = j / np, k1 = (j + 1) / np, t = 0.9 + hash2(Math.round(a[zn > 0 ? 0 : 2] * 2 + j * 5), Math.round(a[zn > 0 ? 1 : 3] * 2 + j)) % 19 / 100; pas(k0, k0 + sk, 0.15, null, ton(0.55)); pas(k0 + sk, k1, 0.15, null, ton(t)); }
+      }
+    }
     if (i === 1) b.quad(at(L, Y), at(R, Y), at(R, B), at(L, B), sc);
     if (i === p.rows.length - 1) b.quad(at(R2, Y2), at(L2, Y2), at(L2, B), at(R2, B), sc);
     const mx = (L[0] + R[0]) / 2, mz = (L[1] + R[1]) / 2, ax = (R[0] - L[0]) / W, az = (R[1] - L[1]) / W, ry = Math.atan2(-az, ax), n = p.rows.length; if (PS) { const s = PS.strechy && PS.strechy[p.n]; /* strecha je v modeli stanice [od, do] po jeho osi x: pod ňou sa čaká v daždi, striedavo pri oboch hranách */ if (s) { const m = PREDLOHY[this.net.stations[p.st].name], l = Math.hypot(...m.os), u = ((mx + ox - this.net.X(m.p[0])) * m.os[0] + (mz + oz - this.net.Z(m.p[1])) * m.os[1]) / l; if (u > s[0] && u < s[1]) kryte(p, i, (i % 2 ? 1 : -1) * W * 0.27, W * 0.08, Math.hypot(L2[0] - L[0], L2[1] - L[1]) / 2); } return; } const je = (d, r, h, o) => !this.obj(d, mx + ox, mz + oz, Y - 0.1, r, h, { st: p.st, ...o }); vybava(b, this.T, p, i, { je, net: this.net, mx, mz, Y, W, a: [ax, az], L: Math.hypot(L2[0] - L[0], L2[1] - L[1]), vol: this.net.near(a[0], a[1], 4) < 2.2 ? (this.net.near(a[2], a[3], 4) < 2.2 ? 0 : 1) : -1 });

@@ -88,7 +88,7 @@ function mytn_ochrana_text() {
 		) ),
 		'hra'        => array( 'Hranie s účtom', array(
 			array(
-				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, preukaz, výsledok psychotestu (len body a čas, nič o zdraví), tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
+				'<b>Postup v hre:</b> skúsenosti, herné peniaze, misie, lety v My Planes, preukaz, výsledok psychotestu (len body a čas, nič o zdraví), tresty, vlaky, budovy, obchody a pôžičky. Eurá v hre nie sú skutočné peniaze.',
 				'<b>Čas hrania:</b> za každý deň čas, prejdené metre a počet otvorení hry.',
 				'<b>Jazda online:</b> poloha tvojho vlaku alebo postavy v hre, činnosť a hlásené nehody. Tvoju skutočnú polohu hra nezisťuje.',
 				'<b>Čo vidia ostatní:</b> tvoje meno v hre, vlak, polohu na mape hry, miesto v rebríčku a pri niektorých budovách meno majiteľa. E-mail hráči nevidia.',
@@ -175,7 +175,7 @@ function mytn_ochrana_text() {
 			'Účet zrušíš v časti Môj účet. Zmaže sa všetko, čo k nemu patrí, a vrátiť sa to nedá:',
 			array(
 				'meno, e-mail, prihlasovacie údaje a prístupové kľúče,',
-				'skúsenosti, herné peniaze, misie, výsledky pretekov, tresty, vozidlá, budovy a podiely,',
+				'skúsenosti, herné peniaze, misie, lety v My Planes, výsledky pretekov, tresty, vozidlá, budovy a podiely,',
 				'obchody s inými hráčmi, nehody, správy z vysielačky, zdieľané jazdy a hlásenia chýb,',
 				'správy a prílohy v chate vrátane súkromných, reakcie a hlasy v anketách.',
 			),

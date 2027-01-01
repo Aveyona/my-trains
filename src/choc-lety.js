@@ -1,32 +1,28 @@
-// Lety rogalistov a paraglajdistov z Predného Choča na lúku letiska Lisková. Dráha sa raz vypočíta jednoduchým letom (kĺzanie, krúženie v stúpavom prúde, klesanie a pristátie) a potom sa len prehráva podľa spoločného času, preto ju všetci hráči vidia rovnako.
+// Let rogalistu nad Predným Chočom: rozbeh, krúženie popri hrebeni v stúpaní nad južným svahom, pristátie na čistine a znova štart. Dráha sa raz vypočíta jednoduchým letom vo vetre a potom sa len prehráva podľa spoločného času, preto ju všetci hráči vidia rovnako.
 // Súradnice: východ a juh v metroch od miesta rozbehu, výška v m n. m., uhol ako v hre (0 = sever, π = juh).
-import { cislo, nah } from './plan-aut.js';
-import { ROZBEH, PRISTATIE, SKALY } from './choc-udaje.js';
-
-const KX = Math.cos(ROZBEH[1] * Math.PI / 180) * 111320, KY = 111250, od = ([lo, la]) => [(lo - ROZBEH[0]) * KX, -(la - ROZBEH[1]) * KY], uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-export const HLP = 490.5, HSTART = 1184; // m n. m.: lúka na pristátie a miesto rozbehu
-const CIEL = od(PRISTATIE), S1 = od(SKALY[0]);
-/** druh 0 = rogalo, 1 = padák; vráti { n, p: [x, z, h, a, r, v] po sekundách, od: sekunda odlepenia, dol: sekunda dosadnutia } */
-export function let1(druh) {
-  const P = [], V = druh ? 9.5 : 11.5, KLES = druh ? 1.2 : 1.1, DT = 0.25, NAK = druh ? 0.35 : 0.5; let x = 0, z = 0, h = HSTART, a = Math.PI, v = 0, r = 0, t = 0, faza = 0, odl = 0, dol = 0, tf = 0; const kam = (X, Z) => Math.atan2(-(X - x), -(Z - z)), uloz = () => { if (Math.round(t / DT) % 4 === 0) P.push(x, z, h, a, r, v); };
-  const priamo = (X, Z, vh) => { const u = uhol(kam(X, Z) - a); r += (Math.max(-NAK, Math.min(NAK, -u * 1.4)) - r) * DT * 1.5; h += vh * DT; }, kruh = (vh, X, Z, R) => { /* doľava okolo osi */ const d = Math.hypot(x - X, z - Z) || 1, u = uhol(kam(X, Z) + (d > R ? -Math.PI / 2 * R / d : -Math.PI / 2 - Math.min(0.5, (R - d) / R)) - a); r += (Math.max(-NAK, Math.min(NAK, -u * 1.4 - V * V / (9.81 * R) * (d < R * 1.6 ? 1 : 0))) - r) * DT * 1.5; h += vh * DT; };
-  const F = [CIEL[0] + 10, CIEL[1] - (druh ? 260 : 380)], K = [CIEL[0] + 40, CIEL[1] - (druh ? 420 : 560)];
-  for (; t < 2400; t += DT, tf += DT) {
-    if (faza === 0) { v = Math.min(V * 0.8, v + (druh ? 2.2 : 3) * DT); h -= v * DT * 0.49; if (v >= V * 0.8) { faza = 1; odl = t; tf = 0; } }
-    else if (faza === 1) { v += (V - v) * DT * 0.4; if (tf < 14) h -= 0.6 * DT; else priamo(S1[0], S1[1], -KLES); if (Math.hypot(S1[0] - x, S1[1] - z) < 120) { faza = 2; tf = 0; } } // rovno od svahu, až potom k skalám
-    else if (faza === 2) { kruh(1.7 + 0.5 * Math.sin(tf / 20), S1[0], S1[1], 85); if (h > (druh ? 1440 : 1400) && Math.abs(uhol(kam(...K) - a)) < 0.3) { faza = 3; tf = 0; } }
-    else if (faza === 3) { priamo(K[0], K[1], -KLES); if (Math.hypot(K[0] - x, K[1] - z) < 110) { faza = 4; tf = 0; } }
-    else if (faza === 4) { const zv = h - HLP - (druh ? 62 : 78); kruh(-Math.min(2.4, Math.max(0.7, zv * 0.05)), K[0], K[1], 80); if (zv < 8 && Math.abs(uhol(kam(...F) - a)) < 0.25) { faza = 5; tf = 0; } }
-    else if (faza === 5) { priamo(F[0], F[1], -KLES); if (Math.hypot(F[0] - x, F[1] - z) < 40) { faza = 6; tf = 0; } }
-    else if (faza === 6) { const d = Math.max(4, Math.hypot(CIEL[0] - x, CIEL[1] - z)); priamo(CIEL[0], CIEL[1], -Math.min(3, (h - HLP) / (d / v))); if (h - HLP < 0.25 || d < 7) { h = HLP; faza = 7; dol = t; } }
-    else { h = HLP; r *= 0.8; v = Math.max(0, v - 3 * DT); if (v <= 0) { uloz(); break; } }
-    if (faza && faza < 7) a -= 9.81 * Math.tan(r) / Math.max(5, v) * DT; x -= Math.sin(a) * v * DT; z -= Math.cos(a) * v * DT; uloz();
+const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a)), med = (x, a, b) => Math.max(a, Math.min(b, x));
+export const HSTART = 1184; // m n. m. miesta rozbehu
+const VIETOR = -6, KRUZI = 560, DOSAH = 380; // m/s na sever; koľko sekúnd krúži; ako ďaleko na východ a na západ
+/** vráti { n, p: [x, z, h, a, r, v] po sekundách, od: sekunda odlepenia, dol: sekunda dosadnutia } */
+export function let1() {
+  const P = [], DT = 0.25, V = 11; let x = 0, z = 0, h = HSTART, a = Math.PI, v = 0, r = 0, t = 0, faza = 0, odl = 0, dol = 0, s = 1; const uloz = () => { if (Math.round(t / DT) % 4 === 0) P.push(x, z, h, a, r, v); };
+  /** kurz k bodu s opravou na bočný vietor; toc = 1 cez východ na juh, −1 opačne, 0 najkratšie */
+  const kurz = (X, Z, toc = 0) => { const D = Math.hypot(X - x, Z - z) || 1, ex = (X - x) / D, ez = (Z - z) / D, b = med(-VIETOR * ex / v, -0.7, 0.7) /* vietor kolmo na smer */, c = Math.sqrt(1 - b * b), hx = ex * c - ez * b, hz = ez * c + ex * b; let u = uhol(Math.atan2(-hx, -hz) - a); if (toc && Math.abs(u) > 1.6 && Math.sign(u) !== toc) u = toc * 2; r += (med(-u * 1.3, -0.5, 0.5) - r) * DT * 1.5; return D; };
+  for (; t < 1500; t += DT) {
+    if (faza === 0) { v = Math.min(6, v + 2.4 * DT); z += v * DT; h -= v * DT * 0.49; if (v >= 6) { faza = 1; odl = t; v = V; } uloz(); continue; }
+    if (faza === 1) { kurz(0, 400); h += 0.4 * DT; if (z > 110) faza = 2; }
+    else if (faza === 2) { const D = kurz(s * DOSAH, 150, s > 0 ? 1 : -1); if (D < 60) s = -s; const c = 1335 + 45 * Math.sin(t / 70); h += med((c - h) * 0.03, -0.9, 1.5) * DT; if (t > KRUZI && s > 0 && x < -200) faza = 3; } // ďalej od svahu sa otáča cez juh
+    else if (faza === 3) { const D = kurz(-150, 330); h += med((1235 - h) * 0.06, -2.6, 0.5) * DT; if (D < 60) faza = 4; }
+    else if (faza === 4) { const D = kurz(0, 230); h += med((1205 - h) * 0.08, -2.4, 0.5) * DT; if (D < 55) faza = 5; }
+    else if (faza === 5) { const D = kurz(0, 8), c = HSTART - 4 + D * 0.09; v += (8.5 - v) * DT * 0.3; h += med((c - h) * 0.3, -2.2, 1) * DT; if (D < 12) { faza = 6; dol = t; h = HSTART - 4; v = 4; r = 0; } } // do svahu, dobehne hore
+    else { v = Math.max(0, v - 1.6 * DT); if (v > 0) { x -= Math.sin(a) * v * DT; z -= Math.cos(a) * v * DT; } else { a += med(uhol(Math.PI - a), -0.4 * DT, 0.4 * DT); if (Math.abs(uhol(Math.PI - a)) < 0.02) { uloz(); break; } } uloz(); continue; }
+    a -= 9.81 * Math.tan(r) / Math.max(6, v) * DT; x -= Math.sin(a) * v * DT; z += (-Math.cos(a) * v + VIETOR) * DT; uloz();
   }
-  return { n: P.length / 6, p: Float32Array.from(P), od: odl, dol, kon: faza === 7 };
+  return { n: P.length / 6, p: Float32Array.from(P), od: odl, dol, kon: faza === 6 };
 }
-const L = []; export const dajLet = (d) => (L[d] ||= let1(d));
-export const KOLA = [{ kolo: 1620, posun: 0, sanca: 0.75 }, { kolo: 1380, posun: 640, sanca: 0.85 }]; // kto často štartuje
+let L = null; export const dajLet = () => (L ||= let1());
+export const KOLO = 780; // s od štartu po ďalší štart, zvyšok si pilot na kopci oddýchne
 /** miesto v dráhe v čase t (s od rozbehu) */
 export function bod(l, t, o = {}) { const i = Math.max(0, Math.min(l.n - 2, Math.floor(t))), f = Math.max(0, Math.min(1, t - i)), q = (j) => l.p[i * 6 + j], w = (j) => l.p[i * 6 + 6 + j], m = (j) => q(j) + (w(j) - q(j)) * f; o.x = m(0); o.z = m(1); o.h = m(2); o.a = q(3) + uhol(w(3) - q(3)) * f; o.r = m(4); o.v = m(5); return o; }
-/** let, ktorý práve beží: { t = s od rozbehu (záporné = chystá sa), kto = číslo pilota } alebo null */
-export function terazLeti(d, cas) { const K = KOLA[d], T = cas - K.posun, e = Math.floor(T / K.kolo), k = cislo(e, d, 4177); if (nah(k, 1) > K.sanca) return null; const t = T - e * K.kolo - 40 - nah(k, 2) * 120, l = dajLet(d); return t > l.n + 70 ? null : { t, kto: k }; }
+/** let, ktorý práve beží: { t = s od rozbehu } alebo null, keď pilot oddychuje na kopci */
+export function terazLeti(cas) { const t = ((cas % KOLO) + KOLO) % KOLO; return t > dajLet().n + 3 ? null : { t }; }

@@ -43,6 +43,7 @@ function mytn_lis_moje( $uid ) {
 
 /** Je letisko pre nezaplatenú dotáciu zatvorené? Značka patrí ku konkrétnej kúpe, preto po predaji a novej kúpe neplatí. */
 function mytn_lis_zatvorene( $r ) {
+	return false; // denná dotácia je od 1. 1. 2027 zrušená (letisko sa kupuje po akciách), zatvorené letiská sú znova otvorené
 	return $r && (string) $r->cas === (string) get_user_meta( (int) $r->user_id, 'mytn_lis_zatv', true );
 }
 
@@ -68,6 +69,7 @@ function mytn_lis_zaplat( $r, $now ) {
 
 /** Denná dotácia všetkých majiteľov, volá sa každú hodinu. V deň kúpy sa neplatí a zatvorené letisko nestojí nič. */
 function mytn_lis_dotacie( $now ) {
+	return; // zrušené rozhodnutím majiteľa 1. 1. 2027: dotáciou letisku je kúpa akcií (includes/planes-letiska.php)
 	foreach ( mytn_let_prehlad() as $r ) {
 		if ( MYTN_LIS === $r->letisko && wp_date( 'Y-m-d', (int) $r->cas ) < wp_date( 'Y-m-d', $now ) && ! mytn_lis_zatvorene( $r ) && ! mytn_lis_zaplat( $r, $now ) ) {
 			update_user_meta( (int) $r->user_id, 'mytn_lis_zatv', (string) $r->cas );
@@ -85,7 +87,7 @@ function mytn_lis_dnes( $uid ) {
 function mytn_lis_stav( $uid ) {
 	$r = mytn_lis_moje( $uid );
 	$d = $r ? mytn_lis_dnes( $uid ) : array();
-	return array( 'ma' => (bool) $r, 'zatv' => mytn_lis_zatvorene( $r ), 'dot' => mytn_let_nast()[ 'dot_' . MYTN_LIS ], 'm' => array_map( fn( $id, $q ) => array( 'id' => $id, 'n' => $q['n'], 't' => $q['t'], 'eur' => $q['eur'], 'xp' => $q['xp'], 'min' => $q['min'], 'dnes' => in_array( $id, $d, true ) ), array_keys( MYTN_LIS_MISIE ), MYTN_LIS_MISIE ) );
+	return array( 'ma' => (bool) $r, 'vyvoz' => function_exists( 'mytn_start_cena' ) ? mytn_start_cena( 'choc' ) : 0, 'starty' => defined( 'MYTN_STARTY' ) ? array_combine( array_keys( MYTN_STARTY ), array_map( 'mytn_start_cena', array_keys( MYTN_STARTY ) ) ) : new stdClass(), 'vlek' => function_exists( 'mytn_vlek_cena' ) ? mytn_vlek_cena() : 0, 'moje' => defined( 'MYTN_VLEKY' ) ? array_values( array_filter( MYTN_VLEKY, fn( $l ) => (bool) mytn_let_riadok( $l, $uid ) ) ) : array(), 'eur' => (int) mytn_profil( $uid )['peniaze'], 'zatv' => mytn_lis_zatvorene( $r ), 'dot' => mytn_let_nast()[ 'dot_' . MYTN_LIS ], 'm' => array_map( fn( $id, $q ) => array( 'id' => $id, 'n' => $q['n'], 't' => $q['t'], 'eur' => $q['eur'], 'xp' => $q['xp'], 'min' => $q['min'], 'dnes' => in_array( $id, $d, true ) ), array_keys( MYTN_LIS_MISIE ), MYTN_LIS_MISIE ) );
 }
 
 /** Kroky rozohranej misie pre hru; bod neznámeho stromu ide v poli vec, aby ho hra vedela nakresliť. */

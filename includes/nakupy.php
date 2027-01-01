@@ -52,7 +52,7 @@ function mytn_nak_kluce() {
 		'farma'     => $n( MYTN_FARMY ),
 		'bana'      => $n( MYTN_BANE ),
 		'priemysel' => $n( mytn_prm_miesta() ),
-		'letisko'   => $n( MYTN_LETISKA ),
+		'letisko'   => $n( mytn_let_vsetky() ),
 		'kupalisko' => $n( MYTN_KUPALISKA ),
 		'rdepo'     => $n( mytn_rdepa() ),
 		'urad'      => $n( MYTN_URAD ),
@@ -298,24 +298,32 @@ function mytn_nakupy_rest( $rq ) {
 	$in  = json_decode( $rq->get_body(), true );
 	$t   = fn( $k, $n ) => is_array( $in ) && is_string( $in[ $k ] ?? null ) ? mb_substr( sanitize_text_field( $in[ $k ] ), 0, $n ) : '';
 	$men = array();
-	$kto = function ( $u ) use ( &$men ) {
-		return $men[ $u ] = $men[ $u ] ?? mytn_nak_meno( $u );
+	$taj = mytn_biz_tajne( $uid ); // kto čo vlastní, vidí len správca: hráč dostane len svoje riadky a cudzie meno nikdy
+	$kto = function ( $u ) use ( &$men, $taj, $uid ) {
+		return $men[ $u ] = $men[ $u ] ?? ( $taj && (int) $u !== $uid ? MYTN_BIZ_INY : mytn_nak_meno( $u ) );
 	};
 	if ( 'maj' === $t( 'co', 8 ) ) {
 		$M = mytn_nakupy_majetok();
+		if ( $taj ) {
+			$M = array_values( array_filter( array_map( fn( $q ) => array( 'v' => array_values( array_filter( $q['v'], fn( $v ) => (int) $v[0] === $uid ) ) ) + $q, $M ), fn( $q ) => $q['v'] ) );
+		}
 		$I = array_values( array_unique( array_merge( array(), ...array_map( fn( $q ) => array_column( $q['v'], 0 ), $M ) ) ) );
 		$I && cache_users( $I );
-		return array( 'druhy' => mytn_nak_druhy(), 'l' => array_map( fn( $q ) => array( $q['druh'], $q['vec'], $q['n'], array_map( fn( $v ) => array( $kto( $v[0] ), $v[1], $v[2], $v[3], $v[0] === $uid ? 1 : 0 ), $q['v'] ) ), $M ) );
+		return array( 'tajne' => $taj ? 1 : 0, 'druhy' => mytn_nak_druhy(), 'l' => array_map( fn( $q ) => array( $q['druh'], $q['vec'], $q['n'], array_map( fn( $v ) => array( $kto( $v[0] ), $v[1], $v[2], $v[3], $v[0] === $uid ? 1 : 0 ), $q['v'] ) ), $M ) );
 	}
 	$f = array( 'q' => $t( 'q', 60 ), 'druh' => $t( 'druh', 12 ), 'str' => max( 1, (int) ( $in['str'] ?? 1 ) ) );
 	$h = $t( 'hrac', 40 );
 	if ( '' !== $h ) {
 		$f['hrac'] = '*ja' === $h ? array( $uid ) : array_keys( mytn_nakupy_hraci(), $h, true );
 	}
+	if ( $taj ) {
+		$f['hrac'] = array( $uid );
+	}
 	$r = mytn_nakupy( $f );
-	$H = mytn_nakupy_hraci();
+	$H = $taj ? array() : mytn_nakupy_hraci();
 	return array(
 		'n'     => $r['n'],
+		'tajne' => $taj ? 1 : 0,
 		'na'    => MYTN_NAK_STRANA,
 		'druhy' => mytn_nak_druhy(),
 		'hraci' => array_values( array_unique( array_filter( $H, fn( $u ) => $u !== $uid, ARRAY_FILTER_USE_KEY ) ) ),

@@ -1,5 +1,6 @@
 // Vrak auta po zrážke s vlakom: karoséria sa preliači na strane, kam vlak narazil, okná sa rozbijú a odletia kusy plechu.
 // Tvar závisí len od druhu auta, smeru, sily a semena, takže ho každý hráč vidí rovnaký. Ľudia sa v aute nikdy neukazujú.
+import { silaAutaVlak } from './naraz-model.js';
 import * as THREE from 'three';
 import { model, DRUHY } from './vozidla.js';
 
@@ -10,7 +11,7 @@ const JEDNO = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)'
 const med = (v, a, b) => Math.max(a, Math.min(b, v)), hl = (t) => { t = med(t, 0, 1); return t * t * (3 - 2 * t); }, sum0 = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return s - Math.floor(s); };
 const sum = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), f = hl(x - i), g = hl(y - j), q = (a, b) => sum0(i + a, j + b, s); return ((q(0, 0) * (1 - f) + q(1, 0) * f) * (1 - g) + (q(0, 1) * (1 - f) + q(1, 1) * f) * g) * 2 - 1; };
 /** sila nárazu do auta 0 až 1 podľa rýchlosti vlaku v m/s; ťažké vozidlo sa krčí menej */
-export const silaAuta = (r, k) => med((0.12 + r / 26) * (tazke(k) ? 0.8 : 1), 0.12, 1);
+export const silaAuta = (r, k) => silaAutaVlak(r, tazke(k)); // spoločný výpočet nárazu (src/naraz-model.js)
 
 /** pokrčená sieť auta, skladá sa po kúskoch (generátor). o = { x, z = smer nárazu v súradniciach auta, bok = kde naprieč smerom vlak narazil, sila, s = semeno } */
 export function* pokrcAuto(k, o, dl = 0.42) {

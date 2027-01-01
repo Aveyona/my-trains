@@ -4,6 +4,7 @@ import { cestaStanic, hm } from './cestovny.js';
 import { druhPultu } from './pult-schema.js';
 import { MH_F as C, kratko } from './mapa-hracov.js';
 import { TRATE } from './trate-zoznam.js';
+import { teraz } from './hodiny.js';
 
 const F = 'BarlowT, "Segoe UI", system-ui, sans-serif', HOD = 36e5;
 
@@ -44,7 +45,7 @@ export class GrafTrate {
     } kon(); return S;
   }
   kresli(hned) {
-    const t = Date.now(), o = this.o, G = o.graf, c = this.cv, w = c.clientWidth, h = c.clientHeight; if (this.el.hidden || !G || !w || (!hned && t - (this.tk || 0) < 1000)) return; this.tk = t; if (this.sled) this.t0 = t - this.roz / 3; const V = G.dnes(t); this.t0 = Math.max(G.zac - HOD, Math.min(Math.max(G.kon - this.roz, t - this.roz / 3), this.t0));
+    const t = teraz(), o = this.o, G = o.graf, c = this.cv, w = c.clientWidth, h = c.clientHeight; if (this.el.hidden || !G || !w || (!hned && t - (this.tk || 0) < 1000)) return; this.tk = t; if (this.sled) this.t0 = t - this.roz / 3; const V = G.dnes(t); this.t0 = Math.max(G.zac - HOD, Math.min(Math.max(G.kon - this.roz, t - this.roz / 3), this.t0));
     const p = Math.min(2, devicePixelRatio), g = c.getContext('2d'); if (c.width !== Math.round(w * p) || c.height !== Math.round(h * p)) { c.width = Math.round(w * p); c.height = Math.round(h * p); } g.setTransform(p, 0, 0, p, 0, 0); g.clearRect(0, 0, w, h); g.lineJoin = 'round'; g.textBaseline = 'middle';
     const uz = o.uzky(), v = uz ? 12 : 14, gx = uz ? 92 : 132, gy = 30, gw = w - gx - 12, gh = h - gy - 12, T0 = this.t0, T1 = T0 + this.roz, x = (q) => gx + (q - T0) / this.roz * gw, y = (k) => gy + 6 + k / this.km * (gh - 12); this.R = { gx, gw };
     const krok = this.roz > 6 * HOD ? HOD : this.roz > 2 * HOD ? HOD / 2 : HOD / 4, m10 = HOD / 6, ciara = (a, b, d, e, col, s) => { g.beginPath(); g.moveTo(a, b); g.lineTo(d, e); g.strokeStyle = col; g.lineWidth = s; g.stroke(); }; if (this.roz <= 4 * HOD) for (let q = Math.ceil(T0 / m10) * m10; q < T1; q += m10) ciara(x(q), gy, x(q), gy + gh, '#eef1ec', 1);

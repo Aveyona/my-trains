@@ -3,6 +3,7 @@
 // Zásoby zodpovedajú rušňu 320.2 (5 m3 vody, 2 t uhlia); rýchlosť spotreby a rozkúrenia je zjednodušená, aby sa stíhala počas jednej jazdy.
 import * as THREE from 'three';
 import { dotyk } from './telefon.js';
+import { VIETOR } from './dym.js';
 import { misiaCislo } from './zachrana-ulohy.js';
 import { laznicky } from './laznicky.js';
 
@@ -52,7 +53,7 @@ export class ParaDym {
     const d = this.D.find((q) => !q.s.visible) || this.D.reduce((a, q) => (q.t / q.T > a.t / a.T ? q : a)), y = o.rotation.y, C = Math.cos(y), Q = Math.sin(y), vz = this.S.v * 0.4 * (this.S.flip || 1), [a, b, c] = v; o.localToWorld(this.v.set(...p)); d.s.position.copy(this.v); d.v.set(a * C + c * Q - Q * vz, b, -a * Q + c * C - C * vz); Object.assign(d, { t: 0, T, k, r0, r1 }); d.s.material.color.setScalar(svet * (1 - noc * 0.82)); d.s.material.rotation = Math.random() * 6; d.s.visible = true;
   }
   krok(dt, spec, L, noc, huka) {
-    const S = this.S, P = PARA; if (this.D) for (const d of this.D) if (d.s.visible) { d.t += dt; if (d.t > d.T) { d.s.visible = false; continue; } d.v.multiplyScalar(1 - Math.min(0.5, dt * 0.75)); d.v.y += dt * 0.25; d.s.position.addScaledVector(d.v, dt); const k = d.t / d.T; d.s.scale.setScalar(d.r0 + (d.r1 - d.r0) * Math.sqrt(k)); d.s.material.opacity = d.k * (1 - k) ** 1.3 * Math.min(1, d.t * 14); }
+    const S = this.S, P = PARA; if (this.D) for (const d of this.D) if (d.s.visible) { d.t += dt; if (d.t > d.T) { d.s.visible = false; continue; } d.v.multiplyScalar(1 - Math.min(0.5, dt * 0.75)); d.v.y += dt * 0.25; d.s.position.addScaledVector(d.v, dt); { const u = Math.min(1, d.t * 1.2) * dt; d.s.position.x += VIETOR.value.x * u; d.s.position.z += VIETOR.value.y * u; } /* oblak ostáva za rušňom a vietor sveta ho odnáša */ const k = d.t / d.T; d.s.scale.setScalar(d.r0 + (d.r1 - d.r0) * Math.sqrt(k)); d.s.material.opacity = d.k * (1 - k) ** 1.3 * Math.min(1, d.t * 14); }
     if (!S.run || !L.komin || S.sleduj) return; if (!this.D) this.priprav(); const o = L.mod ? L.mod.body : L.body, zat = S.hv === false ? 0 : Math.min(1, S.tract || 0), n = (x) => (Math.random() - 0.5) * x;
     // štyri údery na otáčku; pri rýchlej jazde a na mobile sa zlievajú
     const uh = Math.abs(S.wheel || 0) / (Math.PI / 2), krok = Math.max(1, Math.round(Math.abs(S.v) / (dotyk ? 2.2 : 5))), cislo = Math.floor(uh / krok); this.f -= dt;
