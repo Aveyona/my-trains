@@ -200,6 +200,7 @@ require_once MYTN_DIR . 'includes/ochrana.php'; // ochrana osobných údajov a c
 require_once MYTN_DIR . 'includes/page.php';
 is_file( MYTN_DIR . 'includes/planes.php' ) && require_once MYTN_DIR . 'includes/planes.php'; // hedlajner.sk/my-planes
 is_file( MYTN_DIR . 'includes/planes-hangar.php' ) && require_once MYTN_DIR . 'includes/planes-hangar.php'; // rogalá hráčov
+is_file( MYTN_DIR . 'includes/planes-pocasie.php' ) && require_once MYTN_DIR . 'includes/planes-pocasie.php'; // My Planes: editor počasia
 if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/roadmap.php';
 	require_once MYTN_DIR . 'includes/admin.php';
