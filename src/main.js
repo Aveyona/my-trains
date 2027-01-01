@@ -19,7 +19,7 @@ import { polozDiel, polozModul, posunDielu, prejdi, dielSek } from './dvojica.js
 import * as THREE from 'three';
 import { Net, OKRAJ } from './net.js';
 import { Sky } from './sky.js';
-import { Grafikon, druhMisie } from './grafikon.js';
+import { druhMisie } from './grafikon.js';
 import { AiVlaky, TUK } from './ai.js';
 import { Stierace } from './stierace.js';
 import { rozmery, lista, skrina } from './modely/rusne/stierac.js';
@@ -92,6 +92,8 @@ import { Odprac } from './odprac.js';
 import { Pocasie, ROKY, TYPY } from './pocasie.js';
 import { POC } from './rocne.js';
 import { NespravnaKolaj } from './nespravna-kolaj.js';
+import { GrafikonHra } from './grafikon-hra.js';
+import { zmeraj } from './hodiny.js';
 import { postavCestu, cestaKolaj, vedieKu, mimoSlepej, druhVlaku } from './cestovny.js';
 import { kNakladke } from './miesto-vlaku.js';
 import { metre } from './puchov.js';
@@ -362,7 +364,8 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
   const S = { run: false, v: 0, power: 0, tract: 0, brake: 0, cyl: 0, emerg: false, hv: true, rev: 1, light: 1, view: 0, flip: 1, dist: 0, hour: 13, t: 0, front: null, rear: null, blockedMsg: 0, ended: false, stopped: -1, over: 0, ws: null };
   snd.vol = store.get('vol', 0.7); { const z = store.get('zvuky', {}); if (z.rych === undefined && z.upoz !== undefined) z.rych = z.upoz; Object.assign(snd.sk, z); }
 
-  let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new Grafikon(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
+  /* spoločné hodiny hry: čas servera, aby vlaky z poriadku videli všetci na tom istom mieste (src/hodiny.js); v skúškach s vlastným časom sa nemeria */ if (!CFG.test && CFG.track) { const hod = () => zmeraj(CFG.track + 'index.json'); hod(); setInterval(hod, 601000); }
+  let graf = null, spojenie = null; const grafP = CFG.grafikon ? fetch(CFG.grafikon).then((r) => r.json()).then((d) => { graf = new GrafikonHra(d); graf.bezMim = CFG.mimoriadne === 0; return graf; }).catch(() => null) : Promise.resolve(null);
   /** hodiny a tabule na staniciach: vo voľnej jazde so zvolenou hodinou idú podľa nej, inak podľa skutočného času */
   nastavStanicneHodiny({ net, graf: () => graf, trate: () => ai.trate, navest: (e) => world.navest.get(e), zmena: (id) => { const z = ai.ob.get(id) || (ai.server && ai.server.mam.get(id)); return z && z.povodne && z.nove ? z : null; }, hodina: () => (pocasie.real || (sel.hour === 'teraz' && S.sleduj !== 'zaznam') ? null : (S.hour + S.t / 3600 + 24) % 24) });
   let pohlad = null; let online = null; // hra s ostatnými, len pre prihlásených
