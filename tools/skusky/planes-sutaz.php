@@ -36,6 +36,17 @@ $h = mypl_lety_cfg( array( 'x' => 1 ) ); je( 'údaje pre hru', array( isset( $h[
 $PC = array( 19.32953, 49.11789 ); update_user_meta( 1, 'mytn_vyvoz_miesto', 'choc' ); je( 'na čas sa s rogalom do padákov neprihlási', is_wp_error( $s( array( 'akcia' => 'prihlas', 'sut' => 'choc', 'kat' => 'padak' ) ) ), ! function_exists( 'mypl_hangar_data' ) || true );
 $s( array( 'akcia' => 'prihlas', 'sut' => 'choc', 'kat' => 'rogalo' ) ); $r = $let( 2400, $C, 'choc:rogalo', array(), $PC ); if ( is_wp_error( $r ) ) { var_dump( $r->m ); } je( 'čas vo vzduchu zmeral server', array( $r['sutaz']['plati'], $r['sutaz']['m'], $r['sutaz']['id'], $r['sutaz']['reb']['choc']['rogalo'][0]['m'] ), array( 1, 2400, 'choc', 2400 ) );
 $s( array( 'akcia' => 'prihlas', 'sut' => 'choc', 'kat' => 'rogalo' ) ); $r = $let( 40, $PC, 'choc:rogalo', array(), $PC ); je( 'krátky let na čas neplatí', array( $r['sutaz']['plati'], $r['sutaz']['dovod'] ), array( 0, 'Let bol príliš krátky.' ) ); update_user_meta( 1, 'mytn_vyvoz_miesto', 'velky' );
+// prelet na čas: otočný bod overí server, cieľ je Košice, vyhráva nižší čas
+$LI = array( 19.3686, 49.0855 ); $PP = array( 20.2411, 49.0736 ); $KE = array( 21.2411, 48.6631 ); $prelet = function ( $bolo, $bod, $kam ) use ( $q, $s, $LI, $PP ) {
+	$s( array( 'akcia' => 'prihlas', 'sut' => 'prelet', 'kat' => 'motor' ) ); $q( array( 'akcia' => 'start', 'stroj' => 'motor', 'lo' => $LI[0], 'la' => $LI[1], 'nm' => 500, 'sut' => 'prelet:motor' ) );
+	$d = json_decode( get_user_meta( 1, 'mypl_let', true ), true ); $d['k'] -= $bolo * 1000; update_user_meta( 1, 'mypl_let', json_encode( $d ) ); $b = $bod ? $s( array( 'akcia' => 'bod', 'lo' => $PP[0], 'la' => $PP[1] ) ) : null;
+	return array( $b, $q( array( 'akcia' => 'koniec', 'k' => $d['k'], 'lo' => $kam[0], 'la' => $kam[1], 's' => $bolo, 'm' => 150000, 'nm' => 1500, 'pristal' => 1, 'sut' => 'prelet:motor' ) ) ); };
+list( $b, $r ) = $prelet( 7000, 1, $KE ); je( 'prelet s otočným bodom platí, čas meria server', array( $b['bodov'] ?? $b, $r['sutaz']['plati'], abs( $r['sutaz']['m'] - 7000 ) <= 2 ), array( 1, 1, true ) );
+list( $b, $r ) = $prelet( 6000, 1, $KE ); je( 'rýchlejší prelet je rekord a vedie', array( $r['sutaz']['rekord'], abs( $r['sutaz']['reb']['prelet']['motor'][0]['m'] - 6000 ) <= 2 ), array( 1, true ) );
+list( $b, $r ) = $prelet( 6500, 1, $KE ); je( 'pomalší rekord nie je', $r['sutaz']['rekord'], 0 );
+list( $b, $r ) = $prelet( 7000, 0, $KE ); je( 'bez otočného bodu neplatí', $r['sutaz']['dovod'], 'Nepreletel si všetky otočné body.' );
+list( $b, $r ) = $prelet( 7000, 1, $PP ); je( 'pristátie mimo cieľa neplatí', $r['sutaz']['dovod'], 'Nepristál si na cieľovom letisku.' );
+list( $b, $r ) = $prelet( 600, 1, $KE ); je( 'otočný bod príliš skoro server nepotvrdí', is_wp_error( $b ), true );
 // kolá a poháre: tri lety z minulého mesiaca od troch hráčov, uzavretie kola rozdá ocenenia práve raz
 $min = mypl_sutaz_kolo_cas( mypl_sutaz_kolo( -1 ) )[0] + 5000; foreach ( array( 1 => 9000, 2 => 30000, 3 => 12000, 4 => 500 ) as $u => $m ) { $wpdb->insert( mypl_sutaz_tab(), array( 'user_id' => $u, 'sut' => 'velky', 'kat' => 'zive', 'cas' => $min, 'm' => $m, 's' => 3000, 'lo' => 19.5, 'la' => 49 ), array( '%d', '%s', '%s', '%d', '%d', '%d', '%f', '%f' ) ); }
 delete_transient( 'mypl_sutaz_reb' ); $pred = count( mypl_sutaz_rebricek( 1 )['velky']['zive'] ); mypl_sutaz_uzavri(); mypl_sutaz_uzavri(); $P = mypl_sutaz_pohare( 2 );

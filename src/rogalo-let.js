@@ -51,7 +51,7 @@ export class Let {
   }
   /** ohlási iné hre (My Planes) začiatok a koniec letu; v My Trains sa nestane nič */
   ohlas() {
-    const H = window.MYTN_HRA; if (!H || !H.let) return; const T = this.T, r = this.h.net.raw, l = this.let && !this.uz && !this.caka, nm = T.y + r.h0, m = { lo: +(r.lon + T.x / r.kx).toFixed(6), la: +(r.lat - T.z / r.ky).toFixed(6), nm: Math.round(nm) }, z = this.zaz; if (z) z.max = Math.max(z.max, nm);
+    const H = window.MYTN_HRA; if (!H || !H.let) return; const T = this.T, r = this.h.net.raw, l = this.let && !this.uz && !this.caka, nm = T.y + r.h0, m = { lo: +(r.lon + T.x / r.kx).toFixed(6), la: +(r.lat - T.z / r.ky).toFixed(6), nm: Math.round(nm) }, z = this.zaz; if (z) z.max = Math.max(z.max, nm); if (l && z && H.poloha) H.poloha(m);
     try { if (l && !z) { this.zaz = { cas: this.cas, km: this.km, max: nm }; H.let('start', { stroj: this.druh || (this.nazov ? 'zaves' : 'motor'), miesto: this.miesto || (this.nazov ? 'choc' : this.l.id), ...m }); } else if (!l && z) { this.zaz = null; H.let('koniec', { pristal: this.let || this.uz || this.caka || (this.hv && !this.hv.o.ostane) ? 0 : 1, naraz: this.naraz || '', sk: this.skoda || null, ...m, m: Math.round(this.km - z.km), max: Math.round(z.max), s: Math.round(this.cas - z.cas) }); } } catch (e) { console.warn(e); }
   }
   krok(dt, f, r) {
@@ -78,7 +78,7 @@ export class Let {
     this.vz += stred(vc - this.vz, -5 * dt, 5 * dt); const d = T.v * dt; T.x -= Math.sin(T.a) * d; T.z -= Math.cos(T.a) * d; T.y += this.vz * dt; this.km += d; T.p += (stred(this.vz * 0.05, -0.22, 0.24) - T.p) * Math.min(1, dt * 2.5); const z = this.zem(T.x, T.z) ?? g;
     if (this.zrazka(this.cas - this.tV)) return; if (!dolu && T.y < z + 1.5 && this.cas - this.tV > 4) T.y = z + 1.5; const w = T.y - z < 9 && (T.y - z < 0.4 || land.vDome(T.x, T.z, 1)) ? this.zle(T.x, T.z) : ''; if (w) return void this.nudzove(w); if (T.y <= z + 0.05 && (dolu || this.vz <= 0) && this.cas - this.tV > 1) { T.y = z; if (tvrde(this, f, 'na letisko')) { this.vz = 0; return; } /* tvrdé dosadnutie poškodí podvozok, prudké je havária (src/let-havaria.js) */ this.let = 0; this.vz = 0; T.r *= 0.3; this.h.snd.hit(0.25, 70); this.pristal = 1; }
   }
-  odLetiska() { return Math.hypot(this.T.x - this.l.x, this.T.z - this.l.z); }
+  odLetiska() { const H = window.MYTN_HRA; return H && H.bezDoletu && H.bezDoletu() ? 0 /* súťažný prelet cez letiská nemá hranicu doletu */ : Math.hypot(this.T.x - this.l.x, this.T.z - this.l.z); }
   kLetisku() { return this.k(this.l.sx, this.l.sz); }
   k(x, z) { return Math.atan2(-(x - this.T.x), -(z - this.T.z)); }
   /** pristátie tam, kde sa nedá: nikomu sa nič nestane, hráč je späť na letisku */
