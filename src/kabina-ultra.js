@@ -23,7 +23,7 @@ function svetlo(cab, tiene) {
   const okno = new THREE.DirectionalLight(0xffffff, 0), ciel = new THREE.Object3D(), posl = new THREE.Vector3(), smer = new THREE.Vector3(), sunT = sun.target; let stan = 0;
   if (tiene) { sc.add(okno, ciel, okno.target); const tien = (l, n, b) => { l.castShadow = true; l.shadow.mapSize.set(n, n); const c = l.shadow.camera; c.left = c.bottom = -2.3; c.right = c.top = 2.3; c.near = 0.5; c.far = 13; c.updateProjectionMatrix(); l.shadow.bias = -0.0004; l.shadow.normalBias = b; l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; }; tien(sun, 2048, 0.006); tien(okno, 512, 0.02); sun.target = ciel; }
   sc.onBeforeRender = (r, s, cam) => {
-    const h = cab.hemi.intensity, den = Math.min(1, h / 1.1); sc.environmentIntensity = 0.06 + den * 0.5; if (cab.ultra) cab.ultra.matO.emissiveIntensity = 0.1 + 0.9 * (1 - den);
+    const h = cab.hemi.intensity, den = Math.min(1, h / 1.1); sc.environmentIntensity = 0.06 + den * 0.5; if (cab.ultra) cab.ultra.matO.emissiveIntensity = 0.12 + 1.3 * (1 - den);
     if (!tiene) { cab.hemi.intensity = h * 0.88; return; }
     const e = cam.position.z < 0 ? -1 : 1; if (e !== stan) { stan = e; ciel.position.set(0, 2.9, e * 6.5); ciel.updateMatrixWorld(); okno.target.position.copy(ciel.position); okno.target.updateMatrixWorld(); okno.position.set(0, 6.1, e * 13); okno.shadow.needsUpdate = true; posl.set(0, 0, 0); }
     smer.copy(sun.position).normalize(); if (smer.distanceToSquared(posl) > 1e-4) { posl.copy(smer); sun.shadow.needsUpdate = true; }

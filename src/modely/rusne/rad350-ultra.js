@@ -161,7 +161,7 @@ export function kabina350Ultra(cab) {
   const mat = povrch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0, side: THREE.DoubleSide }));
   const matO = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.55, metalness: 0 });
   const matS = new THREE.MeshStandardMaterial({ map: stT, roughness: 0.5, metalness: 0 });
-  const matG = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.06, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.6 });
+  const matG = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 0.14, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.6 });
   const G = new THREE.Group(); G.name = 'ultra350'; const siet = (s, m, uv, tien = true) => { const o = new THREE.Mesh(s.build(uv), m); o.castShadow = tien; o.receiveShadow = true; G.add(o); return o; };
   siet(q, mat, false); siet(mp, matO, true, false); siet(st3, matS, true, false); const sm = siet(sk, matG, false, false); sm.renderOrder = 4; sm.receiveShadow = false;
   const G2 = G.clone(); st.add(G); st2.add(G2);

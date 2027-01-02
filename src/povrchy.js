@@ -29,7 +29,7 @@ const FRAG = `
   else if(kd<5.5){ kz=30.0; kb=0.5; kt=0.14; kpr=0.06; vec2 kf=ku*1100.0; float kw=1.0-smoothstep(0.5,1.6,max(fwidth(kf.x),fwidth(kf.y))); vec2 ks2=sin(kf); diffuseColor.rgb*=1.0+(ks2.x*ks2.y*0.22+sin(kf.x*0.25)*0.05)*kw*kk; kn=vec2(cos(kf.x)*ks2.y,ks2.x*cos(kf.y))*0.5*kw;
     diffuseColor.rgb+=vec3(0.06,0.07,0.09)*pow(1.0-abs(dot(normalize(vViewPosition),normal)),2.0); } /* látka: väzba a svetlejší okraj */
   else if(kd<6.5){ kz=60.0; kb=0.12; kt=0.16; float kx2=texture2D(uKab,ku*vec2(0.7,11.0)).g; diffuseColor.rgb*=0.9+0.2*kx2; roughnessFactor+=(kv.g-0.5)*0.35*kk-kr*0.1; } /* laminát dosky s kresbou */
-  else if(kd<7.5){ kz=30.0; kb=0.8; kt=0.2; kpr=0.35; }
+  else if(kd<7.5){ kz=30.0; kb=0.8; kt=0.09; kpr=0.12; }
   else if(kd<8.5){ kz=40.0; kb=0.3; kt=0.06; kpr=0.02; }
   else { kz=24.0; kb=1.3; kt=0.12; roughnessFactor+=(kv.g-0.5)*0.25*kk; } /* koženka */
 #else
