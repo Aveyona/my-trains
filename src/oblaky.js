@@ -63,7 +63,7 @@ export const DRUHY = { V: 0, m: 1, pl: 0, kr: -1, ri: -1 };
 const TVARY = { 0: [0, 1, 0], 2: [2600, 0.8, 0], 9: [450, 1.7, 0.45], 1: [350, 1, 1], 8: [1500, 0.8, 1], 6: [300, 2.6, 0.3], 7: [700, 0.9, 0.9] };
 /** S = skladba() zo src/oblaky-zive.js (živá predpoveď), null = obloha len podľa počasia hry ako doteraz. Kreslenia nepribudnú, mení sa len tvar tej istej vrstvy a rias. */
 export function druhyZo(S) {
-  if (!S) return Object.assign(DRUHY, { V: 0, m: 1, pl: 0, kr: -1, ri: -1 }); const je = (q) => S.V.find((v) => v.q === q), L = je(8) || je(2) || je(1) || je(0) || je(9) || je(7) || je(6), C = je(5) || je(4) || je(3);
+  if (!S) return Object.assign(DRUHY, { V: 0, m: 1, pl: 0, kr: -1, ri: -1 }); const je = (q) => { const v = S.V.find((v) => v.q === q || (q === 2 && v.q === 16) || (q === 1 && (v.q === 14 || v.q === 15))); return v && { ...v, q }; } /* čierny búrkový oblak ráta ako búrkový, zamračené vrstvy ako sloha */, L = je(8) || je(2) || je(1) || je(0) || je(9) || je(7) || je(6), C = je(5) || je(4) || je(3);
   if (L) { const t = TVARY[L.q]; DRUHY.V = L.q === 0 ? Math.min(2600, Math.max(500, L.vrch - L.dno)) : t[0]; DRUHY.m = t[1]; DRUHY.pl = t[2]; DRUHY.kr = L.q === 2 ? Math.max(L.mn, (je(0) || L).mn) : L.mn; } else Object.assign(DRUHY, { V: 0, m: 1, pl: 0, kr: 0 });
   DRUHY.ri = C ? 0.06 + 0.5 * C.mn + (C.q === 5 ? 0.1 : 0) : 0.02; return DRUHY;
 }

@@ -56,6 +56,24 @@ function mypl_most_stranka() {
 	echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>My Planes</title></head><body><script>' . $js . '</script></body></html>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
+/** Karta na stránke Nástroje (My Users), hneď za hrou My Trains. Kým je hra pre hráčov zavretá, karta nie je. */
+add_filter( 'my_users_tools', function ( $tools ) {
+	if ( ! function_exists( 'mytn_planes_smie' ) || ( '0' === (string) get_option( 'mytn_planes_zap' ) ) ) {
+		return $tools;
+	}
+	$za = array_search( 'trains', wp_list_pluck( $tools, 'id' ), true );
+	array_splice( $tools, false === $za ? count( $tools ) : (int) $za + 1, 0, array( array(
+		'id'     => 'planes',
+		'title'  => 'My Planes',
+		'desc'   => '3D letecký simulátor. Rogalá, padáky a malé lietadlá nad skutočnou krajinou Slovenska, sám alebo online s ostatnými.',
+		'url'    => mypl_url(),
+		'icon'   => 'plane',
+		'status' => 'ready',
+		'login'  => false,
+	) ) );
+	return $tools;
+}, 111 ); // po karte My Trains (110)
+
 add_filter( 'allowed_redirect_hosts', function ( $hosts ) {
 	return array_unique( array_merge( (array) $hosts, array( mypl_host() ) ) );
 } );

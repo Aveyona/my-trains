@@ -2,7 +2,7 @@
 /**
  * Plugin Name: My Trains
  * Description: 3D simulátor rušňovodiča v prehliadači. Železničná sieť celej SR podľa OpenStreetMap (koľaje, výhybky, stanice, nástupištia, rýchlosti), rušeň rad 350 s kabínou a strojovňou, krajina (terén, hory, lesy, polia, voda, cesty a domy) sa kreslí počas jazdy podľa mapy. Hra je na trains.hedlajner.sk, kým subdoména nie je nastavená, na hedlajner.sk/trains/. Plán vývoja je v administrácii (My Trains).
- * Version: 1.0.35
+ * Version: 1.0.36
  * Author: Aveyona, s. r. o.
  * Text Domain: my-trains
  * Requires PHP: 7.4
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_VERSION = '1.0.35';
+const MYTN_VERSION = '1.0.36';
 // hosting má serialize_precision 100 a číslo 0.1 by json_encode zapísal na 57 znakov: do krátkych stĺpcov sa nezmestí a odpovede sú zbytočne veľké; -1 je predvolená hodnota PHP
 if ( function_exists( 'ini_set' ) ) {
 	ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet
@@ -249,5 +249,6 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-dennik.php';
 	require_once MYTN_DIR . 'includes/admin-hermes.php';
 	require_once MYTN_DIR . 'includes/admin-zvierata.php'; // zvieratá a vtáky, spoločné s My Planes
+	require_once MYTN_DIR . 'includes/admin-oblaky.php'; // oblaky spoločnej mapy počasia
 	require_once MYTN_DIR . 'includes/admin-ponuka.php';
 }

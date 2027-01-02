@@ -89,7 +89,7 @@ const MIESTA = [[19.33, 49.1], [20.25, 49.07], [21.25, 48.67]];
 /** údaje v tvare editora počasia pre triedu MapaPocasia (vietor, termika, objekty); pri živom počasí null */
 export const preLet = (q, sm = JUH) => (!q || !q.rok ? null : raz('l' + q.id + sm, () => {
   const V = vetor(q, sm), o = [], bod = (x, y) => [Math.round(x * 1e7), Math.round(y * 1e7)], den = { od: 0, do: 24 }; if (q.turb) o.push({ k: 'narazy', t: 'vietor', p: bod(19.7, 48.7), r: 9e5, /* bez v: len nárazy, vietor podľa výšky ostáva */ turb: q.turb, ...den });
-  if (q.veze) MIESTA.forEach(([x, y], i) => [[-38, 7200], [14, 7800]].forEach(([u, d], j) => { const a = (sm + u) * Math.PI / 180; o.push({ k: 'veza' + i + j, t: 'oblak', p: bod(x + Math.sin(a) * d / 73000, y + Math.cos(a) * d / 111320), q: 2, r: 2100, dno: 1900, vrch: 7000, kr: 100, ...den }); })); // prichádzajú od vetra
+  if (q.veze) MIESTA.forEach(([x, y], i) => [[-38, 7200], [14, 7800]].forEach(([u, d], j) => { const a = (sm + u) * Math.PI / 180; o.push({ k: 'veza' + i + j, t: 'oblak', p: bod(x + Math.sin(a) * d / 73000, y + Math.cos(a) * d / 111320), q: 16, r: 2100, dno: 1900, vrch: 7000, kr: 100, ...den }); })); // prichádzajú od vetra
   return { z: { rezim: 'vlastne', ter: q.ter, od: 0, do: 24, obl: q.obl * 100, dno: q.dno, vid: q.vis / 1000, dazd: (q.dazd || 0) * 100, vie: V }, o };
 }));
 
