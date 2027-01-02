@@ -240,8 +240,8 @@ export class DrezinaMisia {
     rozh(); if (this.kluc) { if (d < 3.4 && this.vedie) K.unshift(['Nastúpiť na drezinu', () => p.spat('')]); return [3, d < 3.4 ? (this.vedie ? 'Našiel si drezinu. Stlač Nastúpiť na drezinu.' : `Toto je drezina. Nastúpi na ňu ${on}, ty zabav strážnika.`) : `Kľúč ${this.druhyTu ? 'máte' : 'máš'}. Nájdi drezinu, má stáť ${KDE_DREZINA}.${this.druhyTu ? ` Stráži ju strážnik, jeden z vás ho musí zabaviť. Drezinu povedie ${this.vedie ? 'tvoja postava' : on}.` : ''}`, K]; }
     const priK = Math.hypot(h.x - this.kp[0], h.z - this.kp[1]) < 2.2; if (priK) K.unshift(['Vziať kľúč', () => this.vezmi()]); return [this.krk ? 2 : 1, priK ? 'Kľúč visí pred tebou. Stlač Vziať kľúč.' : `Nájdi kľúč. Má visieť ${this.V.kde}.${this.druhyTu ? ' Stojí pri ňom strážnik: jeden z vás k nemu podíde a dá sa s ním do reči, druhý vezme kľúč.' : this.krk ? '' : ` Choď krokom${this.h.touch ? '' : ' (W)'}, beh je počuť.`}${priK ? '' : this.smer(h)}`, K];
   }
-  /** cieľ na mape: kým hráč nemá kľúč, kľúč, potom drezina (majiteľ 2. 1. 2027: smer ku kľúču má byť na mape vždy) */
-  ciel() { if (!this.on || !this.h.peso().on || this.konc) return null; if (!this.kluc) return this.kp ? { x: this.kp[0], z: this.kp[1], n: 'Kľúč' } : null; const L = this.h.loko; return this.paka < 2 && L ? { x: L.x, z: L.z, n: 'Drezina' } : null; }
+  /** cieľ na mape: len kľúč, kým ho hráč nemá (majiteľ 2. 1. 2027: smer ku kľúču má byť na mape vždy). Drezina sa na mape neukazuje */
+  ciel() { if (!this.on || !this.h.peso().on || this.konc) return null; if (!this.kluc) return this.kp ? { x: this.kp[0], z: this.kp[1], n: 'Kľúč' } : null; return null; }
   klud(q) { const [x, z] = this.svet(...ZAC); return !!this.S && Math.hypot(q.x - x, q.z - z) < KLUD_M && !this.S.L.some((s) => s.st === 'nahana'); }
   /** malá šípka s približným smerom ku kľúču, len na začiatku misie: zmizne po prvých krokoch (35 m od začiatku) alebo pol minúte chôdze. Smer je po osminách kruhu voči pohľadu hráča */
   smer(h) {
