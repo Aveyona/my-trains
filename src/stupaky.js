@@ -10,7 +10,7 @@ import { SKALY } from './choc-udaje.js';
 import { pocasieLetu, slovHodina, upravyMapy } from './planes/pocasie-let.js';
 import { platnost, cyklus, MapaPocasia } from './planes/pocasie-mapa.js';
 import { kusy } from './oblaky-modely.js';
-import { kresbyMrakov, hromadaMrakov, naplnHromadu } from './oblaky-kresba.js';
+import { kresbyMrakov, hromadaMrakov, naplnHromadu, osvetliHromadu, STAV } from './oblaky-kresba.js';
 import { druhOblaku, mnozstvo } from './planes/oblaky-druhy.js';
 
 const BIELA = new THREE.Color(1, 1, 1), BUN = 1100, OBDOBIE = 1500, ZIVOT = 1150, VTAKOV = 4, KOP = 6, PUF = 5, ROK = { leto: 1, jar: 0.85, jesen: 0.5, zima: 0.12 };
@@ -25,22 +25,22 @@ export class Stupaky {
   /** h = { scene, net, land, cas(), E() výška slnka, rok(), poc() počasie, lahke() = mobil, pilot(), mapa() = počasie z editora alebo null, nepovinné } */
   constructor(h) { this.h = h; this.mapa = h.mapa || (() => this.ziva(pocasieLetu())); this.L = []; this.N = []; this.t = 0; this.S = 0; this.V = null; }
   get zap() { return !!this.V; }
-  vyp() { if (!this.V) return; this.h.scene.remove(this.V); this.V.geometry.dispose(); this.V.material.dispose(); if (this.MR) { this.h.scene.remove(this.MR); this.MR.geometry.dispose(); this.MR.material.dispose(); this.MR.dispose(); this.MR = null; } this.O.clear(); this.N = []; if (this.tex) this.tex.dispose(); this.V = this.tex = null; this.L = []; this.t = 0; this.KL = null; this.tLet = 0; this.radil = 0; if (this.mlieko) this.mlieko.style.opacity = 0; }
+  vyp() { if (!this.V) return; this.h.scene.remove(this.V); this.V.geometry.dispose(); this.V.material.dispose(); if (this.MR) { this.h.scene.remove(this.MR); this.MR.geometry.dispose(); this.MR.material.dispose(); this.MR.dispose(); this.MR = null; } this.O.clear(); this.N = []; if (this.tex) { this.tex.dispose(); STAV.let--; } this.V = this.tex = null; this.L = []; this.t = 0; this.KL = null; this.tLet = 0; this.radil = 0; if (this.mlieko) this.mlieko.style.opacity = 0; }
   zapni() {
     this.O = new Map();
     const b = new Builder(), T = 0x3a2c20; b.rod([0, 0, -0.3], [0, 0, 0.35], 0.09, T, 6); b.tri([-0.12, 0, 0.3], [0.12, 0, 0.3], [0, 0.02, 0.75], 0x5a4532); b.box(0, 0.02, -0.4, 0.09, 0.08, 0.16, 0x8a7a60); for (const s of [-1, 1]) { b.quad([0, 0.03, -0.22], [0, 0.03, 0.25], [s * 0.75, 0.18, 0.2], [s * 0.75, 0.18, -0.25], 0x4a3828); b.quad([s * 0.75, 0.18, -0.25], [s * 0.75, 0.18, 0.2], [s * 1.35, 0.3, 0.16], [s * 1.3, 0.3, -0.05], 0x241c16); }
     this.V = new THREE.InstancedMesh(b.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), VTAKOV * 8); this.V.count = 0; this.V.frustumCulled = false; this.h.scene.add(this.V); if (this.h.lahke()) return;
-    this.tex = kresbyMrakov();
+    this.tex = kresbyMrakov(); STAV.let++;
   }
   /** počasie z editora v mieste pilota: M, hodina a poloha; null = nie je */
   /** Počasie pre let. Oblaky sa v editore nenastavujú: keď ich zverejnená mapa ani predvoľba nemá, rozložia sa po okolí podľa živej predpovede (src/oblaky-zive.js), v oboch hrách.
    *  Z editora sa pritom berú vlastnosti mapy (opravy a ručné stupáky). Prepočíta sa raz za pol minúty alebo po 3 km letu. */
   ziva(M) {
-    if (M && (M.L.oblak.length || M.d.z.rezim === 'vlastne')) return M; const p = this.h.pilot && this.h.pilot(), r = this.h.net.raw; if (!p || !r) return M;
+    const vl = !!M && M.d.z.rezim === 'vlastne'; if (M && M.L.oblak.length && !vl) return M; /* zvolené počasie: oblaky sa poskladajú z neho, nie zo živej predpovede; termika a spodok oblakov ostávajú podľa voľby */ const p = this.h.pilot && this.h.pilot(), r = this.h.net.raw; if (!p || !r) return M;
     const n = performance.now(), lon = r.lon + p.x / r.kx, lat = r.lat - p.z / r.ky, z = this.zm; if (z && z.M0 === M && n - z.t < 30000 && Math.hypot((lon - z.lon) * r.kx, (lat - z.lat) * r.ky) < 3000) return z.M;
-    const a = this.h.poc() || {}, d = (this.h.zive && this.h.zive()) || zPocasia(a, this.h.rok(), r.h0), E = this.h.E(), S = skladba(d, hl(8, 40, E), ROK[this.h.rok()] ?? 0.5), c = this.h.cas();
+    const a = this.h.poc() || {}, d = (!vl && this.h.zive && this.h.zive()) || zPocasia(a, this.h.rok(), r.h0), E = this.h.E(), S = skladba(d, hl(8, 40, E), ROK[this.h.rok()] ?? 0.5), c = this.h.cas(); if (vl && M.d.z.dno) { const o = M.d.z.dno - S.dno; for (const v of S.V) if ([0, 2, 10, 11, 16].includes(v.q)) { v.dno += o; v.vrch += o; } S.dno = M.d.z.dno; S.ter = 1; S.V = S.V.filter((v) => v.q !== 2 && v.q !== 16); /* búrkové veže má zvolené počasie vlastné */ }
     const zk = M ? M.d.z : { rezim: 'skut', od: 0, do: 24, obl: 35, vid: 40, dazd: 0, vie: [[180, 2], [180, 5], [190, 7], [200, 10]] }; this.skl = S;
-    this.zm = { t: n, lon, lat, M0: M, M: new MapaPocasia({ z: { ...zk, ter: (M ? zk.ter : 100) * S.ter, od: M ? zk.od : 0, do: M ? zk.do : 24, dno: S.dno }, o: [...objekty(S, lon, lat, Math.floor(c / 86400)), ...(M ? [...M.L.stup, ...M.L.vietor, ...M.L.zrazky] : [])] }) }; return this.zm.M;
+    this.zm = { t: n, lon, lat, M0: M, M: new MapaPocasia({ z: { ...zk, ter: (M ? zk.ter : 100) * S.ter, od: M ? zk.od : 0, do: M ? zk.do : 24, dno: S.dno }, o: [...objekty(S, lon, lat, Math.floor(c / 86400)), ...(M ? [...(vl ? M.L.oblak : []), ...M.L.stup, ...M.L.vietor, ...M.L.zrazky] : [])] }) }; return this.zm.M;
   }
   ed(x, z) { const M = this.mapa(); if (!M) return null; const r = this.h.net.raw; return { M, hod: slovHodina(this.h.cas()), lon: r.lon + x / r.kx, lat: r.lat - z / r.ky, h0: r.h0 }; }
   /** prúdy z editora pre krúžiace vtáky a najbližšie oblaky z editora */
@@ -49,7 +49,7 @@ export class Stupaky {
       for (const u of e.M.L.stup) { const x = net.X(u.p[0]), z = net.Z(u.p[1]), D = Math.hypot(x - p.x, z - p.z); if (D > 9000) continue; const k = platnost(u, e.hod) * cyklus(u, T); if (D < 2600 && k && u.w > 0) { const m = land.at(x, z); if (m) this.N.push({ x, z, y: m[0], H: u.h - e.h0 - m[0], W: u.w, R: u.r, k, D, h: Math.abs(u.p[0] + u.p[1]) }); } if (u.kopa && u.w > 0 && k > 0.03) B.push({ u, D, k, q: 0, r: Math.max(180, u.r * 1.8), d: u.h + 20, v: Math.max(160, u.r * 1.3), kr: 0.9, mn: 1 }); }
       for (const u of e.M.L.oblak) { const D = Math.max(0, Math.hypot(net.X(u.p[0]) - p.x, net.Z(u.p[1]) - p.z) - u.r), k = platnost(u, e.hod); if (D < 9000 + u.dno * 3 && k > 0.03) B.push({ u, D, k, q: u.q, r: u.r, d: u.dno, v: Math.max(60, u.vrch - u.dno), kr: u.kr / 100, mn: mnozstvo(u) }); }
     }
-    if (this.tex) for (const o of B.sort((a, b) => a.D - b.D).slice(0, NAJ_OBL)) { const k = o.u.k + [o.q, o.r, o.v, o.mn].join(); zive.add(k); if (!this.O.has(k)) this.O.set(k, this.oblak(o)); Object.assign(this.O.get(k), o); }
+    if (this.tex) for (const o of B.sort((a, b) => a.D - (druhOblaku(a.q).tvar === 'veza' ? 9000 : 0) - b.D + (druhOblaku(b.q).tvar === 'veza' ? 9000 : 0)) /* búrkové veže majú prednosť, aj keď sú ďalej */.slice(0, NAJ_OBL)) { const k = o.u.k + [o.q, o.r, o.v, o.mn].join(); zive.add(k); if (!this.O.has(k)) this.O.set(k, this.oblak(o)); Object.assign(this.O.get(k), o); }
     for (const k of [...this.O.keys()]) if (!zive.has(k)) this.O.delete(k);
     this.mraky(p);
   }
@@ -63,11 +63,7 @@ export class Stupaky {
   /** kusy oblaku podľa jeho druhu (src/planes/oblaky-let.js), rovnaké pre všetkých hráčov */
   oblak({ u, q, r, v, mn }) { return { P: kusy(q, { r, v, mn, s: Math.abs(u.p[0] + u.p[1]) % 9973 }) }; }
   /** farby oblakov podľa oblohy: h.sky() = obloha hry (src/sky.js), bez nej len podľa výšky slnka */
-  svetlo() {
-    const m = this.MR; if (!m) return; const U = m.material.userData.u, sky = this.h.sky && this.h.sky(), E = this.h.E();
-    if (sky && sky.u && sky.u.hor) { const u = sky.u, noc = u.night ? u.night.value : 0; U.uHor.value.copy(u.hor.value); U.uTien.value.copy(u.hor.value).multiplyScalar(0.62); U.uSvet.value.copy(u.sunC.value).lerp(BIELA, 0.55).multiplyScalar(1.12); U.uNoc.value = 1 - 0.92 * noc; U.uSun.value.copy(u.sun.value); U.uSivo.value = u.sivo ? u.sivo.value : 0; const hm = u.uHm ? u.uHm.value : 0; U.uDal.value.set(6000 * (1 - 0.6 * hm), 13000 * (1 - 0.6 * hm)); }
-    else { const den = hl(-6, 8, E); U.uNoc.value = 0.08 + 0.92 * den; U.uSvet.value.setRGB(1, 0.72 + 0.28 * hl(0, 14, E), 0.5 + 0.5 * hl(0, 14, E)); U.uSun.value.set(0, Math.sin(Math.max(0.05, E * Math.PI / 180)), -Math.cos(E * Math.PI / 180)); }
-  }
+  svetlo() { if (this.MR) osvetliHromadu(this.MR, this.h.sky && this.h.sky(), this.h.E()); }
   /** Ako hlboko je pilot v oblaku, 0 až 1. Vnútri je všade bielo: obraz prekryje svetlá vrstva nad plátnom hry (lacné aj na mobile, nič sa nekreslí navyše). */
   hustota(p) { let a = 0; for (const c of this.KL || []) { const dx = (p.x - c[0]) / (c[3] * 0.42), dy = (p.y - c[1]) / (c[10] ? 70 : c[4] * 0.42), dz = (p.z - c[2]) / ((c[10] ? c[4] : c[3]) * 0.42), q = dx * dx + dy * dy + dz * dz; if (q < 1) a = Math.max(a, Math.min(1, c[6] * 1.3) * (1 - q * q)); } return a; }
   vOblaku(p, dt) {

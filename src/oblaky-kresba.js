@@ -39,9 +39,18 @@ export function hromadaMrakov(tex) {
 }
 /** naplní hromadu kusmi L = [x, y, z, šírka, výška, farba, krytie, vzdialenosť od kamery, kresba, tieň spodku, leží, otočenie]; kreslí najviac naj najbližších, od najvzdialenejšieho */
 export function naplnHromadu(m, L, naj = 220) {
-  L.sort((a, b) => b[7] - a[7]); const q = L[0]; m.position.set(q[0], q[1], q[2]); m.count = Math.min(naj, NAJ_MR, L.length); const F = new THREE.Color(), A = m.instanceMatrix.array, K = m.geometry.attributes.par.array; A.fill(0);
+  naj = Math.min(naj, NAJ_MR); if (L.length > naj) { L.sort((a, b) => (a[7] - 5 * a[3]) - (b[7] - 5 * b[3])); L.length = naj; } /* keď je kusov priveľa, ostanú blízke a veľké: vzdialená búrková veža má prednosť pred drobným chumáčom */ L.sort((a, b) => b[7] - a[7]); const q = L[0]; m.position.set(q[0], q[1], q[2]); m.count = L.length; const F = new THREE.Color(), A = m.instanceMatrix.array, K = m.geometry.attributes.par.array; A.fill(0);
   for (let i = 0; i < m.count; i++) {
     const c = L[i + L.length - m.count], j = i * 16; if (c[10]) { const co = Math.cos(c[11]), si = Math.sin(c[11]); A[j] = c[3] * co; A[j + 2] = -c[3] * si; A[j + 4] = c[4] * si; A[j + 6] = c[4] * co; A[j + 9] = 1; } else { A[j] = c[3]; A[j + 5] = c[4]; A[j + 10] = 1; }
     A[j + 15] = 1; A[j + 12] = c[0] - q[0]; A[j + 13] = c[1] - q[1]; A[j + 14] = c[2] - q[2]; m.setColorAt(i, F.setHex(c[5])); K[i * 4] = c[6]; K[i * 4 + 1] = c[8]; K[i * 4 + 2] = c[9]; K[i * 4 + 3] = c[10];
   } m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = m.geometry.attributes.par.needsUpdate = true;
+}
+/** koľko letov práve kreslí oblaky samo (src/stupaky.js); vrstva oblakov nad mapou (src/oblaky-mapa.js) sa vtedy skryje */
+export const STAV = { let: 0 };
+const BIELA = new THREE.Color(1, 1, 1);
+/** farby hromady podľa oblohy hry (sky.u), aby oblaky ladili s oblohou; bez oblohy podľa výšky slnka E v stupňoch */
+export function osvetliHromadu(m, sky, E) {
+  const U = m.material.userData.u;
+  if (sky && sky.u && sky.u.hor) { const u = sky.u, noc = u.night ? u.night.value : 0; U.uHor.value.copy(u.hor.value); U.uTien.value.copy(u.hor.value).multiplyScalar(0.62); U.uSvet.value.copy(u.sunC.value).lerp(BIELA, 0.55).multiplyScalar(1.12); U.uNoc.value = 1 - 0.92 * noc; U.uSun.value.copy(u.sun.value); U.uSivo.value = u.sivo ? u.sivo.value : 0; const hm = u.uHm ? u.uHm.value : 0; U.uDal.value.set(11000 * (1 - 0.6 * hm), 26000 * (1 - 0.6 * hm)); /* odkiaľ oblak splýva s obzorom; bližšie si drží vlastné svetlo a tieň */ }
+  else { const den = hl(-6, 8, E); U.uNoc.value = 0.08 + 0.92 * den; U.uSvet.value.setRGB(1, 0.72 + 0.28 * hl(0, 14, E), 0.5 + 0.5 * hl(0, 14, E)); U.uSun.value.set(0, Math.sin(Math.max(0.05, E * Math.PI / 180)), -Math.cos(E * Math.PI / 180)); }
 }

@@ -18,12 +18,17 @@ export function kusy(q, { r, v, mn = 1, s = 1 }) {
     const poc = r >= 700 ? med(Math.round(mn * (r / 650) ** 2 * 0.45), 1, 7) : 1;
     if (poc === 1) kopa(0, 0, r * Math.min(1, 0.55 + 0.45 * mn), v, 14, 10);
     else for (let c = 0; c < poc; c++) { const u = n(c, 20) * 6.283, dd = Math.sqrt((c + 0.5) / poc) * r * 0.85, R = (260 + 300 * n(c, 21)) * Math.min(1.6, r / 1500 + 0.6); kopa(Math.cos(u + c * 2.4) * dd, Math.sin(u + c * 2.4) * dd, R, v * (0.45 + 0.55 * n(c, 22)), 4, 30 + c * 10); }
-  } else if (D.tvar === 'veza') {
-    kopa(0, 0, r * 0.75, v * 0.3, 7, 10, 0x9aa3b0); // tmavá základňa
-    for (let i = 0; i < 9; i++) { const t = (i + 1) / 9, u = n(i, 31) * 6.283, w = r * (1.15 - 0.45 * t) * (0.85 + 0.3 * n(i, 32)); puf(Math.cos(u) * r * 0.25 * (1 - t), v * (0.22 + 0.58 * t), Math.sin(u) * r * 0.25 * (1 - t), w, w * 0.8, mixF(0xaab2bf, f, t), 1, 0.45 - 0.25 * t, 6); }
-    const kx = Math.cos(uhol), kz = Math.sin(uhol); for (let i = 0; i < 5; i++) { const t = (i - 1) / 3; puf(kx * r * 0.9 * t, v * 0.9, kz * r * 0.9 * t, r * (1.5 - 0.15 * Math.abs(t)), r * 0.34, 0xf4f6fa, 0.9, 0.18); } // kovadlina ťahaná vetrom
-    lezi(kx * r * 0.5, v * 0.93, kz * r * 0.5, r * 3.6, r * 2.6, 0xf4f6fa, 0.75, 2, -uhol);
-    for (let i = 0; i < 3; i++) puf((n(i, 35) - 0.5) * r * 0.8, -Math.min(900, v * 0.25), (n(i, 36) - 0.5) * r * 0.8, r * 0.9, Math.min(1800, v * 0.5), 0x5d6673, 0.42, 0); // clona dažďa pod základňou
+  } else if (D.tvar === 'veza') { const tm = q === 16; // čierny búrkový oblak: ten istý tvar, tmavý spodok a hustá clona lejaka
+    kopa(0, 0, r * 0.75, v * 0.3, 7, 10, tm ? 0x2c3038 : 0x9aa3b0); // tmavá základňa
+    for (let i = 0; i < 9; i++) { const t = (i + 1) / 9, u = n(i, 31) * 6.283, w = r * (1.15 - 0.45 * t) * (0.85 + 0.3 * n(i, 32)); puf(Math.cos(u) * r * 0.25 * (1 - t), v * (0.22 + 0.58 * t), Math.sin(u) * r * 0.25 * (1 - t), w, w * 0.8, mixF(tm ? 0x3a3f48 : 0xaab2bf, f, t), 1, 0.45 - 0.25 * t, 6); }
+    const kx = Math.cos(uhol), kz = Math.sin(uhol); for (let i = 0; i < 5; i++) { const t = (i - 1) / 3; puf(kx * r * 0.9 * t, v * 0.9, kz * r * 0.9 * t, r * (1.5 - 0.15 * Math.abs(t)), r * 0.34, tm ? 0xa9b0ba : 0xf4f6fa, 0.9, 0.18); } // kovadlina ťahaná vetrom
+    lezi(kx * r * 0.5, v * 0.93, kz * r * 0.5, r * 3.6, r * 2.6, tm ? 0xa9b0ba : 0xf4f6fa, 0.75, 2, -uhol);
+    for (let i = 0; i < 3; i++) puf((n(i, 35) - 0.5) * r * 0.8, -Math.min(900, v * 0.25), (n(i, 36) - 0.5) * r * 0.8, r * 0.9, Math.min(1800, v * 0.5), tm ? 0x2a2e35 : 0x5d6673, tm ? 0.7 : 0.42, 0); // clona dažďa pod základňou
+    if (tm) for (let i = 0; i < 4; i++) { const u = i * 1.5708 + uhol; puf(Math.cos(u) * r * 0.7, v * 0.06, Math.sin(u) * r * 0.7, r * 1.3, Math.max(600, v * 0.14), 0x24282e, 1, 0.8); } // čierny val po obvode spodku
+  } else if (D.tvar === 'strop') { // zamračená vrstva: súvislý strop bez medzier, plochy sa prekrývajú; zboku telo z hmly
+    const G = 4, w = r * 2 / G * 2.1; for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const k = i * G + j; lezi((i - 1.5) * r * 0.5 + (n(k, 121) - 0.5) * r * 0.1, (n(k, 122) - 0.5) * 40, (j - 1.5) * r * 0.5 + (n(k, 123) - 0.5) * r * 0.1, w, w, mixF(d, f, 0.15 + 0.35 * n(k, 124)), 1, 2, n(k, 125) * 6.283); }
+    lezi(0, v, 0, r * 2.4, r * 2.4, f, 1, 2, uhol);
+    for (let i = 0; i < 8; i++) { const u = i * 0.7854, ww = r * 0.85; puf(Math.cos(u) * r * 0.8, v * 0.5, Math.sin(u) * r * 0.8, ww, Math.max(v * 1.25, ww * 0.1), mixF(d, f, 0.4), 0.85, 0.6, 5); }
   } else if (D.tvar === 'karfiol') { // veľká kopa: tmavý plochý spodok a veža z ostrých hrčí, ktorá sa dohora zužuje a mierne nakláňa po vetre
     kopa(0, 0, r * 0.8, v * 0.16, 6, 10, 0xc3cad4); const kx = Math.cos(uhol), kz = Math.sin(uhol);
     for (let i = 0; i < 16; i++) { const t = (i + 0.5) / 16, u = n(i, 91) * 6.283, R = r * (0.95 - 0.7 * t) * (0.35 + 0.65 * n(i, 92)), w = r * (1.5 - 0.8 * t) * (0.8 + 0.35 * n(i, 93)); puf(Math.cos(u) * R + kx * v * 0.1 * t, v * (0.1 + 0.8 * t), Math.sin(u) * R + kz * v * 0.1 * t, w, w * 0.82, mixF(0xb9c1cc, f, 0.25 + 0.75 * t), 1, 0.5 - 0.35 * t, 6); }
@@ -38,7 +43,8 @@ export function kusy(q, { r, v, mn = 1, s = 1 }) {
     for (let i = 0; i < 10; i++) { const u = i * 2.39996, dd = Math.sqrt((i + 0.5) / 10) * r * 0.95, ww = r * (0.55 + 0.3 * n(i, 116)); puf(Math.cos(u) * dd, v * 0.55, Math.sin(u) * dd, ww, Math.max(v * 1.3, ww * 0.1), f, a * 0.5, 0.15, 5); }
   } else if (D.tvar === 'vrstva') {
     const G = 3, w = r * 2 / G * 1.55; for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const k = i * G + j; if (n(k, 41) > mn + 0.12 && k !== 4) continue; lezi((i - 1) * r * 0.62 + (n(k, 42) - 0.5) * r * 0.2, (n(k, 43) - 0.5) * v * 0.2, (j - 1) * r * 0.62 + (n(k, 44) - 0.5) * r * 0.2, w, w, mixF(d, f, n(k, 45) * 0.5), a, 2, n(k, 46) * 6.283); }
-    for (let i = 0; i < 9; i++) { const u = i * 2.39996, dd = Math.sqrt((i + 0.5) / 9) * r * 0.9, ww = r * 0.75; if (n(i, 47) > mn + 0.1) continue; puf(Math.cos(u) * dd, v * 0.5, Math.sin(u) * dd, ww, Math.max(v * 1.2, ww * 0.16), mixF(d, f, 0.3 + 0.5 * n(i, 48)), a * 0.55, 0.35); } // telo vrstvy pri pohľade zboku
+    for (let i = 0; i < 9; i++) { const u = i * 2.39996, dd = Math.sqrt((i + 0.5) / 9) * r * 0.9, ww = r * 0.75; if (n(i, 47) > mn + 0.1) continue; puf(Math.cos(u) * dd, v * 0.5, Math.sin(u) * dd, ww, Math.max(v * 1.2, ww * 0.16), mixF(d, f, 0.3 + 0.5 * n(i, 48)), a * (q === 8 ? 0.9 : 0.75), q === 8 ? 0.6 : 0.35, q === 8 ? 0 : 5); } // telo vrstvy pri pohľade zboku: nízka sloha ako hmla, dažďová ako tmavá stena
+    if (q === 8) for (let i = 0; i < 6; i++) { const u = i * 1.0472 + 0.4, ww = r * 0.8; puf(Math.cos(u) * r * 0.75, v * 0.3, Math.sin(u) * r * 0.75, ww, v * 0.75, mixF(d, 0x59616c, 0.5), a * 0.9, 0.7); } // tmavý spodok po obvode
     if (q === 8) for (let i = 0; i < 4; i++) puf((n(i, 35) - 0.5) * r * 1.2, -500, (n(i, 36) - 0.5) * r * 1.2, r * 0.9, 1100, 0x6a727e, 0.3, 0); // dážď
   } else if (D.tvar === 'ovce') {
     if (q === 9) { // stratocumulus: valce v radoch s tmavým spodkom

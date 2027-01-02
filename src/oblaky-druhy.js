@@ -1,8 +1,8 @@
-// Druhy oblakov na spoločnej mape počasia My Trains a My Planes: desať základných druhov podľa medzinárodného atlasu oblakov a štyri ďalšie (rozpadnutá kopa, veľká kopa,
-// šošovkovitý oblak, hmla v údolí). Jeden zoznam číta hra (modely src/oblaky-modely.js, kresba src/oblaky-kresba.js), editor počasia My Planes (len prvých desať, src/planes/oblaky-druhy.js)
+// Druhy oblakov na spoločnej mape počasia My Trains a My Planes: desať základných druhov podľa medzinárodného atlasu oblakov a sedem ďalších (rozpadnutá kopa, veľká kopa,
+// šošovkovitý oblak, hmla v údolí, dve zamračené vrstvy, čierny búrkový oblak). Jeden zoznam číta hra (modely src/oblaky-modely.js, kresba src/oblaky-kresba.js), editor počasia My Planes (len prvých desať, src/planes/oblaky-druhy.js)
 // aj stránka Oblaky v administrácii (data/oblaky.json vyrába tools/oblaky/zoznam.mjs). Bez väzby na Three.js a na stránku. Nový druh = nový záznam s ďalším číslom q, staré čísla sa nemenia, sú uložené v počasí.
-// q = číslo uložené v objekte oblaku, id a skr = skratka, n = slovenský názov, lat = medzinárodný názov, ur = úroveň (UROVNE), tvar = model (kopa, veza, vrstva, ovce, riasa, zavoj, zdrap, karfiol, sosovka, more),
-// c = poradie v zozname pre majiteľa (1 až 14), sk = skupina zoznamu (SKUPINY), blizko = ako vyzerá zblízka,
+// q = číslo uložené v objekte oblaku, id a skr = skratka, n = slovenský názov, lat = medzinárodný názov, ur = úroveň (UROVNE), tvar = model (kopa, veza, vrstva, ovce, riasa, zavoj, zdrap, karfiol, sosovka, more, strop),
+// c = poradie v zozname pre majiteľa (1 až 17), sk = skupina zoznamu (SKUPINY), blizko = ako vyzerá zblízka,
 // dno = obvyklý spodok [od, do] m n. m., hr = obvyklá hrúbka [od, do] m, f = farba vrchu, tien = stmavenie spodku 0 až 1, zr = zrážky (0 žiadne, 1 mrholenie, 2 dážď, 3 lejak a blesky),
 // a = krytie v hre 0 až 1, uc = účinok na let: stup m/s stúpania pod spodkom, dazd 0–1, turb 0–1, vid = dohľad v zrážkach km (0 = nemení), tien 0–1 ako veľmi tieni zem a tlmí termiku, obl 0–1 ako veľmi ráta do zamračenej oblohy, nizky 1 = jeho spodok je strop termiky
 // vzor = hodnoty nového oblaku tohto druhu (r polomer oblasti m, dno, vrch m n. m., kr hustota %, mn množstvo %), opis = ako vyzerá, let = čo znamená pre pilota.
@@ -37,6 +37,12 @@ export const OBLAKY_DRUHY = [
     opis: 'Hladká šošovka alebo tanier, ktorý stojí na mieste v závetrí hôr pri silnom vetre.', let: 'Znamená silný vietor a vlnu za hrebeňom. Vo vlne to hladko stúpa, pod ňou býva rotor a silné hádzanie.' },
   { q: 13, c: 14, sk: 'hory', blizko: 'Jemná biela hmla, dohľad pár desiatok metrov.', id: 'hm', skr: 'Hmla', n: 'Hmla v údolí', lat: 'Stratus nebulosus', ur: 'n', tvar: 'more', dno: [100, 800], hr: [50, 500], f: '#eceff2', tien: 0.1, zr: 0, a: 0.95, uc: { stup: 0, dazd: 0, turb: 0, vid: 0, tien: 0.9, obl: 0, nizky: 0 }, vzor: { r: 8000, dno: 450, vrch: 700, kr: 100, mn: 100 },
     opis: 'More hmly v kotline pri inverzii. Vrcholy trčia nad ňu do slnka.', let: 'Pod ňou je chladno a bez termiky, pristátie v doline je naslepo. Nad ňou býva jasno a pokoj.' },
+  { q: 14, c: 15, sk: 'vrs', blizko: 'Rovnomerná sivá hmla bez okrajov.', id: 'zam', skr: 'St op', n: 'Zamračená vrstva', lat: 'Stratus opacus', ur: 'n', tvar: 'strop', dno: [300, 2500], hr: [300, 1500], f: '#bcc3ca', tien: 0.45, zr: 0, a: 1, uc: { stup: 0, dazd: 0, turb: 0, vid: 0, tien: 1, obl: 1, nizky: 1 }, vzor: { r: 12000, dno: 1200, vrch: 1900, kr: 100, mn: 100 },
+    opis: 'Súvislá sivá vrstva bez medzier cez celú oblohu. Slnko nevidno, neprší.', let: 'Termika nie je, vrcholy hôr bývajú v oblaku. Pod vrstvou je pokojný vzduch.' },
+  { q: 15, c: 16, sk: 'vrs', blizko: 'Hustá tmavá hmla, šero.', id: 'zamt', skr: 'St op', n: 'Tmavá zamračená vrstva', lat: 'Stratus opacus', ur: 'n', tvar: 'strop', dno: [300, 2500], hr: [500, 3000], f: '#727a84', tien: 0.75, zr: 1, a: 1, uc: { stup: 0, dazd: 0.1, turb: 0.05, vid: 15, tien: 1, obl: 1, nizky: 1 }, vzor: { r: 12000, dno: 900, vrch: 2400, kr: 100, mn: 100 },
+    opis: 'Ťažká tmavosivá vrstva bez medzier, cez deň je pod ňou šero. Každú chvíľu z nej môže začať pršať.', let: 'Žiadna termika, nízky strop a horší dohľad. Lietať len nízko a nakrátko.' },
+  { q: 16, c: 17, sk: 'kop', blizko: 'Čierna stena, vnútri tma, lejak a silné nárazy.', id: 'cbt', skr: 'Cb', n: 'Čierny búrkový oblak', lat: 'Cumulonimbus praecipitatio', ur: 'z', tvar: 'veza', dno: [600, 2500], hr: [4000, 11000], f: '#8d95a0', tien: 1, zr: 3, a: 1, uc: { stup: 7, dazd: 1, turb: 1, vid: 4, tien: 1, obl: 1, nizky: 1 }, vzor: { r: 4500, dno: 1200, vrch: 10500, kr: 100, mn: 100 },
+    opis: 'Búrkový oblak v plnej sile: takmer čierny spodok, z ktorého visí clona lejaka, blesky a krúpy.', let: 'Najnebezpečnejší oblak. Nárazy vetra ho predbiehajú o kilometre, pristaň skôr, než príde.' },
 ];
 const PODLA_Q = []; for (const d of OBLAKY_DRUHY) PODLA_Q[d.q] = d;
 export const POCET_DRUHOV = PODLA_Q.length;
