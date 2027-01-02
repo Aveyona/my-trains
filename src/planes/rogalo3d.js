@@ -155,16 +155,20 @@ export class Rogalo3D {
   uprac() { this.kon = 1; if (this.dt) { this.G.remove(this.dt); this.dt.children[0].geometry.dispose(); } this.zmazP(); this.mG.dispose(); this.zmaz('v', 's', 'k', 'p', 'h', 'vr', 'dy', 'ko', 'k2'); this.T.forEach((t) => t.dispose()); for (const m of [this.mV, this.mS, this.mK, this.mP]) m.dispose(); }
 }
 
+/** kde je nos krídla (z) */
+const P0 = (R) => podorys(R.r).nab(0) + 0.1;
 /** rogalo hráča za letu: kĺbový pilot a tieň ako pri ZavesModel, krídlo, postroj a prilba podľa Hangára. trieda = prístroje v pohľade pilota (src/let-kokpit.js) */
 export class RogaloLet extends ZavesModel {
   constructor(scene, i) {
     super(scene, 0); this.G.remove(this.kr); this.kr.material.dispose(); const R = (this.R = new Rogalo3D(i, 1024)), P = this.pilot; for (const m of [R.mV, R.mS, R.mK]) prehybne(m, this.U); this.kr = new THREE.Group(); this.kr.position.y = 1.95; this.kr.add(R.G); this.G.add(this.kr); this.trieda = R.r.zv ? 'retro' : R.r.stup; this.farba = farbyRogala(R.r, i.d || {}).pos; this.hr = { bx: HRAZDA.x, by: HRAZDA.y, bz: HRAZDA.z };
+    { const q = new THREE.PlaneGeometry(0.02, 0.2, 1, 6).translate(0, -0.1, 0), n = R.Y ? P0(R) : -1.32; this.nit = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: 0xff5a1f, side: THREE.DoubleSide })); this.nit.userData.von = 1; this.nit.frustumCulled = false; this.nit.position.set(HRAZDA.x * 0.55, HRAZDA.y * 0.55 - 0.014, HRAZDA.z + (n - HRAZDA.z) * 0.45); this.kr.add(this.nit); } /* vlnená nitka na prednom lane, v pohľade pilota ju kreslí src/let-kokpit.js */
     R.p.position.y = 1.17; P.vak.clear(); P.vak.add(R.p); /* postroj visí okolo tela pilota */ P.prilba.visible = false; R.h.position.set(0, 0, 0); P.hl.add(R.h);
   }
   /** pri pristátí na brucho (T.brucho) pilot ostane ležať, hrazda klesne kolieskami na zem a tie sa točia */
-  daj(T, dt, zem) { super.daj(T, dt, zem); this.nz = (this.nz || 0) + ((T.brucho ? 1.95 + HRAZDA.y - KOLESO : 0) - (this.nz || 0)) * Math.min(1, dt * 7); this.G.position.y -= this.nz; if (T.brucho) this.R.kotul(T.v * dt); }
+  daj(T, dt, zem) { super.daj(T, dt, zem); this.nz = (this.nz || 0) + ((T.brucho ? 1.95 + HRAZDA.y - KOLESO : 0) - (this.nz || 0)) * Math.min(1, dt * 7); this.G.position.y -= this.nz; if (T.brucho) this.R.kotul(T.v * dt);
+    const A = this.nit.geometry.attributes.position, t = (this.tn = (this.tn || 0) + dt), e = Math.max(0.05, Math.min(1, (T.v || 0) / 9)), r = (T.r || 0) * 0.35; for (let i = 0; i < A.count; i++) { const k = Math.floor(i / 2) / 6, s = k * 0.2; A.setXYZ(i, (i % 2 ? 0.01 : -0.01) + k * k * (r + 0.05 * Math.sin(t * 17 - k * 5)), -s * (1 - e * 0.85), s * e); } A.needsUpdate = true; }
   odlozene(...a) { super.odlozene(...a); if (this.R.ko) this.kr.position.y += KOLESO; }
-  uprac() { super.uprac(); this.R.G.add(this.R.p, this.R.h); this.R.uprac(); }
+  uprac() { super.uprac(); this.nit.geometry.dispose(); this.nit.material.dispose(); this.R.G.add(this.R.p, this.R.h); this.R.uprac(); }
 }
 
 /** vlastné motorové rogalo za letu z letiska: rovnaké rozhranie ako RogaloModel (src/rogalo-model.js), tvar a farby podľa Hangára. Pilot sedí 0,45 m za závesom krídla, preto je všetko posunuté o ZT dopredu. */
@@ -179,7 +183,7 @@ export class TrikeLet {
   daj(T, dt, zem) {
     const { G, U } = this, o = T.po || NIC, v = T.v || 0; G.visible = true; G.position.set(T.x, T.y + o.y, T.z); G.rotation.set((T.p || 0) * 0.6 + o.p * 0.6, T.a + o.a, -((T.r || 0) + o.r) * 0.7); this.ot = T.ot || 0; this.f += dt * this.ot * 40; this.R.vr.rotation.z = this.f; this.R.vr.visible = this.ot < 0.6; this.di.visible = this.ot > 0.25; const ri = T.po ? o.ri : Math.max(-1, Math.min(1, (T.r || 0) * 1.6)), K = this.R.kol; this.cas = (this.cas || 0) + dt;
     if (K) { this.wk = T.let ? (this.wk || 0) * Math.exp(-dt / 5) : v / this.R.kR; /* po odlepení sa kolesá ešte chvíľu točia */ this.wu = (this.wu || 0) + this.wk * dt; for (const m of K) m.rotation.x = -this.wu; this.zat = (this.zat || 0) + ((T.let ? 0 : -ri * 0.4) - (this.zat || 0)) * Math.min(1, dt * 5); K[0].rotation.y = this.zat; }
-    this.R.h.rotation.set(T.let ? Math.sin(this.cas * 0.41 + 1) * 0.05 : 0, -ri * 0.45 + (T.let ? Math.sin(this.cas * 0.29) * Math.sin(this.cas * 0.11 + 2) * 0.3 : 0), -ri * 0.1); /* pilot sa pozerá do zákruty a občas sa rozhliadne */
+    this.telo.position.y = TROJKOLKA + (this.ot > 0.02 ? Math.sin(this.f * 1.7) * 0.0025 * Math.max(0.15, 1 - v / 12) : 0); /* motor trojkolkou jemne trasie, najviac na zemi */ this.R.h.rotation.set(T.let ? Math.sin(this.cas * 0.41 + 1) * 0.05 : 0, -ri * 0.45 + (T.let ? Math.sin(this.cas * 0.29) * Math.sin(this.cas * 0.11 + 2) * 0.3 : 0), -ri * 0.1); /* pilot sa pozerá do zákruty a občas sa rozhliadne */
     this.pz += ((T.po ? -o.fi : 0) * 0.13 - this.pz) * Math.min(1, dt * 3); this.kr.rotation.set((T.p || 0) * 0.5 + o.p * 0.5 + this.pz, 0, -(T.r || 0) * 0.45 - o.r * 0.5); U.uO.value = T.let ? 0.003 * (o.n ?? 1) : -0.002 + Math.min(1, v / 14) * 0.002; U.uV.value = T.let ? 0.004 : 0; U.uT.value = (U.uT.value + dt) % 100;
     this.kr.updateMatrix(); for (const i of [0, 1]) { const s = i ? 1 : -1; this.ruky.poloz(i, RA.set(s * 0.2, 1.15, ZT + 0.5), RB.set(s * 0.42, HRAZDA.y, HRAZDA.z).applyMatrix4(this.kr.matrix), RC.set(s, -1, 0), 0.055); }
     const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.4 && h < 160; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); const s = 2.6 + h * 0.01; this.tien.scale.set(s, 1, s); }

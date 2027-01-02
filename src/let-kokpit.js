@@ -100,7 +100,7 @@ export class Kokpit {
   }
   /** materiál pre scénu kokpitu; rovnaký materiál v dvoch scénach by karta v každej snímke pripravovala nanovo */
   mat(m) { if (!this.M.has(m)) { const k = m.clone(); k.userData = {}; if (m.userData.ohyb) prehybne(k, this.mo.U); this.M.set(m, k); } return this.M.get(m); }
-  kopia(kr) { const G = new THREE.Group(), v = (o, K) => { if (o.isMesh) { const m = new THREE.Mesh(o.geometry, this.mat(o.material)); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.frustumCulled = false; K.add(m); } for (const c of o.children) v(c, K); }; if (kr.isMesh) { const m = new THREE.Mesh(kr.geometry, this.mat(kr.material)); m.frustumCulled = false; G.add(m); } else v(kr, G); return G; }
+  kopia(kr) { const G = new THREE.Group(), v = (o, K) => { if (o.userData.von) return; /* len pre pohľad zvonku */ if (o.isMesh) { const m = new THREE.Mesh(o.geometry, this.mat(o.material)); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.frustumCulled = false; K.add(m); } for (const c of o.children) v(c, K); }; if (kr.isMesh) { const m = new THREE.Mesh(kr.geometry, this.mat(kr.material)); m.frustumCulled = false; G.add(m); } else v(kr, G); return G; }
   /** každý snímok letu; L = Let, H = m nad zemou, po = LetPocit */
   krok(dt, L, H, po) {
     const T = L.T, mo = this.mo, l = !!(T.let || T.brucho), nm = T.y + L.h.net.raw.h0, w = L.vt || [0, 0]; if (l) this.cas += dt; this.vp += ((L.vs ?? L.vz) - this.vp) * Math.min(1, dt / 12); this.tep += ((70 + 125 * (L.zv || 0)) - this.tep) * Math.min(1, dt / 25); this.L += ((l ? 1 : 0) - this.L) * Math.min(1, dt * 2); this.po = po; po.tb = l ? L.turb || 0 : 0; /* rotor za hrebeňom a nárazy z počasia (src/vietor-let.js), pocit z nich ráta src/let-pocit.js */
