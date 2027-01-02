@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { STAV, kontrolka } from '../../kontrolky.js';
+import { kabinaNova } from '../../kabina-ultra.js';
+import { kabina350Ultra } from './rad350-ultra.js';
 
 const R = 0xbe1319, CR = 0xe2e2dd, KA = 0x7d868a, RAM = 0x596064, DK = 0x1f2224, GY = 0x747b7f, BG = 0x3b3f42, RP = 0x742a22;
 const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, bv: 84, len: 16.74, bogie: 4.15, wheel: 0.625, floor: 1.66, electric: true };
@@ -327,7 +329,7 @@ function interier() {
   const walk = [[-1.2, 1.2, -6.72, -5.4], [0.74, 1.16, -5.6, -4.9], [0.74, 1.2, -5.0, 5.0], [0.74, 1.16, 4.9, 5.6], [-1.2, 1.2, 5.4, 6.72]];
   const seats = [{ x: 0.62, z: -6.42, yaw: 0 }, { x: -0.62, z: 6.42, yaw: Math.PI }];
   const can = (x, z) => walk.some((w) => x >= w[0] && x <= w[1] && z >= w[2] && z <= w[3]) && !seats.some((s) => Math.hypot(x - s.x, z - (s.z + Math.sign(-s.z) * 0.12)) < 0.36) && !(Math.hypot(x + 0.75, z + 6.05) < 0.4);
-  return { scene, sklo: skloM, znaky: [znak, znak2], panel, levers, prvky, gomb, hemi, sun, lamp, seats, can, eyeSit: 3.08, eyeStand: F + 1.68, standAt: [{ x: 0.02, z: -6.3 }, { x: -0.02, z: 6.3 }] };
+  /* PC a PC Ultra: podrobná kabína nad touto (rad350-ultra.js), mobil a Zjednodušené modely ostávajú pri tejto */ return kabinaNova({ scene, sklo: skloM, znaky: [znak, znak2], panel, levers, prvky, gomb, hemi, sun, lamp, seats, can, eyeSit: 3.08, eyeStand: F + 1.68, standAt: [{ x: 0.02, z: -6.3 }, { x: -0.02, z: 6.3 }] }, kabina350Ultra);
 }
 
 /** farby, ktoré si hráč mení v depe; prvý diel je hlavný odtieň, ostatné sa mu prispôsobia */

@@ -19,6 +19,7 @@ export const ULTRA = [
   ['kuty', 'Tmavé kúty', 'Jemný tieň pod vozňami, strechami a pri múroch.', 1],
   ['ziara', 'Žiara svetiel', 'Lampy, návestidlá a reflektory v noci žiaria do okolia.', 1],
   ['odraz', 'Odrazy na mokrej zemi', 'Po daždi sa v mlákach a na nástupišti odráža okolie.', 1],
+  ['kabina', 'Tiene v kabíne', 'V novej kabíne vrhá slnko a svetlo z okien tiene na pult a steny.', 1],
   ['ludia', 'Podrobnejší ľudia', 'Zblízka jemnejšie telo, prsty a látky.', 0],
   ['oblaky', 'Ostrejšie oblaky', 'Oblaky a ich okraje sú jemnejšie.', 0],
   ['prasenie', 'Prášenie snehu', 'Za kolesami vlakov sa v zime víri sneh.', 0],
@@ -40,7 +41,7 @@ const BYVALE = { ...ZAKLAD, high: { ...ZAKLAD.full, q: 'full', d: 1900, s: 57.5,
  *  Každá hra si ju pamätá zvlášť (majiteľ 2. 1. 2027: v lietadlách predvolene zapnutá, vo vlakoch vypnutá), preto má vlastný kľúč a neprenáša sa mostíkom medzi adresami hier. */
 export const PODROBNA_DIALKA = { trains: 0, planes: 1 };
 export const dialkaHry = (hra) => (hra === 'planes' ? ['podDialP', PODROBNA_DIALKA.planes] : ['podDial', PODROBNA_DIALKA.trains]);
-const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke', 'podDial', 'podDialP']);
+const GRAFIKA = new Set(['detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke', 'podDial', 'podDialP', 'jednModely']);
 /** Obalí úložisko nastavení. mobil = mobil alebo tablet, prevezmi = doterajšie nastavenia vznikli určite na ňom, preto si ich pri prvom spustení nechá; inak začne predvolenými pre mobil. */
 export function skladNastaveni(store, mobil, prevezmi) {
   if (!mobil) return store; const k = (n) => (GRAFIKA.has(n) ? 'mob_' + n : n);
