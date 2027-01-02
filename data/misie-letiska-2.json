@@ -4,7 +4,7 @@
 			"nazov": "Zbor letí na súťaž",
 			"druh": "rychlik",
 			"zap": 1,
-			"zac": "Pezinok-Grinava",
+			"zac": "Brestovany",
 			"ciel": "Bratislava-Vajnory",
 			"kmod": 40,
 			"kmdo": 110,
@@ -12,7 +12,7 @@
 			"rus": "",
 			"supr": "",
 			"poc": "",
-			"t": "Detský zbor letí na súťaž, ale druhá polovica detí ide do Trnavy prípojom, ktorý mešká. Počkaj tam na ne, potom dožeň stratený čas a príď do stanice Bratislava-Vajnory pred odletom. Skrátená jazda: vlak preberáš v stanici Pezinok-Grinava.",
+			"t": "Detský zbor letí na súťaž, ale druhá polovica detí ide do Trnavy prípojom, ktorý mešká. Počkaj tam na ne, potom dožeň stratený čas a príď do stanice Bratislava-Vajnory pred odletom.",
 			"z": "Celý zbor stihol nástup do lietadla. Pieseň, ktorú si cestou skúšali, venovali rušňovodičovi.",
 			"zz": "Zbor stihol lietadlo, len si pred ním nestihol poriadne vydýchnuť. Zaspievajú aj tak.",
 			"eur": 6000,
@@ -22,6 +22,7 @@
 			"nalada": "napinava",
 			"kroky": 1,
 			"bocne": [
+				"xlv11",
 				"xlv12"
 			],
 			"var": []
@@ -30,7 +31,7 @@
 			"nazov": "Pilot, ktorý zaspal",
 			"druh": "rychlik",
 			"zap": 1,
-			"zac": "Veľká Ida",
+			"zac": "Turňa nad Bodvou",
 			"ciel": "Barca",
 			"kmod": 40,
 			"kmdo": 120,
@@ -38,7 +39,7 @@
 			"rus": "",
 			"supr": "",
 			"poc": "",
-			"t": "Pilot zaspal a cestujúci už sedia v lietadle v Košiciach. Bez neho neodletia a čakať budú len chvíľu. Autom ho doviezli do Turne nad Bodvou, ďalej je cesta zavretá. Dovez ho do stanice Barca, odtiaľ je to na letisko kúsok. Skrátená jazda: vlak preberáš v stanici Veľká Ida.",
+			"t": "Pilot zaspal a cestujúci už sedia v lietadle v Košiciach. Bez neho neodletia a čakať budú len chvíľu. Autom ho doviezli do Turne nad Bodvou, ďalej je cesta zavretá. Dovez ho do stanice Barca, odtiaľ je to na letisko kúsok.",
 			"z": "Pilot dobehol k lietadlu v čistej uniforme. Cestujúcim oznámil, že meškanie zavinil budík, nie železnica.",
 			"zz": "Pilot je pri lietadle, uniforma má ešte pár záhybov. Cestujúci mu zatlieskali aj tak.",
 			"eur": 8000,
@@ -57,7 +58,7 @@
 			"nazov": "Let o desať minút skôr",
 			"druh": "rychlik",
 			"zap": 1,
-			"zac": "Lučivná",
+			"zac": "Kráľova Lehota",
 			"ciel": "Poprad-Tatry",
 			"kmod": 40,
 			"kmdo": 110,
@@ -65,7 +66,7 @@
 			"rus": "",
 			"supr": "",
 			"poc": "sneh",
-			"t": "Lyžiari letia z Popradu domov a nad Tatry sa blíži snehová búrka. Sleduj čas do odletu a počúvaj vysielačku, letisko sa cestou ozve. Skrátená jazda: vlak preberáš v stanici Lučivná.",
+			"t": "Lyžiari letia z Popradu domov a nad Tatry sa blíži snehová búrka. Sleduj čas do odletu a počúvaj vysielačku, letisko sa cestou ozve. Vlak preberáš v Kráľovej Lehote.",
 			"z": "Lyžiari sedia v lietadle a to práve vzlietlo do prvých vločiek. O desať minút by už neletelo nič.",
 			"zz": "Lyžiari lietadlo stihli, len jeden pár lyží sa ešte hľadá vo vlaku.",
 			"eur": 7000,
@@ -75,6 +76,7 @@
 			"nalada": "napinava",
 			"kroky": 1,
 			"bocne": [
+				"xlv31",
 				"xlv32"
 			],
 			"var": []

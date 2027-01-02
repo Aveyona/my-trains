@@ -3,7 +3,7 @@
 import { Vlak } from './vlak.js';
 
 /** misia: [koľko vozňov je plných na začiatku, koľko pribudne, po ktorých úlohách (poradie od 0)] */
-const NAKLAD = { hcban2: [2, 2, [0, 1, 2]], hcban3: [3, 0, []] /* skrátená jazda z Rače: všetky tri zásielky sú už naložené */ };
+const NAKLAD = { hcban2: [2, 2, [0, 1, 2]], hcban3: [1, 1, [0, 2]] };
 /** koľko vozňov má byť plných, null = misia náklad nemení */
 export function plnych(vl, K) { const q = NAKLAD[vl]; return q ? q[0] + q[1] * q[2].filter((i) => K && K.L[i] && K.L[i].s === 'ok').length : null; }
 

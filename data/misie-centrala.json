@@ -4,7 +4,7 @@
    "nazov": "Noc kolkov",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Vlkanová",
+   "zac": "Zvolen osobná stanica",
    "ciel": "Banská Bystrica",
    "kmod": 10,
    "kmdo": 340,
@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "sneh",
-   "t": "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Debny sú pod pečaťou a do cieľa sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné. Skrátená jazda: vlak preberáš v stanici Vlkanová.",
+   "t": "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vlak z Bratislavy preberáš vo Zvolene. Debny sú pod pečaťou a do cieľa sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné.",
    "z": "Debny sú v pobočke v Banskej Bystrici a počet sedí. Ráno si ľudia prídu po nové peniaze a o nočnom vlaku sa nikto nedozvie.",
    "zz": "Debny sú v Banskej Bystrici, pokladníci ich však do rána počítajú ešte raz.",
    "eur": 9000,
@@ -22,6 +22,8 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
+    "xcba11",
+    "xcba12",
     "xcba13"
    ],
    "var": []
@@ -30,7 +32,7 @@
    "nazov": "Posledné koruny",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Bratislava-Vajnory",
+   "zac": "Pusté Úľany",
    "ciel": "Bratislava hlavná stanica",
    "kmod": 10,
    "kmdo": 340,
@@ -38,7 +40,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Pustých Úľanoch máš prvé dva vozne, na troch zastávkach na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr. Skrátená jazda: vlak preberáš v stanici Bratislava-Vajnory.",
+   "t": "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Pustých Úľanoch máš prvé dva vozne, na troch zastávkach na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr.",
    "z": "Všetky vrecia sú v centrálnej banke a zoznam sedí. Z korún bude už len kov, jednu mincu si však banka nechá.",
    "zz": "Vrecia sú v centrálnej banke, v zozname však niečo chýba a budú ich prepočítavať.",
    "eur": 6000,
@@ -47,23 +49,30 @@
    "opak": "den",
    "nalada": "pokojna",
    "kroky": 1,
-   "bocne": [],
+   "bocne": [
+    "xcba21",
+    "xcba22",
+    "xcba23"
+   ],
    "var": []
   },
   "hcban3": {
    "nazov": "Tri bane, jeden trezor",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Bratislava-Rača",
+   "zac": "Hronská Dúbrava",
    "ciel": "Bratislava hlavná stanica",
-   "cez": [],
+   "cez": [
+    "Kremnica",
+    "Žilina osobná stanica"
+   ],
    "kmod": 10,
    "kmdo": 420,
    "co": "zlato",
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Zlato z Hodruše, z Kremnice a z Pezinka je už naložené v troch vozňoch a kolegovia ho doviezli do Rače. Ty vedieš vlak na poslednom úseku, strážca vo Vinohradoch naposledy sčíta všetky tri váhy. V Bratislave musí váha sedieť na kilogram, inak sa trezor neotvorí.",
+   "t": "Pre dvoch hráčov. V prvom vozni je zlato z Hodruše, v Kremnici a v Pezinku pribudne ďalšie. Ty vedieš vlak, strážca zlato preberá, váži a zapisuje. V Bratislave musí váha sedieť na kilogram, inak sa trezor neotvorí.",
    "z": "Váha v Bratislave ukázala to isté čo zápis, na kilogram. Dvere trezora sa otvorili a zlato z troch baní leží vedľa seba.",
    "zz": "Zlato je v Bratislave, váha však nesedí so zápisom. Trezor ostane zatvorený, kým ho nepreváži pokladník.",
    "eur": 20000,
@@ -73,6 +82,8 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
+    "xcba31",
+    "xcba32",
     "xcba33"
    ],
    "var": []
@@ -332,7 +343,7 @@
    "v": "nak",
    "tim": "",
    "kde": "stanica",
-   "stan": "Bratislava-Vinohrady",
+   "stan": "Pezinok",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -345,12 +356,12 @@
    "body": 15,
    "vaha": 0,
    "uroven": 1,
-   "n": "Tri váhy, jeden súčet",
+   "n": "Zlato spod viníc",
    "kto": "Vážnik",
    "stoj": 45,
-   "t": "Vo Vinohradoch zastav. Strážca naposledy preváži zlato z Pezinka a sčíta všetky tri váhy.",
-   "u": "Zastav vo Vinohradoch, strážca sčíta váhy.",
-   "stoji": "Strážca váži a sčítava všetky tri zásielky.",
+   "t": "V Pezinku pribudne posledná zásielka. Potom strážca sčíta všetky tri váhy.",
+   "u": "Zastav v Pezinku, naloží sa zlato.",
+   "stoji": "Zlato z Pezinka sa nakladá do tretieho vozňa.",
    "konce": [
     "Tri zásielky, jeden súčet. V Bratislave musí sedieť na kilogram."
    ]

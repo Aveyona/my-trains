@@ -4,7 +4,7 @@
    "nazov": "Pán svetla",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Raková",
+   "zac": "Čadca (Makovské nástupište)",
    "ciel": "Turzovka",
    "kmod": 3,
    "kmdo": 120,
@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V Turzovke je dnes slávnosť svetla. Drotár na ňu vezie päťdesiat lámp upletených z drôtu a tenkého skla. Sú vo vlaku s ľuďmi, preto choď tak, aby ani jedna necinkla. Skrátená jazda: vlak preberáš v stanici Raková.",
+   "t": "V Turzovke je dnes slávnosť svetla. Drotár na ňu vezie päťdesiat lámp upletených z drôtu a tenkého skla. Sú vo vlaku s ľuďmi, preto choď tak, aby ani jedna necinkla.",
    "z": "Všetkých päťdesiat lámp svieti na námestí. Jednu ti drotár zavesil do kabíny a povedal: „Dnes si bol pánom svetla ty.“",
    "zz": "Lampy sú v Turzovke. Pár sklíčok drotár ešte vymení, slávnosť však začne načas.",
    "eur": 3000,
@@ -141,7 +141,7 @@
    "nazov": "Tridsať promile",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Čierne-Polesie",
+   "zac": "Čadca",
    "ciel": "Skalité-Serafínov",
    "kmod": 3,
    "kmdo": 120,
@@ -149,7 +149,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Za Skalitým trať stúpa až tridsať metrov na kilometri a koľajnice sú mokré. Ty vedieš vlak hore k hranici, druhý hráč je vozmajster: sype piesok a stráži brzdy. Skrátená jazda: vlak preberáš v stanici Čierne-Polesie.",
+   "t": "Pre dvoch hráčov. Za Skalitým trať stúpa až tridsať metrov na kilometri a koľajnice sú mokré. Ty vedieš vlak hore k hranici, druhý hráč je vozmajster: sype piesok a stráži brzdy.",
    "z": "Vlak stojí hore pri hranici a brzdy držia. Vozmajster vysypal z vrecka posledné zrnko piesku.",
    "zz": "Vlak je hore. Brzdy ešte raz pozrú v depe, na taký kopec je to však dobrý výkon.",
    "eur": 8000,
@@ -206,7 +206,7 @@
    "nazov": "Svetlá do Makova",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Vysoká nad Kysucou",
+   "zac": "Čadca (Makovské nástupište)",
    "ciel": "Makov",
    "kmod": 3,
    "kmdo": 120,
@@ -214,7 +214,7 @@
    "rus": "",
    "supr": "",
    "poc": "sneh",
-   "t": "Sneží, je noc a v dolinách vypadol prúd. Poslednému vlaku do Makova veria všetci: drotár, tesár aj pani Anna. V štyroch staniciach zastav a rozsvieť lampu, nech ľudia vedia, že vlak prišiel. Skrátená jazda: vlak preberáš v stanici Vysoká nad Kysucou.",
+   "t": "Sneží, je noc a v dolinách vypadol prúd. Poslednému vlaku do Makova veria všetci: drotár, tesár aj pani Anna. V štyroch staniciach zastav a rozsvieť lampu, nech ľudia vedia, že vlak prišiel.",
    "z": "Za tebou svieti celá dolina, lampa za lampou. V Makove niekto otvoril okno a zakýval.",
    "zz": "Vlak je v Makove. Nie všetky lampy svietia, ale vlak prišiel a na to sa nezabúda.",
    "eur": 9000,
@@ -223,7 +223,12 @@
    "opak": "den",
    "nalada": "pokojna",
    "kroky": 1,
-   "bocne": [],
+   "bocne": [
+    "xcad51",
+    "xcad52",
+    "xcad53",
+    "xcad54"
+   ],
    "var": [
     {
      "n": "Vietor v doline",
@@ -237,7 +242,12 @@
      "t": "",
      "z": "",
      "zz": "",
-     "bocne": []
+     "bocne": [
+      "xcad51",
+      "xcad55",
+      "xcad53",
+      "xcad54"
+     ]
     }
    ]
   }
