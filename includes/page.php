@@ -139,7 +139,7 @@ add_filter( 'my_users_tools', function ( $tools ) {
 
 /**
  * Miestnosti My Chatu dostupné z hry, null bez doplnku My Chat. Z vlaku skupina Vlaky (Nahlásenie poruchy, Vlaky, Stanica, Misie),
- * z My Planes skupina Lietadlá (Nahlásenie poruchy, Lietadlá, Letisko, Misie). Kým letové miestnosti nie sú, ostávajú aj tam vlakové.
+ * z My Planes skupina Lietadlá (Nahlásenie poruchy, Lietadlá, Letisko, Súťaže). Kým letové miestnosti nie sú, ostávajú aj tam vlakové.
  */
 function mytn_chat_cfg( $planes = false ) {
 	if ( ! function_exists( 'myc_api_room' ) ) {
@@ -147,7 +147,7 @@ function mytn_chat_cfg( $planes = false ) {
 	}
 	$out = array();
 	foreach ( array_filter( array(
-		$planes ? array( 'lietadla-porucha' => 'porucha', 'lietadla' => 'lietadla', 'lietadla-letisko' => 'letisko', 'lietadla-misie' => 'misie' ) : null,
+		$planes ? array( 'lietadla-porucha' => 'porucha', 'lietadla' => 'lietadla', 'lietadla-letisko' => 'letisko', 'lietadla-misie' => 'sutaze' ) : null, // lietadla-misie je miestnosť Súťaže
 		array( 'vlaky-porucha' => 'porucha', 'vlaky' => 'vlaky', 'vlaky-stanica' => 'stanica', 'vlaky-misie' => 'misie' ),
 	) ) as $M ) {
 		foreach ( $out ? array() : $M as $slug => $k ) {
