@@ -363,11 +363,11 @@
   "hfut4": {
    "zac": [
     "Vrútky",
-    "Kraľovany"
+    "Stankovany"
    ],
    "t": [
     "Po večernom zápase sa druhý vlak vo Vrútkach pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť.",
-    "Po večernom zápase sa druhý vlak vo Vrútkach pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť. Skrátená jazda: vlak preberáš v stanici Kraľovany."
+    "Po večernom zápase sa druhý vlak vo Vrútkach pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť. Skrátená jazda: vlak preberáš v stanici Stankovany."
    ]
   },
   "hfut5": {
@@ -1455,7 +1455,15 @@
    ],
    "t": [
     "Niekto ukryl vo vozni s obilím 28-tisíc rokov starý kamenný hrot a chce ho prepašovať na čierny trh. V noci potichu prehľadajte vozne, hrot vymeňte za kópiu a choďte tak, aby si pašerák nič nevšimol. V Piešťanoch príde po kópiu rovno k polícii.",
-    "Niekto ukryl vo vozni s obilím 28-tisíc rokov starý kamenný hrot a chce ho prepašovať na čierny trh. V noci potichu prehľadajte vozne, hrot vymeňte za kópiu a choďte tak, aby si pašerák nič nevšimol. V Piešťanoch príde po kópiu rovno k polícii. Skrátená jazda: vlak odovzdáš v stanici Nové Mesto nad Váhom."
+    "Niekto ukryl vo vozni s obilím 28-tisíc rokov starý kamenný hrot a chce ho prepašovať na čierny trh. V noci potichu prehľadajte vozne, hrot vymeňte za kópiu a choďte tak, aby si pašerák nič nevšimol. V Piešťanoch príde po kópiu rovno k polícii. Skrátená jazda: vlak vedieš len do stanice Nové Mesto nad Váhom, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Pašerák si v Piešťanoch prišiel po kópiu a čakala ho tam polícia. Pravý hrot ide do múzea.",
+    "V stanici Nové Mesto nad Váhom si vlak odovzdal kolegovi. Pašerák si v Piešťanoch prišiel po kópiu a čakala ho tam polícia. Pravý hrot ide do múzea."
+   ],
+   "zz": [
+    "Pravý hrot je zachránený a ide do múzea. Pašerák však niečo vytušil a po kópiu neprišiel.",
+    "V stanici Nové Mesto nad Váhom si vlak odovzdal kolegovi. Pravý hrot je zachránený a ide do múzea. Pašerák však niečo vytušil a po kópiu neprišiel."
    ]
   },
   "hboh2": {
@@ -1465,7 +1473,15 @@
    ],
    "t": [
     "Záhradník vezie obrovskú tekvicu na váženie a tvrdí, že prekoná rekordnú Žofku. Pri každom prudkom brzdení sa však odkotúľa na druhý koniec vozňa. A prečo je vlastne taká ťažká?",
-    "Záhradník vezie obrovskú tekvicu na váženie a tvrdí, že prekoná rekordnú Žofku. Pri každom prudkom brzdení sa však odkotúľa na druhý koniec vozňa. A prečo je vlastne taká ťažká? Skrátená jazda: vlak odovzdáš v stanici Nové Mesto nad Váhom."
+    "Záhradník vezie obrovskú tekvicu na váženie a tvrdí, že prekoná rekordnú Žofku. Pri každom prudkom brzdení sa však odkotúľa na druhý koniec vozňa. A prečo je vlastne taká ťažká? Skrátená jazda: vlak vedieš len do stanice Nové Mesto nad Váhom, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Bez vriec hnojiva mala tekvica rovných 112 kilogramov. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu.",
+    "V stanici Nové Mesto nad Váhom si vlak odovzdal kolegovi. Bez vriec hnojiva mala tekvica rovných 112 kilogramov. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu."
+   ],
+   "zz": [
+    "Tekvica je v Piešťanoch, len trochu otlčená. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu.",
+    "V stanici Nové Mesto nad Váhom si vlak odovzdal kolegovi. Tekvica je v Piešťanoch, len trochu otlčená. Rekord 295 kilogramov ostáva Žofke a záhradník už sadí ďalšiu."
    ]
   },
   "hbyt1": {
@@ -1475,7 +1491,15 @@
    ],
    "t": [
     "Z továrne v Bytči zmizlo keramické ložisko do lietadla. Kuriér ho v noci ukryl do šrotu a o chvíľu si preň príde. Magnet zdvihne železo, keramiku nie. Nájdi ho skôr než on a odvez vlak do Tepličky, kde čaká polícia.",
-    "Z továrne v Bytči zmizlo keramické ložisko do lietadla. Kuriér ho v noci ukryl do šrotu a o chvíľu si preň príde. Magnet zdvihne železo, keramiku nie. Nájdi ho skôr než on a odvez vlak do Tepličky, kde čaká polícia. Skrátená jazda: vlak odovzdáš v stanici Horný Hričov."
+    "Z továrne v Bytči zmizlo keramické ložisko do lietadla. Kuriér ho v noci ukryl do šrotu a o chvíľu si preň príde. Magnet zdvihne železo, keramiku nie. Nájdi ho skôr než on a odvez vlak do Tepličky, kde čaká polícia. Skrátená jazda: vlak vedieš len do stanice Horný Hričov, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Vyšetrovateľ si ložisko prevzal z tvojich rúk. Keď kuriér otvoril svoju škatuľu, našiel v nej len vzduch a kus hrdze.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Vyšetrovateľ si ložisko prevzal z tvojich rúk. Keď kuriér otvoril svoju škatuľu, našiel v nej len vzduch a kus hrdze."
+   ],
+   "zz": [
+    "Vlak je v Tepličke. Polícia ešte pár vecí doťahuje, ložisko sa však cez hranicu nedostane.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Vlak je v Tepličke. Polícia ešte pár vecí doťahuje, ložisko sa však cez hranicu nedostane."
    ]
   },
   "hbyt2": {
@@ -1485,7 +1509,15 @@
    ],
    "t": [
     "Na bytčiansky zámok mala prísť plechová socha zbojníka Uhorčíka. Niekto ju pomýlil so starým železom a naložil do vlaku. Raz už odtiaľto utiekol, teraz sa vezie. Odvez šrot do Varína a v každej stanici ho hľadaj.",
-    "Na bytčiansky zámok mala prísť plechová socha zbojníka Uhorčíka. Niekto ju pomýlil so starým železom a naložil do vlaku. Raz už odtiaľto utiekol, teraz sa vezie. Odvez šrot do Varína a v každej stanici ho hľadaj. Skrátená jazda: vlak odovzdáš v stanici Horný Hričov."
+    "Na bytčiansky zámok mala prísť plechová socha zbojníka Uhorčíka. Niekto ju pomýlil so starým železom a naložil do vlaku. Raz už odtiaľto utiekol, teraz sa vezie. Odvez šrot do Varína a v každej stanici ho hľadaj. Skrátená jazda: vlak vedieš len do stanice Horný Hričov, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Uhorčík sedel celý čas na poslednom nárazníku. Vo Varíne vystúpil prvý, vraj ide do Mikuláša za Jánošíkom. Na zámok ho vrátia ďalším vlakom, tentoraz priviazaného.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Uhorčík sedel celý čas na poslednom nárazníku. Vo Varíne vystúpil prvý, vraj ide do Mikuláša za Jánošíkom. Na zámok ho vrátia ďalším vlakom, tentoraz priviazaného."
+   ],
+   "zz": [
+    "Uhorčík sa našiel až v Mikuláši na poslednom nárazníku. Keby si vozne prezrel poriadnejšie, mohol byť doma skôr.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Uhorčík sa našiel až v Mikuláši na poslednom nárazníku. Keby si vozne prezrel poriadnejšie, mohol byť doma skôr."
    ]
   },
   "hbyt3": {
@@ -1495,7 +1527,15 @@
    ],
    "t": [
     "Pec v Podbrezovej roztaví za hodinu 60 ton šrotu. Taviči chcú vozne naložené presne, preto tri posledné doložíš bagrom podľa váhy. Vo dvojici druhý hráč nakladá a stráži váhu, ty vedieš ťažký vlak do Varína, kde ho prevezme ďalší rušeň.",
-    "Pec v Podbrezovej roztaví za hodinu 60 ton šrotu. Taviči chcú vozne naložené presne, preto tri posledné doložíš bagrom podľa váhy. Vo dvojici druhý hráč nakladá a stráži váhu, ty vedieš ťažký vlak do Varína, kde ho prevezme ďalší rušeň. Skrátená jazda: vlak odovzdáš v stanici Horný Hričov."
+    "Pec v Podbrezovej roztaví za hodinu 60 ton šrotu. Taviči chcú vozne naložené presne, preto tri posledné doložíš bagrom podľa váhy. Vo dvojici druhý hráč nakladá a stráži váhu, ty vedieš ťažký vlak do Varína, kde ho prevezme ďalší rušeň. Skrátená jazda: vlak vedieš len do stanice Horný Hričov, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Vlak prevzal druhý rušeň a váha sedí na desatinu. Tavič z Podbrezovej ti cez vysielačku poďakoval.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Vlak prevzal druhý rušeň a váha sedí na desatinu. Tavič z Podbrezovej ti cez vysielačku poďakoval."
+   ],
+   "zz": [
+    "Šrot je pri peci. Tavič si ho ešte raz preváži, ale tavba sa začne načas.",
+    "V stanici Horný Hričov si vlak odovzdal kolegovi. Šrot je pri peci. Tavič si ho ešte raz preváži, ale tavba sa začne načas."
    ]
   },
   "hdnv1": {
@@ -1505,7 +1545,15 @@
    ],
    "t": [
     "Píše sa rok 1982. Vezieš tri rovnaké kupé pod plachtami. Dve majú motor vzadu, tretie je tajný prototyp s motorom vpredu a nikto ho nesmie vidieť. Kde je motor, tam auto sedí nižšie. V staniciach zastav a presvedč sa, že vezieš to správne.",
-    "Píše sa rok 1982. Vezieš tri rovnaké kupé pod plachtami. Dve majú motor vzadu, tretie je tajný prototyp s motorom vpredu a nikto ho nesmie vidieť. Kde je motor, tam auto sedí nižšie. V staniciach zastav a presvedč sa, že vezieš to správne. Skrátená jazda: vlak odovzdáš v stanici Devínske Jazero."
+    "Píše sa rok 1982. Vezieš tri rovnaké kupé pod plachtami. Dve majú motor vzadu, tretie je tajný prototyp s motorom vpredu a nikto ho nesmie vidieť. Kde je motor, tam auto sedí nižšie. V staniciach zastav a presvedč sa, že vezieš to správne. Skrátená jazda: vlak vedieš len do stanice Devínske Jazero, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Prototyp je v Malackách a nikto ho nevidel. Falošné auto ostalo stáť cestou, zemiaky z neho si rozobrali ľudia zo stanice.",
+    "V stanici Devínske Jazero si vlak odovzdal kolegovi. Prototyp je v Malackách a nikto ho nevidel. Falošné auto ostalo stáť cestou, zemiaky z neho si rozobrali ľudia zo stanice."
+   ],
+   "zz": [
+    "Vlak je v Malackách, ale nikto si nie je istý, čo je vlastne pod plachtami. Konštruktéri to radšej otvoria až v noci.",
+    "V stanici Devínske Jazero si vlak odovzdal kolegovi. Vlak je v Malackách, ale nikto si nie je istý, čo je vlastne pod plachtami. Konštruktéri to radšej otvoria až v noci."
    ]
   },
   "hdnv2": {
@@ -1515,7 +1563,15 @@
    ],
    "t": [
     "Riaditeľ zamkol v jednom z dvesto nových áut svadobné obrúčky a nevie, v ktorom. Svadba je dnes v Petržalke a vlak už odchádza. Máš od neho len kľúč. Keď ho stlačíš, správne auto žmurkne, no kľúč dosiahne len na pár áut okolo.",
-    "Riaditeľ zamkol v jednom z dvesto nových áut svadobné obrúčky a nevie, v ktorom. Svadba je dnes v Petržalke a vlak už odchádza. Máš od neho len kľúč. Keď ho stlačíš, správne auto žmurkne, no kľúč dosiahne len na pár áut okolo. Skrátená jazda: vlak odovzdáš v stanici Bratislava-Železná studienka."
+    "Riaditeľ zamkol v jednom z dvesto nových áut svadobné obrúčky a nevie, v ktorom. Svadba je dnes v Petržalke a vlak už odchádza. Máš od neho len kľúč. Keď ho stlačíš, správne auto žmurkne, no kľúč dosiahne len na pár áut okolo. Skrátená jazda: vlak vedieš len do stanice Bratislava-Železná studienka, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Obrúčky sú v Petržalke a nevesta sa smiala najviac zo všetkých. Riaditeľ odteraz nosí všetko vo vrecku.",
+    "V stanici Bratislava-Železná studienka si vlak odovzdal kolegovi. Obrúčky sú v Petržalke a nevesta sa smiala najviac zo všetkých. Riaditeľ odteraz nosí všetko vo vrecku."
+   ],
+   "zz": [
+    "Autá sú v Petržalke, obrúčky ešte hľadajú. Kľúč medzitým odomkol cudzie auto na parkovisku.",
+    "V stanici Bratislava-Železná studienka si vlak odovzdal kolegovi. Autá sú v Petržalke, obrúčky ešte hľadajú. Kľúč medzitým odomkol cudzie auto na parkovisku."
    ]
   },
   "hdyn1": {
@@ -1525,7 +1581,15 @@
    ],
    "t": [
     "Je rok 1957. Stanica Bratislava Dynamitka dostala nové meno Bratislava predmestie a cudzí agent o tom nevie, lebo má v kabáte starý cestovný poriadok. Vezieš hnojivá do Šenkvíc a počúvaš vysielačku. Nájdi hlas, ktorý použije starý názov, a povedz, kam má ísť hliadka.",
-    "Je rok 1957. Stanica Bratislava Dynamitka dostala nové meno Bratislava predmestie a cudzí agent o tom nevie, lebo má v kabáte starý cestovný poriadok. Vezieš hnojivá do Šenkvíc a počúvaš vysielačku. Nájdi hlas, ktorý použije starý názov, a povedz, kam má ísť hliadka. Skrátená jazda: vlak odovzdáš v stanici Svätý Jur."
+    "Je rok 1957. Stanica Bratislava Dynamitka dostala nové meno Bratislava predmestie a cudzí agent o tom nevie, lebo má v kabáte starý cestovný poriadok. Vezieš hnojivá do Šenkvíc a počúvaš vysielačku. Nájdi hlas, ktorý použije starý názov, a povedz, kam má ísť hliadka. Skrátená jazda: vlak vedieš len do stanice Svätý Jur, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Hnojivá sú v Šenkviciach a agent v rukách hliadky. Do hlásenia napísal, že mu niekto ukradol stanicu.",
+    "V stanici Svätý Jur si vlak odovzdal kolegovi. Hnojivá sú v Šenkviciach a agent v rukách hliadky. Do hlásenia napísal, že mu niekto ukradol stanicu."
+   ],
+   "zz": [
+    "Hnojivá sú v Šenkviciach. Agent stále hľadá stanicu, ktorá zmizla, a pýta sa na ňu okoloidúcich.",
+    "V stanici Svätý Jur si vlak odovzdal kolegovi. Hnojivá sú v Šenkviciach. Agent stále hľadá stanicu, ktorá zmizla, a pýta sa na ňu okoloidúcich."
    ]
   },
   "hkna2": {
@@ -1535,7 +1599,15 @@
    ],
    "t": [
     "Divadlo hrá večer v Prešove. V sklade pri Hornáde nalož debny v takom poradí, v akom ich budú vykladať. Je medzi nimi veľké zrkadlo, preto sa cestou nesmie prudko brzdiť.",
-    "Divadlo hrá večer v Prešove. V sklade pri Hornáde nalož debny v takom poradí, v akom ich budú vykladať. Je medzi nimi veľké zrkadlo, preto sa cestou nesmie prudko brzdiť. Skrátená jazda: vlak odovzdáš v stanici Kostoľany nad Hornádom."
+    "Divadlo hrá večer v Prešove. V sklade pri Hornáde nalož debny v takom poradí, v akom ich budú vykladať. Je medzi nimi veľké zrkadlo, preto sa cestou nesmie prudko brzdiť. Skrátená jazda: vlak vedieš len do stanice Kostoľany nad Hornádom, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Kulisy sú v Prešove a zrkadlo stojí na javisku. Herečka sa v ňom videla celá a povedala, že doprava bola lepšia než obsadenie.",
+    "V stanici Kostoľany nad Hornádom si vlak odovzdal kolegovi. Kulisy sú v Prešove a zrkadlo stojí na javisku. Herečka sa v ňom videla celá a povedala, že doprava bola lepšia než obsadenie."
+   ],
+   "zz": [
+    "Kulisy sú v Prešove. Predstavenie bude, len zrkadlo dnes zahrá prázdny rám.",
+    "V stanici Kostoľany nad Hornádom si vlak odovzdal kolegovi. Kulisy sú v Prešove. Predstavenie bude, len zrkadlo dnes zahrá prázdny rám."
    ]
   },
   "hkon1": {
@@ -1545,7 +1617,15 @@
    ],
    "t": [
     "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Turanoch si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb.",
-    "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Turanoch si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb. Skrátená jazda: vlak odovzdáš v stanici Nezbudská Lúčka-Strečno."
+    "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Turanoch si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb. Skrátená jazda: vlak vedieš len do stanice Nezbudská Lúčka-Strečno, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Falošný kontajner prevzal muž v sivom kabáte. O dve ulice ďalej ho čakali kriminalisti a špión sa priznal skôr, ako stihli otvoriť dvere.",
+    "V stanici Nezbudská Lúčka-Strečno si vlak odovzdal kolegovi. Falošný kontajner prevzal muž v sivom kabáte. O dve ulice ďalej ho čakali kriminalisti a špión sa priznal skôr, ako stihli otvoriť dvere."
+   ],
+   "zz": [
+    "Kontajnery sú v Turanoch, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje.",
+    "V stanici Nezbudská Lúčka-Strečno si vlak odovzdal kolegovi. Kontajnery sú v Turanoch, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje."
    ]
   },
   "hkos1": {
@@ -1555,7 +1635,15 @@
    ],
    "t": [
     "V oceliarni sa míňa dolomit a bez neho sa pec nerozbehne. Na starej stanici ho sklápač sype z rampy rovno do vozňov. Rušeň na to netreba, vozne po jednom pritiahne navijak na lane. Zastav každý pod žľabom, zabrzdi ho a plný vlak odvez do Hanisky.",
-    "V oceliarni sa míňa dolomit a bez neho sa pec nerozbehne. Na starej stanici ho sklápač sype z rampy rovno do vozňov. Rušeň na to netreba, vozne po jednom pritiahne navijak na lane. Zastav každý pod žľabom, zabrzdi ho a plný vlak odvez do Hanisky. Skrátená jazda: vlak odovzdáš v stanici Košice predmestie."
+    "V oceliarni sa míňa dolomit a bez neho sa pec nerozbehne. Na starej stanici ho sklápač sype z rampy rovno do vozňov. Rušeň na to netreba, vozne po jednom pritiahne navijak na lane. Zastav každý pod žľabom, zabrzdi ho a plný vlak odvez do Hanisky. Skrátená jazda: vlak vedieš len do stanice Košice predmestie, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Dolomit je v oceliarni a pec môže ísť naplno. Navijakár ti odkázal, že tak rovno pod žľab mu ešte nikto netrafil.",
+    "V stanici Košice predmestie si vlak odovzdal kolegovi. Dolomit je v oceliarni a pec môže ísť naplno. Navijakár ti odkázal, že tak rovno pod žľab mu ešte nikto netrafil."
+   ],
+   "zz": [
+    "Dolomit je v Haniske. Pec chvíľu čakala, no do večera všetko dobehne.",
+    "V stanici Košice predmestie si vlak odovzdal kolegovi. Dolomit je v Haniske. Pec chvíľu čakala, no do večera všetko dobehne."
    ]
   },
   "hkos2": {
@@ -1565,7 +1653,15 @@
    ],
    "t": [
     "Pec v Podbrezovej čaká na šrot. Na starej stanici ho do vozňov ukladá magnetový žeriav a ty určíš, kam ktoré bremeno príde. Vozeň nesmie byť na jednej strane ťažší, vlak čaká cesta cez hory, oblúky a dlhé klesanie z Telgártu. V Margecanoch ho prevezme kolega s horským rušňom.",
-    "Pec v Podbrezovej čaká na šrot. Na starej stanici ho do vozňov ukladá magnetový žeriav a ty určíš, kam ktoré bremeno príde. Vozeň nesmie byť na jednej strane ťažší, vlak čaká cesta cez hory, oblúky a dlhé klesanie z Telgártu. V Margecanoch ho prevezme kolega s horským rušňom. Skrátená jazda: vlak odovzdáš v stanici Kysak."
+    "Pec v Podbrezovej čaká na šrot. Na starej stanici ho do vozňov ukladá magnetový žeriav a ty určíš, kam ktoré bremeno príde. Vozeň nesmie byť na jednej strane ťažší, vlak čaká cesta cez hory, oblúky a dlhé klesanie z Telgártu. V Margecanoch ho prevezme kolega s horským rušňom. Skrátená jazda: vlak vedieš len do stanice Kysak, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Kolega v Margecanoch prešiel popri vozňoch a len prikývol. Zajtra ráno je šrot v peci v Podbrezovej a budú z neho rúry.",
+    "V stanici Kysak si vlak odovzdal kolegovi. Kolega v Margecanoch prešiel popri vozňoch a len prikývol. Zajtra ráno je šrot v peci v Podbrezovej a budú z neho rúry."
+   ],
+   "zz": [
+    "Šrot je v Margecanoch. Kolega musí pred horami dotiahnuť siete, no pec už má čo taviť.",
+    "V stanici Kysak si vlak odovzdal kolegovi. Šrot je v Margecanoch. Kolega musí pred horami dotiahnuť siete, no pec už má čo taviť."
    ]
   },
   "hkov1": {
@@ -1575,7 +1671,15 @@
    ],
    "t": [
     "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal. V Pezinku vlak prevezme kolega.",
-    "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Správa je prečítaná a práčky pokračujú za hranice. Bielizeň zo šnúr niekto rýchlo zvesil, hoci ešte nebola suchá.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Správa je prečítaná a práčky pokračujú za hranice. Bielizeň zo šnúr niekto rýchlo zvesil, hoci ešte nebola suchá."
+   ],
+   "zz": [
+    "Práčky sú v Pezinku. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Práčky sú v Pezinku. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá."
    ]
   },
   "hkov2": {
@@ -1585,7 +1689,15 @@
    ],
    "t": [
     "Na vlaku sú úplne nové dodávky, no naštartujú len tri. Máš jednu škatuľu súčiastok a tá nestačí na všetko. Podľa príznakov vyberaj, čo opravíš, kým jedna dodávka trúbi a ďalšej padajú dvere.",
-    "Na vlaku sú úplne nové dodávky, no naštartujú len tri. Máš jednu škatuľu súčiastok a tá nestačí na všetko. Podľa príznakov vyberaj, čo opravíš, kým jedna dodávka trúbi a ďalšej padajú dvere. Skrátená jazda: vlak odovzdáš v stanici Brestovany."
+    "Na vlaku sú úplne nové dodávky, no naštartujú len tri. Máš jednu škatuľu súčiastok a tá nestačí na všetko. Podľa príznakov vyberaj, čo opravíš, kým jedna dodávka trúbi a ďalšej padajú dvere. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Dodávky zišli z vlaku po vlastných kolesách. Jedna síce cúvala, ale išla.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Dodávky zišli z vlaku po vlastných kolesách. Jedna síce cúvala, ale išla."
+   ],
+   "zz": [
+    "Dodávky sú v Leopoldove. Niektoré majú na skle lístok: dorobíš doma.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Dodávky sú v Leopoldove. Niektoré majú na skle lístok: dorobíš doma."
    ]
   },
   "hleo1": {
@@ -1595,7 +1707,15 @@
    ],
    "t": [
     "V liehovare ti niekto podstrčil nákladné listy, na ktorých chýba polovica textu. Pracovník ministerstva tvrdí, že je napísaná neviditeľným atramentom a ukáže sa teplom. Odvez cisterny do Trnavy, cestou listy nahrej pri kúrení v kabíne a zisti heslo. V Trnave si po ne príde kuriér.",
-    "V liehovare ti niekto podstrčil nákladné listy, na ktorých chýba polovica textu. Pracovník ministerstva tvrdí, že je napísaná neviditeľným atramentom a ukáže sa teplom. Odvez cisterny do Trnavy, cestou listy nahrej pri kúrení v kabíne a zisti heslo. V Trnave si po ne príde kuriér. Skrátená jazda: vlak odovzdáš v stanici Brestovany."
+    "V liehovare ti niekto podstrčil nákladné listy, na ktorých chýba polovica textu. Pracovník ministerstva tvrdí, že je napísaná neviditeľným atramentom a ukáže sa teplom. Odvez cisterny do Trnavy, cestou listy nahrej pri kúrení v kabíne a zisti heslo. V Trnave si po ne príde kuriér. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Kuriér v Trnave počul správne heslo, usmial sa a podal ti ruku. Tú istú ruku mu o minútu podal aj pán z ministerstva, len ju už nepustil.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Kuriér v Trnave počul správne heslo, usmial sa a podal ti ruku. Tú istú ruku mu o minútu podal aj pán z ministerstva, len ju už nepustil."
+   ],
+   "zz": [
+    "Cisterny sú v Trnave. Kuriér niečo tušil a stratil sa v dave, listy však máme my.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Cisterny sú v Trnave. Kuriér niečo tušil a stratil sa v dave, listy však máme my."
    ]
   },
   "hnms3": {
@@ -1605,7 +1725,15 @@
    ],
    "t": [
     "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do Veľkých Kostolian, kde čaká rušeň zo sladovne, a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri.",
-    "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do Veľkých Kostolian, kde čaká rušeň zo sladovne, a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri. Skrátená jazda: vlak odovzdáš v stanici Horná Streda."
+    "V sile zatieklo a jačmeň navlhol. V teplých vozňoch začína klíčiť a vlak sa zelená pred očami. Vytlač vozne zo sila, odvez ich do Veľkých Kostolian, kde čaká rušeň zo sladovne, a cestou vetraj: na slnku poklopy otvor, pred dažďom ich zavri. Skrátená jazda: vlak vedieš len do stanice Horná Streda, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Jačmeň prevzala sladovňa a klíči už len tam, kde má. Kvetinárstvo si pýtalo dva vozne späť.",
+    "V stanici Horná Streda si vlak odovzdal kolegovi. Jačmeň prevzala sladovňa a klíči už len tam, kde má. Kvetinárstvo si pýtalo dva vozne späť."
+   ],
+   "zz": [
+    "Jačmeň je vo Veľkých Kostoľanoch. Z jedného vozňa ho museli najprv pokosiť.",
+    "V stanici Horná Streda si vlak odovzdal kolegovi. Jačmeň je vo Veľkých Kostoľanoch. Z jedného vozňa ho museli najprv pokosiť."
    ]
   },
   "hnmv2": {
@@ -1615,7 +1743,7 @@
    ],
    "t": [
     "Niekto tajne fotografuje nové výhybky a predáva obrázky. Podozriví sú traja: skladník Hruška, kreslič Vrabec a šofér Kohút. Každému povedz inú stanicu, v ktorej údajne zastavíš. Kde sa objaví fotograf, tam vedie stopa k zradcovi.",
-    "Niekto tajne fotografuje nové výhybky a predáva obrázky. Podozriví sú traja: skladník Hruška, kreslič Vrabec a šofér Kohút. Každému povedz inú stanicu, v ktorej údajne zastavíš. Kde sa objaví fotograf, tam vedie stopa k zradcovi. Skrátená jazda: vlak odovzdáš v stanici Trenčianske Bohuslavice."
+    "Niekto tajne fotografuje nové výhybky a predáva obrázky. Podozriví sú traja: skladník Hruška, kreslič Vrabec a šofér Kohút. Každému povedz inú stanicu, v ktorej údajne zastavíš. Kde sa objaví fotograf, tam vedie stopa k zradcovi. Skrátená jazda: vlak vedieš len do stanice Trenčianske Bohuslavice, tam ho odovzdáš kolegovi."
    ],
    "bocne": [
     [
@@ -1631,6 +1759,14 @@
      "nfot2",
      "nfot3"
     ]
+   ],
+   "z": [
+    "Pasca vyšla. Fotograf má v taške kresby zajaca a zradca novú prácu, zametá sklad.",
+    "V stanici Trenčianske Bohuslavice si vlak odovzdal kolegovi. Pasca vyšla. Fotograf má v taške kresby zajaca a zradca novú prácu, zametá sklad."
+   ],
+   "zz": [
+    "Vlak je v Trenčíne, no zradca si dnes ešte vydýchol. Nabudúce si zapamätaj, čo si komu povedal.",
+    "V stanici Trenčianske Bohuslavice si vlak odovzdal kolegovi. Vlak je v Trenčíne, no zradca si dnes ešte vydýchol. Nabudúce si zapamätaj, čo si komu povedal."
    ]
   },
   "hnmv3": {
@@ -1640,7 +1776,15 @@
    ],
    "t": [
     "Vezieš vlak plný pracieho prášku a leje ako z krhly. V jednom vozni sa roztrhlo vrece, prášok sa sype na koľaj a dážď z neho robí penu. Kolesá kĺžu, na okno sadajú bubliny a výpravca sa pýta, či ide vlak alebo práčka.",
-    "Vezieš vlak plný pracieho prášku a leje ako z krhly. V jednom vozni sa roztrhlo vrece, prášok sa sype na koľaj a dážď z neho robí penu. Kolesá kĺžu, na okno sadajú bubliny a výpravca sa pýta, či ide vlak alebo práčka. Skrátená jazda: vlak odovzdáš v stanici Horná Streda."
+    "Vezieš vlak plný pracieho prášku a leje ako z krhly. V jednom vozni sa roztrhlo vrece, prášok sa sype na koľaj a dážď z neho robí penu. Kolesá kĺžu, na okno sadajú bubliny a výpravca sa pýta, či ide vlak alebo práčka. Skrátená jazda: vlak vedieš len do stanice Horná Streda, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Prášok je v Piešťanoch a dvanásť kilometrov trate je čistejších než kúpeľné uteráky.",
+    "V stanici Horná Streda si vlak odovzdal kolegovi. Prášok je v Piešťanoch a dvanásť kilometrov trate je čistejších než kúpeľné uteráky."
+   ],
+   "zz": [
+    "Prášok je v Piešťanoch, aspoň to, čo z neho nespenilo. Hasiči sa hrajú s bublinami.",
+    "V stanici Horná Streda si vlak odovzdal kolegovi. Prášok je v Piešťanoch, aspoň to, čo z neho nespenilo. Hasiči sa hrajú s bublinami."
    ]
   },
   "hpbs1": {
@@ -1650,7 +1794,15 @@
    ],
    "t": [
     "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať.",
-    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať. Skrátená jazda: vlak odovzdáš v stanici Púchov."
+    "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať. Skrátená jazda: vlak vedieš len do stanice Púchov, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Falšovateľ si po kmene prišiel sám a na nástupišti ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ.",
+    "V stanici Púchov si vlak odovzdal kolegovi. Falšovateľ si po kmene prišiel sám a na nástupišti ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ."
+   ],
+   "zz": [
+    "Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal.",
+    "V stanici Púchov si vlak odovzdal kolegovi. Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal."
    ]
   },
   "hpez1": {
@@ -1660,7 +1812,15 @@
    ],
    "t": [
     "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami, ktorý má ráno odísť zo závodu v Pezinku. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej, formu nájdi a odvez vlak do Trnavy.",
-    "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami, ktorý má ráno odísť zo závodu v Pezinku. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej, formu nájdi a odvez vlak do Trnavy. Skrátená jazda: vlak odovzdáš v stanici Šenkvice."
+    "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami, ktorý má ráno odísť zo závodu v Pezinku. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej, formu nájdi a odvez vlak do Trnavy. Skrátená jazda: vlak vedieš len do stanice Šenkvice, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Forma je späť vo vitríne a kustódka k nej položila aj kompas. Zlodeja čakala v Trnave polícia, prišiel si po vozeň, v ktorom už boli len štiepky.",
+    "V stanici Šenkvice si vlak odovzdal kolegovi. Forma je späť vo vitríne a kustódka k nej položila aj kompas. Zlodeja čakala v Trnave polícia, prišiel si po vozeň, v ktorom už boli len štiepky."
+   ],
+   "zz": [
+    "Forma je v bezpečí. Po zlodejovi ostal na nástupišti v Trnave len magnet na špagáte.",
+    "V stanici Šenkvice si vlak odovzdal kolegovi. Forma je v bezpečí. Po zlodejovi ostal na nástupišti v Trnave len magnet na špagáte."
    ]
   },
   "hpie1": {
@@ -1670,7 +1830,15 @@
    ],
    "t": [
     "Polícia hľadá ukradnutý obraz. Niekto ho zroloval, ukryl do dutého kmeňa a dnes ho chce poslať vlakom s ostatným drevom. Pri nakládke porovnaj každý očíslovaný kmeň s nákladným listom a pozri letokruhy na oboch koncoch. Obraz musíš nájsť skôr, než sa naloží posledný vozeň.",
-    "Polícia hľadá ukradnutý obraz. Niekto ho zroloval, ukryl do dutého kmeňa a dnes ho chce poslať vlakom s ostatným drevom. Pri nakládke porovnaj každý očíslovaný kmeň s nákladným listom a pozri letokruhy na oboch koncoch. Obraz musíš nájsť skôr, než sa naloží posledný vozeň. Skrátená jazda: vlak odovzdáš v stanici Veľké Kostoľany."
+    "Polícia hľadá ukradnutý obraz. Niekto ho zroloval, ukryl do dutého kmeňa a dnes ho chce poslať vlakom s ostatným drevom. Pri nakládke porovnaj každý očíslovaný kmeň s nákladným listom a pozri letokruhy na oboch koncoch. Obraz musíš nájsť skôr, než sa naloží posledný vozeň. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Obraz je v bezpečí a v Leopoldove si ho prevzala polícia. Kupec sa dočkal len obyčajného dreva.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obraz je v bezpečí a v Leopoldove si ho prevzala polícia. Kupec sa dočkal len obyčajného dreva."
+   ],
+   "zz": [
+    "Obraz je u polície. Vlak meškal, no plátno je celé.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obraz je u polície. Vlak meškal, no plátno je celé."
    ]
   },
   "hpie2": {
@@ -1680,7 +1848,15 @@
    ],
    "t": [
     "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Trenčianskych Bohuslaviciach ich čaká auto z kúpeľov.",
-    "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Trenčianskych Bohuslaviciach ich čaká auto z kúpeľov. Skrátená jazda: vlak odovzdáš v stanici Brunovce."
+    "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Trenčianskych Bohuslaviciach ich čaká auto z kúpeľov. Skrátená jazda: vlak vedieš len do stanice Brunovce, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Bahno prišlo teplé a sudy plné. Vedúca skladu hlási, že skladníci sú zdraví ako nikdy predtým.",
+    "V stanici Brunovce si vlak odovzdal kolegovi. Bahno prišlo teplé a sudy plné. Vedúca skladu hlási, že skladníci sú zdraví ako nikdy predtým."
+   ],
+   "zz": [
+    "Bahno dorazilo, len trochu vychladlo. Do vane ho budú musieť prihriať.",
+    "V stanici Brunovce si vlak odovzdal kolegovi. Bahno dorazilo, len trochu vychladlo. Do vane ho budú musieť prihriať."
    ]
   },
   "hpie4": {
@@ -1690,7 +1866,15 @@
    ],
    "t": [
     "V sklade čakajú kmene rôznej dĺžky a váhy. Ty určíš, na ktorú stranu vozňa pôjde každý zväzok. Potom celý vlak prejde pod obrysnicou, meracou bránou nad koľajou. Čo vyčnieva, treba preložiť.",
-    "V sklade čakajú kmene rôznej dĺžky a váhy. Ty určíš, na ktorú stranu vozňa pôjde každý zväzok. Potom celý vlak prejde pod obrysnicou, meracou bránou nad koľajou. Čo vyčnieva, treba preložiť. Skrátená jazda: vlak odovzdáš v stanici Veľké Kostoľany."
+    "V sklade čakajú kmene rôznej dĺžky a váhy. Ty určíš, na ktorú stranu vozňa pôjde každý zväzok. Potom celý vlak prejde pod obrysnicou, meracou bránou nad koľajou. Čo vyčnieva, treba preložiť. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Obrysnica ani raz nezazvonila nadarmo a drevo je v Leopoldove.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obrysnica ani raz nezazvonila nadarmo a drevo je v Leopoldove."
+   ],
+   "zz": [
+    "Drevo je v Leopoldove, len o chvíľu neskôr.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Drevo je v Leopoldove, len o chvíľu neskôr."
    ]
   },
   "hpst1": {
@@ -1700,7 +1884,15 @@
    ],
    "t": [
     "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Dolnom Hričove stroje prevezme iný vlak.",
-    "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Dolnom Hričove stroje prevezme iný vlak. Skrátená jazda: vlak odovzdáš v stanici Plevník-Drienové."
+    "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Dolnom Hričove stroje prevezme iný vlak. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Stroje sú v Dolnom Hričove a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Stroje sú v Dolnom Hričove a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala."
+   ],
+   "zz": [
+    "Stroje sú v Dolnom Hričove. Správa má medzery, no aj z nej sa dá niečo vyčítať.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Stroje sú v Dolnom Hričove. Správa má medzery, no aj z nej sa dá niečo vyčítať."
    ]
   },
   "hpst2": {
@@ -1710,7 +1902,15 @@
    ],
    "t": [
     "Mopedy z Považskej Bystrice idú na vývoz a v Dolnom Hričove na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list.",
-    "Mopedy z Považskej Bystrice idú na vývoz a v Dolnom Hričove na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list. Skrátená jazda: vlak odovzdáš v stanici Plevník-Drienové."
+    "Mopedy z Považskej Bystrice idú na vývoz a v Dolnom Hričove na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Zákazník si prezrel mopedy, zatrúbil a zaspieval si pesničku o Babette. Falošne, ale zaplatil.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Zákazník si prezrel mopedy, zatrúbil a zaspieval si pesničku o Babette. Falošne, ale zaplatil."
+   ],
+   "zz": [
+    "Mopedy sú v Dolnom Hričove. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Mopedy sú v Dolnom Hričove. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel."
    ]
   },
   "hpst3": {
@@ -1720,7 +1920,15 @@
    ],
    "t": [
     "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a na zastávkach meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním.",
-    "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a na zastávkach meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním. Skrátená jazda: vlak odovzdáš v stanici Plevník-Drienové."
+    "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a na zastávkach meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Skúška sa skončila a zápisník je plný čísel. Do milióna kilometrov chýba už len 999 950.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Skúška sa skončila a zápisník je plný čísel. Do milióna kilometrov chýba už len 999 950."
+   ],
+   "zz": [
+    "Vlak je v Dolnom Hričove. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú.",
+    "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Vlak je v Dolnom Hričove. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú."
    ]
   },
   "hpuc1": {
@@ -1730,7 +1938,15 @@
    ],
    "t": [
     "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčianskej Teplej. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost.",
-    "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčianskej Teplej. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost. Skrátená jazda: vlak odovzdáš v stanici Ladce."
+    "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčianskej Teplej. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost. Skrátená jazda: vlak vedieš len do stanice Ladce, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Chvost sledoval tvoj vlak až do Trenčianskej Teplej a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu.",
+    "V stanici Ladce si vlak odovzdal kolegovi. Chvost sledoval tvoj vlak až do Trenčianskej Teplej a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu."
+   ],
+   "zz": [
+    "Vlak je v Trenčianskej Teplej a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto.",
+    "V stanici Ladce si vlak odovzdal kolegovi. Vlak je v Trenčianskej Teplej a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto."
    ]
   },
   "hpuc2": {
@@ -1740,7 +1956,15 @@
    ],
    "t": [
     "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Bytče. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola.",
-    "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Bytče. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola. Skrátená jazda: vlak odovzdáš v stanici Považská Bystrica."
+    "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Bytče. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola. Skrátená jazda: vlak vedieš len do stanice Považská Bystrica, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Duše sú v Bytči, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo.",
+    "V stanici Považská Bystrica si vlak odovzdal kolegovi. Duše sú v Bytči, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo."
+   ],
+   "zz": [
+    "Duše dorazili do Bytče. Farár z Považia však ešte stále čaká na vysvetlenie.",
+    "V stanici Považská Bystrica si vlak odovzdal kolegovi. Duše dorazili do Bytče. Farár z Považia však ešte stále čaká na vysvetlenie."
    ]
   },
   "hskl1": {
@@ -1750,7 +1974,15 @@
    ],
    "t": [
     "Cudzí agent sa schoval vo vozni so skleným vláknom a cestou sa premiešal medzi posunovačov. Sklené vlákno však strašne svrbí. Na zastávkach si všímaj ľudí pri vlaku a nájdi toho, kto sa stále škrabe.",
-    "Cudzí agent sa schoval vo vozni so skleným vláknom a cestou sa premiešal medzi posunovačov. Sklené vlákno však strašne svrbí. Na zastávkach si všímaj ľudí pri vlaku a nájdi toho, kto sa stále škrabe. Skrátená jazda: vlak odovzdáš v stanici Križovany nad Dudváhom."
+    "Cudzí agent sa schoval vo vozni so skleným vláknom a cestou sa premiešal medzi posunovačov. Sklené vlákno však strašne svrbí. Na zastávkach si všímaj ľudí pri vlaku a nájdi toho, kto sa stále škrabe. Skrátená jazda: vlak vedieš len do stanice Križovany nad Dudváhom, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Agent sa priznal ešte skôr, než sa ho niekto stihol opýtať. Výmenou za sprchu a čistú košeľu.",
+    "V stanici Križovany nad Dudváhom si vlak odovzdal kolegovi. Agent sa priznal ešte skôr, než sa ho niekto stihol opýtať. Výmenou za sprchu a čistú košeľu."
+   ],
+   "zz": [
+    "Vlak je v Galante. Agent zmizol, ale spozná ho každá lekáreň, v ktorej si kúpi masť.",
+    "V stanici Križovany nad Dudváhom si vlak odovzdal kolegovi. Vlak je v Galante. Agent zmizol, ale spozná ho každá lekáreň, v ktorej si kúpi masť."
    ]
   },
   "hskl2": {
@@ -1760,7 +1992,15 @@
    ],
    "t": [
     "Vezieš milión sklených guľôčok a z vozňa sa začnú sypať na koľajnice. Kolesá sa na nich šmýkajú. Pridávaj ťah po troche, sypte piesok a na zastávkach upchaj diery všetkým, čo nájdeš, aj výpravcovým obedom.",
-    "Vezieš milión sklených guľôčok a z vozňa sa začnú sypať na koľajnice. Kolesá sa na nich šmýkajú. Pridávaj ťah po troche, sypte piesok a na zastávkach upchaj diery všetkým, čo nájdeš, aj výpravcovým obedom. Skrátená jazda: vlak odovzdáš v stanici Brestovany."
+    "Vezieš milión sklených guľôčok a z vozňa sa začnú sypať na koľajnice. Kolesá sa na nich šmýkajú. Pridávaj ťah po troche, sypte piesok a na zastávkach upchaj diery všetkým, čo nájdeš, aj výpravcovým obedom. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "V Leopoldove guľôčky prepočítali. Chýba ich pár tisíc a o jeden rezeň je vo vozni viac.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. V Leopoldove guľôčky prepočítali. Chýba ich pár tisíc a o jeden rezeň je vo vozni viac."
+   ],
+   "zz": [
+    "Vlak je v Leopoldove. Guľôčok je menej, zato deti pri trati sú nadšené.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Vlak je v Leopoldove. Guľôčok je menej, zato deti pri trati sú nadšené."
    ]
   },
   "hsla1": {
@@ -1770,7 +2010,15 @@
    ],
    "t": [
     "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu. V Pezinku vlak prevezme kolega.",
-    "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Mikrofilm je v obálke a slad môže na loď. V Japonsku si z neho uvaria pivo a nikto sa nedozvie, čo v ňom skoro vypili.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Mikrofilm je v obálke a slad môže na loď. V Japonsku si z neho uvaria pivo a nikto sa nedozvie, čo v ňom skoro vypili."
+   ],
+   "zz": [
+    "Vlak je v Pezinku. Vzorky ešte raz preosejú v prístave, loď na ne počká.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku. Vzorky ešte raz preosejú v prístave, loď na ne počká."
    ]
   },
   "hsla2": {
@@ -1780,7 +2028,15 @@
    ],
    "t": [
     "K sladu ti pripojili vozeň zrelých syrov. Slad nesmie načuchnúť, preto musí syr ísť vždy na konci vlaku. Lenže v Trnave vlak mení smer a posledný vozeň je zrazu prvý. Preraď vozne a dovez slad do Leopoldova skôr, než začne voňať ako ponožky.",
-    "K sladu ti pripojili vozeň zrelých syrov. Slad nesmie načuchnúť, preto musí syr ísť vždy na konci vlaku. Lenže v Trnave vlak mení smer a posledný vozeň je zrazu prvý. Preraď vozne a dovez slad do Leopoldova skôr, než začne voňať ako ponožky. Skrátená jazda: vlak odovzdáš v stanici Brestovany."
+    "K sladu ti pripojili vozeň zrelých syrov. Slad nesmie načuchnúť, preto musí syr ísť vždy na konci vlaku. Lenže v Trnave vlak mení smer a posledný vozeň je zrazu prvý. Preraď vozne a dovez slad do Leopoldova skôr, než začne voňať ako ponožky. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Sladmajster si privoňal, usmial sa a podpísal. K syrovému vozňu poslal učňa.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Sladmajster si privoňal, usmial sa a podpísal. K syrovému vozňu poslal učňa."
+   ],
+   "zz": [
+    "Vlak je v Leopoldove. Sladmajster slad ešte vyvetrá, syry si nikto prevziať neponáhľa.",
+    "V stanici Brestovany si vlak odovzdal kolegovi. Vlak je v Leopoldove. Sladmajster slad ešte vyvetrá, syry si nikto prevziať neponáhľa."
    ]
   },
   "hsla3": {
@@ -1790,7 +2046,15 @@
    ],
    "t": [
     "Pre dvoch hráčov. Malé pivovary čakajú na staniciach na svoje vrecia sladu. Vodič počuje objednávku vo vysielačke, vrecia však nevidí. Druhý hráč vidí vrecia, objednávku však nepočuje. Povedzte si, čo treba naložiť na vozík, skôr než vlak odíde.",
-    "Pre dvoch hráčov. Malé pivovary čakajú na staniciach na svoje vrecia sladu. Vodič počuje objednávku vo vysielačke, vrecia však nevidí. Druhý hráč vidí vrecia, objednávku však nepočuje. Povedzte si, čo treba naložiť na vozík, skôr než vlak odíde. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Pre dvoch hráčov. Malé pivovary čakajú na staniciach na svoje vrecia sladu. Vodič počuje objednávku vo vysielačke, vrecia však nevidí. Druhý hráč vidí vrecia, objednávku však nepočuje. Povedzte si, čo treba naložiť na vozík, skôr než vlak odíde. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Posledné vrecia sú preč a nikto nedostal cudzí slad. Pivovary vám odkazujú, že prvé pivo je vaše.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Posledné vrecia sú preč a nikto nedostal cudzí slad. Pivovary vám odkazujú, že prvé pivo je vaše."
+   ],
+   "zz": [
+    "Vlak je v Pezinku. Pár vriec si pivovary ešte medzi sebou vymenia.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku. Pár vriec si pivovary ešte medzi sebou vymenia."
    ]
   },
   "hsuc2": {
@@ -1800,7 +2064,15 @@
    ],
    "t": [
     "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celú Tepličku.",
-    "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celú Tepličku. Skrátená jazda: vlak odovzdáš v stanici Vrútky."
+    "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celú Tepličku. Skrátená jazda: vlak vedieš len do stanice Vrútky, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Rúry sú v Tepličke a kohút cestoval domov v debničke. Od rána vraj kikiríka s ozvenou.",
+    "V stanici Vrútky si vlak odovzdal kolegovi. Rúry sú v Tepličke a kohút cestoval domov v debničke. Od rána vraj kikiríka s ozvenou."
+   ],
+   "zz": [
+    "Rúry sú v Tepličke. Kohút vyskočil až tam a výpravca má odvtedy nový budík.",
+    "V stanici Vrútky si vlak odovzdal kolegovi. Rúry sú v Tepličke. Kohút vyskočil až tam a výpravca má odvtedy nový budík."
    ]
   },
   "hsvi3": {
@@ -1810,7 +2082,15 @@
    ],
    "t": [
     "Pri hale nakladajú kotúče fólie do krytých vozňov. Vo Východnej čaká rušeň do Česka a bez teba neodíde. Vytlač vozne z areálu za stanicu, zmeň smer a choď na západ. Prudké brzdenie by kotúče poškodilo.",
-    "Pri hale nakladajú kotúče fólie do krytých vozňov. Vo Východnej čaká rušeň do Česka a bez teba neodíde. Vytlač vozne z areálu za stanicu, zmeň smer a choď na západ. Prudké brzdenie by kotúče poškodilo. Skrátená jazda: vlak odovzdáš v stanici Lučivná."
+    "Pri hale nakladajú kotúče fólie do krytých vozňov. Vo Východnej čaká rušeň do Česka a bez teba neodíde. Vytlač vozne z areálu za stanicu, zmeň smer a choď na západ. Prudké brzdenie by kotúče poškodilo. Skrátená jazda: vlak vedieš len do stanice Lučivná, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Kotúče prišli bez škrabanca a druhý rušeň už zapája vozne. O pár dní bude vo fólii zabalený chlieb.",
+    "V stanici Lučivná si vlak odovzdal kolegovi. Kotúče prišli bez škrabanca a druhý rušeň už zapája vozne. O pár dní bude vo fólii zabalený chlieb."
+   ],
+   "zz": [
+    "Fólie sú vo Východnej. Pár kotúčov ešte skontrolujú, no vlak do Česka odíde.",
+    "V stanici Lučivná si vlak odovzdal kolegovi. Fólie sú vo Východnej. Pár kotúčov ešte skontrolujú, no vlak do Česka odíde."
    ]
   },
   "htau1": {
@@ -1820,7 +2100,15 @@
    ],
    "t": [
     "Vezieš auto, ktoré ešte nikto nesmie vidieť, a preto je pod plachtou. Na internete sa však objavujú jeho fotky a všetky sú z tvojho vlaku. Niekto na ňom skryl fotoaparát. V oblúku spočítaj, koľko vozňov je na fotke pred ním, a v Cíferi ukáž na správny vozeň. Pomýliť sa môžeš len raz.",
-    "Vezieš auto, ktoré ešte nikto nesmie vidieť, a preto je pod plachtou. Na internete sa však objavujú jeho fotky a všetky sú z tvojho vlaku. Niekto na ňom skryl fotoaparát. V oblúku spočítaj, koľko vozňov je na fotke pred ním, a v Cíferi ukáž na správny vozeň. Pomýliť sa môžeš len raz. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Vezieš auto, ktoré ešte nikto nesmie vidieť, a preto je pod plachtou. Na internete sa však objavujú jeho fotky a všetky sú z tvojho vlaku. Niekto na ňom skryl fotoaparát. V oblúku spočítaj, koľko vozňov je na fotke pred ním, a v Cíferi ukáž na správny vozeň. Pomýliť sa môžeš len raz. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Fotoaparát je preč a posledná fotka na internete ukazuje tvoju ruku. Utajené auto ostalo utajené.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Fotoaparát je preč a posledná fotka na internete ukazuje tvoju ruku. Utajené auto ostalo utajené."
+   ],
+   "zz": [
+    "Vlak je v Pezinku, no fotky už videl celý svet. Automobilka vyhlásila, že tá plachta sa bude predávať tiež.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku, no fotky už videl celý svet. Automobilka vyhlásila, že tá plachta sa bude predávať tiež."
    ]
   },
   "htau2": {
@@ -1830,7 +2118,15 @@
    ],
    "t": [
     "V dvesto nových autách sa naraz zapli navigácie. Radia ti cestu po diaľnici, chcú, aby si trúbil, a vo vysielačke sa miešajú s výpravcom. Poslúchni len skutočné pokyny, tie sa začínajú číslom tvojho vlaku. Kto sa dá nachytať dvakrát, prehral.",
-    "V dvesto nových autách sa naraz zapli navigácie. Radia ti cestu po diaľnici, chcú, aby si trúbil, a vo vysielačke sa miešajú s výpravcom. Poslúchni len skutočné pokyny, tie sa začínajú číslom tvojho vlaku. Kto sa dá nachytať dvakrát, prehral. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "V dvesto nových autách sa naraz zapli navigácie. Radia ti cestu po diaľnici, chcú, aby si trúbil, a vo vysielačke sa miešajú s výpravcom. Poslúchni len skutočné pokyny, tie sa začínajú číslom tvojho vlaku. Kto sa dá nachytať dvakrát, prehral. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Dorazil si do cieľa a navigácie sa konečne zhodli: cieľ sa nachádza po vašej pravej strane.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Dorazil si do cieľa a navigácie sa konečne zhodli: cieľ sa nachádza po vašej pravej strane."
+   ],
+   "zz": [
+    "Vlak je v Pezinku, hoci navigácie trvajú na tom, že si mal odbočiť pri Senci. Prepočítavajú dodnes.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku, hoci navigácie trvajú na tom, že si mal odbočiť pri Senci. Prepočítavajú dodnes."
    ]
   },
   "htau4": {
@@ -1840,7 +2136,15 @@
    ],
    "t": [
     "Leto 2006. Z automobilky odchádza prvý vlak s novými autami a meria 550 metrov. Jeho koniec z rušňa neuvidíš. Pri výhybkách musíš sám odhadnúť, kedy ich prešiel celý vlak, a až potom smieš zrýchliť. V Pezinku vlak prevezme kolega a odvezie ho k hranici.",
-    "Leto 2006. Z automobilky odchádza prvý vlak s novými autami a meria 550 metrov. Jeho koniec z rušňa neuvidíš. Pri výhybkách musíš sám odhadnúť, kedy ich prešiel celý vlak, a až potom smieš zrýchliť. V Pezinku vlak prevezme kolega a odvezie ho k hranici. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Leto 2006. Z automobilky odchádza prvý vlak s novými autami a meria 550 metrov. Jeho koniec z rušňa neuvidíš. Pri výhybkách musíš sám odhadnúť, kedy ich prešiel celý vlak, a až potom smieš zrýchliť. V Pezinku vlak prevezme kolega a odvezie ho k hranici. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Prvý vlak je v Pezinku a ani jedno auto sa nepohlo. Odteraz budú chodiť každý deň.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Prvý vlak je v Pezinku a ani jedno auto sa nepohlo. Odteraz budú chodiť každý deň."
+   ],
+   "zz": [
+    "Vlak je v Pezinku. Posledné vozne trochu poskočili, na slávnostnej fotke to však nevidno.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku. Posledné vozne trochu poskočili, na slávnostnej fotke to však nevidno."
    ]
   },
   "htrf1": {
@@ -1850,7 +2154,15 @@
    ],
    "t": [
     "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Báhoňa zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť.",
-    "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Báhoňa zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť. Skrátená jazda: vlak odovzdáš v stanici Pezinok-Grinava."
+    "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Báhoňa zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť. Skrátená jazda: vlak vedieš len do stanice Pezinok-Grinava, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Agent výkresy celú noc skladal pod lampou. Ráno zistil, že má recept na bryndzové halušky, a vraj sú výborné.",
+    "V stanici Pezinok-Grinava si vlak odovzdal kolegovi. Agent výkresy celú noc skladal pod lampou. Ráno zistil, že má recept na bryndzové halušky, a vraj sú výborné."
+   ],
+   "zz": [
+    "Vlak je v Báhoni, ale agentovi chýba kus receptu. Halušky mu bez bryndze veľmi nechutili.",
+    "V stanici Pezinok-Grinava si vlak odovzdal kolegovi. Vlak je v Báhoni, ale agentovi chýba kus receptu. Halušky mu bez bryndze veľmi nechutili."
    ]
   },
   "htsk2": {
@@ -1860,7 +2172,7 @@
    ],
    "t": [
     "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí.",
-    "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí. Skrátená jazda: vlak odovzdáš v stanici Cífer."
+    "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi."
    ],
    "bocne": [
     [
@@ -1870,6 +2182,14 @@
     [
      "xtsk21"
     ]
+   ],
+   "z": [
+    "Hodiny zo starej stanice idú v Cíferi aj v Pezinku na sekundu rovnako. Ráno si nikto nič nevšimol, a tak to malo byť.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Hodiny zo starej stanice idú v Cíferi aj v Pezinku na sekundu rovnako. Ráno si nikto nič nevšimol, a tak to malo byť."
+   ],
+   "zz": [
+    "Hodiny visia na nových miestach. Jedny idú trochu po svojom, ale cestujúci si na ne zvyknú.",
+    "V stanici Cífer si vlak odovzdal kolegovi. Hodiny visia na nových miestach. Jedny idú trochu po svojom, ale cestujúci si na ne zvyknú."
    ]
   },
   "htsk4": {
@@ -1879,7 +2199,7 @@
    ],
    "t": [
     "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi.",
-    "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi. Skrátená jazda: vlak odovzdáš v stanici Šelpice."
+    "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi. Skrátená jazda: vlak vedieš len do stanice Šelpice, tam ho odovzdáš kolegovi."
    ],
    "bocne": [
     [
@@ -1891,6 +2211,14 @@
      "tsksneh1",
      "tsksneh2"
     ]
+   ],
+   "z": [
+    "Trať je voľná a vlak číslo 919 sa môže pohnúť. Cestujúci aj robotníci vítajú nový rok spolu, s chlebom a horúcim čajom.",
+    "V stanici Šelpice si vlak odovzdal kolegovi. Trať je voľná a vlak číslo 919 sa môže pohnúť. Cestujúci aj robotníci vítajú nový rok spolu, s chlebom a horúcim čajom."
+   ],
+   "zz": [
+    "Dostal si sa do Smoleníc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený.",
+    "V stanici Šelpice si vlak odovzdal kolegovi. Dostal si sa do Smoleníc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený."
    ]
   },
   "htur2": {
@@ -1900,7 +2228,15 @@
    ],
    "t": [
     "V továrni sú na vlaku naložené dvere pre nový hotel v Žiline. V dodacom liste je 117 kusov, ale hotel má len 116 miestností. Vedúci skladu prisahá, že počítal trikrát. Dvere odvez a cestou zisti, komu patria tie posledné.",
-    "V továrni sú na vlaku naložené dvere pre nový hotel v Žiline. V dodacom liste je 117 kusov, ale hotel má len 116 miestností. Vedúci skladu prisahá, že počítal trikrát. Dvere odvez a cestou zisti, komu patria tie posledné. Skrátená jazda: vlak odovzdáš v stanici Vrútky."
+    "V továrni sú na vlaku naložené dvere pre nový hotel v Žiline. V dodacom liste je 117 kusov, ale hotel má len 116 miestností. Vedúci skladu prisahá, že počítal trikrát. Dvere odvez a cestou zisti, komu patria tie posledné. Skrátená jazda: vlak vedieš len do stanice Vrútky, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Hotel má všetkých 116 dverí a tie posledné nakoniec dostala vrátnička. Dala si ich doprostred záhrady. Vraj konečne môže niekomu otvoriť, aj keď nikto nezvoní.",
+    "V stanici Vrútky si vlak odovzdal kolegovi. Hotel má všetkých 116 dverí a tie posledné nakoniec dostala vrátnička. Dala si ich doprostred záhrady. Vraj konečne môže niekomu otvoriť, aj keď nikto nezvoní."
+   ],
+   "zz": [
+    "Dvere sú v Žiline. Tie posledné zatiaľ stoja opreté na chodbe a hostia na ne klopú.",
+    "V stanici Vrútky si vlak odovzdal kolegovi. Dvere sú v Žiline. Tie posledné zatiaľ stoja opreté na chodbe a hostia na ne klopú."
    ]
   },
   "hvar3": {
@@ -1910,7 +2246,15 @@
    ],
    "t": [
     "Pre dvoch hráčov. Šesť vozňov treba naplniť vápnom priamo pod hubicou vápenky. Ty posúvaš vlak po metroch, druhý hráč otvára strechy vozňov, sype vápno a zatvára. Potom vlak odvezieš do Krásna nad Kysucou, odkiaľ pokračuje na hranicu.",
-    "Pre dvoch hráčov. Šesť vozňov treba naplniť vápnom priamo pod hubicou vápenky. Ty posúvaš vlak po metroch, druhý hráč otvára strechy vozňov, sype vápno a zatvára. Potom vlak odvezieš do Krásna nad Kysucou, odkiaľ pokračuje na hranicu. Skrátená jazda: vlak odovzdáš v stanici Žilina osobná stanica."
+    "Pre dvoch hráčov. Šesť vozňov treba naplniť vápnom priamo pod hubicou vápenky. Ty posúvaš vlak po metroch, druhý hráč otvára strechy vozňov, sype vápno a zatvára. Potom vlak odvezieš do Krásna nad Kysucou, odkiaľ pokračuje na hranicu. Skrátená jazda: vlak vedieš len do stanice Žilina osobná stanica, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Vápno je v Krásne nad Kysucou a ani zrnko neostalo na koľaji. Cez hranicu ho odvezie ďalší vlak.",
+    "V stanici Žilina osobná stanica si vlak odovzdal kolegovi. Vápno je v Krásne nad Kysucou a ani zrnko neostalo na koľaji. Cez hranicu ho odvezie ďalší vlak."
+   ],
+   "zz": [
+    "Vápno je v Krásne nad Kysucou. Cez hranicu ho odvezie ďalší vlak.",
+    "V stanici Žilina osobná stanica si vlak odovzdal kolegovi. Vápno je v Krásne nad Kysucou. Cez hranicu ho odvezie ďalší vlak."
    ]
   },
   "hvaz2": {
@@ -1920,7 +2264,15 @@
    ],
    "t": [
     "Väzenský zbor ide spievať do Piešťan. Druhý hráč je dozorca a stráži, aby speváci sedeli na miestach. Keď sa všetci rozospievajú naraz, v rušni nepočuť vysielačku. Koncert sa začína načas a publikum už sedí.",
-    "Väzenský zbor ide spievať do Piešťan. Druhý hráč je dozorca a stráži, aby speváci sedeli na miestach. Keď sa všetci rozospievajú naraz, v rušni nepočuť vysielačku. Koncert sa začína načas a publikum už sedí. Skrátená jazda: vlak odovzdáš v stanici Veľké Kostoľany."
+    "Väzenský zbor ide spievať do Piešťan. Druhý hráč je dozorca a stráži, aby speváci sedeli na miestach. Keď sa všetci rozospievajú naraz, v rušni nepočuť vysielačku. Koncert sa začína načas a publikum už sedí. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Zbor zaspieval, sála tlieskala a tenorista si vypýtal prídavok trestu, aby mohol spievať aj na budúci rok.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Zbor zaspieval, sála tlieskala a tenorista si vypýtal prídavok trestu, aby mohol spievať aj na budúci rok."
+   ],
+   "zz": [
+    "Zbor dorazil do Piešťan. Prvú pieseň odspieval ešte v kabátoch, ale tlieskalo sa.",
+    "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Zbor dorazil do Piešťan. Prvú pieseň odspieval ešte v kabátoch, ale tlieskalo sa."
    ]
   },
   "hvru3": {
@@ -1930,7 +2282,15 @@
    ],
    "t": [
     "V hale stojí na vozni časť opravenej tatranskej električky. Má užší rozchod, po vlastných kolesách domov neprejde. Vyvez ju z haly a dovez do Ľubochne, odtiaľ ju kolega v noci odvezie do Popradu.",
-    "V hale stojí na vozni časť opravenej tatranskej električky. Má užší rozchod, po vlastných kolesách domov neprejde. Vyvez ju z haly a dovez do Ľubochne, odtiaľ ju kolega v noci odvezie do Popradu. Skrátená jazda: vlak odovzdáš v stanici Krpeľany."
+    "V hale stojí na vozni časť opravenej tatranskej električky. Má užší rozchod, po vlastných kolesách domov neprejde. Vyvez ju z haly a dovez do Ľubochne, odtiaľ ju kolega v noci odvezie do Popradu. Skrátená jazda: vlak vedieš len do stanice Krpeľany, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Električka je v Ľubochni bez škrabanca. V Poprade ju zložia na úzke koľaje a pôjde do Smokovca už sama.",
+    "V stanici Krpeľany si vlak odovzdal kolegovi. Električka je v Ľubochni bez škrabanca. V Poprade ju zložia na úzke koľaje a pôjde do Smokovca už sama."
+   ],
+   "zz": [
+    "Električka je v Ľubochni. Reťaze treba dotiahnuť, no na úzke koľaje sa dostane.",
+    "V stanici Krpeľany si vlak odovzdal kolegovi. Električka je v Ľubochni. Reťaze treba dotiahnuť, no na úzke koľaje sa dostane."
    ]
   },
   "hzil1": {
@@ -1940,7 +2300,15 @@
    ],
    "t": [
     "Koniec vojny je blízko a stroje z Celulózky majú odísť preč. Robotníci ich v noci schovali a do debien dali šrot. V papieroch je plná váha, no vlak je ľahký a v kabíne sedí inšpektor. Jazdi tak, akoby si viezol ťažké stroje. V Krásne nad Kysucou debny prevezme iný vlak.",
-    "Koniec vojny je blízko a stroje z Celulózky majú odísť preč. Robotníci ich v noci schovali a do debien dali šrot. V papieroch je plná váha, no vlak je ľahký a v kabíne sedí inšpektor. Jazdi tak, akoby si viezol ťažké stroje. V Krásne nad Kysucou debny prevezme iný vlak. Skrátená jazda: vlak odovzdáš v stanici Kysucké Nové Mesto."
+    "Koniec vojny je blízko a stroje z Celulózky majú odísť preč. Robotníci ich v noci schovali a do debien dali šrot. V papieroch je plná váha, no vlak je ľahký a v kabíne sedí inšpektor. Jazdi tak, akoby si viezol ťažké stroje. V Krásne nad Kysucou debny prevezme iný vlak. Skrátená jazda: vlak vedieš len do stanice Kysucké Nové Mesto, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Inšpektor podpísal papiere a debny prevzal. Stroje ostali v Žiline a po vojne sa na nich znova pracovalo.",
+    "V stanici Kysucké Nové Mesto si vlak odovzdal kolegovi. Inšpektor podpísal papiere a debny prevzal. Stroje ostali v Žiline a po vojne sa na nich znova pracovalo."
+   ],
+   "zz": [
+    "Debny sú v Krásne nad Kysucou. Inšpektor si čosi zapísal, no jeho hlásenie sa v zmätku na konci vojny stratilo.",
+    "V stanici Kysucké Nové Mesto si vlak odovzdal kolegovi. Debny sú v Krásne nad Kysucou. Inšpektor si čosi zapísal, no jeho hlásenie sa v zmätku na konci vojny stratilo."
    ]
   },
   "hzil2": {
@@ -1950,7 +2318,15 @@
    ],
    "t": [
     "Jún 1988. V obchodoch nie je toaletný papier a ty ho vezieš plný vlak. Nikto to nesmie vedieť, inak do cieľa nedôjde ani kotúč. Výpravcovia sú však zvedaví a cez vysielačku sa budú pýtať, čo vezieš. Vymysli si niečo, čomu uveria.",
-    "Jún 1988. V obchodoch nie je toaletný papier a ty ho vezieš plný vlak. Nikto to nesmie vedieť, inak do cieľa nedôjde ani kotúč. Výpravcovia sú však zvedaví a cez vysielačku sa budú pýtať, čo vezieš. Vymysli si niečo, čomu uveria. Skrátená jazda: vlak odovzdáš v stanici Dolný Hričov."
+    "Jún 1988. V obchodoch nie je toaletný papier a ty ho vezieš plný vlak. Nikto to nesmie vedieť, inak do cieľa nedôjde ani kotúč. Výpravcovia sú však zvedaví a cez vysielačku sa budú pýtať, čo vezieš. Vymysli si niečo, čomu uveria. Skrátená jazda: vlak vedieš len do stanice Dolný Hričov, tam ho odovzdáš kolegovi."
+   ],
+   "z": [
+    "Tajomstvo si udržal a papier je v Považskej Teplej celý. O hodinu stál pred obchodom rad až na námestie.",
+    "V stanici Dolný Hričov si vlak odovzdal kolegovi. Tajomstvo si udržal a papier je v Považskej Teplej celý. O hodinu stál pred obchodom rad až na námestie."
+   ],
+   "zz": [
+    "Papier je v Považskej Teplej, len je ho o čosi menej. Na staniciach za tebou sú dnes všetci podozrivo spokojní.",
+    "V stanici Dolný Hričov si vlak odovzdal kolegovi. Papier je v Považskej Teplej, len je ho o čosi menej. Na staniciach za tebou sú dnes všetci podozrivo spokojní."
    ]
   },
   "hkov3": {
@@ -1971,6 +2347,52 @@
    "t": [
     "Pre dvoch hráčov. V krutom mraze vypadol v sklárni prúd a sklo v peciach tuhne. Privez rušeň do areálu a zapoj ho ako elektráreň. Ty držíš otáčky motora, druhý hráč prepína prúd medzi tromi pecami, aby žiadna nevychladla.",
     "Pre dvoch hráčov. V krutom mraze vypadol v sklárni prúd a sklo v peciach tuhne. Privez rušeň do areálu a zapoj ho ako elektráreň. Ty držíš otáčky motora, druhý hráč prepína prúd medzi tromi pecami, aby žiadna nevychladla. Skrátená jazda: vlak preberáš v stanici Brestovany."
+   ]
+  },
+  "hkon3": {
+   "ciel": [
+    "Čadca",
+    "Brodno"
+   ],
+   "t": [
+    "Pre dvoch. Je 30. júna 2007 a do Ruska ide prvý vlak s rozloženými autami. Na jednu koľaj sa nezmestí, preto je v dvoch častiach. Vodič vytiahne prvú, nacúva k druhej a pripojí ju, vozmajster prekladačom ukladá kontajnery a kontroluje zámky.",
+    "Pre dvoch. Je 30. júna 2007 a do Ruska ide prvý vlak s rozloženými autami. Na jednu koľaj sa nezmestí, preto je v dvoch častiach. Vodič vytiahne prvú, nacúva k druhej a pripojí ju, vozmajster prekladačom ukladá kontajnery a kontroluje zámky. Skrátená jazda: spojený vlak vedieš len do stanice Brodno, do Čadce s ním pokračuje kolega."
+   ],
+   "z": [
+    "Vlak je v Čadci celý a na čas. O pár dní z krabíc na druhom konci poskladajú nové autá.",
+    "Vlak je v Brodne celý a na čas, do Čadce ho dovezie kolega. O pár dní z krabíc na druhom konci poskladajú nové autá."
+   ],
+   "zz": [
+    "Vlak je v Čadci. Pred hranicou ešte skontrolujú zámky na kontajneroch, potom ide ďalej.",
+    "Vlak je v Brodne. Pred hranicou ešte skontrolujú zámky na kontajneroch, potom ide ďalej."
+   ]
+  },
+  "hpil2": {
+   "ciel": [
+    "Ružomberok",
+    "Okoličné"
+   ],
+   "t": [
+    "Pri rezaní dreva na píle ostávajú štiepky a papiereň z nich vyrobí papier. Vlak stojí na vlečke píly. Počkaj, kým ho nakladač naloží, a odvez štiepky až do areálu papierne v Ružomberku.",
+    "Pri rezaní dreva na píle ostávajú štiepky a papiereň z nich vyrobí papier. Vlak stojí na vlečke píly. Počkaj, kým ho nakladač naloží, a odvez štiepky do Okoličného. Odtiaľ ich do papierne v Ružomberku dovezie kolega."
+   ],
+   "z": [
+    "Štiepky sú v papierni a cestou sa skoro nič nevysypalo. Z odpadu z píly bude papier.",
+    "Štiepky sú v Okoličnom a cestou sa skoro nič nevysypalo. Kolega ich dovezie do papierne a z odpadu z píly bude papier."
+   ],
+   "zz": [
+    "Štiepky dorazili, aj keď trochu z nich ostalo pri trati.",
+    "Štiepky sú v Okoličnom, aj keď trochu z nich ostalo pri trati. Do papierne ich dovezie kolega."
+   ]
+  },
+  "htrn1": {
+   "zac": [
+    "Leopoldov",
+    "Brestovany"
+   ],
+   "t": [
+    "Niekto posiela tajné správy vo vozňoch, ktoré idú do opravy. Do dielní sa nikto nepozerá a ukryté miesto prezradí len zvuk. Vezmi vozne do Trnavy, a kým tam vlak mení smer, prejdi sa popri nich s kladivkom. Zdravé koleso zvoní, prasknuté drnčí a jedno miesto znie duto.",
+    "Niekto posiela tajné správy vo vozňoch, ktoré idú do opravy. Do dielní sa nikto nepozerá a ukryté miesto prezradí len zvuk. Vezmi vozne do Trnavy, a kým tam vlak mení smer, prejdi sa popri nich s kladivkom. Zdravé koleso zvoní, prasknuté drnčí a jedno miesto znie duto. Skrátená jazda: vlak preberáš v stanici Brestovany."
    ]
   }
  },

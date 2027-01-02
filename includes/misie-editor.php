@@ -273,8 +273,8 @@ function mytn_var_clean( $l, $druh ) {
 			'kedy'  => in_array( $s['kedy'] ?? '', array( 'den', 'noc' ), true ) ? $s['kedy'] : '',
 			'poc'   => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
 			't'     => mytn_text( $s['t'] ?? '', 400 ),
-			'z'     => mytn_text( $s['z'] ?? '', 300 ),
-			'zz'    => mytn_text( $s['zz'] ?? '', 300 ),
+			'z'     => mytn_text( $s['z'] ?? '', 380 ),
+			'zz'    => mytn_text( $s['zz'] ?? '', 380 ),
 			'bocne' => mytn_bocne_zoznam( $s['bocne'] ?? array() ),
 		);
 	}
@@ -328,11 +328,11 @@ function mytn_hlavna_clean( $s, $id = '' ) {
 		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
 		'poc'    => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
 		't'      => mytn_text( $s['t'] ?? '', 450 ), // skrátené Príbehy staníc majú na konci vetu o mieste prevzatia
-		'z'      => mytn_text( $s['z'] ?? '', 300 ),
+		'z'      => mytn_text( $s['z'] ?? '', 380 ),
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
 		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 20000 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
-		'zz'     => mytn_text( $s['zz'] ?? '', 300 ),
+		'zz'     => mytn_text( $s['zz'] ?? '', 380 ),
 		'nalada' => in_array( $s['nalada'] ?? '', array( 'pokojna', 'napinava' ), true ) ? $s['nalada'] : '',
 		'kroky'  => empty( $s['kroky'] ) ? 0 : 1, // bočné misie idú po poradí ako kroky príbehu
 		'opak'   => in_array( $s['opak'] ?? '', array( 'den', 'raz' ), true ) ? $s['opak'] : 'vzdy',
