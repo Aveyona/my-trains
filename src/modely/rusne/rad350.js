@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { Builder } from '../../build.js';
 import { STAV, kontrolka } from '../../kontrolky.js';
+import { jePodrobne } from '../podrobnost.js';
+import { skrina350, podvozok350 } from './rad350-zvonku.js';
 
 const R = 0xbe1319, CR = 0xe2e2dd, KA = 0x7d868a, RAM = 0x596064, DK = 0x1f2224, GY = 0x747b7f, BG = 0x3b3f42, RP = 0x742a22;
 const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, bv: 84, len: 16.74, bogie: 4.15, wheel: 0.625, floor: 1.66, electric: true };
@@ -10,18 +12,20 @@ const spec = { mass: 89600, power: 4000000, force: 210000, vmax: 160, bv: 84, le
 /** sklo kabíny: priehľadné, slabo do zelena, s odleskom oblohy */
 const SKLO_KAB = new THREE.MeshStandardMaterial({ color: 0x8fb0ae, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0.35, depthWrite: false });
 /** obrys čela: ako ďaleko siaha skriňa v danej výške */
-const zf = (y) => (y <= 1.51 ? 7.75 : y <= 1.8 ? 7.75 + (y - 1.51) / 0.29 * 0.25 : y <= 2.62 ? 8.0 : y <= 3.9 ? 8.0 - (y - 2.62) / 1.28 * 0.92 : 7.08 - (y - 3.9) / 0.13 * 1.08);
-const sideX = (y) => (y <= 3.5 ? 1.47 : 1.47 - (y - 3.5) / 0.5 * 0.33);
+let OBLE = false; /* zaoblený tvar strechy a čela pre podrobný model (úroveň 2) */
+const zf0 = (y) => (y <= 1.51 ? 7.75 : y <= 1.8 ? 7.75 + (y - 1.51) / 0.29 * 0.25 : y <= 2.62 ? 8.0 : y <= 3.9 ? 8.0 - (y - 2.62) / 1.28 * 0.92 : 7.08 - (y - 3.9) / 0.13 * 1.08);
+const zf = (y) => { if (!OBLE) return zf0(y); if (y > 2.5 && y < 2.74) return 8.0 - 1.4974 * (y - 2.5) ** 2; if (y > 3.72) { const t = Math.min(1, (y - 3.72) / 0.31); return zf0(3.72) - 0.223 * t - (zf0(3.72) - 0.223 - 6.0) * (1 - Math.sqrt(1 - t * t)); } return zf0(y); };
+const sideX = (y) => (y <= 3.5 ? 1.47 : OBLE ? 1.47 - 0.33 * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, (y - 3.5) / 0.5) ** 2))) : 1.47 - (y - 3.5) / 0.5 * 0.33);
 
 function exterier() {
-  const g = new THREE.Group(), b = new Builder(), gl = new Builder(), sk = new Builder(); // gl = tmavé sklá strojovne, sk = priehľadné sklá kabín
+  const POD = (OBLE = jePodrobne()), g = new THREE.Group(), b = new Builder(), gl = new Builder(), sk = new Builder(); // gl = tmavé sklá strojovne, sk = priehľadné sklá kabín
   const out = (B, q, col, c = [0, 2.3, 0]) => { // steny otočené smerom von
     const [p0, p1, p2] = q, u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     if (n[0] * (p0[0] - c[0]) + n[1] * (p0[1] - c[1]) + n[2] * (p0[2] - c[2] * 0) < 0) q = [...q].reverse(); if (q.length === 3) B.tri(...q, col); else B.quad(...q, col);
   };
   // náter: červený stred až po dvere, pod dverami prechádza do červeného pásu na čele, biely pás a spodok kabíny, sivý vršok kabíny a tmavosivý rám
   const zc = (y) => (y < 1.73 ? 5.5 : 5.98), stred = (y) => (y < 1.21 ? RAM : y < 1.73 ? CR : y < 3.5 ? R : GY), kabF = (y) => (y < 1.21 ? RAM : y < 1.73 ? R : y < 2.62 ? CR : y >= 3.42 && y < 3.5 ? R : KA), celoF = (y) => (y < 1.21 ? RAM : y < 1.73 ? R : y < 2.62 ? CR : KA);
-  const Y = [0.93, 1.21, 1.51, 1.73, 1.8, 2.48, 2.62, 2.67, 2.74, 3.42, 3.45, 3.5, 3.72, 3.9, 4.03];
+  const Y = POD ? [0.93, 1.21, 1.51, 1.73, 1.8, 2.48, 2.56, 2.62, 2.67, 2.74, 3.42, 3.45, 3.5, 3.58, 3.65, 3.72, 3.79, 3.85, 3.9, 3.94, 3.975, 4.0, 4.02, 4.03] : [0.93, 1.21, 1.51, 1.73, 1.8, 2.48, 2.62, 2.67, 2.74, 3.42, 3.45, 3.5, 3.72, 3.9, 4.03];
   // okná kabín sú skutočné otvory: čelné [2.74–3.72], v dverách [2.67–3.45] pri z 6.35–6.89; steny majú aj vnútornú stranu
   const VN = 0x9aa5a2, okX = (y) => Math.min(1.14, sideX(y) - 0.27 - 0.045), OZ = [6.35, 6.89], RUB = 0x17191a, dovn = (q) => { const c = [0, 2.3, 0]; const [p0, p1, p2] = q, u = [0, 1, 2].map((k) => p1[k] - p0[k]), v = [0, 1, 2].map((k) => p2[k] - p0[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; b.quad(...(n[0] * p0[0] + n[1] * (p0[1] - c[1]) + n[2] * p0[2] > 0 ? [...q].reverse() : q), VN); }, ob = (q, col, dnu) => { out(b, q, col); if (dnu) dovn(q); };
   for (let i = 1; i < Y.length; i++) for (const s of [-1, 1]) {
@@ -107,8 +111,9 @@ for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB)
   ramena(b, -1, 0); const zbG = ramena(new Builder(), 1, 0).build(); zbG.morphAttributes.position = [ramena(new Builder(), 1, 1).build().attributes.position]; const zbM = new THREE.Mesh(zbG, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.15 })); zbM.castShadow = true; zbM.frustumCulled = false; g.add(zbM); const zberac = (t) => { const k = t * t * (3 - 2 * t); if (zbM.morphTargetInfluences[0] !== k) zbM.morphTargetInfluences[0] = k; }; zberac(1);
   // spodok
   b.box(0, 0.5, 0, 1.5, 0.36, 1.9, 0x2f3335); for (const s of [-1, 1]) { b.box(s * 0.98, 0.72, 0, 0.6, 0.4, 2.8, BG); }
-  const body = new THREE.Mesh(b.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08 })), glass = new THREE.Mesh(gl.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.55 })); body.castShadow = body.receiveShadow = true; g.add(body, glass);
+  const body = new THREE.Mesh(b.build(), POD ? new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.08, clearcoat: 0.55, clearcoatRoughness: 0.22 }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.08 })), glass = new THREE.Mesh(gl.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.55 })); body.castShadow = body.receiveShadow = true; g.add(body, glass);
   const okna = new THREE.Mesh(sk.build(), SKLO_KAB); okna.renderOrder = 4; g.add(okna);
+  if (POD) g.add(...skrina350({ R, CR, KA, RAM, GY }, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.3 }))); // podrobné diely zblízka (úroveň 2)
   const napisy = [], label = (t, W, H, x, y, z, ry, na) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * H / W); const q = c.getContext('2d'); q.fillStyle = '#ffffff'; q.textAlign = 'center'; q.textBaseline = 'middle'; let s = c.height * 0.95; do { q.font = `700 ${s}px Arial, sans-serif`; s -= 3; } while (q.measureText(t).width > 500); q.fillText(t, 256, c.height * 0.54); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); napisy.push([m, na]); };
   // popisy na ráme v jednom obrázku na každom boku
   for (const s of [-1, 1]) { const c = document.createElement('canvas'); c.width = 4096; c.height = 84; const q = c.getContext('2d'), X = (z) => (s < 0 ? z + 6 : 6 - z) / 12 * 4096, T = (t, z, y, v, w = 600) => { q.font = `${w} ${v}px Arial, sans-serif`; q.fillText(t, X(z), y); }; q.fillStyle = '#ffffff'; q.strokeStyle = '#ffffff'; q.lineWidth = 3; q.textAlign = 'center'; q.textBaseline = 'middle';
@@ -122,15 +127,15 @@ for (const s of [-1, 1]) { pane(b, s * 0.05, s * 1.13, 0.085, 0.122, 0.012, RUB)
     const B = new THREE.Group(), f = new Builder(), F = 0x4a4f52;
     for (const s of [-1, 1]) {
       f.box(s * 1.05, 0.78, 0, 0.16, 0.24, 4.3, F).box(s * 1.05, 0.56, 0, 0.2, 0.3, 1.1, F);
-      for (const z of [-1.6, 1.6]) { f.box(s * 1.08, 0.625, z, 0.26, 0.34, 0.44, 0x33373a).rod([s * 1.18, 0.625, z], [s * 1.24, 0.625, z], 0.13, 0x9ea3a4, 14); for (const k of [-0.4, 0.4]) for (let i = 0; i < 4; i++) f.rod([s * 1.12, 0.66 + i * 0.075, z + k], [s * 1.12, 0.7 + i * 0.075, z + k], 0.085, i % 2 ? 0x7d8386 : 0x5b6063, 10); }
-      for (const k of [-0.22, 0.22]) for (let i = 0; i < 6; i++) f.rod([s * 1.16, 0.32 + i * 0.09, k], [s * 1.16, 0.37 + i * 0.09, k], 0.13, i % 2 ? 0x8a9092 : 0x666c6e, 12);
+      for (const z of [-1.6, 1.6]) { f.box(s * 1.08, 0.625, z, 0.26, 0.34, 0.44, 0x33373a).rod([s * 1.18, 0.625, z], [s * 1.24, 0.625, z], 0.13, 0x9ea3a4, 14); if (!POD) for (const k of [-0.4, 0.4]) for (let i = 0; i < 4; i++) f.rod([s * 1.12, 0.66 + i * 0.075, z + k], [s * 1.12, 0.7 + i * 0.075, z + k], 0.085, i % 2 ? 0x7d8386 : 0x5b6063, 10); }
+      if (!POD) for (const k of [-0.22, 0.22]) for (let i = 0; i < 6; i++) f.rod([s * 1.16, 0.32 + i * 0.09, k], [s * 1.16, 0.37 + i * 0.09, k], 0.13, i % 2 ? 0x8a9092 : 0x666c6e, 12);
       f.box(s * 1.12, 0.27, 0, 0.32, 0.06, 0.8, F);
       // tlmiče, brzdové valce, pieskovače, hadice
       for (const k of [-1, 1]) { f.rod([s * 1.24, 0.98, k * 0.62], [s * 1.24, 0.42, k * 0.5], 0.032, 0x2b2f31, 9).rod([s * 1.24, 0.72, k * 0.565], [s * 1.24, 0.4, k * 0.497], 0.045, 0x7a8184, 10); f.rod([s * 1.22, 0.93, k * 1.15], [s * 1.22, 0.93, k * 0.78], 0.09, 0x3a3f42, 12).rod([s * 1.22, 0.93, k * 1.15], [s * 1.18, 0.72, k * 1.28], 0.025, 0x9ea3a4, 6); f.box(s * 1.1, 0.78, k * 2.2, 0.2, 0.36, 0.22, 0x33383b).rod([s * 1.06, 0.62, k * 2.22], [s * 0.86, 0.12, k * 2.32], 0.022, 0x1f2224, 6); f.box(s * 0.86, 0.6, k * 2.27, 0.1, 0.26, 0.08, 0x5a4a3c); let p = null; for (let i = 0; i <= 7; i++) { const t = i / 7, q = [s * 1.27, 0.98 - Math.sin(t * 3.14) * 0.3, k * (0.95 + t * 0.95)]; if (p) f.rod(p, q, 0.016, 0x151718, 5); p = q; } }
       f.box(s * 1.2, 0.8, 0, 0.05, 0.1, 0.34, 0xd8dad6);
     }
     f.box(0, 0.72, 0, 2.0, 0.3, 0.8, 0x2b2f31).box(0, 0.62, -0.95, 1.1, 0.6, 0.7, 0x33383a).box(0, 0.62, 0.95, 1.1, 0.6, 0.7, 0x33383a);
-    const fm = new THREE.Mesh(f.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.2 })); fm.castShadow = true; B.add(fm);
+    const fm = new THREE.Mesh(f.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.2 })); fm.castShadow = true; B.add(fm); if (POD) B.add(podvozok350(fm.material));
     // plné kolesá so svetlou obručou a brzdovými kotúčmi
     const W = new Builder(); for (const s of [-1, 1]) { W.rod([s * 0.69, 0, 0], [s * 0.82, 0, 0], 0.625, 0x8d8983, 36).rod([s * 0.675, 0, 0], [s * 0.69, 0, 0], 0.655, 0x9a9da0, 36).rod([s * 0.82, 0, 0], [s * 0.826, 0, 0], 0.61, 0xcfd1cd, 36).rod([s * 0.826, 0, 0], [s * 0.83, 0, 0], 0.545, 0x4b4744, 32).rod([s * 0.83, 0, 0], [s * 0.842, 0, 0], 0.4, 0x67625d, 28).rod([s * 0.842, 0, 0], [s * 0.846, 0, 0], 0.3, 0x55504c, 24).rod([s * 0.842, 0, 0], [s * 0.88, 0, 0], 0.16, 0x7a756f, 16); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; W.rod([s * 0.842, Math.cos(a) * 0.35, Math.sin(a) * 0.35], [s * 0.856, Math.cos(a) * 0.35, Math.sin(a) * 0.35], 0.024, 0x9a958e, 6); } } W.rod([-0.7, 0, 0], [0.7, 0, 0], 0.1, 0x4a4541, 10);
     const wg = W.build(), wm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.45 });
