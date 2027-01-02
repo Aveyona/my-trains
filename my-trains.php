@@ -249,5 +249,6 @@ if ( is_admin() ) {
 	require_once MYTN_DIR . 'includes/admin-dennik.php';
 	require_once MYTN_DIR . 'includes/admin-hermes.php';
 	require_once MYTN_DIR . 'includes/admin-zvierata.php'; // zvieratá a vtáky, spoločné s My Planes
+	require_once MYTN_DIR . 'includes/admin-oblaky.php'; // oblaky spoločnej mapy počasia
 	require_once MYTN_DIR . 'includes/admin-ponuka.php';
 }
