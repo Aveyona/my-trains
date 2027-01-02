@@ -7,7 +7,9 @@ import { Let, km, stred, uhol } from './rogalo-let.js';
 import { LetZvuk } from './let-zvuk.js';
 import { PRISTATIE } from './choc-udaje.js';
 import { STARTY, eura, naStranu, proti, smerStartu } from './startoviska.js';
-import { ZavesModel, rozlozeny } from './zaves-model.js';
+import { ZavesModel } from './zaves-model.js';
+import { rozlozenyPadak, FARBY_PADAK } from './padak-model.js';
+import { PADAKY } from './planes/padaky.js';
 import { terazLeti, dajLet, bod } from './choc-lety.js';
 import { sprievodca } from './modely/vagony/ludia.js';
 import { HV } from './modely/vagony/materialy.js';
@@ -155,9 +157,9 @@ export class Choc {
   osoba([u, v, a, id], o = {}) { if (this.M.zrk < 0) { v = -v; a = Math.PI - a; } const x = this.sx + u, z = this.sz + v, G = sprievodca(HV, { ...civil(id), prazdne: 1, ...o }); G.traverse((q) => { if (q.isMesh) q.castShadow = true; }); G.position.set(x, this.y(x, z), z); G.rotation.y = a; this.h.scene.add(G); return { G, id, u, v }; }
   /** rogalisti, tréner klubu a traja paraglajdisti */
   prides() {
-    const { scene } = this.h, { zrk, smer, trener } = this.M; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + (q[1] + 1.5) * zrk; this.poloz(m, x, z, smer + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), p: [] }; if (!trener) return; Object.assign(this.L, { t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const m = rozlozeny(i, this.sx + q[0], this.sz + q[1] - 2.6, 0.1 * (i - 1), (x, z) => this.y(x, z)); m.receiveShadow = true; scene.add(m); return { o: this.osoba(q), m }; }) }); const n = menovka(MENO_TR, 30); n.position.y = 1.98; this.L.t.G.add(n); this.L.meno = n;
+    const { scene } = this.h, { zrk, smer, trener } = this.M; this.L = { r: ROGALISTI.map((q, i) => { const m = new ZavesModel(scene, i + 1), x = this.sx + q[0] + 3.4, z = this.sz + (q[1] + 1.5) * zrk; this.poloz(m, x, z, smer + (i ? 0.25 : -0.2), 0.42); return { o: this.osoba(q), m }; }), p: [] }; if (!trener) return; Object.assign(this.L, { t: this.osoba(TRENER, { hore: 0xd8d23a }), p: PARA.map((q, i) => { const cx = this.sx + q[0], cz = this.sz + q[1] - 2.6, a = Math.PI + 0.1 * (i - 1), ox = cx - Math.sin(a) * 6.5, oz = cz - Math.cos(a) * 6.5, oy = this.y(ox, oz); return { o: this.osoba(q), m: rozlozenyPadak(scene, FARBY_PADAK[i], ox, oy, oz, a, (this.y(cx, cz) - oy) / 6.5, PADAKY[i]) }; }) /* skutočná plachta so šnúrami zo src/padak-model.js, leží tam, kde predtým jednoduchá */ }); const n = menovka(MENO_TR, 30); n.position.y = 1.98; this.L.t.G.add(n); this.L.meno = n;
   }
-  odides() { const L = this.L, { scene } = this.h; if (!L) return; this.L = null; if (L.meno) { L.meno.removeFromParent(); L.meno.material.map.dispose(); L.meno.material.dispose(); } const pre = (o) => { scene.remove(o.G); o.G.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }; if (L.t) pre(L.t); for (const q of L.r) { pre(q.o); q.m.uprac(); } for (const q of L.p) { pre(q.o); scene.remove(q.m); q.m.geometry.dispose(); } }
+  odides() { const L = this.L, { scene } = this.h; if (!L) return; this.L = null; if (L.meno) { L.meno.removeFromParent(); L.meno.material.map.dispose(); L.meno.material.dispose(); } const pre = (o) => { scene.remove(o.G); o.G.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); }; if (L.t) pre(L.t); for (const q of L.r) { pre(q.o); q.m.uprac(); } for (const q of L.p) { pre(q.o); q.m.uprac(); } }
   // ------------------------------------------------------------ hráč
   /** cena vyvezenia v €: v My Planes platí, kto nevlastní letisko Lisková, na Veľký Choč každý; 0 = zadarmo, null = ešte nevieme */
   cena(id = this.id) { const D = this.l.misie.D; if (this.l.sam()) return 0; return !D ? null : D.ma && STARTY[id].lisk ? 0 : (D.starty && D.starty[id]) ?? (id === 'choc' ? D.vyvoz || 0 : null); }
