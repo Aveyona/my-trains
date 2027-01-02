@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "zamracene",
-   "t": "Na Liptov sa ženie sneženie a gazdom dochádza krmivo. Výrobňa v Okoličnom má zásobu už len na deň. Ide vlak s obilím z Kežmarku, dovez ho skôr, než zapadnú cesty. Skrátená jazda: vlak preberáš v stanici Liptovský Hrádok.",
+   "t": "Na Liptov sa ženie sneženie a gazdom dochádza krmivo. Výrobňa v Okoličnom má zásobu už len na deň. Vlak s obilím z Kežmarku stojí v Liptovskom Hrádku, dovez ho skôr, než zapadnú cesty.",
    "z": "Obilie je v Okoličnom a miešačky sa rozbehli. Prvé autá s krmivom vyrazili ešte pred snehom.",
    "zz": "Obilie je v Okoličnom. Zvyšok kontroly dokončí nočná zmena, krmivo sa už mieša.",
    "eur": 3000,
@@ -59,7 +59,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Obilie naložili po daždi a vlhké zrno sa vo vozni samo zohrieva. V Okoličnom majú sušiareň. Cestou kontroluj teplotu a zbytočne sa nezdržuj. Skrátená jazda: vlak preberáš v stanici Liptovský Mikuláš.",
+   "t": "Obilie naložili po daždi a vlhké zrno sa vo vozni samo zohrieva. Vlak stojí v Liptovskom Mikuláši a sušiareň v Okoličnom je na dohľad. Cestou skontroluj teplotu a nezdržuj sa.",
    "z": "Zrno je v sušiarni a chladne. Laborant ti podal ruku, celý vlak je zachránený.",
    "zz": "Zrno je v sušiarni. Laborant ho ešte raz premeria, no prišlo včas.",
    "eur": 4500,
@@ -69,9 +69,7 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xkrm21",
-    "xkrm22",
-    "xkrm23"
+    "xkrm21"
    ],
    "var": [
     {
@@ -87,9 +85,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xkrm21",
-      "xkrm24",
-      "xkrm23"
+      "xkrm21"
      ]
     }
    ]
@@ -106,8 +102,8 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Výrobňa v Okoličnom potrebuje do rána vymeniť vozne. V Okoličnom zastav: na vlečku sa pristavia plné, prázdne sa pripoja k tebe. Odvez ich do Východnej, odtiaľ pôjdu do Kežmarku a ráno ich znova naložia. Skrátená jazda: vlak preberáš v stanici Kráľova Lehota.",
-   "z": "Prázdne vozne prevzal vo Východnej rušeň z Kežmarku a na vlečke v Okoličnom sa už vykladá. Ráno nikto nečaká.",
+   "t": "Výrobňa v Okoličnom vymenila vozne ešte v noci. Prázdne stoja v Kráľovej Lehote. Odvez ich do Východnej, odtiaľ pôjdu do Kežmarku a ráno ich znova naložia.",
+   "z": "Prázdne vozne prevzal vo Východnej rušeň z Kežmarku. Ráno nikto nečaká.",
    "zz": "Vozne sú vo Východnej. Rannej zmene ostalo ešte pár drobností, nakladať však môže.",
    "eur": 3500,
    "xp": 330,
@@ -162,8 +158,8 @@
    "n": "Zatvorené strechy",
    "kto": "Skladník z Kežmarku",
    "stoj": 30,
-   "t": "Pred snehom musia byť strechy vozňov zavreté. V najbližšej stanici zastav, skontrolujú sa.",
-   "u": "Zastav v stanici, skontrolujú sa strechy vozňov.",
+   "t": "Pred snehom musia byť strechy vozňov zavreté. Zastav, skontrolujú sa.",
+   "u": "Zastav, skontrolujú sa strechy vozňov.",
    "stoji": "Kontrolujú sa strechy vozňov.",
    "konce": [
     "Strechy sú zavreté, zrno ostane suché."
@@ -218,8 +214,8 @@
    "n": "Vzorka pre laboratórium",
    "kto": "Laborantka",
    "stoj": 25,
-   "t": "Výrobňa chce vedieť, aké zrno prichádza. V stanici zastav, odoberie sa vzorka.",
-   "u": "Zastav v stanici, odoberie sa vzorka zrna.",
+   "t": "Výrobňa chce vedieť, aké zrno prichádza. Zastav, odoberie sa vzorka.",
+   "u": "Zastav, odoberie sa vzorka zrna.",
    "stoji": "Odoberá sa vzorka zrna.",
    "konce": [
     "Vzorka je v obálke a zrno je v poriadku."
@@ -274,8 +270,8 @@
    "n": "Teplota zrna",
    "kto": "Laborant",
    "stoj": 30,
-   "t": "Vlhké zrno sa zohrieva. V najbližšej stanici zastav a nájdite vozeň, ktorý je najteplejší.",
-   "u": "Zastav v stanici, zmeria sa teplota zrna.",
+   "t": "Vlhké zrno sa zohrieva. Zastav a nájdite vozeň, ktorý je najteplejší.",
+   "u": "Zastav, zmeria sa teplota zrna.",
    "stoji": "Meria sa teplota zrna vo vozňoch.",
    "konce": [
     "Teplý vozeň je označený, dispečer o ňom vie."
@@ -302,8 +298,8 @@
    "n": "Vzduch pre zrno",
    "kto": "Laborant",
    "stoj": 30,
-   "t": "Zrno potrebuje vzduch. V stanici zastav, na teplom vozni sa pootvoria poklopy.",
-   "u": "Zastav v stanici, vozeň sa vyvetrá.",
+   "t": "Zrno potrebuje vzduch. Zastav, na teplom vozni sa pootvoria poklopy.",
+   "u": "Zastav, vozeň sa vyvetrá.",
    "stoji": "Teplý vozeň sa vetrá.",
    "konce": [
     "Para je vonku a teplota prestala rásť."
@@ -414,8 +410,8 @@
    "n": "Spojené hadice",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "K vlaku pribudli vozne. V najbližšej stanici zastav, skontroluje sa, či všade prechádza vzduch do bŕzd.",
-   "u": "Zastav v stanici, skontrolujú sa kohúty.",
+   "t": "K vlaku pribudli vozne. Zastav, skontroluje sa, či všade prechádza vzduch do bŕzd.",
+   "u": "Zastav, skontrolujú sa kohúty.",
    "stoji": "Kontrolujú sa brzdové kohúty.",
    "konce": [
     "Vzduch prechádza až na koniec vlaku."
@@ -442,8 +438,8 @@
    "n": "Prázdne a čisté",
    "kto": "Skladník z Kežmarku",
    "stoj": 25,
-   "t": "Do vozňov sa ráno znova nasype zrno. V stanici zastav, treba ich pozrieť zvnútra.",
-   "u": "Zastav v stanici, prezrú sa prázdne vozne.",
+   "t": "Do vozňov sa ráno znova nasype zrno. Zastav, treba ich pozrieť zvnútra.",
+   "u": "Zastav, prezrú sa prázdne vozne.",
    "stoji": "Prezerajú sa prázdne vozne.",
    "konce": [
     "Vozne sú čisté a pripravené na nakládku."

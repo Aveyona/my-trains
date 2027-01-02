@@ -15,9 +15,9 @@
    "zac": "Sučany",
    "ciel": "Vrútky",
    "co": "betónové rúry",
-   "t": "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celú Tepličku. Skrátená jazda: vlak vedieš len do stanice Vrútky, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Vrútky si vlak odovzdal kolegovi. Rúry sú v Tepličke a kohút cestoval domov v debničke. Od rána vraj kikiríka s ozvenou.",
-   "zz": "V stanici Vrútky si vlak odovzdal kolegovi. Rúry sú v Tepličke. Kohút vyskočil až tam a výpravca má odvtedy nový budík.",
+   "t": "V Prefe nakladajú kanalizačné rúry a do jednej z nich sa v noci schoval kohút zo Sučian. Zistíš to až cestou: zakikiríka vždy, keď zabrzdíš. Nájdi ho a dostaň von, kým nezobudí celé Vrútky.",
+   "z": "Rúry sú vo Vrútkach a kohút cestoval domov v debničke. Od rána vraj kikiríka s ozvenou.",
+   "zz": "Rúry sú vo Vrútkach. Kohút vyskočil až tam a výpravca má odvtedy nový budík.",
    "eur": 3500,
    "xp": 350,
    "nalada": "pokojna",
@@ -95,8 +95,8 @@
    "n": "Kikirikí z rúr",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Z tvojho vlaku počuť kohúta! V najbližšej stanici zastav a zisti, v ktorej rúre sedí.",
-   "u": "Zastav v stanici a nájdi rúru s kohútom.",
+   "t": "Z tvojho vlaku počuť kohúta! Zastav a zisti, v ktorej rúre sedí.",
+   "u": "Zastav a nájdi rúru s kohútom.",
    "stoji": "Počúvajú sa rúry, jedna po druhej.",
    "konce": [
     "Kohút je v rúre na treťom vozni. Vyliezť sa mu nechce."

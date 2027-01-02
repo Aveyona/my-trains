@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Trenčianskej Teplej. Trikrát zastav a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost. Skrátená jazda: vlak vedieš len do stanice Ladce, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Ladce si vlak odovzdal kolegovi. Chvost sledoval tvoj vlak až do Trenčianskej Teplej a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu.",
-   "zz": "V stanici Ladce si vlak odovzdal kolegovi. Vlak je v Trenčianskej Teplej a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto.",
+   "t": "Na debnách je napísané Obruče na tanky a niekto sa o ne až priveľmi zaujíma. Vytlač vozne od skladu za stanicu, zmeň smer a choď do Ladiec. Cestou zastavuj a pozeraj sa na autá pri trati. Ktoré bude všade, to je chvost.",
+   "z": "Chvost sledoval tvoj vlak až do Ladiec a v debnách našiel len vzduch. Skutočné obruče medzitým odišli iným vlakom na druhú stranu.",
+   "zz": "Vlak je v Ladcoch a debny sú prázdne, presne podľa plánu. Kto vás sledoval, sa však nepodarilo zistiť naisto.",
    "eur": 7000,
    "xp": 600,
    "uroven": 1,
@@ -23,8 +23,7 @@
    "kroky": 1,
    "bocne": [
     "xpuc11",
-    "xpuc12",
-    "xpuc13"
+    "xpuc12"
    ],
    "var": []
   },
@@ -40,9 +39,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Bytče. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola. Skrátená jazda: vlak vedieš len do stanice Považská Bystrica, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Považská Bystrica si vlak odovzdal kolegovi. Duše sú v Bytči, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo.",
-   "zz": "V stanici Považská Bystrica si vlak odovzdal kolegovi. Duše dorazili do Bytče. Farár z Považia však ešte stále čaká na vysvetlenie.",
+   "t": "Od skladu odchádza vlak plný duší do pneumatík a pôjde do Považskej Bystrice. Do vysielačky pravdivo nahlás, čo vezieš. Výpravca je nový a slovo duša pozná len z kostola.",
+   "z": "Duše sú v Považskej Bystrici, všetky dobre zabalené. Výpravca si ospravedlnenie zapísal do knihy a prosil, aby sa o tom veľa nehovorilo.",
+   "zz": "Duše dorazili do Považskej Bystrice. Farár z Považia však ešte stále čaká na vysvetlenie.",
    "eur": 5500,
    "xp": 500,
    "uroven": 1,
@@ -87,7 +86,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Kaučuk priplával loďou do prístavu Koper a vlakom prešiel až do Trenčianskej Teplej. Odvez ho do Púchova, za stanicou zmeň smer a vozne zatlač medzi haly závodu. Dopredu neuvidíš nič, len steny a vlastné vozne, preto počúvaj hlas z prvého vozňa. Skrátená jazda: vlak preberáš v stanici Ladce.",
+   "t": "Kaučuk priplával loďou do prístavu Koper a vlakom prešiel až do Ladiec, kde čakal na voľnú koľaj. Odvez ho do Púchova, za stanicou zmeň smer a vozne zatlač medzi haly závodu. Dopredu neuvidíš nič, len steny a vlastné vozne, preto počúvaj hlas z prvého vozňa.",
    "z": "Kaučuk je medzi halami a z posledného vozňa po prvú stenu ostalo pár metrov. Majster povedal, že pískať vie každý, ale takto zastaviť málokto.",
    "zz": "Kaučuk je v závode. Pri ďalšom tlačení viac počúvaj hlas z prvého vozňa.",
    "eur": 5000,
@@ -294,8 +293,8 @@
    "n": "Duša, ktorá chce von",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Z druhého vozňa sa ozýva syčanie. Jedna duša sa sama nafukuje a tlačí na dvere. V stanici zastav, kým vyhrá.",
-   "u": "Zastav v stanici, treba vypustiť dušu.",
+   "t": "Z druhého vozňa sa ozýva syčanie. Jedna duša sa sama nafukuje a tlačí na dvere. Zastav, kým vyhrá.",
+   "u": "Zastav, treba vypustiť dušu.",
    "stoji": "Vo vozni sa nafukuje duša.",
    "konce": [
     "Duša je vypustená. Na dverách ostal odtlačok ako od veľkej šišky."
@@ -322,8 +321,8 @@
    "n": "Čaj, farár a prázdne nástupište",
    "kto": "Farár",
    "stoj": 30,
-   "t": "Dostal som správu o vašich dušiach. Zastavte, prosím, v stanici. Mám so sebou čaj pre všetkých a kostolníka s harmonikou.",
-   "u": "Zastav v stanici, čaká ťa farár s čajom.",
+   "t": "Dostal som správu o vašich dušiach. Zastavte, prosím. Mám so sebou čaj pre všetkých a kostolníka s harmonikou.",
+   "u": "Zastav, čaká ťa farár s čajom.",
    "stoji": "Na nástupišti čaká farár s čajom.",
    "konce": [
     "Farár poklepal na pneumatiku, požehnal ju a priznal, že jeho auto má tiež len štyri duše."

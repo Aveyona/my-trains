@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V Kysaku začali odlievať mostný nosník a cement v silách dochádza. Keď sa liatie preruší, nosník je na vyhodenie. Naložený vlak z cementárne v Dvorníkoch čaká v Haniske pri Košiciach. Dovezte ho po vlečke až k silám, skôr než betón stuhne. Skrátená jazda: vlak preberáš v stanici Kostoľany nad Hornádom.",
+   "t": "V Kysaku začali odlievať mostný nosník a cement v silách dochádza. Keď sa liatie preruší, nosník je na vyhodenie. Naložený vlak z cementárne čaká v Kostoľanoch nad Hornádom. Dovezte ho po vlečke až k silám, skôr než betón stuhne.",
    "z": "Cement je v silách a miešačka sa ani nezastavila. Nosník je odliaty na jeden raz.",
    "zz": "Cement je v silách a liatie pokračuje. Pár drobností na vozňoch dokončí nočná zmena.",
    "eur": 4500,
@@ -59,7 +59,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na troch vozňoch leží jediný nosník, dlhý 42 metrov. Na ceste by sa nevytočil, preto ide údolím Hornádu po koľajniciach. V oblúkoch choď pomaly a brzdi zľahka, stavbári naň čakajú v Margecanoch. Skrátená jazda: vlak preberáš v stanici Malá Lodina.",
+   "t": "Na troch vozňoch leží jediný nosník, dlhý 42 metrov. Na ceste by sa nevytočil, preto ide z Malej Lodiny údolím Hornádu po koľajniciach. V oblúkoch choď pomaly a brzdi zľahka, stavbári naň čakajú v Margecanoch.",
    "z": "Nosník je v Margecanoch bez jediného škrabanca. Stavbári ho zajtra položia na piliere.",
    "zz": "Nosník je v Margecanoch. Stavbári ho ešte raz prezrú, potom ho položia na piliere.",
    "eur": 5000,
@@ -98,17 +98,17 @@
    "nazov": "Skúška mosta",
    "druh": "rusen",
    "zap": 1,
-   "zac": "Veľká Lodina",
-   "ciel": "Margecany",
+   "zac": "Kysak",
+   "ciel": "Veľká Lodina",
    "kmod": 3,
    "kmdo": 400,
    "co": "",
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Most cez Hornád pri Kysaku je po oprave a treba ho vyskúšať. Zastav naň rušňom presne do stredu a počkaj, kým sa odmeria, o koľko sa prehol. Potom ho prejdi trikrát, vždy rýchlejšie. Skrátená jazda: vlak preberáš v stanici Veľká Lodina.",
+   "t": "Most cez Hornád za Kysakom je po oprave a treba ho vyskúšať. Snímač je už na rušni. Zastav na moste presne v strede a počkaj, kým sa odmeria, o koľko sa prehol. Potom ho prejdi trikrát, vždy rýchlejšie, a zápis odovzdaj vo Veľkej Lodine.",
    "z": "Most vydržal všetko a zápis je podpísaný. Prvý vlak s cestujúcimi po ňom pôjde ešte dnes.",
-   "zz": "Rušeň je v cieli. Most ešte dostane jedno meranie a potom sa otvorí.",
+   "zz": "Rušeň je vo Veľkej Lodine. Most ešte dostane jedno meranie a potom sa otvorí.",
    "eur": 4000,
    "xp": 380,
    "uroven": 1,
@@ -116,8 +116,7 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "mosttest",
-    "xkys33"
+    "mosttest"
    ],
    "var": [
     {
@@ -162,8 +161,8 @@
    "n": "Suchý cement",
    "kto": "Obsluha cementárne",
    "stoj": 30,
-   "t": "Cement nesmie navlhnúť, inak stvrdne ešte vo vozni. V najbližšej stanici zastav, skontrolujú sa veká.",
-   "u": "Zastav v stanici, skontrolujú sa veká nádob.",
+   "t": "Cement nesmie navlhnúť, inak stvrdne ešte vo vozni. Zastav, skontrolujú sa veká.",
+   "u": "Zastav, skontrolujú sa veká nádob.",
    "stoji": "Kontrolujú sa veká nádob.",
    "konce": [
     "Veká tesnia a cement je suchý."
@@ -190,7 +189,7 @@
    "n": "Biely oblak",
    "kto": "Dispečer",
    "stoj": 30,
-   "t": "Za vlakom sa práši cement. V najbližšej stanici zastav plynulo, jeden ventil asi netesní.",
+   "t": "Za vlakom sa práši cement. Zastav plynulo, jeden ventil asi netesní.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Hľadá sa ventil, z ktorého sa práši.",
    "konce": [
@@ -218,7 +217,7 @@
    "n": "Betón tuhne",
    "kto": "Majster z výrobne",
    "stoj": 25,
-   "t": "Miešačka ide na posledný cement! Zastav v najbližšej stanici načas a priprav prípojky, v Kysaku potom začneme čerpať hneď.",
+   "t": "Miešačka ide na posledný cement! Zastav načas a priprav prípojky, v Kysaku potom začneme čerpať hneď.",
    "u": "Príď načas a zastav, pripravia sa prípojky.",
    "stoji": "Pripravujú sa prípojky na prečerpanie.",
    "konce": [
@@ -274,7 +273,7 @@
    "n": "Reťaze na nosníku",
    "kto": "Vedúci prepravy",
    "stoj": 30,
-   "t": "Po oblúkoch treba pozrieť, či reťaze držia. V najbližšej stanici zastav plynulo.",
+   "t": "Po oblúkoch treba pozrieť, či reťaze držia. Zastav plynulo.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Doťahujú sa reťaze na nosníku.",
    "konce": [

@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Farmám na Spiši sa míňa krmivo a výrobni v Spišských Vlachoch dochádza obilie. Zo Spišskej Novej Vsi ide naložený vlak so zrnom z Kežmarku, dovez ho rovno k silu. Cestou sa z každého vozňa vezme vzorka, bez nej sa vykladať nesmie. Skrátená jazda: vlak preberáš v stanici Matejovce nad Hornádom.",
+   "t": "Farmám na Spiši sa míňa krmivo a výrobni v Spišských Vlachoch dochádza obilie. Naložený vlak so zrnom z Kežmarku stojí v Matejovciach nad Hornádom, dovez ho rovno k silu. Cestou sa z každého vozňa vezme vzorka, bez nej sa vykladať nesmie.",
    "z": "Zrno padá do zásobníkov a miešačky sa točia. Ráno budú mať kurčatá plné kŕmidlá.",
    "zz": "Obilie je v sile. Laboratórium si ešte pýta pár vzoriek, miešať sa však už môže.",
    "eur": 3000,
@@ -57,7 +57,7 @@
    "rus": "",
    "supr": "",
    "poc": "burka",
-   "t": "Vezieš deväť vozňov zrna z nížiny a nad traťou sa ženie búrka. V prvej stanici zavri veká, cestou ich skontroluj a do sila v Spišských Vlachoch dovez suché zrno. Mokré tam neprevezmú. Skrátená jazda: vlak preberáš v stanici Richnava.",
+   "t": "Deväť vozňov zrna z nížiny stojí v Richnave a nad traťou sa ženie búrka. Zavri veká, cestou ich skontroluj a do sila v Spišských Vlachoch dovez suché zrno. Mokré tam neprevezmú.",
    "z": "Vodu z viek striaslo až pri sile a zrno je suché. Vedúci sila podpísal prevzatie bez jedinej poznámky.",
    "zz": "Zrno je v sile. Vedúci dal časť radšej dosušiť, viac kontrol by ho upokojilo.",
    "eur": 4500,
@@ -272,7 +272,7 @@
    "n": "Kontrola vo vetre",
    "kto": "Dispečer",
    "stoj": 30,
-   "t": "Vietor sa oprel do vlaku. V stanici zastav plynulo a skontroluje sa, či veká držia.",
+   "t": "Vietor sa oprel do vlaku. Zastav plynulo a skontroluje sa, či veká držia.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Kontrolujú sa veká vozňov.",
    "konce": [
@@ -300,8 +300,8 @@
    "n": "Je zrno suché?",
    "kto": "Vedúci sila",
    "stoj": 30,
-   "t": "Mokré zrno neprevezmem. V stanici zastav, treba nazrieť pod veká a chytiť zrno do ruky.",
-   "u": "Zastav v stanici, skontroluje sa zrno.",
+   "t": "Mokré zrno neprevezmem. Zastav, treba nazrieť pod veká a chytiť zrno do ruky.",
+   "u": "Zastav, skontroluje sa zrno.",
    "stoji": "Kontroluje sa, či je zrno suché.",
    "konce": [
     "Zrno je suché, silo ho prevezme."

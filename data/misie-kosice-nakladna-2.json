@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Divadlo hrá večer v Prešove. V sklade pri Hornáde nalož debny v takom poradí, v akom ich budú vykladať. Je medzi nimi veľké zrkadlo, preto sa cestou nesmie prudko brzdiť. Skrátená jazda: vlak vedieš len do stanice Kostoľany nad Hornádom, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Kostoľany nad Hornádom si vlak odovzdal kolegovi. Kulisy sú v Prešove a zrkadlo stojí na javisku. Herečka sa v ňom videla celá a povedala, že doprava bola lepšia než obsadenie.",
-   "zz": "V stanici Kostoľany nad Hornádom si vlak odovzdal kolegovi. Kulisy sú v Prešove. Predstavenie bude, len zrkadlo dnes zahrá prázdny rám.",
+   "t": "Divadlo hrá večer v Prešove. V sklade pri Hornáde nalož debny v takom poradí, v akom ich budú vykladať. Je medzi nimi veľké zrkadlo, preto sa cestou nesmie prudko brzdiť. V Kostoľanoch nad Hornádom kulisy preložia na divadelné auto.",
+   "z": "Kulisy v Kostoľanoch preložili na auto a zrkadlo večer stálo na javisku. Herečka sa v ňom videla celá a povedala, že doprava bola lepšia než obsadenie.",
+   "zz": "Kulisy sú v Kostoľanoch a idú ďalej autom. Predstavenie bude, len zrkadlo dnes zahrá prázdny rám.",
    "eur": 3500,
    "xp": 350,
    "uroven": 1,
@@ -58,7 +58,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Zberatelia posielajú historické autá na zraz do Popradu. Každé naveď po rampe na vozeň, pripútaj a premeraj pod obrysnicou. Jedno je so strešným nosičom privysoké, to treba vyriešiť pred odchodom. V Ružíne vlak odovzdáš kolegovi, ktorý ide do Popradu. Skrátená jazda: vlak preberáš v stanici Veľká Lodina.",
+   "t": "Zberatelia posielajú historické autá na zraz pri priehrade Ružín. Vo Veľkej Lodine ich ešte raz premeraj pod obrysnicou a skontroluj popruhy. Jedno auto je so strešným nosičom privysoké, to treba vyriešiť pred odchodom.",
    "z": "Autá sú v Ružíne bez jediného škrabanca. Zberatelia, ktorí sa vezú s nimi, ich najprv pohladili a až potom sa pozdravili s tebou.",
    "zz": "Autá sú v Ružíne. Jeden zberateľ našiel na laku odtlačok popruhu a tvári sa, že je dobový.",
    "eur": 5500,
@@ -69,8 +69,7 @@
    "kroky": 1,
    "bocne": [
     "xkna31",
-    "xkna32",
-    "xkna33"
+    "xkna32"
    ],
    "var": []
   },
@@ -86,7 +85,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Od juhu sa blíži búrka a do Slanca musia ešte dnes prejsť dva nákladné vlaky. Ty vedieš predný. Druhému hráčovi hlás vysielačkou konáre, zver aj zhasnuté návestidlá, vezie krehký náklad. Skrátená jazda: vlak preberáš v stanici Bohdanovce.",
+   "t": "Od juhu sa blíži búrka a z Bohdaniec do Slanca musia ešte dnes prejsť dva nákladné vlaky. Ty vedieš predný. Druhému hráčovi hlás vysielačkou konáre, zver aj zhasnuté návestidlá, vezie krehký náklad.",
    "z": "Oba vlaky sú v Slanci a prvé kvapky padli až na zastavené vozne. Výpravca zavrel okno a uvaril čaj.",
    "zz": "Oba vlaky sú v Slanci, zadný trochu otrasený. Výpravca počíta črepy a búrka klope na okno.",
    "eur": 6500,
@@ -134,7 +133,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vlak s uhlím je na stúpanie k Slancu priťažký a sám ho nevyjde. Druhý hráč tlačí vzadu. Ťah pridávajte aj uberajte spolu a na vrchole ho nechaj za jazdy odpojiť. Skrátená jazda: vlak preberáš v stanici Bohdanovce.",
+   "t": "Vlak s uhlím stojí v Bohdanovciach. Na stúpanie k Slancu je priťažký a sám ho nevyjde. Druhý hráč tlačí vzadu. Ťah pridávajte aj uberajte spolu a na vrchole ho nechaj za jazdy odpojiť.",
    "z": "Uhlie je v Slanci. Rušňovodiči sa cez kopec pozdravili húkačkou a každý išiel svojou cestou.",
    "zz": "Uhlie je v Slanci, hoci sa vozne cestou poriadne naťahovali. Spriahla si zaslúžia odpočinok.",
    "eur": 6000,
@@ -193,7 +192,7 @@
    "n": "Debny po poradí",
    "kto": "Skladník",
    "stoj": 30,
-   "t": "V Prešove budú vykladať po poradí. Nalož debny tak, aby nič nezavadzalo.",
+   "t": "Kulisy budú vykladať po poradí. Nalož debny tak, aby nič nezavadzalo.",
    "u": "Stoj, kým sa naložia debny.",
    "stoji": "Nakladajú sa debny s kulisami.",
    "konce": [
@@ -305,8 +304,8 @@
    "n": "Voľný popruh",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Na vozni s autami niečo pláca o plošinu. V najbližšej stanici zastav a pozri popruhy.",
-   "u": "Zastav v stanici, skontrolujú sa popruhy.",
+   "t": "Na vozni s autami niečo pláca o plošinu. Zastav a pozri popruhy.",
+   "u": "Zastav, skontrolujú sa popruhy.",
    "stoji": "Kontrolujú sa popruhy.",
    "konce": [
     "Popruh je dotiahnutý a autá stoja pevne."

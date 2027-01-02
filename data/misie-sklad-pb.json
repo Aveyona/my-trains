@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Ilavy a počúvaj, kto sa na ne bude pýtať. Skrátená jazda: vlak vedieš len do stanice Púchov, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Púchov si vlak odovzdal kolegovi. Falšovateľ si po kmene prišiel sám a na nástupišti ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ.",
-   "zz": "V stanici Púchov si vlak odovzdal kolegovi. Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal.",
+   "t": "Vedúci skladu dreva v Považskej Bystrici má podozrenie, že mu niekto podstrčil cudzie kmene s falošnou ciachou. Je noc. Vystúp z rušňa, posvieť si baterkou na čelá kmeňov a nájdi tri, ktoré nesedia s dokladom. Naložené kmene potom odvez ako návnadu do Púchova a počúvaj, kto sa na ne bude pýtať.",
+   "z": "Falšovateľ si po kmene prišiel sám a na nástupišti v Púchove ho čakala polícia. Sklad bol obeťou podvodu a drevo dostane späť pravý majiteľ.",
+   "zz": "Falošné kmene sú v bezpečí a polícia už vie, čí hlas sa na ne pýtal.",
    "eur": 5000,
    "xp": 500,
    "uroven": 1,
@@ -57,7 +57,7 @@
    "rus": "3202",
    "supr": "",
    "poc": "",
-   "t": "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu a ty ju z Bytče vezieš parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť. Skrátená jazda: vlak preberáš v stanici Plevník-Drienové.",
+   "t": "Leto 1920. V Žiline kúpili prvú futbalovú loptu pre Považskú Bystricu. Do Plevníka ju priviezli povozom a posledný kúsok ide parným vlakom spolu so žrďami na bránky. Lopta je okrúhla a vo vlaku nevydrží na jednom mieste. Dovez ju skôr, než chlapci vo Vŕbí stratia trpezlivosť.",
    "z": "Lopta je v Považskej Bystrici, žrde tiež. Prvý zápas sa môže začať, len čo z ihriska odíde posledná krava.",
    "zz": "Lopta dorazila trochu obitá a bránka má jednu žrď kratšiu. Kravám sa to páči.",
    "eur": 4500,
@@ -102,7 +102,7 @@
    "rus": "3202",
    "supr": "",
    "poc": "",
-   "t": "Je po vojne a cestný most v Považskej Bystrici leží vo Váhu. Z Ladiec vezieš drevo na dočasný most. Vozne majú len ručné brzdy, preto s tebou ide brzdár. Povely mu dávaš píšťalou rušňa a on podľa nich brzdy uťahuje a povoľuje. Skrátená jazda: vlak preberáš v stanici Púchov.",
+   "t": "Je po vojne a cestný most v Považskej Bystrici leží vo Váhu. Drevo na dočasný most je naložené v Púchove. Vozne majú len ručné brzdy, preto s tebou ide brzdár. Povely mu dávaš píšťalou rušňa a on podľa nich brzdy uťahuje a povoľuje.",
    "z": "Drevo je v sklade a tesári už merajú prvé trámy. Brzdár počul každý hvizd a vlak ho poslúchol.",
    "zz": "Drevo je na mieste. Brzdárovi ešte chvíľu bude hvízdať v ušiach.",
    "eur": 6000,
@@ -170,8 +170,8 @@
    "n": "Neznámy hlas",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Vo vysielačke sa pýta niekto, kto sa nepredstavil. Chce vedieť, v ktorom vozni idú kmene z Považskej Bystrice. V najbližšej stanici zastav, skúsime ho zdržať.",
-   "u": "Zastav v stanici a počúvaj vysielačku.",
+   "t": "Vo vysielačke sa pýta niekto, kto sa nepredstavil. Chce vedieť, v ktorom vozni idú kmene z Považskej Bystrice. Zastav, skúsime ho zdržať.",
+   "u": "Zastav a počúvaj vysielačku.",
    "stoji": "Neznámy hlas je stále na príjme.",
    "konce": [
     "Hlas poďakoval a zmizol. Vie, kam vlak ide, a to stačí."
@@ -214,7 +214,7 @@
    "u": "Zastav v stanici a tvár sa, že nič nevieš.",
    "stoji": "Okolo vozňov chodí muž s baterkou a číta čelá kmeňov.",
    "konce": [
-    "Muž odišiel a bude čakať v Ilave."
+    "Muž odišiel a bude čakať v Púchove."
    ]
   },
   "xpbs13": {
@@ -306,8 +306,8 @@
    "n": "Kravy v bránke",
    "kto": "Kapitán mužstva",
    "stoj": 35,
-   "t": "Tu Vŕbie. Skúšame postaviť bránku, ale kravy sa o žrde škrabú a zhadzujú ich. V najbližšej stanici zastav a priprav nám pevnejšie žrde.",
-   "u": "Zastav v stanici, vyberú sa pevnejšie žrde.",
+   "t": "Tu Vŕbie. Skúšame postaviť bránku, ale kravy sa o žrde škrabú a zhadzujú ich. Zastav a priprav nám pevnejšie žrde.",
+   "u": "Zastav, vyberú sa pevnejšie žrde.",
    "stoji": "Vyberajú sa žrde, ktoré vydržia aj kravu.",
    "konce": [
     "Žrde sú vybrané. Na skúšku sa o ne oprel najťažší chlap zo stanice."
@@ -390,8 +390,8 @@
    "n": "Pred vlečkou",
    "kto": "Výpravca",
    "stoj": 45,
-   "t": "Vlečka v sklade sa končí zarážadlom. V najbližšej stanici zastav a pripravte ručné brzdy, nech vlak na nej udržíte.",
-   "u": "Zastav v stanici a dávaj brzdárovi povely píšťalou.",
+   "t": "Vlečka v sklade sa končí zarážadlom. Zastav a pripravte ručné brzdy, nech vlak na nej udržíte.",
+   "u": "Zastav a dávaj brzdárovi povely píšťalou.",
    "stoji": "Brzdár prechádza od vozňa k vozňu.",
    "konce": [
     "Brzdy sú pripravené, vlak môže k zarážadlu."

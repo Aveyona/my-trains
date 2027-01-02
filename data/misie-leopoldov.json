@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V liehovare ti niekto podstrčil nákladné listy, na ktorých chýba polovica textu. Pracovník ministerstva tvrdí, že je napísaná neviditeľným atramentom a ukáže sa teplom. Odvez cisterny do Trnavy, cestou listy nahrej pri kúrení v kabíne a zisti heslo. V Trnave si po ne príde kuriér. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Brestovany si vlak odovzdal kolegovi. Kuriér v Trnave počul správne heslo, usmial sa a podal ti ruku. Tú istú ruku mu o minútu podal aj pán z ministerstva, len ju už nepustil.",
-   "zz": "V stanici Brestovany si vlak odovzdal kolegovi. Cisterny sú v Trnave. Kuriér niečo tušil a stratil sa v dave, listy však máme my.",
+   "t": "V liehovare ti niekto podstrčil nákladné listy, na ktorých chýba polovica textu. Pracovník ministerstva tvrdí, že je napísaná neviditeľným atramentom a ukáže sa teplom. Kuriér si po listy príde už v Brestovanoch, času je málo. Cestou ich nahrej pri kúrení v kabíne a zisti heslo.",
+   "z": "Kuriér v Brestovanoch počul správne heslo, usmial sa a podal ti ruku. Tú istú ruku mu o minútu podal aj pán z ministerstva, len ju už nepustil.",
+   "zz": "Cisterny sú v Brestovanoch. Kuriér niečo tušil a stratil sa medzi ľuďmi, listy však máme my.",
    "eur": 5000,
    "xp": 450,
    "uroven": 1,
@@ -40,7 +40,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na výstavu o leopoldovskej pevnosti vezieš jeden vozeň zeminy. Niekto však do výkazu opísal údaj z výstavného panela: zemina a kameň z celej pevnosti by naplnili vlak dlhý 192 kilometrov. Dispečer výkazu verí a na trati hľadá zvyšok tvojho vlaku. Skrátená jazda: vlak preberáš v stanici Veľké Kostoľany.",
+   "t": "Na výstavu o leopoldovskej pevnosti vezieš z Veľkých Kostolian jeden vozeň zeminy. Niekto však do výkazu opísal údaj z výstavného panela: zemina a kameň z celej pevnosti by naplnili vlak dlhý 192 kilometrov. Dispečer výkazu verí a na trati hľadá zvyšok tvojho vlaku.",
    "z": "Vozeň zeminy je v Leopoldove a výstava môže začať. Dispečer si pre istotu ešte raz pozrel von oknom, či niečo nejde za tebou.",
    "zz": "Zemina je v Leopoldove. Dispečer zatiaľ drží voľnú trať pre zvyšných 191 kilometrov vlaku.",
    "eur": 4500,
@@ -87,7 +87,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Prvý jarmok bol v Leopoldove 17. januára 1713. Na ten dnešný vezieš tovar aj odkaz od richtára: chce hodiny s kukučkou. Peniaze ti nedal, máš len vrece jabĺk. Pri zastávkach vymieňaj s jarmočníkmi, kým sa k hodinám neprepracuješ. Skrátená jazda: vlak preberáš v stanici Brestovany.",
+   "t": "Prvý jarmok bol v Leopoldove 17. januára 1713. Na ten dnešný vezieš tovar od gazdov z Brestovian aj odkaz od richtára: chce hodiny s kukučkou. Peniaze ti nedal, máš len vrece jabĺk. Cestou vymieňaj s jarmočníkmi, kým sa k hodinám neprepracuješ.",
    "z": "Richtár má hodiny s kukučkou. Kukučka zakukala trinásťkrát a richtár vyhlásil, že práve toľko je na jarmoku stánkov s klobásou.",
    "zz": "Jarmok sa začal načas. Hodiny síce idú, ale kukučka sa pri výmene urazila a mlčí.",
    "eur": 4500,
@@ -188,8 +188,8 @@
    "n": "Kto naložil zeminu",
    "kto": "Kustód výstavy",
    "stoj": 30,
-   "t": "Do vozňa mala ísť zemina z bašty, no niekto pribalil aj trpaslíka. Zastav v stanici a pozri sa, čo vezieš.",
-   "u": "Zastav v stanici, treba prezrieť náklad.",
+   "t": "Do vozňa mala ísť zemina z bašty, no niekto pribalil aj trpaslíka. Zastav a pozri sa, čo vezieš.",
+   "u": "Zastav, treba prezrieť náklad.",
    "stoji": "Prezerá sa zemina.",
    "konce": [
     "Vo vozni ostala už len zemina."
@@ -244,8 +244,8 @@
    "n": "Jablká za niečo lepšie",
    "kto": "Jarmočník",
    "stoj": 30,
-   "t": "Na nástupišti sú jarmočníci, čo nestihli vlak. Zastav a vymeň jablká za niečo, čo si richtárov hodinár naozaj vezme.",
-   "u": "Zastav v stanici a vymeň jablká.",
+   "t": "Pri trati sú jarmočníci, čo nestihli vlak. Zastav a vymeň jablká za niečo, čo si richtárov hodinár naozaj vezme.",
+   "u": "Zastav a vymeň jablká.",
    "stoji": "Vymieňa sa tovar.",
    "konce": [
     "Jablká sú preč a vezieš niečo lepšie."
@@ -272,8 +272,8 @@
    "n": "Hodinár",
    "kto": "Hodinár",
    "stoj": 30,
-   "t": "Mám hodiny s kukučkou, ale len jedny idú. Zastav v stanici a vyber si, kým ich nepredám.",
-   "u": "Zastav v stanici a vyber hodiny.",
+   "t": "Mám hodiny s kukučkou, ale len jedny idú. Zastav a vyber si, kým ich nepredám.",
+   "u": "Zastav a vyber hodiny.",
    "stoji": "Vyberajú sa hodiny.",
    "konce": [
     "Hodiny idú a kukučka zatiaľ poslúcha."

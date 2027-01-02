@@ -1,0 +1,911 @@
+{
+"hbyt2": {
+"ulohy": {
+"xbyt21": {
+"t": "Haló, vezú nám zbojníka preč! Je z plechu a má klobúk. Zastavte a nazrite do vozňov.",
+"u": "Zastav, hľadá sa Uhorčík."
+},
+"xbyt22": {
+"u": "Zastav, hľadá sa plechová noha.",
+"t": "Z vášho vlaku trčí noha! Teda, plechová. Radšej zastavte, cestujúci si to fotia."
+},
+"xbyt23": {
+"t": "Prešli ste okolo mňa a z vozňa niekto hral na fujaru. Zastavte, to musí byť on.",
+"u": "Zastav, hľadá sa, kto hrá."
+}
+}
+},
+"hbyt3": {
+"ulohy": {
+"xbyt32": {
+"t": "Protiidúci vlak hlási, že vám z vozňa niečo trčí. Zastavte plynulo a pozrite to."
+},
+"xbyt33": {
+"t": "Uzavretá nádoba by v peci vybuchla. Zastavte a skontrolujte šrot, kým je čas.",
+"u": "Zastav, kontroluje sa šrot."
+}
+}
+},
+"hcad1": {
+"ulohy": {
+"xcad13": {
+"t": "Zastav, lampy vyskúšame, kým je čas."
+}
+}
+},
+"hcie2": {
+"ulohy": {
+"xcie21": {
+"t": "Za vlakom ostáva zlatá čiara, z vozňa sa sype zrno. Zastav, utesním klapku.",
+"u": "Zastav, utesní sa klapka."
+},
+"xcie23": {
+"u": "Zastav, pekár si vezme zrno.",
+"t": "Čakám pri trati s vrecom. Zastav, prosím, z prvého zrna upečiem chlieb."
+}
+}
+},
+"hcie3": {
+"ulohy": {
+"xcie31": {
+"t": "Najprv vyskúšame, ako brzdí. Zastav plynulo, začni skôr než inokedy."
+},
+"xcie33": {
+"t": "Pred vami sú koľaje pod snehom. Choď najviac 50 km/h a zastav.",
+"u": "Choď najviac 50 km/h a zastav."
+}
+}
+},
+"hcie4": {
+"ulohy": {
+"xcie41": {
+"t": "Jeden rám je prázdny! Fotografia vlaku z roku 1968 zmizla. Zastav, prehľadám kufre.",
+"u": "Zastav, hľadá sa fotografia."
+},
+"xcie43": {
+"t": "Fotografiu vraciam do rámu a držím sklo v rukách. Choď najviac 60 km/h a zastav.",
+"u": "Choď najviac 60 km/h a zastav."
+}
+}
+},
+"hcie5": {
+"ulohy": {
+"xcie51": {
+"t": "Na niektorom vozni búchajú dvere. Zastav, nájdem ich."
+},
+"xcie53": {
+"t": "Cítim teplý olej. Choď najviac 60 km/h a zastav, zmeriam ložiská.",
+"u": "Choď najviac 60 km/h a zastav."
+}
+}
+},
+"hcie6": {
+"ulohy": {
+"xcie61": {
+"u": "Zastav, na cisternu pripevnia kvety.",
+"t": "Niesol som kvety na poslednú cisternu a nestihol som to. Čakám pri trati, zastav mi, prosím."
+},
+"xcie62": {
+"t": "Palivo sa v cisternách prelieva a tlačí na vlak. Zastav plynulo."
+}
+}
+},
+"hcuk3": {
+"ulohy": {
+"xcuk31": {
+"t": "Z vášho vlaku padajú ohryzky a niečo v ňom chrúme. Zastavte a zistite, v ktorom vozni to je.",
+"u": "Zastav a nájdi vozeň s diviakmi."
+}
+}
+},
+"hdnv1": {
+"ulohy": {
+"xdnv11": {
+"t": "V noci sa okolo vozňov niekto motal. Zastav a obíď autá. Prototyp má motor vpredu, musí tam teda sedieť nižšie."
+}
+}
+},
+"hdnv2": {
+"ulohy": {
+"xdnv21": {
+"t": "Zastavte, prosím. Obrúčky som schoval do auta, aby sa nestratili. A teraz mám dvesto áut a jeden kľúč."
+}
+}
+},
+"hdnv3": {
+"ulohy": {
+"xdnv31": {
+"t": "Na linke menia poradie áut, tak budem meniť aj ja poradie vozňov. Zastav a označ, čo je v ktorom."
+}
+}
+},
+"hdyn4": {
+"ulohy": {
+"xdyn42": {
+"t": "Žiarovky sú fúkané ručne a jedna vraj praskla. Zastav a prezrite ich.",
+"u": "Zastav, druhý hráč prezrie žiarovky."
+}
+}
+},
+"hfarma2": {
+"ulohy": {
+"xfar21": {
+"t": "Zastavte. Skontrolujem, či pečate na kontajneroch vydržali."
+},
+"xfar22": {
+"t": "Opúšťate uzavreté pásmo. Zastavte, hliadka skontroluje papiere a označenie vozňov.",
+"u": "Zastav pri hliadke."
+}
+}
+},
+"hfarma3": {
+"ulohy": {
+"xfar31": {
+"t": "Opúšťate uzavreté pásmo. Zastavte, hliadka skontroluje papiere a označenie vozňov.",
+"u": "Zastav pri hliadke."
+},
+"xfar33": {
+"t": "Pred cieľom treba vlak ešte raz vydezinfikovať. Zastavte.",
+"u": "Zastav a počkaj na dezinfekciu."
+}
+}
+},
+"hfarma5": {
+"ulohy": {
+"xfar53": {
+"u": "Zastav a počkaj na dezinfekciu.",
+"t": "Sme mimo pásma. Treba vydezinfikovať kolesá."
+},
+"xfar52": {
+"t": "Potrebujem obísť kontajnery. Zastavte plynulo."
+}
+}
+},
+"hfarma6": {
+"ulohy": {
+"xfar62": {
+"t": "Zastavte, skontrolujem pečate.",
+"u": "Zastav, veterinár skontroluje pečate."
+},
+"xfar63": {
+"t": "Závod prijme len čistý vlak. Zastavte.",
+"u": "Zastav a počkaj na dezinfekciu."
+},
+"xfar61": {
+"t": "Na jednom kontajneri povoľuje uzáver. Zastavte plynulo."
+}
+}
+},
+"hfarma7": {
+"ulohy": {
+"xfar72": {
+"t": "Ešte treba vozne vystlať. Zastavte, slama je pripravená.",
+"u": "Zastav, veterinár rozhodí slamu."
+}
+}
+},
+"hfarma8": {
+"ulohy": {
+"xfar82": {
+"t": "Laboratórium potrebuje zoznam vzoriek. Zastavte.",
+"u": "Zastav, veterinár odošle zoznam."
+}
+}
+},
+"hfarma9": {
+"ulohy": {
+"xfar93": {
+"t": "Jedno teľa nechce vstať. Zastavte, pozriem sa naň.",
+"u": "Zastav, veterinár ošetrí teľa."
+},
+"xfar91": {
+"t": "Kravy sú smädné. Zastavte plynulo, napojím ich."
+},
+"xfar92": {
+"t": "Kravy sú nepokojné. Zastavte plynulo, pôjdem k nim."
+}
+}
+},
+"hhan1": {
+"ulohy": {
+"xhan11": {
+"t": "Vlak je ťažký a zo svahu sa rozbieha sám. Zastav plynulo, brzdi skôr a po troche."
+},
+"xhan12": {
+"u": "Choď najviac 50 km/h a zastav."
+}
+}
+},
+"hhan2": {
+"ulohy": {
+"xhan22": {
+"u": "Choď najviac 50 km/h a zastav.",
+"t": "Trať stúpa a vozeň sa kolíše. Ďalší kúsok choď najviac 50 km/h."
+},
+"xhan23": {
+"t": "Pred Handlovou reťaze ešte raz dotiahnem. Zastav."
+}
+}
+},
+"hhan3": {
+"ulohy": {
+"xhan31": {
+"t": "V debne je odliatok ryby a je krehký. Zastav tak jemne, aby debna ani necvakla."
+},
+"xhan32": {
+"u": "Choď najviac 50 km/h a zastav.",
+"t": "V tomto kopci rybu našli. Ďalší kúsok choď najviac 50 km/h, v tuneli sa každé trhnutie ozýva dvakrát."
+},
+"xhan33": {
+"t": "Vykladá sa ručne, zastav plynulo.",
+"u": "Zastav plynulo."
+}
+}
+},
+"hhan5": {
+"ulohy": {
+"xhan52": {
+"u": "Choď najviac 60 km/h a zastav.",
+"t": "Voda steká po svahu. Ďalší kúsok choď najviac 60 km/h, potom posvietim reflektorom dopredu na trať."
+},
+"xhan53": {
+"t": "Deťom je zima. Zastav, rozdám deky a teplý čaj."
+}
+}
+},
+"hhri1": {
+"ulohy": {
+"xhri11": {
+"t": "Pri vlaku bol v noci niekto cudzí. Zastav, skontrolujú sa plomby na cisternách.",
+"u": "Zastav, skontrolujú sa plomby."
+}
+}
+},
+"hhri2": {
+"ulohy": {
+"xhri21": {
+"t": "Z rušňa zmizla desiata a na stúpačke sú biele odtlačky. Zastav, pozrieme sa na to.",
+"u": "Zastav, prezrú sa stopy na rušni."
+},
+"xhri22": {
+"t": "Stopy vedú aj po vozňoch s cementom. Zastav, skontrolujú sa veká.",
+"u": "Zastav, skontrolujú sa veká."
+}
+}
+},
+"hhri3": {
+"ulohy": {
+"xhri31": {
+"t": "Spod vlaku kvapká nafta. Zastav plynulo, treba nájsť, z ktorej cisterny."
+},
+"xhri32": {
+"t": "Nádoba pod ventilom je skoro plná. Zastav plynulo, treba ju vymeniť."
+}
+}
+},
+"hhut1": {
+"ulohy": {
+"xhut11": {
+"t": "Kameň je ťažký a tlačí na klapky. Zastav, treba ich skontrolovať.",
+"u": "Zastav, skontrolujú sa klapky."
+},
+"xhut13": {
+"t": "Pred výsypom potrebujeme čísla vozňov a zavreté klapky. Zastav."
+}
+}
+},
+"hhut4": {
+"ulohy": {
+"xhut42": {
+"t": "Niečo ticho klepe. Zastav plynulo, jedno zaisťovacie rameno je asi voľné."
+},
+"xhut43": {
+"t": "Plech u nás musí ostať suchý. Zastav plynulo a skontrolujte plachty."
+}
+}
+},
+"hhut5": {
+"ulohy": {
+"xhut52": {
+"t": "Kontajnery držia na vozňoch štyri zámky. Zastav, posvietime na ne.",
+"u": "Zastav, skontrolujú sa zámky."
+},
+"xhut53": {
+"t": "Koniec vlaku je zaprášený a svetlá slabo vidno. Zastav a dajte ich utrieť.",
+"u": "Zastav, utrú sa koncové svetlá."
+}
+}
+},
+"hkna1": {
+"ulohy": {
+"xkna11": {
+"t": "Zastav. Kladivom treba poklepať kolesá a podľa zvuku nájsť to, ktoré klope.",
+"u": "Zastav, poklepú sa kolesá."
+}
+}
+},
+"hkna3": {
+"ulohy": {
+"xkna33": {
+"t": "Na vozni s autami niečo pláca o plošinu. Zastav a pozri popruhy.",
+"u": "Zastav, skontrolujú sa popruhy."
+}
+}
+},
+"hkon3": {
+"ulohy": {
+"xkon32": {
+"t": "Pred hranicou musí byť všetko zamknuté. Zastav, skontrolujú sa zámky na oboch častiach vlaku.",
+"u": "Zastav, skontrolujú sa zámky."
+}
+}
+},
+"hkos2": {
+"ulohy": {
+"xkos21": {
+"t": "Na jednom vozni plieska uvoľnená sieť. Zastav, treba ju dotiahnuť.",
+"u": "Zastav, dotiahne sa sieť."
+}
+}
+},
+"hkov1": {
+"ulohy": {
+"xkov11": {
+"t": "Správa je v jednej z práčok. Zastav a nájdi tú, v ktorej niečo šuchoce.",
+"u": "Zastav, prezrú sa práčky."
+}
+}
+},
+"hkov2": {
+"ulohy": {
+"xkov21": {
+"t": "Zastav, vyskúšame, ktoré dodávky naštartujú. Dúfam, že aspoň jedna.",
+"u": "Zastav, skúšajú sa dodávky."
+},
+"xkov22": {
+"t": "Za vlakom ležia dvere a myslím, že sú naše. Zastav, ostatné treba zachrániť.",
+"u": "Zastav, zavesia sa dvere."
+}
+}
+},
+"hkov3": {
+"ulohy": {
+"xkov31": {
+"t": "Zvitky drôtu sa na vozňoch pohli. Zastav, vozmajster ich zaistí.",
+"u": "Zastav, zaistia sa zvitky."
+}
+}
+},
+"hkrm1": {
+"ulohy": {
+"xkrm11": {
+"t": "Pred snehom musia byť strechy vozňov zavreté. Zastav, skontrolujú sa.",
+"u": "Zastav, skontrolujú sa strechy vozňov."
+},
+"xkrm13": {
+"t": "Výrobňa chce vedieť, aké zrno prichádza. Zastav, odoberie sa vzorka.",
+"u": "Zastav, odoberie sa vzorka zrna."
+}
+}
+},
+"hkrm2": {
+"ulohy": {
+"xkrm21": {
+"t": "Vlhké zrno sa zohrieva. Zastav a nájdite vozeň, ktorý je najteplejší.",
+"u": "Zastav, zmeria sa teplota zrna."
+},
+"xkrm22": {
+"t": "Zrno potrebuje vzduch. Zastav, na teplom vozni sa pootvoria poklopy.",
+"u": "Zastav, vozeň sa vyvetrá."
+}
+}
+},
+"hkrm3": {
+"ulohy": {
+"xkrm32": {
+"t": "K vlaku pribudli vozne. Zastav, skontroluje sa, či všade prechádza vzduch do bŕzd.",
+"u": "Zastav, skontrolujú sa kohúty."
+},
+"xkrm33": {
+"t": "Do vozňov sa ráno znova nasype zrno. Zastav, treba ich pozrieť zvnútra.",
+"u": "Zastav, prezrú sa prázdne vozne."
+}
+}
+},
+"hkys1": {
+"ulohy": {
+"xkys11": {
+"t": "Cement nesmie navlhnúť, inak stvrdne ešte vo vozni. Zastav, skontrolujú sa veká.",
+"u": "Zastav, skontrolujú sa veká nádob."
+},
+"xkys12": {
+"t": "Za vlakom sa práši cement. Zastav plynulo, jeden ventil asi netesní."
+},
+"xkys13": {
+"t": "Miešačka ide na posledný cement! Zastav načas a priprav prípojky, v Kysaku potom začneme čerpať hneď."
+}
+}
+},
+"hkys2": {
+"ulohy": {
+"xkys22": {
+"t": "Po oblúkoch treba pozrieť, či reťaze držia. Zastav plynulo."
+}
+}
+},
+"hlad2": {
+"ulohy": {
+"xlad21": {
+"t": "Pri vlaku vraj niekto chodil s kliešťami. Zastav, treba prezrieť plomby.",
+"u": "Zastav, prezrú sa plomby."
+}
+}
+},
+"hleo2": {
+"ulohy": {
+"xleo21": {
+"t": "Do vozňa mala ísť zemina z bašty, no niekto pribalil aj trpaslíka. Zastav a pozri sa, čo vezieš.",
+"u": "Zastav, treba prezrieť náklad."
+}
+}
+},
+"hleo3": {
+"ulohy": {
+"xleo31": {
+"u": "Zastav a vymeň jablká.",
+"t": "Pri trati sú jarmočníci, čo nestihli vlak. Zastav a vymeň jablká za niečo, čo si richtárov hodinár naozaj vezme."
+},
+"xleo32": {
+"t": "Mám hodiny s kukučkou, ale len jedny idú. Zastav a vyber si, kým ich nepredám.",
+"u": "Zastav a vyber hodiny."
+}
+}
+},
+"hlet1": {
+"ulohy": {
+"xlt12": {
+"u": "Choď najviac 50 km/h a zastav.",
+"t": "Otvárame fľašu na šťastnú cestu. Ďalší kúsok choď najviac 50 km/h, nech nič nevylejeme."
+}
+}
+},
+"hlet2": {
+"ulohy": {
+"xlt22": {
+"u": "Choď najviac 70 km/h a zastav.",
+"t": "Dedko vravel, že lietadlo počuli skôr, než ho videli. Ďalší kúsok choď najviac 70 km/h, nech to celé dopoviem."
+}
+}
+},
+"hlet3": {
+"ulohy": {
+"xlt32": {
+"t": "Stratili sme čas, ale husle neznášajú trhanie. Zastav rýchlo, ale plynulo."
+}
+}
+},
+"hmag2": {
+"ulohy": {
+"xmag21": {
+"t": "Kvapni na kameň v každom vozni ocot. Kde zašumí, tam je vápenec. Zastav a skús to.",
+"u": "Zastav, skúša sa kameň octom."
+}
+}
+},
+"hmik1": {
+"ulohy": {
+"xmik11": {
+"u": "Choď najviac 40 km/h a zastav.",
+"t": "Koleso búcha čoraz viac. Ďalší kúsok choď najviac 40 km/h a zastav, pozriem sa naň."
+}
+}
+},
+"hmik3": {
+"ulohy": {
+"xmik32": {
+"u": "Choď najviac 50 km/h a zastav.",
+"t": "Pred nami sú oblúky. Ďalší kúsok choď najviac 50 km/h, nech sa náklad nezosunie."
+},
+"xmik31": {
+"t": "Dvojkolesie váži vyše tony. Pri zastavení skontrolujem kliny a reťaze."
+}
+}
+},
+"hmik5": {
+"ulohy": {
+"xmik52": {
+"t": "Pre istotu urobíme skúšku. Zastav, pozriem každý vozeň."
+}
+}
+},
+"hmik6": {
+"ulohy": {
+"xmik63": {
+"t": "Už len jedno meranie a môžeme zhasnúť lampy. Zastav."
+}
+}
+},
+"hnms3": {
+"ulohy": {
+"xsnm32": {
+"t": "Jeden vozeň klíči rýchlejšie než ostatné. Zastav, zmeriame vlhkosť.",
+"u": "Zastav, zmeria sa vlhkosť jačmeňa."
+}
+}
+},
+"hnmv1": {
+"ulohy": {
+"xvyh11": {
+"t": "Výhybky ležia šikmo a reťaze sa cestou uvoľnili. Zastav, treba ich dotiahnuť pred úzkymi miestami.",
+"u": "Zastav, dotiahnu sa reťaze."
+}
+}
+},
+"hpbs1": {
+"ulohy": {
+"xpbs11": {
+"t": "Vo vysielačke sa pýta niekto, kto sa nepredstavil. Chce vedieť, v ktorom vozni idú kmene z Považskej Bystrice. Zastav, skúsime ho zdržať.",
+"u": "Zastav a počúvaj vysielačku."
+}
+}
+},
+"hpbs2": {
+"ulohy": {
+"xpbs22": {
+"t": "Tu Vŕbie. Skúšame postaviť bránku, ale kravy sa o žrde škrabú a zhadzujú ich. Zastav a priprav nám pevnejšie žrde.",
+"u": "Zastav, vyberú sa pevnejšie žrde."
+}
+}
+},
+"hpbs3": {
+"ulohy": {
+"xpbs32": {
+"t": "Vlečka v sklade sa končí zarážadlom. Zastav a pripravte ručné brzdy, nech vlak na nej udržíte.",
+"u": "Zastav a dávaj brzdárovi povely píšťalou."
+}
+}
+},
+"hpez1": {
+"ulohy": {
+"xpez11": {
+"t": "Do stanice volá muž, ktorý chce kúpiť jediný vozeň štiepok. Práve ten, v ktorom bola forma. Zastav a skús ho zdržať na príjme.",
+"u": "Zastav a vypočuj si kupca."
+},
+"xpez12": {
+"t": "Popri trati chodí muž a na špagáte ťahá veľký magnet. Tvrdí, že hľadá stratené kľúče. Zastav a pozri sa naňho.",
+"u": "Zastav a všímaj si muža s magnetom."
+}
+}
+},
+"hpie2": {
+"ulohy": {
+"xpie22": {
+"t": "Bahno chladne rýchlejšie, než sme čakali. Zastav, prikryjeme sudy.",
+"u": "Zastav, prikryjú sa sudy."
+}
+}
+},
+"hpie3": {
+"ulohy": {
+"xpie32": {
+"t": "Začína pršať a z hrdze tečie na vozeň. Zastav, prikryjeme sochu.",
+"u": "Zastav, prikryje sa socha."
+}
+}
+},
+"hpil2": {
+"ulohy": {
+"xpil22": {
+"t": "Papiereň chce vedieť, či nie sú štiepky príliš vlhké. Zastav, odoberie sa vzorka.",
+"u": "Zastav, odoberie sa vzorka štiepok."
+}
+}
+},
+"hpol5": {
+"ulohy": {
+"xpol53": {
+"t": "Kurátorka potrebuje podpísať prepravný list. Zastav, výpravca má pečiatku.",
+"u": "Zastav."
+}
+}
+},
+"hpst3": {
+"ulohy": {
+"xpst32": {
+"t": "Snímač ukazuje, že sa jedno koleso hreje. Zastav plynulo, vozmajster ho nájde."
+}
+}
+},
+"hpuc2": {
+"ulohy": {
+"xpuc22": {
+"t": "Z druhého vozňa sa ozýva syčanie. Jedna duša sa sama nafukuje a tlačí na dvere. Zastav, kým vyhrá.",
+"u": "Zastav, treba vypustiť dušu."
+},
+"xpuc23": {
+"u": "Zastav, čaká ťa farár s čajom.",
+"t": "Dostal som správu o vašich dušiach. Zastavte, prosím. Mám so sebou čaj pre všetkých a kostolníka s harmonikou."
+}
+}
+},
+"hsiz1": {
+"ulohy": {
+"xsiz12": {
+"t": "Máme správny vozeň. Zastav, pohár treba vybrať skôr, než sa zrno vysype.",
+"u": "Zastav, hľadá sa pohár v zrne."
+}
+}
+},
+"hskl1": {
+"ulohy": {
+"xskl11": {
+"t": "Agent vyliezol z vozňa a tvári sa ako posunovač. Zastav a nájdi toho, koho svrbí vlákno.",
+"u": "Zastav, prezrú sa posunovači."
+},
+"xskl12": {
+"t": "Agent sa prezliekol a pristúpil znova. Zastav, tentoraz pozeraj na obe ruky aj na lesklé rukávy.",
+"u": "Zastav, hľadá sa agent."
+}
+}
+},
+"hskl2": {
+"ulohy": {
+"xskl21": {
+"t": "Z vozňa sa sypú guľôčky. Zastav, nájdeme dieru podľa cinkania.",
+"u": "Zastav, hľadá sa diera."
+},
+"xskl22": {
+"t": "Čiapka vypadla a dier je zrazu viac. Zastav a zober všetko, čo sa dá niekam napchať.",
+"u": "Zastav, upchajú sa diery."
+}
+}
+},
+"hskl3": {
+"ulohy": {
+"xskl31": {
+"t": "Káble na vozni zamrzli do jedného klbka. Zastav, vozmajster ich pripraví, aby sme v sklárni nestrácali čas.",
+"u": "Zastav, pripravia sa káble."
+}
+}
+},
+"hsla1": {
+"ulohy": {
+"xsla11": {
+"t": "V jednom zo zŕn vo vašom vlaku je mikrofilm. Zastavte, naberte vzorku a preosejte ju.",
+"u": "Zastav, preoseje sa vzorka sladu."
+},
+"xsla12": {
+"u": "Zastav, preoseje sa ďalšia vzorka.",
+"t": "To prvé bola návnada. Teraz naberte vzorku z iného vozňa."
+},
+"xsla13": {
+"t": "Do prístavu je to už blízko. Zastavte a preosejte poslednú vzorku, je v nej viac zŕn.",
+"u": "Zastav, preoseje sa posledná vzorka."
+}
+}
+},
+"hsla2": {
+"ulohy": {
+"xsla22": {
+"t": "Prosím vás, ľudia od trate utekajú. Zastavte a zistite, ktorý vozeň to je.",
+"u": "Zastav, hľadá sa zdroj zápachu."
+}
+}
+},
+"hsla3": {
+"ulohy": {
+"xsla31": {
+"u": "Zastav, vyložia sa vrecia sladu.",
+"t": "Dobrý deň, čakáme pri trati na vrecia. Objednávku vám nadiktujem, keď zastavíte."
+},
+"xsla32": {
+"u": "Zastav, vyložia sa vrecia sladu.",
+"t": "My sme na rade hneď po nich. Chceme tri druhy sladu, pozor, motúzy sú dnes zase iné."
+},
+"xsla33": {
+"u": "Zastav, vyložia sa posledné vrecia."
+}
+}
+},
+"hspv2": {
+"ulohy": {
+"xspv22": {
+"t": "Vietor sa oprel do vlaku. Zastav plynulo a skontroluje sa, či veká držia."
+},
+"xspv23": {
+"t": "Mokré zrno neprevezmem. Zastav, treba nazrieť pod veká a chytiť zrno do ruky.",
+"u": "Zastav, skontroluje sa zrno."
+}
+}
+},
+"hsuc2": {
+"ulohy": {
+"xsuc21": {
+"t": "Z tvojho vlaku počuť kohúta! Zastav a zisti, v ktorej rúre sedí.",
+"u": "Zastav a nájdi rúru s kohútom."
+}
+}
+},
+"hsvi1": {
+"ulohy": {
+"xsvi11": {
+"t": "Do granulátu sa nesmie dostať voda. Zastav, skontrolujú sa veká na nádobách.",
+"u": "Zastav, skontrolujú sa veká."
+},
+"xsvi12": {
+"t": "Z jedného vozňa počuť syčanie. Zastav, treba nájsť otvorený ventil.",
+"u": "Zastav, nájde sa otvorený ventil."
+}
+}
+},
+"hsvi3": {
+"ulohy": {
+"xsvi31": {
+"t": "Kotúče fólie si vo vozňoch ešte sadajú. Zastav plynulo, skontrolujú sa kliny."
+},
+"xsvi32": {
+"t": "Na jednom vozni klopú dvere. Zastav, treba nájsť, ktoré to sú.",
+"u": "Zastav, zavrú sa dvere."
+}
+}
+},
+"htau3": {
+"ulohy": {
+"xtau31": {
+"t": "Pred búrkou zosilnie vietor. Zastav, treba dotiahnuť popruhy na autách.",
+"u": "Zastav, dotiahnu sa popruhy."
+}
+}
+},
+"htep1": {
+"ulohy": {
+"xtep11": {
+"t": "Volali z nakládky, že papiere nesedia s váhou. Zastav, opíšem čísla z vozňov.",
+"u": "Zastav, opíšu sa hmotnosti z vozňov."
+}
+}
+},
+"hvaz1": {
+"ulohy": {
+"xvaz11": {
+"t": "Pred odchodom ich bolo dvanásť, teraz mi vychádza jedenásť. Zastav, vlak sa nepohne, kým nenájdem posledného.",
+"u": "Zastav, dozorca počíta väzňov."
+}
+}
+},
+"hvaz2": {
+"ulohy": {
+"xvaz21": {
+"t": "Speváci si posadali, ako chceli, a hádajú sa, kto je prvý hlas. Zastav, usadím ich podľa hlasov.",
+"u": "Zastav, dozorca usádza zbor."
+}
+}
+},
+"hvaz4": {
+"ulohy": {
+"xvaz41": {
+"t": "Jeden z ťahov, čo si vykrikujú, sa v šachu urobiť nedá. Zastav, nech ho v tichu zachytím.",
+"u": "Zastav, dozorca počúva ťahy."
+},
+"xvaz42": {
+"t": "Mám ťahy z oboch vozňov, treba ich zložiť. Zastav, potrebujem na to pokoj.",
+"u": "Zastav, dozorca skladá šifru."
+}
+}
+},
+"hvko1": {
+"ulohy": {
+"xvko11": {
+"t": "V jednom vozni už banány žltnú a plyn z nich urýchľuje dozrievanie ostatných. Treba ich prebrať."
+},
+"xvko12": {
+"t": "Z vozňa zase rozvoniava ovocie. Treba znova prebrať debny."
+}
+}
+},
+"hvru1": {
+"ulohy": {
+"xvru12": {
+"t": "Vysielač nezoberieme, inak by špión priniesol druhý. Zastav, treba opísať jeho číslo.",
+"u": "Zastav, opíše sa číslo vysielača."
+}
+}
+},
+"hvru2": {
+"ulohy": {
+"xvru21": {
+"t": "Majster spí na lôžku číslo sedem a o chvíľu mu zazvoní budík. Zastav zľahka, vypneme ho."
+}
+}
+},
+"hzil2": {
+"ulohy": {
+"xzil21": {
+"u": "Zastav, skontrolujú sa dvere vozňov.",
+"t": "Pri trati stoja ľudia s prázdnymi taškami. Zastav a skontrolujte, či sú všetky dvere na vozňoch zavreté."
+}
+}
+},
+"hzlato4": {
+"ulohy": {
+"xzla41": {
+"t": "Potrebujem obísť vlak a posvietiť na plomby. Zastav.",
+"u": "Zastav a počkaj na strážcu."
+},
+"xzla43": {
+"u": "Zastav a počkaj na strážcu."
+}
+}
+},
+"hzlato6": {
+"ulohy": {
+"xzla61": {
+"t": "Dispečing chce hlásenie z každého úseku. Zastav, nadviažem spojenie.",
+"u": "Zastav a počkaj na hlásenie."
+},
+"xzla62": {
+"u": "Zastav, strážca obnoví spojenie.",
+"t": "Spojenie vypadlo, počujem len šum. Pri zastavení preladím vysielačku."
+},
+"xzla63": {
+"t": "Blížime sa k cieľu. Pri zastavení pripravím trezorový vozeň na odovzdanie."
+}
+}
+},
+"hzvo1": {
+"ulohy": {
+"xzvo12": {
+"u": "Choď najviac 40 km/h a zastav.",
+"t": "Teraz pomaly. Ďalší kúsok choď najviac 40 km/h, budem počúvať kolesá."
+}
+}
+},
+"hzvo3": {
+"ulohy": {
+"xzvo32": {
+"u": "Choď najviac 60 km/h a zastav.",
+"t": "Pri rýchlej jazde vetvičky odlietavajú. Ďalší kúsok choď najviac 60 km/h."
+},
+"xzvo33": {
+"t": "Pred cieľom chceme spoločnú fotografiu s vlakom. Zastav.",
+"u": "Zastav, robí sa fotografia."
+}
+}
+},
+"hzvo4": {
+"ulohy": {
+"xzvo43": {
+"t": "Pred posledným stúpaním poviem ľuďom, kto túto trať staval. Zastav, nech ma počujú aj vzadu.",
+"u": "Zastav a chvíľu počkaj."
+}
+}
+},
+"hfut1": {
+"ulohy": {
+"xfut13": {
+"t": "Pri trati čakajú dobrovoľníci s vodou. Zastavte, podajú ju do každého vozňa, aby ľudia nemuseli vystupovať."
+}
+}
+},
+"hmik2": {
+"ulohy": {
+"xmik23": {
+"t": "Na podvozkoch ešte visia cencúle. Pri zastavení ich zhodím, aby nespadli na výhybku."
+}
+}
+},
+"hmik4": {
+"ulohy": {
+"xmik42": {
+"t": "Pod druhým vozňom niečo hrká. Pri zastavení pokľaknem ku klátikom."
+}
+}
+},
+"hzvo6": {
+"ulohy": {
+"xzvo61": {
+"t": "Pri trati čakajú najstarší hostia. Zastav plynulo a daj im čas."
+}
+}
+}
+}

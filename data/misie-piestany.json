@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Polícia hľadá ukradnutý obraz. Niekto ho zroloval, ukryl do dutého kmeňa a dnes ho chce poslať vlakom s ostatným drevom. Pri nakládke porovnaj každý očíslovaný kmeň s nákladným listom a pozri letokruhy na oboch koncoch. Obraz musíš nájsť skôr, než sa naloží posledný vozeň. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obraz je v bezpečí a v Leopoldove si ho prevzala polícia. Kupec sa dočkal len obyčajného dreva.",
-   "zz": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obraz je u polície. Vlak meškal, no plátno je celé.",
+   "t": "Polícia hľadá ukradnutý obraz. Niekto ho zroloval, ukryl do dutého kmeňa a dnes ho chce poslať vlakom s ostatným drevom. Pri nakládke porovnaj každý očíslovaný kmeň s nákladným listom a pozri letokruhy na oboch koncoch. Obraz musíš nájsť skôr, než sa naloží posledný vozeň. Polícia naň čaká hneď vo Veľkých Kostoľanoch.",
+   "z": "Obraz je v bezpečí a vo Veľkých Kostoľanoch si ho prevzala polícia. Kupec sa dočkal len obyčajného dreva.",
+   "zz": "Obraz je u polície. Vlak meškal, no plátno je celé.",
    "eur": 5500,
    "xp": 480,
    "uroven": 1,
@@ -55,9 +55,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Kúpele v Trenčianskych Tepliciach si požičali piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Trenčianskych Bohuslaviciach ich čaká auto z kúpeľov. Skrátená jazda: vlak vedieš len do stanice Brunovce, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Brunovce si vlak odovzdal kolegovi. Bahno prišlo teplé a sudy plné. Vedúca skladu hlási, že skladníci sú zdraví ako nikdy predtým.",
-   "zz": "V stanici Brunovce si vlak odovzdal kolegovi. Bahno dorazilo, len trochu vychladlo. Do vane ho budú musieť prihriať.",
+   "t": "Kaštieľ v Brunovciach chystá kúpeľný deň a požičal si piešťanské bahno. V hale ho plnia do sudov a čas beží: vychladnuté stuhne, prehriatemu vyskakujú veká. Skladníkov navyše zázračne rozboleli kríže a treba strážiť, aby si do sudov nesadli. V Brunovciach už čaká voz z kaštieľa.",
+   "z": "Bahno prišlo do Brunoviec teplé a sudy plné. Vedúca skladu hlási, že skladníci sú zdraví ako nikdy predtým.",
+   "zz": "Bahno dorazilo do Brunoviec, len trochu vychladlo. Do vane ho budú musieť prihriať.",
    "eur": 4500,
    "xp": 420,
    "uroven": 1,
@@ -65,8 +65,7 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xpie21",
-    "xpie22"
+    "xpie21"
    ],
    "var": [
     {
@@ -82,8 +81,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xpie23",
-      "xpie22"
+      "xpie23"
      ]
     }
    ]
@@ -100,7 +98,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Železná socha váži dvadsaťdva ton a pol storočia ležala v sklade. Teraz sa vracia domov. V Piešťanoch ju jeden z vás dvíha žeriavom a druhý na vozni podkladá trámy, aby sa vozeň nenaklonil. Skrátená jazda: vlak preberáš v stanici Veľké Kostoľany.",
+   "t": "Železná socha váži dvadsaťdva ton a pol storočia ležala v sklade vo Veľkých Kostoľanoch. Teraz sa vracia domov. V Piešťanoch ju jeden z vás dvíha žeriavom a druhý na vozni podkladá trámy, aby sa vozeň nenaklonil.",
    "z": "Socha stojí na rampe a všetci stíchli. Po polstoročí je doma.",
    "zz": "Socha je v Piešťanoch. Čakala päťdesiat rokov, tých pár minút jej neublížilo.",
    "eur": 6000,
@@ -145,9 +143,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V sklade čakajú kmene rôznej dĺžky a váhy. Ty určíš, na ktorú stranu vozňa pôjde každý zväzok. Potom celý vlak prejde pod obrysnicou, meracou bránou nad koľajou. Čo vyčnieva, treba preložiť. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Obrysnica ani raz nezazvonila nadarmo a drevo je v Leopoldove.",
-   "zz": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Drevo je v Leopoldove, len o chvíľu neskôr.",
+   "t": "V sklade čakajú kmene rôznej dĺžky a váhy. Ty určíš, na ktorú stranu vozňa pôjde každý zväzok. Potom celý vlak prejde pod obrysnicou, meracou bránou nad koľajou. Čo vyčnieva, treba preložiť. Drevo si objednali stolári z Veľkých Kostolian.",
+   "z": "Obrysnica ani raz nezazvonila nadarmo a stolári vo Veľkých Kostoľanoch majú drevo.",
+   "zz": "Drevo je vo Veľkých Kostoľanoch, len o chvíľu neskôr.",
    "eur": 3500,
    "xp": 360,
    "uroven": 1,
@@ -283,8 +281,8 @@
    "n": "Deky na sudy",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Bahno chladne rýchlejšie, než sme čakali. V najbližšej stanici zastav, prikryjeme sudy.",
-   "u": "Zastav v stanici, prikryjú sa sudy.",
+   "t": "Bahno chladne rýchlejšie, než sme čakali. Zastav, prikryjeme sudy.",
+   "u": "Zastav, prikryjú sa sudy.",
    "stoji": "Prikrývajú sa sudy.",
    "konce": [
     "Sudy sú v teple."
@@ -367,8 +365,8 @@
    "n": "Plachta na sochu",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Začína pršať a z hrdze tečie na vozeň. V najbližšej stanici zastav, prikryjeme sochu.",
-   "u": "Zastav v stanici, prikryje sa socha.",
+   "t": "Začína pršať a z hrdze tečie na vozeň. Zastav, prikryjeme sochu.",
+   "u": "Zastav, prikryje sa socha.",
    "stoji": "Prikrýva sa socha.",
    "konce": [
     "Socha je v suchu."

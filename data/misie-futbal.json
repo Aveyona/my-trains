@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na zápas do Žiliny ide toľko fanúšikov, že vlak má jedenásť vozňov a vlastný policajný sprievod. Odíď, až keď policajti rozdelia ľudí po vozňoch. Plný vlak sa ťažšie rozbieha a dlhšie brzdí. Skrátená jazda: vlak preberáš v stanici Dolný Hričov.",
+   "t": "Na zápas do Žiliny ide toľko fanúšikov, že vlak má jedenásť vozňov a vlastný policajný sprievod. Poslední nastupujú v Dolnom Hričove. Odíď, až keď policajti rozdelia ľudí po vozňoch. Plný vlak sa ťažšie rozbieha a dlhšie brzdí.",
    "z": "Jedenásť plných vozňov prišlo celých a načas. Veliteľ polície hovorí, že najhlasnejšia bola brzda.",
    "zz": "Vlak je v Žiline. Bolo to hlučné, ale došli všetci.",
    "eur": 7000,
@@ -59,7 +59,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vlak plný hostí ide na mestské derby. Na nástupišti v Bratislave ešte stoja domáci fanúšikovia. Počkaj pred stanicou, kým ich policajti odvedú, a zastav na koľaji, ktorú ti postavil výpravca. Skrátená jazda: vlak preberáš v stanici Pezinok.",
+   "t": "Vlak plný hostí z Pezinka ide na mestské derby. Na nástupišti v Bratislave ešte stoja domáci fanúšikovia. Počkaj pred stanicou, kým ich policajti odvedú, a zastav na koľaji, ktorú ti postavil výpravca.",
    "z": "Obe skupiny sa počuli, ale nestretli. Pri derby je to najlepší možný výsledok.",
    "zz": "Vlak je v Novom Meste. Policajti to museli chvíľu rozdeľovať, no všetko je v poriadku.",
    "eur": 8000,
@@ -70,7 +70,6 @@
    "kroky": 1,
    "bocne": [
     "xfut21",
-    "xfut22",
     "xfut23",
     "xfut24"
    ],
@@ -88,7 +87,6 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xfut21",
       "xfut25",
       "xfut23",
       "xfut24"
@@ -108,9 +106,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Prišlo dvakrát viac fanúšikov, ako čakali, a vlak je malý. Policajti pustia dnu len toľko ľudí, koľko sa zmestí. Odvez prvú skupinu do Banskej Bystrice. Potom sa vrátiš po druhú. Skrátená jazda: vlak preberáš v stanici Slovenská Ľupča.",
-   "z": "Prvá skupina je na štadióne. Druhá na teba čaká v Podbrezovej.",
-   "zz": "Prvá skupina je v Bystrici. Druhá na teba čaká v Podbrezovej.",
+   "t": "Prišlo dvakrát viac fanúšikov, ako čakali, a vlak zo Slovenskej Ľupče je malý. Policajti pustia dnu len toľko ľudí, koľko sa zmestí. Odvez prvú skupinu do Banskej Bystrice. Potom sa vrátiš po druhú.",
+   "z": "Prvá skupina je na štadióne. Druhá už na teba čaká.",
+   "zz": "Prvá skupina je v Bystrici. Druhá už na teba čaká.",
    "eur": 2000,
    "xp": 250,
    "uroven": 1,
@@ -188,7 +186,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Po večernom zápase sa druhý vlak vo Vrútkach pokazil a domov musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť. Skrátená jazda: vlak preberáš v stanici Stankovany.",
+   "t": "Po večernom zápase sa druhý vlak pokazil v Stankovanoch a domov do Ružomberka musia obe skupiny naraz. Medzi nimi je prázdny vozeň s policajtmi. Brzdi jemne, stoj čo najkratšie a každú skupinu vylož zvlášť.",
    "z": "Spev aj bubny sú doma. Prázdny vozeň medzi nimi bol najdôležitejší z celého vlaku.",
    "zz": "Vlak je v Ružomberku. Hluku bolo dosť, ale všetci sú doma.",
    "eur": 9000,
@@ -237,7 +235,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Ty vedieš plný vlak, druhý hráč je vo vozňoch s policajtmi ako usporiadateľ. Uvoľňuje uličky, zatvára dvere a hlási ti, kedy môžeš odísť. Odmenu dostanete obaja rovnakú. Skrátená jazda: vlak preberáš v stanici Hrinište.",
+   "t": "Pre dvoch hráčov. Na zápas do Michaloviec ide plný vlak. Ty ho vedieš, druhý hráč je vo vozňoch s policajtmi ako usporiadateľ. Uvoľňuje uličky, zatvára dvere a hlási ti, kedy môžeš odísť. Odmenu dostanete obaja rovnakú.",
    "z": "Plný vlak, prázdne uličky a ani jedny zabudnuté dvere. Dvojica ako z učebnice.",
    "zz": "Vlak je v Michalovciach. V uličkách bolo tesno, ale došli všetci.",
    "eur": 6000,
@@ -371,7 +369,7 @@
    "n": "Voda pre jedenásť vozňov",
    "kto": "Výpravca",
    "stoj": 35,
-   "t": "Na nástupišti čakajú dobrovoľníci s vodou. Zastavte, podajú ju do každého vozňa, aby ľudia nemuseli vystupovať.",
+   "t": "Pri trati čakajú dobrovoľníci s vodou. Zastavte, podajú ju do každého vozňa, aby ľudia nemuseli vystupovať.",
    "u": "Zastav, dobrovoľníci podajú do vlaku vodu.",
    "stoji": "Voda putuje cez okná z ruky do ruky.",
    "konce": [
@@ -635,7 +633,7 @@
    "u": "Zastav v Banskej Bystrici a počkaj, kým skupina vystúpi.",
    "stoji": "Prvá skupina vystupuje.",
    "konce": [
-    "Prvá skupina je na ceste na štadión. Teraz späť do Podbrezovej."
+    "Prvá skupina je na ceste na štadión. Teraz späť po druhú."
    ]
   },
   "xfut33": {

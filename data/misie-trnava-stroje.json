@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vezieš práčky na vývoz a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v cieli podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Cífer si vlak odovzdal kolegovi. Správa je prečítaná a práčky pokračujú za hranice. Bielizeň zo šnúr niekto rýchlo zvesil, hoci ešte nebola suchá.",
-   "zz": "V stanici Cífer si vlak odovzdal kolegovi. Práčky sú v Pezinku. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá.",
+   "t": "Vezieš práčky do predajne v Cíferi a v jednej z nich je ukrytá správa. Heslo visí pri trati na šnúrach: červená ponožka, dve košele a zástera. Zapamätaj si poradie, v Cíferi podľa neho otočíš kruhom na práčke a zistíš, kto správu poslal.",
+   "z": "Správa je prečítaná a práčky sú v predajni. Bielizeň zo šnúr niekto rýchlo zvesil, hoci ešte nebola suchá.",
+   "zz": "Práčky sú v Cíferi. Časť správy ostala nejasná, zato jedna práčka je naozaj čistá.",
    "eur": 7000,
    "xp": 550,
    "uroven": 1,
@@ -40,9 +40,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na vlaku sú úplne nové dodávky, no naštartujú len tri. Máš jednu škatuľu súčiastok a tá nestačí na všetko. Podľa príznakov vyberaj, čo opravíš, kým jedna dodávka trúbi a ďalšej padajú dvere. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Brestovany si vlak odovzdal kolegovi. Dodávky zišli z vlaku po vlastných kolesách. Jedna síce cúvala, ale išla.",
-   "zz": "V stanici Brestovany si vlak odovzdal kolegovi. Dodávky sú v Leopoldove. Niektoré majú na skle lístok: dorobíš doma.",
+   "t": "Predajca v Brestovanoch čaká na úplne nové dodávky, no naštartujú len tri. Máš jednu škatuľu súčiastok a tá nestačí na všetko. Podľa príznakov vyberaj, čo opravíš, kým jedna dodávka trúbi a ďalšej padajú dvere.",
+   "z": "Dodávky zišli v Brestovanoch z vlaku po vlastných kolesách. Jedna síce cúvala, ale išla.",
+   "zz": "Dodávky sú v Brestovanoch. Niektoré majú na skle lístok: dorobíš doma.",
    "eur": 5500,
    "xp": 550,
    "uroven": 1,
@@ -69,7 +69,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Vezieš zvitky hrubého drôtu do strojární v Trnave, kde sa pokazil stroj, ktorý ho ťahá na tenký. Zastúpi ho rušeň. Ty ním pomaly ťaháš drôt cez dielňu, druhý hráč pri bubne sleduje napätie a hlási ti rýchlosť. Skrátená jazda: vlak preberáš v stanici Brestovany.",
+   "t": "Pre dvoch hráčov. Zvitky hrubého drôtu čakajú v Brestovanoch a strojárne v Trnave ich potrebujú hneď: pokazil sa stroj, ktorý drôt ťahá na tenký. Zastúpi ho rušeň. Ty ním pomaly ťaháš drôt cez dielňu, druhý hráč pri bubne sleduje napätie a hlási ti rýchlosť.",
    "z": "Drôt je tenký, ako má byť, a z klincovačky sa sypú klince. Rušeň dostal čestné miesto medzi strojmi.",
    "zz": "Drôt je v dielni, len na viac kusov. Klincov bude dosť, budú však kratšie.",
    "eur": 6000,
@@ -108,8 +108,8 @@
    "n": "Šuchot v bubne",
    "kto": "Neznámy hlas",
    "stoj": 30,
-   "t": "Správa je v jednej z práčok. V najbližšej stanici zastav a nájdi tú, v ktorej niečo šuchoce.",
-   "u": "Zastav v stanici, prezrú sa práčky.",
+   "t": "Správa je v jednej z práčok. Zastav a nájdi tú, v ktorej niečo šuchoce.",
+   "u": "Zastav, prezrú sa práčky.",
    "stoji": "Hľadá sa práčka so správou.",
    "konce": [
     "Práčka je označená. Otvorí sa až v cieli."
@@ -136,8 +136,8 @@
    "n": "Tri z desiatich",
    "kto": "Technik",
    "stoj": 30,
-   "t": "V najbližšej stanici zastav, vyskúšame, ktoré dodávky naštartujú. Dúfam, že aspoň jedna.",
-   "u": "Zastav v stanici, skúšajú sa dodávky.",
+   "t": "Zastav, vyskúšame, ktoré dodávky naštartujú. Dúfam, že aspoň jedna.",
+   "u": "Zastav, skúšajú sa dodávky.",
    "stoji": "Skúša sa, ktoré dodávky naštartujú.",
    "konce": [
     "Tri z desiatich. V továrni povedia, že je to nad plán."
@@ -164,8 +164,8 @@
    "n": "Padajúce dvere",
    "kto": "Technik",
    "stoj": 30,
-   "t": "Za vlakom ležia dvere a myslím, že sú naše. V najbližšej stanici zastav, ostatné treba zachrániť.",
-   "u": "Zastav v stanici, zavesia sa dvere.",
+   "t": "Za vlakom ležia dvere a myslím, že sú naše. Zastav, ostatné treba zachrániť.",
+   "u": "Zastav, zavesia sa dvere.",
    "stoji": "Vešajú a priväzujú sa dvere dodávok.",
    "konce": [
     "Dvere držia. Nikto na ne nesmie kýchnuť."
@@ -192,8 +192,8 @@
    "n": "Uvoľnené zvitky",
    "kto": "Vedúci skladu",
    "stoj": 30,
-   "t": "Zvitky drôtu sa na vozňoch pohli. V najbližšej stanici zastav, vozmajster ich zaistí.",
-   "u": "Zastav v stanici, zaistia sa zvitky.",
+   "t": "Zvitky drôtu sa na vozňoch pohli. Zastav, vozmajster ich zaistí.",
+   "u": "Zastav, zaistia sa zvitky.",
    "stoji": "Vozmajster podkladá zvitky a doťahuje popruhy.",
    "konce": [
     "Zvitky držia, pokračujte do Trnavy."

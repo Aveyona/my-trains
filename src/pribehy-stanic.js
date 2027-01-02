@@ -1,4 +1,4 @@
-// Príbehy staníc: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich ľavý stĺpec ponuky Hrať online.
+// Príbehy: všetky misie, ktoré dávajú stanice, po staniciach. Otvára ich ľavý stĺpec ponuky Hrať online.
 // Odomknutú misiu hráč prijme rovno odtiaľto, hra ho presunie do jej stanice a pripraví vlak. Misie, ktoré odomkne až kúpa, sa neukazujú. Hore sú misie, ktoré ešte nehral, pod nimi časť Už hrané a celkom dole tie, čo dnes už nepôjdu. Zoznam zostavuje server (includes/misie-stanic.php).
 import { prehlad, prehladPara, prehladVykres } from './drezina-navod.js';
 import { prehladKocka } from './kocka-misia.js';
@@ -8,7 +8,7 @@ import { misiaPodla } from './misie-moje.js';
 import { ciele, preukaz, suma } from './misie.js';
 
 /** názov v menu aj v ponuke Hrať online */
-export const PRIBEHY = 'Príbehy staníc';
+export const PRIBEHY = 'Príbehy';
 /** misie staníc, ktoré sa spúšťajú z ponuky Hrať online; herňa a hry v stanici sem nepatria */
 const vyber = () => misieHraca().filter((m) => m.hl && /^(pribeh|posun)$/.test(m.druh));
 /** tri misie jednej farmy začínajú v rôznych staniciach, v zozname sú spolu pod menom farmy */

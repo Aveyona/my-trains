@@ -59,9 +59,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Cífer si vlak odovzdal kolegovi. Hodiny zo starej stanice idú v Cíferi aj v Pezinku na sekundu rovnako. Ráno si nikto nič nevšimol, a tak to malo byť.",
-   "zz": "V stanici Cífer si vlak odovzdal kolegovi. Hodiny visia na nových miestach. Jedny idú trochu po svojom, ale cestujúci si na ne zvyknú.",
+   "t": "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí.",
+   "z": "Hodiny zo starej stanice idú v Cíferi na sekundu presne. Ráno si nikto nič nevšimol, a tak to malo byť.",
+   "zz": "Hodiny visia na novom mieste. Idú trochu po svojom, ale cestujúci si na ne zvyknú.",
    "eur": 5500,
    "xp": 500,
    "uroven": 1,
@@ -112,9 +112,9 @@
    "rus": "3202",
    "supr": "",
    "poc": "",
-   "t": "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi. Skrátená jazda: vlak vedieš len do stanice Šelpice, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Šelpice si vlak odovzdal kolegovi. Trať je voľná a vlak číslo 919 sa môže pohnúť. Cestujúci aj robotníci vítajú nový rok spolu, s chlebom a horúcim čajom.",
-   "zz": "V stanici Šelpice si vlak odovzdal kolegovi. Dostal si sa do Smoleníc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený.",
+   "t": "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Trať sa prekopáva po úsekoch z oboch strán. Tvoj je prvý: zo skladov v Trnave vezieš lopaty, chlieb a robotníkov do Šelpíc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi.",
+   "z": "Úsek do Šelpíc je voľný a čata zo Smoleníc už kope naproti. Vlak číslo 919 sa čoskoro pohne a nový rok privítajú všetci spolu, s chlebom a horúcim čajom.",
+   "zz": "Dostal si sa do Šelpíc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený.",
    "eur": 7500,
    "xp": 650,
    "uroven": 1,
@@ -122,8 +122,7 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "tsksneh1",
-    "tsksneh2"
+    "tsksneh1"
    ],
    "var": [
     {
@@ -139,8 +138,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "tsksneh1",
-      "tsksneh2"
+      "tsksneh1"
      ]
     }
    ]

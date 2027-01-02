@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Z Trnavy vezieš do Leopoldova dvanásť väzňov. Ty vedieš vlak, druhý hráč je dozorca a po každom zastavení musí väzňov spočítať. Raz mu ich vyjde menej, raz viac a kým nezistí prečo, vlak sa nepohne. Pri bráne na vás čakajú presne na čas. Skrátená jazda: vlak preberáš v stanici Brestovany.",
+   "t": "Dvanásť väzňov pracovalo celý deň na poli pri Brestovanoch a večer sa vracajú do Leopoldova. Ty vedieš vlak, druhý hráč je dozorca a po každom zastavení musí väzňov spočítať. Raz mu ich vyjde menej, raz viac a kým nezistí prečo, vlak sa nepohne. Pri bráne na vás čakajú presne na čas.",
    "z": "Dvanásť nastúpilo, dvanásť vystúpilo. Dozorca dostal pochvalu a chrápajúci väzeň nový budík.",
    "zz": "Všetci dvanásti sú v Leopoldove, počítanie však chvíľu trvalo.",
    "eur": 6000,
@@ -57,9 +57,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Väzenský zbor ide spievať do Piešťan. Druhý hráč je dozorca a stráži, aby speváci sedeli na miestach. Keď sa všetci rozospievajú naraz, v rušni nepočuť vysielačku. Koncert sa začína načas a publikum už sedí. Skrátená jazda: vlak vedieš len do stanice Veľké Kostoľany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Zbor zaspieval, sála tlieskala a tenorista si vypýtal prídavok trestu, aby mohol spievať aj na budúci rok.",
-   "zz": "V stanici Veľké Kostoľany si vlak odovzdal kolegovi. Zbor dorazil do Piešťan. Prvú pieseň odspieval ešte v kabátoch, ale tlieskalo sa.",
+   "t": "Väzenský zbor ide spievať na hody do Veľkých Kostolian. Druhý hráč je dozorca a stráži, aby speváci sedeli na miestach. Keď sa všetci rozospievajú naraz, v rušni nepočuť vysielačku. Hody sa začínajú načas a publikum už sedí.",
+   "z": "Zbor zaspieval, hody tlieskali a tenorista si vypýtal prídavok trestu, aby mohol spievať aj na budúci rok.",
+   "zz": "Zbor dorazil do Veľkých Kostolian. Prvú pieseň odspieval ešte v kabátoch, ale tlieskalo sa.",
    "eur": 5500,
    "xp": 450,
    "uroven": 1,
@@ -68,8 +68,7 @@
    "kroky": 1,
    "bocne": [
     "xvaz21",
-    "vazspev",
-    "xvaz22"
+    "vazspev"
    ],
    "var": [
     {
@@ -86,8 +85,7 @@
      "zz": "",
      "bocne": [
       "xvaz23",
-      "vazspev",
-      "xvaz22"
+      "vazspev"
      ]
     }
    ]
@@ -149,7 +147,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Dvaja väzni sedia každý v inom vozni a cez dvere si vykrikujú šachové ťahy. Druhý hráč je dozorca a tuší, že to nie je šach, ale odkaz o ukrytej koristi. Počúva ťahy, ty počúvaš vysielačku. Ich spoločník vonku vie to isté, preto ide o čas. Skrátená jazda: vlak preberáš v stanici Hlohovec.",
+   "t": "Dvoch väzňov vezú zo súdu v Hlohovci späť do Leopoldova. Sedia každý v inom vozni a cez dvere si vykrikujú šachové ťahy. Druhý hráč je dozorca a tuší, že to nie je šach, ale odkaz o ukrytej koristi. Počúva ťahy, ty počúvaš vysielačku. Ich spoločník vonku vie to isté, preto ide o čas.",
    "z": "Korisť našla polícia presne tam, kam ukazovali ťahy. Väzni sľúbili, že nabudúce budú hrať len dámu.",
    "zz": "Väzni sú v Leopoldove. Polícia miesto ešte hľadá, no aj spoločník prišiel naprázdno.",
    "eur": 8000,
@@ -160,7 +158,6 @@
    "kroky": 1,
    "bocne": [
     "xvaz41",
-    "xvaz42",
     "vazkm"
    ],
    "var": [
@@ -178,7 +175,6 @@
      "zz": "",
      "bocne": [
       "xvaz43",
-      "xvaz42",
       "vazkm2"
      ]
     }
@@ -207,8 +203,8 @@
    "n": "Len jedenásť",
    "kto": "Dozorca",
    "stoj": 40,
-   "t": "Pred odchodom ich bolo dvanásť, teraz mi vychádza jedenásť. Zastav v stanici, vlak sa nepohne, kým nenájdem posledného.",
-   "u": "Zastav v stanici, dozorca počíta väzňov.",
+   "t": "Pred odchodom ich bolo dvanásť, teraz mi vychádza jedenásť. Zastav, vlak sa nepohne, kým nenájdem posledného.",
+   "u": "Zastav, dozorca počíta väzňov.",
    "stoji": "Dozorca hľadá dvanásteho.",
    "konce": [
     "Dvanásty je na svete, zaspal na hornej polici."
@@ -291,8 +287,8 @@
    "n": "Každý na svoje miesto",
    "kto": "Dozorca",
    "stoj": 30,
-   "t": "Speváci si posadali, ako chceli, a hádajú sa, kto je prvý hlas. Zastav v stanici, usadím ich podľa hlasov.",
-   "u": "Zastav v stanici, dozorca usádza zbor.",
+   "t": "Speváci si posadali, ako chceli, a hádajú sa, kto je prvý hlas. Zastav, usadím ich podľa hlasov.",
+   "u": "Zastav, dozorca usádza zbor.",
    "stoji": "Dozorca usádza spevákov.",
    "konce": [
     "Zbor sedí podľa hlasov a je ticho. Zatiaľ."
@@ -319,8 +315,8 @@
    "n": "Posledná skúška",
    "kto": "Zbormajster",
    "stoj": 30,
-   "t": "Pred Piešťanmi musíme stíšiť refrén, inak odpadne omietka. Zastav v stanici, skúsime to naposledy.",
-   "u": "Zastav v stanici, zbor skúša naposledy.",
+   "t": "Pred Kostoľanmi musíme stíšiť refrén, inak odpadne omietka. Zastav, skúsime to naposledy.",
+   "u": "Zastav, zbor skúša naposledy.",
    "stoji": "Zbor skúša refrén potichu.",
    "konce": [
     "Refrén je tichý a okná sú celé."
@@ -459,8 +455,8 @@
    "n": "Kôň, ktorý neskáče",
    "kto": "Dozorca",
    "stoj": 40,
-   "t": "Jeden z ťahov, čo si vykrikujú, sa v šachu urobiť nedá. Zastav v stanici, nech ho v tichu zachytím.",
-   "u": "Zastav v stanici, dozorca počúva ťahy.",
+   "t": "Jeden z ťahov, čo si vykrikujú, sa v šachu urobiť nedá. Zastav, nech ho v tichu zachytím.",
+   "u": "Zastav, dozorca počúva ťahy.",
    "stoji": "Dozorca počúva šachové ťahy.",
    "konce": [
     "Falošný ťah je zapísaný. Bola to šifra."
@@ -487,8 +483,8 @@
    "n": "Dva vozne, jedna šifra",
    "kto": "Dozorca",
    "stoj": 40,
-   "t": "Mám ťahy z oboch vozňov, treba ich zložiť. Zastav v stanici, potrebujem na to pokoj.",
-   "u": "Zastav v stanici, dozorca skladá šifru.",
+   "t": "Mám ťahy z oboch vozňov, treba ich zložiť. Zastav, potrebujem na to pokoj.",
+   "u": "Zastav, dozorca skladá šifru.",
    "stoji": "Dozorca skladá šifru.",
    "konce": [
     "Šifra je zložená, zvyšok povie vysielačka."

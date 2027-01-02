@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Agátový dvor je uzavretý pre nákazu a nemá do čoho nakladať. Na termináli nalož prázdne tesné kontajnery a dezinfekciu a privez ich na farmu. Skrátená jazda: vlak preberáš v stanici Veľký Meder.",
+   "t": "Agátový dvor je uzavretý pre nákazu a nemá do čoho nakladať. Prázdne tesné kontajnery a dezinfekcia čakajú vo Veľkom Mederi, privez ich na farmu.",
    "z": "Kontajnery sú na mieste a farma má dezinfekciu. Veterinári môžu začať.",
    "zz": "Kontajnery sú na mieste, aj keď cesta nebola bez chýb. Veterinári môžu začať.",
    "eur": 8000,
@@ -38,7 +38,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vozne s uhynutými zvieratami sú naložené, zapečatené a označené. Skontroluj pečate, prejdi dezinfekciou a v Komárne vlak odovzdaj ďalšej čate. Skrátená jazda: vlak preberáš v stanici Nová Stráž.",
+   "t": "Vozne s uhynutými zvieratami sú naložené, zapečatené a označené a stoja v Novej Stráži. Skontroluj pečate, prejdi dezinfekciou a v Komárne vlak odovzdaj ďalšej čate.",
    "z": "Vlak prevzala ďalšia čata a všetky pečate sú celé. Na farme je o kus bezpečnejšie.",
    "zz": "Vlak prevzala ďalšia čata. Vozne ešte raz dezinfikujú, pre istotu.",
    "eur": 10000,
@@ -65,7 +65,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Spracovateľský závod je plný. Posledné kontajnery z farmy pôjdu na Záhorie. Ty ich odvezieš do Dunajskej Stredy, tam vlak prevezmú vojaci. Skrátená jazda: vlak preberáš v stanici Dolný Bar.",
+   "t": "Spracovateľský závod je plný. Posledné kontajnery z farmy pôjdu na Záhorie. Z Dolného Baru ich odvezieš do Dunajskej Stredy, tam vlak prevezmú vojaci.",
    "z": "Vojaci prevzali posledný kontajner. Na Agátovom dvore neostalo nič nakazené.",
    "zz": "Vojaci prevzali posledný kontajner. Cesta bola ťažká, ale farma je čistá.",
    "eur": 20000,
@@ -93,7 +93,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Na Topoľovom majeri treba zaočkovať zdravé zvieratá. Ty vedieš vlak, veterinár stráži chladiaci box s vakcínou. Skrátená jazda: vlak preberáš v stanici Želiezovce.",
+   "t": "Pre dvoch hráčov. Na Topoľovom majeri treba zaočkovať zdravé zvieratá a vakcínu priviezli do Želiezoviec. Ty vedieš vlak, veterinár stráži chladiaci box s vakcínou.",
    "z": "Vakcína prišla studená a celá. Veterinári môžu hneď očkovať.",
    "zz": "Vakcína prišla, časť dávok však nevydržala. Na očkovanie to ešte stačí.",
    "eur": 9000,
@@ -120,7 +120,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Vozne s uhynutými zvieratami sú naložené a zapečatené. Veterinár skontroluje pečate a ukáže papiere kontrole, ty prevezieš vlak von z uzavretého pásma. Skrátená jazda: vlak preberáš v stanici Tekovský Hrádok.",
+   "t": "Pre dvoch hráčov. Vozne s uhynutými zvieratami sú naložené a zapečatené. Veterinár skontroluje pečate a ukáže papiere kontrole, ty prevezieš vlak z Tekovského Hrádku von z uzavretého pásma.",
    "z": "Vlak prešiel cez uzáveru a všetky pečate sú celé. V Leviciach čaká ďalšia čata.",
    "zz": "Vlak prešiel cez uzáveru, vozne však v Leviciach ešte raz vydezinfikujú.",
    "eur": 16000,
@@ -148,7 +148,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Vlak s kontajnermi z Martina odveziete k spracovateľskému závodu. Veterinár cestou kontroluje, či sú tesné. Skrátená jazda: vlak preberáš v stanici Nezbudská Lúčka-Strečno.",
+   "t": "Pre dvoch hráčov. Vlak s kontajnermi stojí v Strečne a spracovateľský závod naň čaká. Veterinár cestou kontroluje, či sú tesné.",
    "z": "Závod prevzal posledné kontajnery. Topoľový majer je čistý.",
    "zz": "Závod prevzal posledné kontajnery. Nebolo to hladké, ale majer je čistý.",
    "eur": 22000,
@@ -158,9 +158,7 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xfar61",
-    "xfar62",
-    "xfar63"
+    "xfar61"
    ],
    "var": []
   },
@@ -176,7 +174,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov, na 45 minút. Nákaza je na susednom dvore a zdravé stádo treba odviezť. Privez na Cerový dvor čisté vozne, veterinár ich cestou pripraví. Skrátená jazda: vlak preberáš v stanici Šíd.",
+   "t": "Pre dvoch hráčov. Nákaza je na susednom dvore a zdravé stádo treba odviezť. Čisté vozne stoja v Šíde. Privez ich na Cerový dvor, veterinár ich cestou pripraví.",
    "z": "Vozne sú čisté, vystlané a prišli včas.",
    "zz": "Vozne sú na mieste. Pre istotu ich pred nakládkou ešte raz umyjú.",
    "eur": 14000,
@@ -203,7 +201,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov, na 45 minút. Bez dobrého výsledku stádo nesmie odísť. Veterinár odoberie vzorky a stráži ich v chlade, ty ich odvez do Lučenca, odtiaľ pôjdu do laboratória vo Zvolene. Skrátená jazda: vlak preberáš v stanici Prša.",
+   "t": "Pre dvoch hráčov. Bez dobrého výsledku stádo nesmie odísť. Veterinár odobral vzorky a stráži ich v chlade, ty ich z Prše odvez do Lučenca, odtiaľ pôjdu do laboratória vo Zvolene.",
    "z": "Laboratórium potvrdilo, že stádo je zdravé. Zvieratá môžu odísť.",
    "zz": "Laboratórium muselo časť vzoriek opakovať, stádo je však zdravé.",
    "eur": 18000,
@@ -230,7 +228,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov, na 2 hodiny a 35 minút. Zdravé kravy a teľatá idú do bezpečia v Turci. Veterinár sa o ne cestou stará, ty choď hladko a príď včas. Skrátená jazda: vlak preberáš v stanici Horná Štubňa obec.",
+   "t": "Pre dvoch hráčov. Zdravé kravy a teľatá idú do bezpečia v Turci a majú za sebou dlhú cestu. Posledný úsek z Hornej Štubne je tvoj: veterinár sa o ne stará, ty choď hladko a príď včas.",
    "z": "Celé stádo je v bezpečí a pasie sa v Turci. Cerový dvor je zachránený.",
    "zz": "Stádo je v bezpečí, len je po ceste unavené. Cerový dvor je zachránený.",
    "eur": 40000,
@@ -241,8 +239,7 @@
    "kroky": 1,
    "bocne": [
     "xfar91",
-    "xfar92",
-    "xfar93"
+    "xfar92"
    ],
    "var": []
   }
@@ -297,7 +294,7 @@
    "n": "Kontrola pečatí cestou",
    "kto": "Veterinárka",
    "stoj": 30,
-   "t": "V najbližšej stanici zastavte. Skontrolujem, či pečate na kontajneroch vydržali.",
+   "t": "Zastavte. Skontrolujem, či pečate na kontajneroch vydržali.",
    "u": "Zastav plynulo, rýchlobrzdu nechaj na pokoji.",
    "stoji": "Veterinárka kontroluje pečate.",
    "konce": [
@@ -325,8 +322,8 @@
    "n": "Hranica uzavretého pásma",
    "kto": "Polícia",
    "stoj": 35,
-   "t": "Opúšťate uzavreté pásmo. Zastavte v stanici, hliadka skontroluje papiere a označenie vozňov.",
-   "u": "Zastav v stanici pri hliadke.",
+   "t": "Opúšťate uzavreté pásmo. Zastavte, hliadka skontroluje papiere a označenie vozňov.",
+   "u": "Zastav pri hliadke.",
    "stoji": "Hliadka kontroluje papiere.",
    "konce": [
     "Papiere sedia a vozne sú správne označené. Šťastnú cestu."
@@ -353,8 +350,8 @@
    "n": "Hranica uzavretého pásma",
    "kto": "Polícia",
    "stoj": 35,
-   "t": "Opúšťate uzavreté pásmo. Zastavte v stanici, hliadka skontroluje papiere a označenie vozňov.",
-   "u": "Zastav v stanici pri hliadke.",
+   "t": "Opúšťate uzavreté pásmo. Zastavte, hliadka skontroluje papiere a označenie vozňov.",
+   "u": "Zastav pri hliadke.",
    "stoji": "Hliadka kontroluje papiere.",
    "konce": [
     "Papiere sú v poriadku, môžete pokračovať."
@@ -409,8 +406,8 @@
    "n": "Druhá dezinfekcia",
    "kto": "Veterinárka",
    "stoj": 30,
-   "t": "Pred cieľom treba vlak ešte raz vydezinfikovať. Zastavte v najbližšej stanici.",
-   "u": "Zastav v stanici a počkaj na dezinfekciu.",
+   "t": "Pred cieľom treba vlak ešte raz vydezinfikovať. Zastavte.",
+   "u": "Zastav a počkaj na dezinfekciu.",
    "stoji": "Čata strieka vozne dezinfekciou.",
    "konce": [
     "Vlak je čistý. Vojaci v cieli už čakajú."
@@ -521,7 +518,7 @@
    "n": "Kontrola tesnosti",
    "kto": "Veterinár",
    "stoj": 35,
-   "t": "Potrebujem obísť kontajnery. Zastavte plynulo v najbližšej stanici.",
+   "t": "Potrebujem obísť kontajnery. Zastavte plynulo.",
    "u": "Zastav plynulo, rýchlobrzdu nechaj na pokoji.",
    "stoji": "Veterinár kontroluje tesnenia.",
    "konce": [
@@ -549,8 +546,8 @@
    "n": "Dezinfekcia kolies",
    "kto": "Veterinár",
    "stoj": 35,
-   "t": "Sme mimo pásma. V najbližšej stanici treba vydezinfikovať kolesá.",
-   "u": "Zastav v stanici a počkaj na dezinfekciu.",
+   "t": "Sme mimo pásma. Treba vydezinfikovať kolesá.",
+   "u": "Zastav a počkaj na dezinfekciu.",
    "stoji": "Veterinár strieka kolesá dezinfekciou.",
    "konce": [
     "Kolesá sú čisté, nákaza ostala za nami."
@@ -577,7 +574,7 @@
    "n": "Uvoľnený uzáver",
    "kto": "Veterinár",
    "stoj": 40,
-   "t": "Na jednom kontajneri povoľuje uzáver. Zastavte plynulo v najbližšej stanici.",
+   "t": "Na jednom kontajneri povoľuje uzáver. Zastavte plynulo.",
    "u": "Zastav plynulo, rýchlobrzdu nechaj na pokoji.",
    "stoji": "Veterinár doťahuje uzáver.",
    "konce": [
@@ -605,8 +602,8 @@
    "n": "Kontrola pečatí cestou",
    "kto": "Veterinár",
    "stoj": 35,
-   "t": "V najbližšej stanici zastavte, skontrolujem pečate.",
-   "u": "Zastav v stanici, veterinár skontroluje pečate.",
+   "t": "Zastavte, skontrolujem pečate.",
+   "u": "Zastav, veterinár skontroluje pečate.",
    "stoji": "Veterinár kontroluje pečate.",
    "konce": [
     "Všetky pečate sú celé."
@@ -633,8 +630,8 @@
    "n": "Dezinfekcia pred závodom",
    "kto": "Veterinár",
    "stoj": 35,
-   "t": "Závod prijme len čistý vlak. Zastavte v najbližšej stanici.",
-   "u": "Zastav v stanici a počkaj na dezinfekciu.",
+   "t": "Závod prijme len čistý vlak. Zastavte.",
+   "u": "Zastav a počkaj na dezinfekciu.",
    "stoji": "Veterinár dezinfikuje vozne.",
    "konce": [
     "Vlak je čistý, závod nás čaká."
@@ -689,8 +686,8 @@
    "n": "Slama do vozňov",
    "kto": "Veterinár",
    "stoj": 30,
-   "t": "Ešte treba vozne vystlať. Zastavte v najbližšej stanici, slama je pripravená.",
-   "u": "Zastav v stanici, veterinár rozhodí slamu.",
+   "t": "Ešte treba vozne vystlať. Zastavte, slama je pripravená.",
+   "u": "Zastav, veterinár rozhodí slamu.",
    "stoji": "Veterinár vystiela vozne slamou.",
    "konce": [
     "Vo vozňoch je sucho a mäkko. Stádo môže prísť."
@@ -745,8 +742,8 @@
    "n": "Hlásenie do laboratória",
    "kto": "Veterinár",
    "stoj": 30,
-   "t": "Laboratórium potrebuje zoznam vzoriek. Zastavte v najbližšej stanici.",
-   "u": "Zastav v stanici, veterinár odošle zoznam.",
+   "t": "Laboratórium potrebuje zoznam vzoriek. Zastavte.",
+   "u": "Zastav, veterinár odošle zoznam.",
    "stoji": "Veterinár diktuje zoznam vzoriek.",
    "konce": [
     "Laboratórium nás čaká."
@@ -773,7 +770,7 @@
    "n": "Voda pre stádo",
    "kto": "Veterinár",
    "stoj": 40,
-   "t": "Kravy sú smädné. Zastavte plynulo v najbližšej stanici, napojím ich.",
+   "t": "Kravy sú smädné. Zastavte plynulo, napojím ich.",
    "u": "Zastav plynulo, rýchlobrzdu nechaj na pokoji.",
    "stoji": "Veterinár napája kravy.",
    "konce": [
@@ -801,7 +798,7 @@
    "n": "Nepokojné zvieratá",
    "kto": "Veterinár",
    "stoj": 40,
-   "t": "Kravy sú nepokojné. Zastavte plynulo v najbližšej stanici, pôjdem k nim.",
+   "t": "Kravy sú nepokojné. Zastavte plynulo, pôjdem k nim.",
    "u": "Zastav plynulo, rýchlobrzdu nechaj na pokoji.",
    "stoji": "Veterinár upokojuje stádo.",
    "konce": [
@@ -829,8 +826,8 @@
    "n": "Unavené teľa",
    "kto": "Veterinár",
    "stoj": 40,
-   "t": "Jedno teľa nechce vstať. Zastavte v najbližšej stanici, pozriem sa naň.",
-   "u": "Zastav v stanici, veterinár ošetrí teľa.",
+   "t": "Jedno teľa nechce vstať. Zastavte, pozriem sa naň.",
+   "u": "Zastav, veterinár ošetrí teľa.",
    "stoji": "Veterinár dáva teľaťu mlieko.",
    "konce": [
     "Teľa už stojí a pije. Do Turca to zvládne."

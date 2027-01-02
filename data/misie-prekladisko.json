@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Turanoch si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb. Skrátená jazda: vlak vedieš len do stanice Nezbudská Lúčka-Strečno, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Nezbudská Lúčka-Strečno si vlak odovzdal kolegovi. Falošný kontajner prevzal muž v sivom kabáte. O dve ulice ďalej ho čakali kriminalisti a špión sa priznal skôr, ako stihli otvoriť dvere.",
-   "zz": "V stanici Nezbudská Lúčka-Strečno si vlak odovzdal kolegovi. Kontajnery sú v Turanoch, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje.",
+   "t": "Na vlaku sú dva kontajnery s rovnakým číslom, líšia sa len poslednou číslicou. Jeden je falošný a v Strečne si poň niekto príde. Zisti, ktorý to je, a potom ho odvez, akoby si nič nevedel. Nemeškaj, zbytočne nestoj a netrúb.",
+   "z": "Falošný kontajner prevzal muž v sivom kabáte. O dve ulice ďalej ho čakali kriminalisti a špión sa priznal skôr, ako stihli otvoriť dvere.",
+   "zz": "Kontajnery sú v Strečne, ale po falošný nikto neprišiel. Špión zrejme zbadal, že sa niečo deje.",
    "eur": 5500,
    "xp": 450,
    "uroven": 1,
@@ -59,9 +59,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Automobilka čaká na prevodovky, vezieš ich v kontajneroch na prekladisko. Z jedného kontajnera sa však cestou ozýva pískanie. Jazdi plynulo, dvere na ňom nedržia. Skrátená jazda: vlak preberáš v stanici Dolný Hričov.",
+   "t": "Automobilka čaká na prevodovky, vezieš ich v kontajneroch na prekladisko v Žiline. V Dolnom Hričove k vlaku pripojili ešte jeden kontajner a cestou sa z neho ozýva pískanie. Jazdi plynulo, dvere na ňom nedržia.",
    "z": "Prevodovky sú v Žiline aj s kačičkami. V automobilke dostal každý jednu na stôl a prevodovky prišli načas.",
-   "zz": "Prevodovky sú v Žiline. Kačičky ešte týždeň zbierali traťoví robotníci od Púchova až po Žilinu.",
+   "zz": "Prevodovky sú v Žiline. Kačičky ešte týždeň zbierali traťoví robotníci od Hričova až po Žilinu.",
    "eur": 4000,
    "xp": 380,
    "uroven": 1,
@@ -104,8 +104,8 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch. Je 30. júna 2007 a do Ruska ide prvý vlak s rozloženými autami. Na jednu koľaj sa nezmestí, preto je v dvoch častiach. Vodič vytiahne prvú, nacúva k druhej a pripojí ju, vozmajster prekladačom ukladá kontajnery a kontroluje zámky. Skrátená jazda: spojený vlak vedieš len do stanice Brodno, do Čadce s ním pokračuje kolega.",
-   "z": "Vlak je v Brodne celý a na čas, do Čadce ho dovezie kolega. O pár dní z krabíc na druhom konci poskladajú nové autá.",
+   "t": "Pre dvoch. Je 30. júna 2007 a do Ruska ide prvý vlak s rozloženými autami. Na jednu koľaj sa nezmestí, preto je v dvoch častiach. Vodič vytiahne prvú, nacúva k druhej a pripojí ju, vozmajster prekladačom ukladá kontajnery a kontroluje zámky. Spojený vlak vytiahneš do Brodna, kde naň čaká rušeň k hranici.",
+   "z": "Vlak je v Brodne celý a na čas a rušeň k hranici ho už preberá. O pár dní z krabíc na druhom konci poskladajú nové autá.",
    "zz": "Vlak je v Brodne. Pred hranicou ešte skontrolujú zámky na kontajneroch, potom ide ďalej.",
    "eur": 7000,
    "xp": 600,
@@ -114,8 +114,7 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xkon31",
-    "xkon32"
+    "xkon31"
    ],
    "var": [
     {
@@ -131,8 +130,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xkon33",
-      "xkon32"
+      "xkon33"
      ]
     }
    ]
@@ -300,8 +298,8 @@
    "n": "Zámky na celom vlaku",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Pred hranicou musí byť všetko zamknuté. V najbližšej stanici zastav, skontrolujú sa zámky na oboch častiach vlaku.",
-   "u": "Zastav v stanici, skontrolujú sa zámky.",
+   "t": "Pred hranicou musí byť všetko zamknuté. Zastav, skontrolujú sa zámky na oboch častiach vlaku.",
+   "u": "Zastav, skontrolujú sa zámky.",
    "stoji": "Kontrolujú sa zámky na kontajneroch.",
    "konce": [
     "Všetky zámky držia, vlak môže za hranicu."

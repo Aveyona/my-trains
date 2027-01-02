@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Cudzí agent sa schoval vo vozni so skleným vláknom a cestou sa premiešal medzi posunovačov. Sklené vlákno však strašne svrbí. Na zastávkach si všímaj ľudí pri vlaku a nájdi toho, kto sa stále škrabe. Skrátená jazda: vlak vedieš len do stanice Križovany nad Dudváhom, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Križovany nad Dudváhom si vlak odovzdal kolegovi. Agent sa priznal ešte skôr, než sa ho niekto stihol opýtať. Výmenou za sprchu a čistú košeľu.",
-   "zz": "V stanici Križovany nad Dudváhom si vlak odovzdal kolegovi. Vlak je v Galante. Agent zmizol, ale spozná ho každá lekáreň, v ktorej si kúpi masť.",
+   "t": "Cudzí agent sa schoval vo vozni so skleným vláknom a premiešal sa medzi posunovačov. Zmiznúť chce hneď v Križovanoch nad Dudváhom, kde naňho čaká auto. Sklené vlákno však strašne svrbí. Cestou si všímaj ľudí pri vlaku a nájdi toho, kto sa stále škrabe.",
+   "z": "Agent sa priznal ešte skôr, než sa ho niekto stihol opýtať. Výmenou za sprchu a čistú košeľu.",
+   "zz": "Vlak je v Križovanoch. Agent zmizol, ale spozná ho každá lekáreň, v ktorej si kúpi masť.",
    "eur": 6000,
    "xp": 550,
    "uroven": 1,
@@ -40,9 +40,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vezieš milión sklených guľôčok a z vozňa sa začnú sypať na koľajnice. Kolesá sa na nich šmýkajú. Pridávaj ťah po troche, sypte piesok a na zastávkach upchaj diery všetkým, čo nájdeš, aj výpravcovým obedom. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Brestovany si vlak odovzdal kolegovi. V Leopoldove guľôčky prepočítali. Chýba ich pár tisíc a o jeden rezeň je vo vozni viac.",
-   "zz": "V stanici Brestovany si vlak odovzdal kolegovi. Vlak je v Leopoldove. Guľôčok je menej, zato deti pri trati sú nadšené.",
+   "t": "Vezieš milión sklených guľôčok do hračkárne v Brestovanoch a z vozňa sa začnú sypať na koľajnice. Kolesá sa na nich šmýkajú. Pridávaj ťah po troche, syp piesok a pri zastavení upchaj diery všetkým, čo nájdeš, aj výpravcovým obedom.",
+   "z": "V Brestovanoch guľôčky prepočítali. Chýba ich pár tisíc a o jeden rezeň je vo vozni viac.",
+   "zz": "Vlak je v Brestovanoch. Guľôčok je menej, zato deti pri trati sú nadšené.",
    "eur": 5000,
    "xp": 550,
    "uroven": 1,
@@ -68,7 +68,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. V krutom mraze vypadol v sklárni prúd a sklo v peciach tuhne. Privez rušeň do areálu a zapoj ho ako elektráreň. Ty držíš otáčky motora, druhý hráč prepína prúd medzi tromi pecami, aby žiadna nevychladla. Skrátená jazda: vlak preberáš v stanici Brestovany.",
+   "t": "Pre dvoch hráčov. V krutom mraze vypadol v sklárni prúd a sklo v peciach tuhne. Rušeň s káblami a transformátorom stojí v Brestovanoch. Privez ho do areálu a zapoj ako elektráreň. Ty držíš otáčky motora, druhý hráč prepína prúd medzi tromi pecami, aby žiadna nevychladla.",
    "z": "Sklo sa leje a pece hučia. Majster vraví, že taký teplý rušeň by si nechal aj na Silvestra.",
    "zz": "Sklárňa vydržala do rána, kým prišiel prúd zo siete. Jednu pec budú sekať kladivom.",
    "eur": 6500,
@@ -106,8 +106,8 @@
    "n": "Kto sa škrabe",
    "kto": "Hliadka",
    "stoj": 30,
-   "t": "Agent vyliezol z vozňa a tvári sa ako posunovač. V najbližšej stanici zastav a nájdi toho, koho svrbí vlákno.",
-   "u": "Zastav v stanici, prezrú sa posunovači.",
+   "t": "Agent vyliezol z vozňa a tvári sa ako posunovač. Zastav a nájdi toho, koho svrbí vlákno.",
+   "u": "Zastav, prezrú sa posunovači.",
    "stoji": "Hľadá sa posunovač, ktorý sa škrabe.",
    "konce": [
     "Bol to on, no stihol zmiznúť medzi vozňami."
@@ -134,8 +134,8 @@
    "n": "Komár, alebo vlákno",
    "kto": "Hliadka",
    "stoj": 30,
-   "t": "Agent sa prezliekol a pristúpil znova. V ďalšej stanici zastav, tentoraz pozeraj na obe ruky aj na lesklé rukávy.",
-   "u": "Zastav v stanici, hľadá sa agent.",
+   "t": "Agent sa prezliekol a pristúpil znova. Zastav, tentoraz pozeraj na obe ruky aj na lesklé rukávy.",
+   "u": "Zastav, hľadá sa agent.",
    "stoji": "Hľadá sa človek s lesklými rukávmi.",
    "konce": [
     "Je to on. Podoba je zapísaná, ďaleko neujde."
@@ -162,8 +162,8 @@
    "n": "Cinká to",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Z vozňa sa sypú guľôčky. V najbližšej stanici zastav, nájdeme dieru podľa cinkania.",
-   "u": "Zastav v stanici, hľadá sa diera.",
+   "t": "Z vozňa sa sypú guľôčky. Zastav, nájdeme dieru podľa cinkania.",
+   "u": "Zastav, hľadá sa diera.",
    "stoji": "Hľadá sa diera, z ktorej sa sypú guľôčky.",
    "konce": [
     "Diera je upchatá čiapkou. Dočasne."
@@ -190,8 +190,8 @@
    "n": "Výpravcov obed",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Čiapka vypadla a dier je zrazu viac. V najbližšej stanici zastav a zober všetko, čo sa dá niekam napchať.",
-   "u": "Zastav v stanici, upchajú sa diery.",
+   "t": "Čiapka vypadla a dier je zrazu viac. Zastav a zober všetko, čo sa dá niekam napchať.",
+   "u": "Zastav, upchajú sa diery.",
    "stoji": "Diery sa upchávajú vším, čo je po ruke.",
    "konce": [
     "Drží to. Výpravca dostane náhradný obed."
@@ -218,8 +218,8 @@
    "n": "Zamrznuté káble",
    "kto": "Majster",
    "stoj": 30,
-   "t": "Káble na vozni zamrzli do jedného klbka. V najbližšej stanici zastav, vozmajster ich pripraví, aby sme v sklárni nestrácali čas.",
-   "u": "Zastav v stanici, pripravia sa káble.",
+   "t": "Káble na vozni zamrzli do jedného klbka. Zastav, vozmajster ich pripraví, aby sme v sklárni nestrácali čas.",
+   "u": "Zastav, pripravia sa káble.",
    "stoji": "Vozmajster rozmotáva a zahrieva káble.",
    "konce": [
     "Káble sú pripravené, choďte rovno do sklárne."

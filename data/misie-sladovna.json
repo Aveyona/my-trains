@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku. V troch staniciach odober vzorku a preosej ju cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde k prístavu. V Pezinku vlak prevezme kolega. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Cífer si vlak odovzdal kolegovi. Mikrofilm je v obálke a slad môže na loď. V Japonsku si z neho uvaria pivo a nikto sa nedozvie, čo v ňom skoro vypili.",
-   "zz": "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku. Vzorky ešte raz preosejú v prístave, loď na ne počká.",
+   "t": "Píše sa rok 1983 a slad z Trnavy pláva až do Japonska. Niekto v ňom posiela von tajný mikrofilm, schovaný v dutom zrnku, a v Cíferi si ho má vyzdvihnúť spojka. Cestou odoberaj vzorky a preosej ich cez dve sitá. Falošné zrnko sa správa inak než pravé, nájdi ho skôr, než vlak dôjde do Cífera.",
+   "z": "Mikrofilm je v obálke a spojka v Cíferi čakala nadarmo. Slad môže na loď. V Japonsku si z neho uvaria pivo a nikto sa nedozvie, čo v ňom skoro vypili.",
+   "zz": "Vlak je v Cíferi. Vzorky ešte raz preosejú na stanici a spojka zatiaľ čaká za rohom.",
    "eur": 6000,
    "xp": 520,
    "uroven": 1,
@@ -23,8 +23,7 @@
    "kroky": 1,
    "bocne": [
     "xsla11",
-    "xsla12",
-    "xsla13"
+    "xsla12"
    ],
    "var": []
   },
@@ -40,9 +39,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "K sladu ti pripojili vozeň zrelých syrov. Slad nesmie načuchnúť, preto musí syr ísť vždy na konci vlaku. Lenže v Trnave vlak mení smer a posledný vozeň je zrazu prvý. Preraď vozne a dovez slad do Leopoldova skôr, než začne voňať ako ponožky. Skrátená jazda: vlak vedieš len do stanice Brestovany, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Brestovany si vlak odovzdal kolegovi. Sladmajster si privoňal, usmial sa a podpísal. K syrovému vozňu poslal učňa.",
-   "zz": "V stanici Brestovany si vlak odovzdal kolegovi. Vlak je v Leopoldove. Sladmajster slad ešte vyvetrá, syry si nikto prevziať neponáhľa.",
+   "t": "K sladu ti pripojili vozeň zrelých syrov. Slad nesmie načuchnúť, preto musí syr ísť vždy na konci vlaku. Lenže v Trnave vlak mení smer a posledný vozeň je zrazu prvý. Preraď vozne a dovez slad do pivovaru v Brestovanoch skôr, než začne voňať ako ponožky.",
+   "z": "Sladmajster si privoňal, usmial sa a podpísal. K syrovému vozňu poslal učňa.",
+   "zz": "Vlak je v Brestovanoch. Sladmajster slad ešte vyvetrá, syry si nikto prevziať neponáhľa.",
    "eur": 5000,
    "xp": 450,
    "uroven": 1,
@@ -85,9 +84,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Malé pivovary čakajú na staniciach na svoje vrecia sladu. Vodič počuje objednávku vo vysielačke, vrecia však nevidí. Druhý hráč vidí vrecia, objednávku však nepočuje. Povedzte si, čo treba naložiť na vozík, skôr než vlak odíde. Skrátená jazda: vlak vedieš len do stanice Cífer, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Cífer si vlak odovzdal kolegovi. Posledné vrecia sú preč a nikto nedostal cudzí slad. Pivovary vám odkazujú, že prvé pivo je vaše.",
-   "zz": "V stanici Cífer si vlak odovzdal kolegovi. Vlak je v Pezinku. Pár vriec si pivovary ešte medzi sebou vymenia.",
+   "t": "Pre dvoch hráčov. Malé pivovary čakajú popri trati do Cífera na svoje vrecia sladu. Vodič počuje objednávku vo vysielačke, vrecia však nevidí. Druhý hráč vidí vrecia, objednávku však nepočuje. Povedzte si, čo treba naložiť na vozík, skôr než vlak odíde.",
+   "z": "Posledné vrecia sú preč a nikto nedostal cudzí slad. Pivovary vám odkazujú, že prvé pivo je vaše.",
+   "zz": "Vlak je v Cíferi. Pár vriec si pivovary ešte medzi sebou vymenia.",
    "eur": 5500,
    "xp": 480,
    "uroven": 1,
@@ -96,8 +95,7 @@
    "kroky": 1,
    "bocne": [
     "xsla31",
-    "xsla32",
-    "xsla33"
+    "xsla32"
    ],
    "var": []
   }
@@ -124,8 +122,8 @@
    "n": "Prvá vzorka",
    "kto": "Kontrarozviedka",
    "stoj": 30,
-   "t": "V jednom zo zŕn vo vašom vlaku je mikrofilm. V najbližšej stanici zastavte, naberte vzorku a preosejte ju.",
-   "u": "Zastav v stanici, preoseje sa vzorka sladu.",
+   "t": "V jednom zo zŕn vo vašom vlaku je mikrofilm. Zastavte, naberte vzorku a preosejte ju.",
+   "u": "Zastav, preoseje sa vzorka sladu.",
    "stoji": "Preosieva sa prvá vzorka.",
    "konce": [
     "Duté zrnko, ale prázdne. Hľadajte ďalej."
@@ -152,8 +150,8 @@
    "n": "Druhá vzorka",
    "kto": "Kontrarozviedka",
    "stoj": 30,
-   "t": "To prvé bola návnada. V ďalšej stanici naberte vzorku z iného vozňa.",
-   "u": "Zastav v stanici, preoseje sa ďalšia vzorka.",
+   "t": "To prvé bola návnada. Teraz naberte vzorku z iného vozňa.",
+   "u": "Zastav, preoseje sa ďalšia vzorka.",
    "stoji": "Preosieva sa druhá vzorka.",
    "konce": [
     "Zase prázdne. Ostáva posledný vozeň."
@@ -180,8 +178,8 @@
    "n": "Posledná vzorka",
    "kto": "Kontrarozviedka",
    "stoj": 30,
-   "t": "Do prístavu je to už blízko. Zastavte v stanici a preosejte poslednú vzorku, je v nej viac zŕn.",
-   "u": "Zastav v stanici, preoseje sa posledná vzorka.",
+   "t": "Do prístavu je to už blízko. Zastavte a preosejte poslednú vzorku, je v nej viac zŕn.",
+   "u": "Zastav, preoseje sa posledná vzorka.",
    "stoji": "Preosieva sa posledná vzorka.",
    "konce": [
     "Mikrofilm máme. Slad môže pokračovať na loď."
@@ -236,8 +234,8 @@
    "n": "Čo to tu smrdí",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Prosím vás, ľudia z nástupišťa utekajú. Zastavte v stanici a zistite, ktorý vozeň to je.",
-   "u": "Zastav v stanici, hľadá sa zdroj zápachu.",
+   "t": "Prosím vás, ľudia od trate utekajú. Zastavte a zistite, ktorý vozeň to je.",
+   "u": "Zastav, hľadá sa zdroj zápachu.",
    "stoji": "Vozne sa ovoniavajú.",
    "konce": [
     "Aspoň pes má pokoj. Choďte, prosím, rýchlo."
@@ -292,8 +290,8 @@
    "n": "Prvý pivovar",
    "kto": "Sládok",
    "stoj": 30,
-   "t": "Dobrý deň, čakáme v stanici na vrecia. Objednávku vám nadiktujem, keď zastavíte.",
-   "u": "Zastav v stanici, vyložia sa vrecia sladu.",
+   "t": "Dobrý deň, čakáme pri trati na vrecia. Objednávku vám nadiktujem, keď zastavíte.",
+   "u": "Zastav, vyložia sa vrecia sladu.",
    "stoji": "Chystajú sa vrecia pre prvý pivovar.",
    "konce": [
     "Všetko sedí, ďakujeme."
@@ -320,8 +318,8 @@
    "n": "Druhý pivovar",
    "kto": "Sládok",
    "stoj": 30,
-   "t": "My sme na rade v ďalšej stanici. Chceme tri druhy sladu, pozor, motúzy sú dnes zase iné.",
-   "u": "Zastav v stanici, vyložia sa vrecia sladu.",
+   "t": "My sme na rade hneď po nich. Chceme tri druhy sladu, pozor, motúzy sú dnes zase iné.",
+   "u": "Zastav, vyložia sa vrecia sladu.",
    "stoji": "Chystajú sa vrecia pre druhý pivovar.",
    "konce": [
     "Presne tak sme to chceli."
@@ -349,7 +347,7 @@
    "kto": "Sládok",
    "stoj": 35,
    "t": "Posledné vrecia sú pre nás. Varíme naraz štyri pivá, tak dobre počúvajte.",
-   "u": "Zastav v stanici, vyložia sa posledné vrecia.",
+   "u": "Zastav, vyložia sa posledné vrecia.",
    "stoji": "Chystajú sa vrecia pre posledný pivovar.",
    "konce": [
     "Máme všetko. Zastavte sa na pivo, ale až po službe."

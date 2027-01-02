@@ -57,7 +57,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V roku 1947 pomohlo obilie z tejto stanice odvrátiť hlad. Dnes tou istou cestou ide spomienkový vlak. Z jedného vozňa sa však začne sypať zrno. Skrátená jazda: vlak preberáš v stanici Streda nad Bodrogom.",
+   "t": "V roku 1947 pomohlo obilie z východu odvrátiť hlad. Dnes tou istou cestou ide spomienkový vlak a v Strede nad Bodrogom k nemu prišli pamätníci. Na poslednom úseku sa však z jedného vozňa začne sypať zrno.",
    "z": "Zrno je v Slovenskom Novom Meste. Z prvého vreca upečú chlieb pre všetkých železničiarov.",
    "zz": "Vlak je v cieli, pár hrstí zrna ostalo vtákom pri trati.",
    "eur": 4000,
@@ -104,7 +104,7 @@
    "rus": "",
    "supr": "",
    "poc": "sneh",
-   "t": "Ruda v mraze zmrzne na kameň. V prístave ju rozohriali, teraz musí byť v Haniske skôr, než znova zamrzne. Do Slovenského Nového Mesta ju vezieš ty, tam čaká silnejší rušeň. Vlak je ťažký a koľaje šmykľavé, brzdi skôr. Skrátená jazda: vlak preberáš v stanici Streda nad Bodrogom.",
+   "t": "Ruda v mraze zmrzne na kameň. V prístave ju rozohriali, teraz musí byť v Haniske skôr, než znova zamrzne. Zo Stredy nad Bodrogom ju vezieš do Slovenského Nového Mesta, tam čaká silnejší rušeň. Vlak je ťažký a koľaje šmykľavé, brzdi skôr.",
    "z": "Ruda je v Slovenskom Novom Meste a ešte je teplá. Druhý rušeň ju hneď berie do Hanisky.",
    "zz": "Ruda je v Slovenskom Novom Meste, časť však budú musieť znova rozohriať.",
    "eur": 5000,
@@ -151,7 +151,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V lete 1968 stál v Čiernej nad Tisou vlak, ktorý večer odchádzal za hranicu a ráno sa vracal. Vezieš tam výstavu starých fotografií. Najdôležitejšia sa cestou stratí. Skrátená jazda: vlak preberáš v stanici Pribeník.",
+   "t": "V lete 1968 stál v Čiernej nad Tisou vlak, ktorý večer odchádzal za hranicu a ráno sa vracal. Vezieš tam výstavu starých fotografií, poslednú pridali pamätníci v Pribeníku. Najdôležitejšia sa cestou stratí.",
    "z": "Výstava je v Čiernej nad Tisou a fotografia visí uprostred. Ľudia pred ňou stoja potichu.",
    "zz": "Výstava je v cieli, poslednú fotografiu zavesia o chvíľu neskôr.",
    "eur": 5000,
@@ -198,7 +198,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Vozne prišli do prístavu z veľkej diaľky a nie všetky sú v poriadku. Ty vedieš vlak, druhý hráč je vozmajster a v staniciach hľadá a opravuje chyby. Najlepšie v noci. Skrátená jazda: vlak preberáš v stanici Streda nad Bodrogom.",
+   "t": "Pre dvoch hráčov. Vozne prišli z veľkej diaľky a v Strede nad Bodrogom je jasné, že nie všetky sú v poriadku. Ty vedieš vlak, druhý hráč je vozmajster a cestou hľadá a opravuje chyby. Najlepšie v noci.",
    "z": "Zmena sa skončila, vlak je v poriadku a nad Slovenským Novým Mestom svitá. Čaj zo spoločnej termosky chutil obom.",
    "zz": "Vlak je v Slovenskom Novom Meste, zvyšok opraví ranná zmena.",
    "eur": 8000,
@@ -263,7 +263,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Kedysi tu prekladali milióny ton ropy, kým ju neprevzal ropovod. Starí železničiari sa lúčia poslednou jazdou s cisternami do Košíc. Celý prístav ti drží palce, príď načas. Skrátená jazda: vlak preberáš v stanici Krásna nad Hornádom.",
+   "t": "Kedysi sa na východe prekladali milióny ton ropy, kým ju neprevzal ropovod. Starí železničiari sa lúčia poslednou jazdou s cisternami do Košíc a v Krásnej nad Hornádom pristúpili aj tí najstarší. Celá stanica ti drží palce, príď načas.",
    "z": "Cisterny sú v Košiciach. Najstarší železničiar zvesil z poslednej tabuľku a podal ju tebe.",
    "zz": "Cisterny sú v Košiciach. Na rozlúčku sa trochu čakalo, ale nikto neodišiel.",
    "eur": 9000,
@@ -405,8 +405,8 @@
    "n": "Sype sa zrno",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Za vlakom ostáva zlatá čiara, z vozňa sa sype zrno. Zastav v najbližšej stanici, utesním klapku.",
-   "u": "Zastav v stanici, utesní sa klapka.",
+   "t": "Za vlakom ostáva zlatá čiara, z vozňa sa sype zrno. Zastav, utesním klapku.",
+   "u": "Zastav, utesní sa klapka.",
    "stoji": "Vozmajster utesňuje klapku.",
    "konce": [
     "Klapka je tesná, zrno zostalo vo vozni."
@@ -461,8 +461,8 @@
    "n": "Vrece pre pekára",
    "kto": "Pekár",
    "stoj": 20,
-   "t": "Čakám v stanici s vrecom. Zastav, prosím, z prvého zrna upečiem chlieb.",
-   "u": "Zastav v stanici, pekár si vezme zrno.",
+   "t": "Čakám pri trati s vrecom. Zastav, prosím, z prvého zrna upečiem chlieb.",
+   "u": "Zastav, pekár si vezme zrno.",
    "stoji": "Pekár plní vrece.",
    "konce": [
     "Vrece je plné. Chlieb bude ráno."
@@ -517,7 +517,7 @@
    "n": "Ťažký vlak",
    "kto": "Vozmajster",
    "stoj": 25,
-   "t": "Najprv vyskúšame, ako brzdí. V najbližšej stanici zastav plynulo, začni skôr než inokedy.",
+   "t": "Najprv vyskúšame, ako brzdí. Zastav plynulo, začni skôr než inokedy.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Vozmajster kontroluje brzdy.",
    "konce": [
@@ -573,8 +573,8 @@
    "n": "Pomaly na ľade",
    "kto": "Dispečer",
    "stoj": 20,
-   "t": "Pred vami sú koľaje pod snehom. Choď najviac 50 km/h a zastav v stanici.",
-   "u": "Choď najviac 50 km/h a zastav v stanici.",
+   "t": "Pred vami sú koľaje pod snehom. Choď najviac 50 km/h a zastav.",
+   "u": "Choď najviac 50 km/h a zastav.",
    "stoji": "Vlak čaká, kým odhrnú výhybku.",
    "konce": [
     "Výhybka je čistá, pokračuj."
@@ -629,8 +629,8 @@
    "n": "Prázdny rám",
    "kto": "Pani z múzea",
    "stoj": 30,
-   "t": "Jeden rám je prázdny! Fotografia vlaku z roku 1968 zmizla. Zastav v najbližšej stanici, prehľadám kufre.",
-   "u": "Zastav v stanici, hľadá sa fotografia.",
+   "t": "Jeden rám je prázdny! Fotografia vlaku z roku 1968 zmizla. Zastav, prehľadám kufre.",
+   "u": "Zastav, hľadá sa fotografia.",
    "stoji": "Pani z múzea prehľadáva kufre.",
    "konce": [
     "V kufroch nie je, ostáva druhý vozeň."
@@ -685,8 +685,8 @@
    "n": "Sklo v ráme",
    "kto": "Pani z múzea",
    "stoj": 25,
-   "t": "Fotografiu vraciam do rámu a držím sklo v rukách. Choď najviac 60 km/h a zastav v stanici.",
-   "u": "Choď najviac 60 km/h a zastav v stanici.",
+   "t": "Fotografiu vraciam do rámu a držím sklo v rukách. Choď najviac 60 km/h a zastav.",
+   "u": "Choď najviac 60 km/h a zastav.",
    "stoji": "Pani z múzea zatvára rám.",
    "konce": [
     "Rám je zatvorený, výstava je celá."
@@ -741,7 +741,7 @@
    "n": "Niečo búcha",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Na niektorom vozni búchajú dvere. Zastav v najbližšej stanici, nájdem ich.",
+   "t": "Na niektorom vozni búchajú dvere. Zastav, nájdem ich.",
    "u": "Zastav, vozmajster hľadá otvorené dvere.",
    "stoji": "Vozmajster obchádza vozne s baterkou.",
    "konce": [
@@ -797,8 +797,8 @@
    "n": "Teplé ložisko",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Cítim teplý olej. Choď najviac 60 km/h a zastav v stanici, zmeriam ložiská.",
-   "u": "Choď najviac 60 km/h a zastav v stanici.",
+   "t": "Cítim teplý olej. Choď najviac 60 km/h a zastav, zmeriam ložiská.",
+   "u": "Choď najviac 60 km/h a zastav.",
    "stoji": "Vozmajster meria ložiská.",
    "konce": [
     "Ložisko je namazané a chladne."
@@ -881,8 +881,8 @@
    "n": "Kvety na cisterne",
    "kto": "Pán Štefan",
    "stoj": 25,
-   "t": "Niesol som kvety na poslednú cisternu a nestihol som to. Čakám v najbližšej stanici, zastav mi, prosím.",
-   "u": "Zastav v stanici, na cisternu pripevnia kvety.",
+   "t": "Niesol som kvety na poslednú cisternu a nestihol som to. Čakám pri trati, zastav mi, prosím.",
+   "u": "Zastav, na cisternu pripevnia kvety.",
    "stoji": "Pán Štefan pripevňuje kvety.",
    "konce": [
     "Kvety držia, môžeme ísť."
@@ -909,7 +909,7 @@
    "n": "Hladina sa kolíše",
    "kto": "Vozmajster",
    "stoj": 25,
-   "t": "Palivo sa v cisternách prelieva a tlačí na vlak. V najbližšej stanici zastav plynulo.",
+   "t": "Palivo sa v cisternách prelieva a tlačí na vlak. Zastav plynulo.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Vozmajster čaká, kým sa hladina upokojí.",
    "konce": [

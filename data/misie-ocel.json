@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vysoká pec potrebuje okrem rudy a koksu aj vápenec. Vozí ho vlak, ktorému železiari hovoria Kamenár. V lome Včeláre je naložený, dovez ho do oceliarní v Haniske. Skrátená jazda: vlak preberáš v stanici Veľká Ida.",
+   "t": "Vysoká pec potrebuje okrem rudy a koksu aj vápenec. Vozí ho vlak, ktorému železiari hovoria Kamenár. Naložený z lomu Včeláre stojí vo Veľkej Ide, dovez ho do oceliarní v Haniske.",
    "z": "Vápenec je v zásobníkoch a pec môže taviť ďalej. Vedúci zmeny ti zamával prilbou.",
    "zz": "Vápenec je v Haniske. Vozne ešte prezrú, no pec na kameň nečakala.",
    "eur": 3000,
@@ -151,7 +151,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. Brzdi zľahka a po malých krokoch. V Kysaku zvitky skontrolujú a vlak si prevezme kolega. Skrátená jazda: vlak preberáš v stanici Kostoľany nad Hornádom.",
+   "t": "V sklade ocele v Martine čakajú na plech. Jeden zvitok váži aj dvadsať ton a nesmie sa pohnúť. Vlak stojí v Kostoľanoch nad Hornádom. Brzdi zľahka a po malých krokoch. V Kysaku zvitky skontrolujú a vlak si prevezme kolega.",
    "z": "Všetky zvitky sú v Kysaku a ani jeden sa nepohol. Kolega si pochvalne pískol a odviezol ich do Martina.",
    "zz": "Zvitky sú v Kysaku. Vozmajster ich ešte raz premeria, plech je však celý.",
    "eur": 9000,
@@ -198,7 +198,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Železná ruda priplávala loďou do poľského prístavu a kontajnery s ňou dorazili do Čadce. Pred tebou je noc a celé Slovensko. V Haniske na ňu čakajú vysoké pece. Skrátená jazda: vlak preberáš v stanici Košice.",
+   "t": "Železná ruda priplávala loďou do poľského prístavu a kontajnery s ňou prešli celé Slovensko. V Košiciach čakajú na posledný úsek. V Haniske ich vyzerajú vysoké pece.",
    "z": "Nad Haniskou svitá a ruda od mora je v cieli. Ďaleká cesta sa končí v ohni vysokej pece.",
    "zz": "Ruda je v Haniske. Cesta bola dlhá a dispečer ďakuje, že si ju dokončil.",
    "eur": 10000,
@@ -256,8 +256,8 @@
    "n": "Klapky na vozňoch",
    "kto": "Majster z lomu",
    "stoj": 25,
-   "t": "Kameň je ťažký a tlačí na klapky. V najbližšej stanici zastav, treba ich skontrolovať.",
-   "u": "Zastav v stanici, skontrolujú sa klapky.",
+   "t": "Kameň je ťažký a tlačí na klapky. Zastav, treba ich skontrolovať.",
+   "u": "Zastav, skontrolujú sa klapky.",
    "stoji": "Kontrolujú sa klapky na vozňoch.",
    "konce": [
     "Klapky držia, môžeš pokračovať."
@@ -312,7 +312,7 @@
    "n": "Posledná obchôdzka",
    "kto": "Závod",
    "stoj": 25,
-   "t": "Pred výsypom potrebujeme čísla vozňov a zavreté klapky. Zastav v najbližšej stanici.",
+   "t": "Pred výsypom potrebujeme čísla vozňov a zavreté klapky. Zastav.",
    "u": "Zastav, vozne sa ešte raz skontrolujú.",
    "stoji": "Zapisujú sa čísla vozňov.",
    "konce": [
@@ -564,7 +564,7 @@
    "n": "Voľné rameno",
    "kto": "Vozmajster",
    "stoj": 30,
-   "t": "Niečo ticho klepe. V najbližšej stanici zastav plynulo, jedno zaisťovacie rameno je asi voľné.",
+   "t": "Niečo ticho klepe. Zastav plynulo, jedno zaisťovacie rameno je asi voľné.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Hľadá sa voľné rameno.",
    "konce": [
@@ -592,7 +592,7 @@
    "n": "Suchý plech",
    "kto": "Skladník z Martina",
    "stoj": 25,
-   "t": "Plech u nás musí ostať suchý. V najbližšej stanici zastav plynulo a skontrolujte plachty.",
+   "t": "Plech u nás musí ostať suchý. Zastav plynulo a skontrolujte plachty.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Zaisťujú sa plachty vozňov.",
    "konce": [
@@ -676,8 +676,8 @@
    "n": "Zámky kontajnerov",
    "kto": "Vozmajster",
    "stoj": 25,
-   "t": "Kontajnery držia na vozňoch štyri zámky. V najbližšej stanici zastav, posvietime na ne.",
-   "u": "Zastav v stanici, skontrolujú sa zámky.",
+   "t": "Kontajnery držia na vozňoch štyri zámky. Zastav, posvietime na ne.",
+   "u": "Zastav, skontrolujú sa zámky.",
    "stoji": "Kontrolujú sa zámky kontajnerov.",
    "konce": [
     "Zámky držia."
@@ -704,8 +704,8 @@
    "n": "Svetlá na konci vlaku",
    "kto": "Dispečer",
    "stoj": 25,
-   "t": "Koniec vlaku je zaprášený a svetlá slabo vidno. V najbližšej stanici zastav a dajte ich utrieť.",
-   "u": "Zastav v stanici, utrú sa koncové svetlá.",
+   "t": "Koniec vlaku je zaprášený a svetlá slabo vidno. Zastav a dajte ich utrieť.",
+   "u": "Zastav, utrú sa koncové svetlá.",
    "stoji": "Utierajú sa koncové svetlá.",
    "konce": [
     "Obe červené svetlá vidno zďaleka."

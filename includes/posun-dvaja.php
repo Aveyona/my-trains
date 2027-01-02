@@ -205,10 +205,10 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 	foreach ( mytn_pd_zoznam( $uid, (int) round( microtime( true ) * 1000 ) ) as $q ) {
 		$sam = $q['sam'];
 		if ( $q['stan'] !== $q['st'] ) { // misie s príbehom, podiel v stanici nepotrebujú
-			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) ) );
+			$o[] = array( 'st' => $q['stan'], 'n' => 'Nákladná stanica ' . $q['stan'], 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy', 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => $sam ? 1 : 2, 'eur' => array( $q['eur'], $q['eur'] ), 'druh' => 'posun', 'kl' => $q['st'], 'sam' => $sam, 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) ) );
 			continue;
 		}
-		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy staníc', 'nema' => ! $q['moja'], 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
+		$o[] = array( 'st' => $q['st'], 'n' => 'Posun vo dvojici', 'kto' => '', 'typ' => 'specialna', 'kde' => 'Hrať online, Príbehy', 'nema' => ! $q['moja'], 'kup' => $q['moja'] ? null : mytn_misie_kup_podiel( $q['st'], 1 ), 'm' => array( array( 'id' => 'pd:' . $q['st'], 'n' => $q['n'], 't' => $q['t'], 'hraci' => 2, 'eur' => $q['eur'], 'druh' => 'posun', 'hot' => isset( $uz[ $q['st'] ] ), 'dnes' => $q['dnes'], 'pod' => $q['moja'] ? ( $q['dnes'] ? 'Dnes si ju už splnil, znova pôjde po polnoci.' : '' ) : 'Kúp si aspoň 1 % tejto stanice, alebo počkaj na pozvánku od majiteľa.' ) ) );
 	}
 	return $o;
 } );

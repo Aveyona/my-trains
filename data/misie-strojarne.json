@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Dolnom Hričove stroje prevezme iný vlak. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Stroje sú v Dolnom Hričove a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala.",
-   "zz": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Stroje sú v Dolnom Hričove. Správa má medzery, no aj z nej sa dá niečo vyčítať.",
+   "t": "Rok 1950. Vezieš obrábacie stroje zo závodu v Považskej Bystrici a okrem toho máš tajnú úlohu. Kým vlak pomaly pôjde areálom, spočítaj haly, debny a komíny. Z čísel zložíš správu a cestou ju odovzdáš svetlami. V Plevníku stroje prevezme iný vlak.",
+   "z": "Stroje sú v Plevníku a o správe nikto nevie. V novinách o nej nebude ani riadok, a to je najlepšia pochvala.",
+   "zz": "Stroje sú v Plevníku. Správa má medzery, no aj z nej sa dá niečo vyčítať.",
    "eur": 5500,
    "xp": 500,
    "uroven": 1,
@@ -39,9 +39,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Mopedy z Považskej Bystrice idú na vývoz a v Dolnom Hričove na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Zákazník si prezrel mopedy, zatrúbil a zaspieval si pesničku o Babette. Falošne, ale zaplatil.",
-   "zz": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Mopedy sú v Dolnom Hričove. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel.",
+   "t": "Mopedy z Považskej Bystrice idú na vývoz a v Plevníku na ne čaká zákazník. Cestou sa ti ozýva cez vysielačku a stále mení objednávku. Pamätaj si, čo platí naposledy, a na konci potvrď správny dodací list.",
+   "z": "Zákazník si prezrel mopedy, zatrúbil a zaspieval si pesničku o Babette. Falošne, ale zaplatil.",
+   "zz": "Mopedy sú v Plevníku. Zákazník dostal čosi iné, než chcel, ale o hodinu by si to aj tak rozmyslel.",
    "eur": 7000,
    "xp": 550,
    "uroven": 1,
@@ -88,9 +88,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a na zastávkach meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním. Skrátená jazda: vlak vedieš len do stanice Plevník-Drienové, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Skúška sa skončila a zápisník je plný čísel. Do milióna kilometrov chýba už len 999 950.",
-   "zz": "V stanici Plevník-Drienové si vlak odovzdal kolegovi. Vlak je v Dolnom Hričove. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú.",
+   "t": "Pre dvoch hráčov. Vlak ide na nových ložiskách, ktoré majú vydržať milión kilometrov, a skúšobný úsek vedie do Plevníka. Ty držíš predpísanú rýchlosť, druhý hráč je vozmajster a pri zastavení meria teplotu kolies. Keď sa niektoré ložisko zohreje, rozhodnete spolu, čo s ním.",
+   "z": "Skúška sa skončila a zápisník je plný čísel. Do milióna kilometrov chýba už len 999 990.",
+   "zz": "Vlak je v Plevníku. Časť merania zopakujú, no najdôležitejšie čísla v zápisníku sú.",
    "eur": 6000,
    "xp": 550,
    "uroven": 1,
@@ -100,7 +100,6 @@
    "bocne": [
     "pstrych1",
     "xpst31",
-    "xpst32",
     "pstrych2"
    ],
    "var": [
@@ -119,7 +118,6 @@
      "bocne": [
       "pstrych1",
       "xpst33",
-      "xpst32",
       "pstrych2"
      ]
     }
@@ -244,7 +242,7 @@
    "n": "Teplé ložisko",
    "kto": "Skúšobný technik",
    "stoj": 35,
-   "t": "Snímač ukazuje, že sa jedno koleso hreje. V najbližšej stanici zastav plynulo, vozmajster ho nájde.",
+   "t": "Snímač ukazuje, že sa jedno koleso hreje. Zastav plynulo, vozmajster ho nájde.",
    "u": "Zastav plynulo, bez rýchlobrzdy.",
    "stoji": "Vozmajster meria kolesá a hľadá teplé ložisko.",
    "konce": [

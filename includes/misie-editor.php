@@ -127,7 +127,7 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
 }, 23 ); // až po prechode na benzín
 
-/** Príbehy staníc do 15 minút (majiteľ 2. 1. 2027): data/kratke-pribehy.json z tools/skusky/misie-skrat.py, raz prepíše uložené misie. Čo správca upravil, ostáva. */
+/** Príbehy do 15 minút (majiteľ 2. 1. 2027): data/kratke-pribehy.json z tools/skusky/misie-skrat.py, raz prepíše uložené misie. Čo správca upravil, ostáva. */
 add_action( 'init', function () {
 	if ( get_option( 'mytn_misie_kratke2' ) ) {
 		return;
@@ -327,7 +327,7 @@ function mytn_hlavna_clean( $s, $id = '' ) {
 		'rus'    => substr( sanitize_key( (string) ( $s['rus'] ?? '' ) ), 0, 20 ),
 		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
 		'poc'    => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
-		't'      => mytn_text( $s['t'] ?? '', 450 ), // skrátené Príbehy staníc majú na konci vetu o mieste prevzatia
+		't'      => mytn_text( $s['t'] ?? '', 450 ), // skrátené Príbehy majú na konci vetu o mieste prevzatia
 		'z'      => mytn_text( $s['z'] ?? '', 380 ),
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
 		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 20000 ),

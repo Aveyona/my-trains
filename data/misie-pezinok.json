@@ -12,9 +12,9 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami, ktorý má ráno odísť zo závodu v Pezinku. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej, formu nájdi a odvez vlak do Trnavy. Skrátená jazda: vlak vedieš len do stanice Šenkvice, tam ho odovzdáš kolegovi.",
-   "z": "V stanici Šenkvice si vlak odovzdal kolegovi. Forma je späť vo vitríne a kustódka k nej položila aj kompas. Zlodeja čakala v Trnave polícia, prišiel si po vozeň, v ktorom už boli len štiepky.",
-   "zz": "V stanici Šenkvice si vlak odovzdal kolegovi. Forma je v bezpečí. Po zlodejovi ostal na nástupišti v Trnave len magnet na špagáte.",
+   "t": "Z výstavy o prvej továrni na ihly zmizla v noci stará oceľová forma. Zlodej ju ukryl do vozňa so štiepkami a v Šenkviciach si poň chce prísť. Forma je zmagnetizovaná, preto ju prezradí kompas. Lenže strelku priťahuje aj železo na vozňoch. Obíď vlak z oboch strán, rozlíš falošné výchylky od pravej a formu nájdi skôr, než vlak odíde zo závodu.",
+   "z": "Forma je späť vo vitríne a kustódka k nej položila aj kompas. Zlodeja čakala v Šenkviciach polícia, prišiel si po vozeň, v ktorom už boli len štiepky.",
+   "zz": "Forma je v bezpečí. Po zlodejovi ostal na nástupišti v Šenkviciach len magnet na špagáte.",
    "eur": 5500,
    "xp": 500,
    "uroven": 1,
@@ -22,8 +22,7 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xpez11",
-    "xpez12"
+    "xpez11"
    ],
    "var": [
     {
@@ -39,8 +38,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xpez13",
-      "xpez12"
+      "xpez13"
      ]
     }
    ]
@@ -170,11 +168,11 @@
    "n": "Kupec štiepok",
    "kto": "Kustódka múzea",
    "stoj": 30,
-   "t": "Do stanice volá muž, ktorý chce kúpiť jediný vozeň štiepok. Práve ten, v ktorom bola forma. V najbližšej stanici zastav a skús ho zdržať na príjme.",
-   "u": "Zastav v stanici a vypočuj si kupca.",
+   "t": "Do stanice volá muž, ktorý chce kúpiť jediný vozeň štiepok. Práve ten, v ktorom bola forma. Zastav a skús ho zdržať na príjme.",
+   "u": "Zastav a vypočuj si kupca.",
    "stoji": "Kupec sa pýta, či štiepky cestou neštrngajú.",
    "konce": [
-    "Kupec zložil. Na svoj vozeň si vraj počká v Trnave."
+    "Kupec zložil. Na svoj vozeň si vraj počká v Šenkviciach."
    ]
   },
   "xpez12": {
@@ -188,10 +186,10 @@
    "plyn": 0,
    "rych": 0,
    "konceB": [
-    "Poďakoval a kľúče už nehľadal. Polícia ho v Trnave spozná podľa magnetu."
+    "Poďakoval a kľúče už nehľadal. Polícia ho v Šenkviciach spozná podľa magnetu."
    ],
    "volba": [
-    "Muž s magnetom sa pýta, kedy bude vlak v Trnave.",
+    "Muž s magnetom sa pýta, kedy bude vlak v Šenkviciach.",
     [
      "Povedať mu to a zapamätať si tvár",
      12,
@@ -210,11 +208,11 @@
    "n": "Magnet na špagáte",
    "kto": "Výpravca",
    "stoj": 30,
-   "t": "Po nástupišti chodí muž a na špagáte ťahá veľký magnet. Tvrdí, že hľadá stratené kľúče. V najbližšej stanici zastav a pozri sa naňho.",
-   "u": "Zastav v stanici a všímaj si muža s magnetom.",
+   "t": "Popri trati chodí muž a na špagáte ťahá veľký magnet. Tvrdí, že hľadá stratené kľúče. Zastav a pozri sa naňho.",
+   "u": "Zastav a všímaj si muža s magnetom.",
    "stoji": "Muž prikladá magnet k vozňu so štiepkami a krúti hlavou.",
    "konce": [
-    "Muž si odviazal magnet a odišiel k rýchliku do Trnavy."
+    "Muž si odviazal magnet a odišiel k vlaku do Šenkvíc."
    ]
   },
   "xpez13": {

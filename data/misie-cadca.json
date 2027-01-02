@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V Turzovke je dnes slávnosť svetla. Drotár na ňu vezie päťdesiat lámp upletených z drôtu a tenkého skla. Sú vo vlaku s ľuďmi, preto choď tak, aby ani jedna necinkla. Skrátená jazda: vlak preberáš v stanici Raková.",
+   "t": "V Turzovke je dnes slávnosť svetla. Drotár z Rakovej na ňu vezie päťdesiat lámp upletených z drôtu a tenkého skla. Sú vo vlaku s ľuďmi, preto choď tak, aby ani jedna necinkla.",
    "z": "Všetkých päťdesiat lámp svieti na námestí. Jednu ti drotár zavesil do kabíny a povedal: „Dnes si bol pánom svetla ty.“",
    "zz": "Lampy sú v Turzovke. Pár sklíčok drotár ešte vymení, slávnosť však začne načas.",
    "eur": 3000,
@@ -149,7 +149,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pre dvoch hráčov. Za Skalitým trať stúpa až tridsať metrov na kilometri a koľajnice sú mokré. Ty vedieš vlak hore k hranici, druhý hráč je vozmajster: sype piesok a stráži brzdy. Skrátená jazda: vlak preberáš v stanici Čierne-Polesie.",
+   "t": "Pre dvoch hráčov. Nad Čiernym trať stúpa až tridsať metrov na kilometri a koľajnice sú mokré. Ty vedieš vlak hore k hranici, druhý hráč je vozmajster: sype piesok a stráži brzdy.",
    "z": "Vlak stojí hore pri hranici a brzdy držia. Vozmajster vysypal z vrecka posledné zrnko piesku.",
    "zz": "Vlak je hore. Brzdy ešte raz pozrú v depe, na taký kopec je to však dobrý výkon.",
    "eur": 8000,
@@ -206,7 +206,7 @@
    "nazov": "Svetlá do Makova",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Vysoká nad Kysucou",
+   "zac": "Turzovka",
    "ciel": "Makov",
    "kmod": 3,
    "kmdo": 120,
@@ -214,7 +214,7 @@
    "rus": "",
    "supr": "",
    "poc": "sneh",
-   "t": "Sneží, je noc a v dolinách vypadol prúd. Poslednému vlaku do Makova veria všetci: drotár, tesár aj pani Anna. V štyroch staniciach zastav a rozsvieť lampu, nech ľudia vedia, že vlak prišiel. Skrátená jazda: vlak preberáš v stanici Vysoká nad Kysucou.",
+   "t": "Sneží, je noc a v doline vypadol prúd. Poslednému vlaku do Makova veria všetci: drotár, tesár aj pani Anna. Na troch zastávkach pred Makovom zastav a rozsvieť lampu, nech ľudia vedia, že vlak prišiel.",
    "z": "Za tebou svieti celá dolina, lampa za lampou. V Makove niekto otvoril okno a zakýval.",
    "zz": "Vlak je v Makove. Nie všetky lampy svietia, ale vlak prišiel a na to sa nezabúda.",
    "eur": 9000,
@@ -223,7 +223,11 @@
    "opak": "den",
    "nalada": "pokojna",
    "kroky": 1,
-   "bocne": [],
+   "bocne": [
+    "xcad51",
+    "xcad54",
+    "xcad53"
+   ],
    "var": [
     {
      "n": "Vietor v doline",
@@ -237,7 +241,11 @@
      "t": "",
      "z": "",
      "zz": "",
-     "bocne": []
+     "bocne": [
+      "xcad51",
+      "xcad55",
+      "xcad53"
+     ]
     }
    ]
   }
@@ -332,7 +340,7 @@
    "n": "Skúška svetla",
    "kto": "Drotár",
    "stoj": 25,
-   "t": "V najbližšej stanici zastav, lampy vyskúšame, kým je čas.",
+   "t": "Zastav, lampy vyskúšame, kým je čas.",
    "u": "Zastav, lampy sa skúšajú.",
    "stoji": "Drotár pripája lampy na batériu.",
    "konce": [
@@ -704,7 +712,7 @@
    "v": "vs",
    "tim": "",
    "kde": "stanica",
-   "stan": "Raková",
+   "stan": "Turzovka zastávka",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -729,11 +737,11 @@
    "body": 20,
    "vaha": 0,
    "uroven": 1,
-   "n": "Lampa: Raková",
+   "n": "Lampa: Turzovka zastávka",
    "kto": "Drotár",
    "stoj": 20,
-   "t": "V Rakovej je tma ako vo vreci. Zastav tam, na nástupisku nechám prvú lampu.",
-   "u": "Zastav v stanici Raková a rozsvieť lampu.",
+   "t": "Na zastávke v Turzovke je tma ako vo vreci. Zastav tam, na nástupisku nechám prvú lampu.",
+   "u": "Zastav na zastávke Turzovka zastávka a rozsvieť lampu.",
    "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
    "konce": [
     "Lampu zapálil niekto z nástupišťa."
@@ -784,7 +792,7 @@
    "v": "vs",
    "tim": "",
    "kde": "stanica",
-   "stan": "Turzovka",
+   "stan": "Nižný Kelčov",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -809,11 +817,11 @@
    "body": 20,
    "vaha": 0,
    "uroven": 1,
-   "n": "Lampa: Turzovka",
+   "n": "Lampa: Nižný Kelčov",
    "kto": "Pani Anna",
    "stoj": 20,
-   "t": "Tu Anna. V Turzovke na vás čakajú ľudia so saňami. Zastavte a dajte im svetlo.",
-   "u": "Zastav v stanici Turzovka a rozsvieť lampu.",
+   "t": "Tu Anna. V Nižnom Kelčove na vás čakajú ľudia so saňami. Zastavte a dajte im svetlo, potom už len Makov.",
+   "u": "Zastav v stanici Nižný Kelčov a rozsvieť lampu.",
    "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
    "konce": [
     "Lampu si zobrali ľudia so saňami."
@@ -852,7 +860,7 @@
    "n": "Lampa: Vysoká nad Kysucou",
    "kto": "Vozmajster",
    "stoj": 20,
-   "t": "Posledná lampa patrí do Vysokej. Zastav a potom už len Makov.",
+   "t": "Ďalšia lampa patrí do Vysokej. Zastav tam, ľudia už čakajú.",
    "u": "Zastav v stanici Vysoká nad Kysucou a rozsvieť lampu.",
    "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
    "konce": [
@@ -864,7 +872,7 @@
    "v": "vs",
    "tim": "",
    "kde": "stanica",
-   "stan": "Podvysoká",
+   "stan": "Vysoká nad Kysucou",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -889,11 +897,11 @@
    "body": 20,
    "vaha": 0,
    "uroven": 1,
-   "n": "Lampa: Podvysoká",
+   "n": "Lampa: Vysoká nad Kysucou",
    "kto": "Majster tesár",
    "stoj": 30,
-   "t": "V Podvysokej fúka tak, že lampy zhasínajú. Zastav tam, tesár postaví závetrie.",
-   "u": "Zastav v stanici Podvysoká a rozsvieť lampu.",
+   "t": "Vo Vysokej fúka tak, že lampy zhasínajú. Zastav tam, tesár postaví závetrie.",
+   "u": "Zastav v stanici Vysoká nad Kysucou a rozsvieť lampu.",
    "stoji": "Ľudia vystupujú do snehu a čakajú na svetlo.",
    "konce": [
     "V závetrí ju rozsvietil tesár."

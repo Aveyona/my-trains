@@ -12,7 +12,7 @@ export const NALADA = { pokojna: 'Pokojná misia', napinava: 'Napínavá misia' 
 const ULOHA = (n) => n + (n === 1 ? ' úloha' : n < 5 ? ' úlohy' : ' úloh');
 /** miesto kroku na trase, zakaždým trochu iné; úloha v určenej stanici je pripravená skôr a počká, kým je stanica na dohľad */
 export const posunKroku = (k, r = Math.random() * 0.4 - 0.2) => (UDALOSTI[k].stan ? -0.3 : r);
-/** skrátené Príbehy staníc (src/kratke.js): úlohy prídu skôr, aby každá ešte našla stanicu alebo miesto na zastavenie pred cieľom; ostatné misie sa nemenia */
+/** skrátené Príbehy (src/kratke.js): úlohy prídu skôr, aby každá ešte našla stanicu alebo miesto na zastavenie pred cieľom; ostatné misie sa nemenia */
 export const jeSkratena = (m) => !!m && SKRATENE.has(m.id);
 export const posunNaKratkej = (k, i, m, r) => (jeSkratena(m) && !UDALOSTI[k].stan ? -0.25 * (i + 1) : posunKroku(k, r));
 /** trasa len 4 km: úlohy prídu skôr, zastavenie 1,2 km pred cieľom by sa už rátalo ako príchod */

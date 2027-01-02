@@ -57,7 +57,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "V Magnezitke chcú na skúšku znova vypáliť magnezit a z Lubeníka im ide deväť vozňov. V jednom je však omylom obyčajný vápenec. Na pohľad sú rovnaké, prezradí ho len ocot: vápenec šumí, magnezit nie. Skrátená jazda: vlak preberáš v stanici Haniska pri Košiciach.",
+   "t": "V Magnezitke chcú na skúšku znova vypáliť magnezit a z Lubeníka im prišlo deväť vozňov, ktoré stoja v Haniske. V jednom je však omylom obyčajný vápenec. Na pohľad sú rovnaké, prezradí ho len ocot: vápenec šumí, magnezit nie.",
    "z": "Vozeň s vápencom ide bokom a v skúšobnej peci je čistý magnezit. Majster si fľašu s octom nechal na pamiatku.",
    "zz": "Magnezit je v areáli. Majster si kameň radšej ešte raz prejde s octom sám.",
    "eur": 7000,
@@ -246,8 +246,8 @@
    "n": "Skúška octom",
    "kto": "Laborant",
    "stoj": 40,
-   "t": "Kvapni na kameň v každom vozni ocot. Kde zašumí, tam je vápenec. V najbližšej stanici zastav a skús to.",
-   "u": "Zastav v stanici, skúša sa kameň octom.",
+   "t": "Kvapni na kameň v každom vozni ocot. Kde zašumí, tam je vápenec. Zastav a skús to.",
+   "u": "Zastav, skúša sa kameň octom.",
    "stoji": "Kvapká sa ocot na kameň.",
    "konce": [
     "V jednom vozni to zašumelo, vápenec je nájdený."

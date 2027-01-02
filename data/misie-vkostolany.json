@@ -12,8 +12,8 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Z Trnavy vezieš zelené banány do dozrievarne vo Veľkých Kostoľanoch. V jednom vozni však dozreli priskoro a plyn z nich urýchľuje dozrievanie ostatných. Na zastávkach rozdávaj zrelé debny ľuďom na stanici. Keď ich rozdáš málo, zožltne celý vlak, a keď priveľa, budú v sklade chýbať. Skrátená jazda: vlak preberáš v stanici Leopoldov.",
-   "z": "Banány prišli zelené a debny sedia. Na troch staniciach sa dnes na desiatu jedlo to isté.",
+   "t": "Zelené banány prišli do Leopoldova a do dozrievarne vo Veľkých Kostoľanoch je to už len kúsok. V jednom vozni však dozreli priskoro a plyn z nich urýchľuje dozrievanie ostatných. Cestou rozdávaj zrelé debny ľuďom pri trati. Keď ich rozdáš málo, zožltne celý vlak, a keď priveľa, budú v sklade chýbať.",
+   "z": "Banány prišli zelené a debny sedia. Popri trati sa dnes na desiatu jedlo všade to isté.",
    "zz": "Banány sú v sklade. Skladník ich počíta, ochutnáva a tvári sa, že oboje patrí k jeho práci.",
    "eur": 7000,
    "xp": 600,
@@ -22,9 +22,7 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xvko11",
-    "xvko12",
-    "xvko13"
+    "xvko11"
    ],
    "var": [
     {
@@ -40,9 +38,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xvko11",
-      "xvko14",
-      "xvko13"
+      "xvko11"
      ]
     }
    ]
@@ -87,7 +83,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Cudzí agent sedí pri trati a skladá správu z minút, v ktorých tvoj vlak prejde stanicami. Rozviedka mu chce podstrčiť falošnú. Cestou dostaneš tri časy a každou z troch staníc musíš prejsť presne v určenej minúte. Skrátená jazda: vlak preberáš v stanici Leopoldov.",
+   "t": "Cudzí agent sedí pri trati a skladá správu z minút, v ktorých tvoj vlak prejde stanicami. Dve čísla už má, chýba mu posledné. Rozviedka mu chce podstrčiť falošné: cestou z Leopoldova dostaneš čas a Madunicami musíš prejsť presne v určenej minúte.",
    "z": "Agent si poskladal správu a odišiel presne tam, kde naňho čakali. Štrk je v areáli a nikto na stavbe nič netuší.",
    "zz": "Štrk je v areáli. Agentova správa má diery, ale aj tak chvíľu pátral na opačnom konci kraja.",
    "eur": 6000,
@@ -97,8 +93,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "vkom1",
-    "vkom2",
     "vkom3"
    ],
    "var": []
@@ -115,7 +109,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Rok 1949. Pri Veľkých Kostoľanoch začína vysielať nový rozhlasový vysielač a redaktor chce doň nahrať skutočný vlak. Na znamenie zatrúbiš, nechaš vlak bežať bez motora a zastavíš tak, aby sa brzdy neozvali. Pokazený záznam sa zopakuje na ďalšom úseku. Skrátená jazda: vlak preberáš v stanici Leopoldov.",
+   "t": "Rok 1949. Pri Veľkých Kostoľanoch začína vysielať nový rozhlasový vysielač a redaktor chce doň nahrať skutočný vlak. Nastúpi k tebe v Leopoldove. Na znamenie zatrúbiš, necháš vlak bežať bez motora a zastavíš tak, aby sa brzdy neozvali. Pokazený záznam sa zopakuje na ďalšom úseku.",
    "z": "Večer sa z rádií v celom kraji ozval tvoj vlak. Kto býval pri trati, vyšiel sa pozrieť von.",
    "zz": "Vlak je v cieli a páska v škatuli. Čo sa nepodarilo nahrať, redaktor doma zahral lyžicami o hrniec.",
    "eur": 5500,
@@ -154,7 +148,7 @@
    "n": "Prvé zrelé debny",
    "kto": "Sprievodca nákladu",
    "stoj": 30,
-   "t": "V jednom vozni už banány žltnú a plyn z nich urýchľuje dozrievanie ostatných. V stanici ich treba prebrať.",
+   "t": "V jednom vozni už banány žltnú a plyn z nich urýchľuje dozrievanie ostatných. Treba ich prebrať.",
    "u": "Zastav a rozhodni, koľko zrelých debien rozdáš.",
    "stoji": "Otvárajú sa dvere vozňa a prepočítavajú sa debny.",
    "konce": [
@@ -183,7 +177,7 @@
    "n": "Dozrieva to ďalej",
    "kto": "Sprievodca nákladu",
    "stoj": 30,
-   "t": "Z vozňa zase rozvoniava ovocie. V ďalšej stanici treba znova prebrať debny.",
+   "t": "Z vozňa zase rozvoniava ovocie. Treba znova prebrať debny.",
    "u": "Zastav a rozhodni, koľko zrelých debien rozdáš.",
    "stoji": "Prepočítavajú sa zrelé debny.",
    "konce": [

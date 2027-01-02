@@ -1,0 +1,171 @@
+{
+"hdnv1": {
+"bocne": [
+"xdnv11"
+]
+},
+"hfarma6": {
+"bocne": [
+"xfar61"
+]
+},
+"hfarma9": {
+"bocne": [
+"xfar91",
+"xfar92"
+]
+},
+"hkna3": {
+"bocne": [
+"xkna31",
+"xkna32"
+]
+},
+"hkon3": {
+"bocne": [
+"xkon31"
+],
+"var": {
+"Krivo položený kontajner": {
+"bocne": [
+"xkon33"
+]
+}
+}
+},
+"hkrm2": {
+"bocne": [
+"xkrm21"
+],
+"var": {
+"Zaseknutý poklop": {
+"bocne": [
+"xkrm21"
+]
+}
+}
+},
+"hmik3": {
+"bocne": [
+"xmik31",
+"xmik32"
+],
+"var": {
+"Zabudnutý zdvihák": {
+"bocne": [
+"xmik34",
+"xmik32"
+]
+}
+}
+},
+"hpez1": {
+"bocne": [
+"xpez11"
+],
+"var": {
+"Prísny kontrolór": {
+"bocne": [
+"xpez13"
+]
+}
+}
+},
+"hpie2": {
+"bocne": [
+"xpie21"
+],
+"var": {
+"Neposedné veko": {
+"bocne": [
+"xpie23"
+]
+}
+}
+},
+"hpst3": {
+"bocne": [
+"pstrych1",
+"xpst31",
+"pstrych2"
+],
+"var": {
+"Mokrý kryt": {
+"bocne": [
+"pstrych1",
+"xpst33",
+"pstrych2"
+]
+}
+}
+},
+"hpuc1": {
+"bocne": [
+"xpuc11",
+"xpuc12"
+]
+},
+"hsla1": {
+"bocne": [
+"xsla11",
+"xsla12"
+]
+},
+"hsla3": {
+"bocne": [
+"xsla31",
+"xsla32"
+]
+},
+"hvaz2": {
+"bocne": [
+"xvaz21",
+"vazspev"
+],
+"var": {
+"Bas hľadá svoj hlas": {
+"bocne": [
+"xvaz23",
+"vazspev"
+]
+}
+}
+},
+"hvaz4": {
+"bocne": [
+"xvaz41",
+"vazkm"
+],
+"var": {
+"Veža, ktorá zablúdila": {
+"bocne": [
+"xvaz43",
+"vazkm2"
+]
+}
+}
+},
+"hvko1": {
+"bocne": [
+"xvko11"
+],
+"var": {
+"Horúci deň": {
+"bocne": [
+"xvko11"
+]
+}
+}
+},
+"hnmv2": {
+"var": {
+"Skrytý fotoaparát": {
+"bocne": [
+"npravdy",
+"nfot1",
+"nfot2"
+]
+}
+}
+}
+}
