@@ -31,10 +31,10 @@ export function hromadaMrakov(tex) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPar; varying vec2 vU; varying vec3 vK; varying float vS; uniform vec3 uTien, uSvet, uHor; uniform float uNoc, uSivo; uniform vec2 uDal;').replace('#include <map_fragment>', `float bu = floor(vPar.y + 0.5); vec4 tx = texture2D(map, ((vU * 0.96 + 0.02) + vec2(mod(bu, 4.0), floor(bu * 0.25))) * vec2(0.25, 0.5));
       float vys = vPar.w > 0.5 ? 0.8 : mix(1.0 - vPar.z, 1.0, smoothstep(0.18, 0.82, vU.y)); vys *= 0.8 + 0.2 * vK.x; vys = mix(vys, 0.55, uSivo * 0.75);
       vec3 far = diffuseColor.rgb * mix(uTien * 1.15, uSvet, clamp(vys, 0.0, 1.0)); far += uSvet * max(0.0, -vK.x) * (1.0 - uSivo) * tx.a * (1.0 - tx.a) * 1.1; // slnko za oblakom rozsvieti len okraj
-      far = mix(far * uNoc, uHor, smoothstep(uDal.x, uDal.y, vK.y) * 0.88);
+      far = mix(far * uNoc, uHor, smoothstep(uDal.x, uDal.y, vK.y) * 0.6); // v diaľke oblak zbledne k obzoru len čiastočne, aby ho na oblohe bolo vidno
       diffuseColor = vec4(far, diffuseColor.a * tx.a * vPar.x * smoothstep(vPar.w > 0.5 ? 15.0 : 20.0 + vS * 0.03, vPar.w > 0.5 ? 110.0 : 90.0 + vS * (bu == 5.0 ? 0.5 : 0.28), vK.z)); // zblízka sa kus rozplynie do hmly, veľký skôr`).replace('#include <color_fragment>', '');
     s.fragmentShader = s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity );\n#ifdef USE_COLOR\ndiffuseColor.rgb *= vColor;\n#endif');
-  }; mat.customProgramCacheKey = () => 'mraky3';
+  }; mat.customProgramCacheKey = () => 'mraky4';
   const m = new THREE.InstancedMesh(g, mat, NAJ_MR); m.count = 0; m.frustumCulled = false; return m;
 }
 /** naplní hromadu kusmi L = [x, y, z, šírka, výška, farba, krytie, vzdialenosť od kamery, kresba, tieň spodku, leží, otočenie]; kreslí najviac naj najbližších, od najvzdialenejšieho */
