@@ -92,6 +92,7 @@ import { podlaHmotnosti } from './nicenie.js';
 import { silaVlakov } from './naraz-model.js';
 import { Odprac } from './odprac.js';
 import { Pocasie, ROKY, TYPY } from './pocasie.js';
+import { OblakyMapy } from './oblaky-mapa.js';
 import { POC } from './rocne.js';
 import { NespravnaKolaj } from './nespravna-kolaj.js';
 import { GrafikonHra } from './grafikon-hra.js';
@@ -348,6 +349,7 @@ land.baliky(renderer); // krajina sa kreslí v balíkoch
     return vs.filter((p) => { for (const r of [p.rows[p.rows.length >> 2], p.rows[p.rows.length >> 1], p.rows[p.rows.length * 3 >> 2]]) for (const q of [0, 2]) if (net.around(r[q], r[q + 1], 3).some((s) => E.has(s[0]) && net.constructor.segDist(s, r[q], r[q + 1]) < 2.6)) return true; return false; });
   };
   const MU = CFG.mapa || {}, upravy = world.up = land.up = new Upravy(net, MU.stv, MU.url); // úpravy z map editora
+  const oblakyMapy = new OblakyMapy({ scene, net, sky, zive: () => (pocasie.skut() && !pocasie.mis && pocasie.data) || null, poc: () => pocasie.a, rok: () => pocasie.rok(), cas: () => cars.plan.cas(), lahke: () => touch || qn === 'low' });
   const pocasie = new Pocasie(scene, sky, CFG.pocasie); pocasie.hra = !!(HRA && HRA.predvolba); pocasie.R = renderer; pocasie.vlaky = () => { const o = [], daj = (L, V, vz) => { o.push({ o: L.body, l: L === loco ? SPEC.len : 17, prvy: !vz, posl: vz || !(V && V.voz && V.voz.length) && !L.par }); if (L.par) o.push({ o: L.par.body, l: 17 }); (V && V.voz || []).forEach((w, i, W) => o.push({ o: w.G, l: w.z.len, prvy: vz && i === W.length - 1, posl: !vz && i === W.length - 1 })); }; daj(loco, vlak, S.v < 0); for (const g of [...ai.V.values(), ...(online ? online.duchovia.values() : [])]) if (g.L && g.L.body.visible) daj(g.L, g.V, (g.v || 0) < 0); return o; }; /* sneh spod kolies v PC Ultra */ Object.assign(pocasie.volba, store.get('pocasie', {}));
   nastavZdroj(CFG.vzhladUrl); nastavZnacky((CFG.vzhladUrl || '').replace(/vzhlad(?=$|[?&])/, 'znacka/'), () => (CFG.hrac && CFG.hrac.nonce) || ''); const vPonuke = RUSNE.filter((r) => !r.udrzba && !r.lenKupa), RUS = vPonuke.length ? vPonuke : [...RUSNE];
   /** kúpené vozidlá hráča pridá do zoznamu rušňov a súprav */
@@ -1020,7 +1022,7 @@ set('tr', trasa && !S.online ? 'Trasa: ' + net.stations[trasa.st[trasa.st.length
     if (S.run && !(S.view === 0 && !vlak.car)) { const a = pocasie.a || {}; const von = S.front && tunnel() || tmaV(loko) > 0.05 ? 0 : 1; stier.update(dt, S.stier || 0, von * (a.dazd || 0), von * (a.sneh || 0), 1 - sky.night * 0.86, sky.u.hor.value); } if (loco.stier) loco.stier.forEach((c, i) => c.nastav(!S.rv && i === (S.flip < 0 ? loco.stier.length - 1 : 0) ? stier.faza : 0)); { const w = vlak.riadiaci; if (w && w.stier) w.stier[0].nastav(S.rv ? stier.faza : 0); }
     if (S.view === 0 && !vlak.car) { const a = pocasie.a || {}, t = S.front && tunnel() || pocasie.kryte(cam.position); stier.u.uR.value = prist.rosa; if (stier.update(dt, S.stier || 0, t ? 0 : a.dazd || 0, t ? 0 : a.sneh || 0, 1 - sky.night * 0.86, sky.u.hor.value)); if (!tip && S.run && !S.stier && ((a.dazd || 0) > 0.15 || (a.sneh || 0) > 0.15) && S.t > 6) { tip = true; toast('Na sklo padá ' + (a.sneh > 0.15 ? 'sneh' : 'dážď') + ', stierače zapneš klávesom <b>F</b>.'); } }
     pocasie.mis = (S.run && S.online && online && online.cp && !online.cp.hotovo && online.cp.misia && ((radioM.s && radioM.s.poc) || online.cp.misia.poc)) || oblohaVod()[1]; /* variácia misie môže mať vlastné počasie */ const real = (!!S.pohlad && !S.depoPoh) || (S.run && (S.online || !!S.plne || !!S.cest || (!!S.sleduj && S.sleduj !== 'zaznam'))); if (real !== pocasie.real) { pocasie.real = real; pocasie.a = null; obdobieKrajiny(); if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else setHour(real ? 'teraz' : S.depoPoh ? 11 : sel.hour); }
-    { const t = ohen.hodina() ?? tmaMisie(); if (t !== tmaM) { tmaM = t; obloha(); } } if ((tO += dt) > 40) { tO = 0; if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else if (real || sel.hour === 'teraz') setHour('teraz'); else obloha(); } if (S.ready && net.raw) pocasie.nacitaj(net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); if (pocasie.update(dt, cam, center.y + POC.uAlt.value, !!(S.run && S.front && tunnel()))) obloha();
+    { const t = ohen.hodina() ?? tmaMisie(); if (t !== tmaM) { tmaM = t; obloha(); } } if ((tO += dt) > 40) { tO = 0; if (vPretekoch() || S.sleduj === 'zaznam') obloha(); else if (real || sel.hour === 'teraz') setHour('teraz'); else obloha(); } if (S.ready && net.raw) pocasie.nacitaj(net.raw.lon + center.x / net.raw.kx, net.raw.lat - center.z / net.raw.ky, center.y + POC.uAlt.value); if (pocasie.update(dt, cam, center.y + POC.uAlt.value, !!(S.run && S.front && tunnel()))) obloha(); oblakyMapy.update(dt, cam); /* modely oblakov nad mapou, src/oblaky-mapa.js */
   }
 
   /** hlavné menu so stojacim vlakom v pozadí */
