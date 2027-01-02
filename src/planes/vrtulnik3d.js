@@ -2,7 +2,7 @@
 // Počiatok je na zemi pod hlavou rotora, nos smeruje k −z, jednotky metre. Vrtulnik3D stojí v hale, VrtulnikLet je stroj hráča za letu. Detaily tvaru sú odhad podľa výkresov a fotografií; priemer rotora, dĺžka a výška sú skutočné.
 import * as THREE from 'three';
 import { Builder } from '../build.js';
-import { Siet, krivka, profil, NU, zavesy, pohyb, novePohyby, tmavsia, stitok, pismo, ciselnik } from './vetron3d.js';
+import { zapec, Siet, krivka, profil, NU, zavesy, pohyb, novePohyby, tmavsia, stitok, pismo, ciselnik } from './vetron3d.js';
 import { Doska } from './pristroje3d.js';
 import { najdiVrtulnik, farbyVrtulnika } from './vrtulniky.js';
 
@@ -18,9 +18,10 @@ function stavba(v, F, lod = 0) {
   const pov = (z, a, k = 1) => { const w = Math.max(0.02, sir(z)), h1 = vrch(z), h0 = spod(z), y = h0 + (h1 - h0) * 0.45, c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** e * w * k, y + (s > 0 ? Math.abs(s) ** e * (h1 - y) : -(Math.abs(s) ** e) * (y - h0)) * k, Z(z)]; }, ciara = (B, r, col) => { for (let i = 0; i + 1 < B.length; i++) b.rod(B[i], B[i + 1], r, col, 5); };
   const sklo = (a, i) => { const z = (zz[a] + zz[a + 1]) / 2, s = sn(i); return q.okn.some(([o0, o1, s0, s1]) => z > o0 && z < o1 && s > s0 && (s1 >= 1 || s < s1)); };
   const RR = zz.map((z) => rad(z)), pr0 = 0.18, pr1 = 0.62;
-  S.pas(RR, (a, i) => { const t = (zz[a] - zA) / (zB - zA), s = Math.sin(i / NO * Math.PI * 2); return t > pr0 && t < pr1 && s < -0.02 && s > -0.32 ? f.pruh : f.trup; }, true, sklo);
+  S.pas(RR, (a, i) => { const t = (zz[a] - zA) / (zB - zA), s = Math.sin(i / NO * Math.PI * 2); return dal && t > pr0 && t < pr1 && s < -0.02 && s > -0.32 ? f.pruh : f.trup; }, true, sklo);
+  if (!dal) { const zs = zz.filter((z) => (z - zA) / (zB - zA) > pr0 && (z - zA) / (zB - zA) < pr1); for (const k of [-1, 1]) S.pas(zs.map((z) => [0.03, 0.13, 0.23, 0.33].map((a) => pov(z, k > 0 ? -a : Math.PI + a, 1.004))), f.pruh); } // ozdobný pás s ostrým okrajom
   G.pas(RR, f.kabina, true, (a, i) => !sklo(a, i));
-  if (!lod) { // výstelka kabíny (zvnútra sivá, strop svetlý) a tesnenie okolo skiel
+  if (!dal) { // výstelka kabíny (zvnútra sivá, strop svetlý) a tesnenie okolo skiel
     const zk = q.sed[q.sed.length - 1][1] + 0.5, nk = Math.max(2, zz.findIndex((z) => z > zk) + 1 || zz.length); S.pas(zz.slice(0, nk).map((z) => rad(z, 0.965)), (a, i) => (Math.sin(i / NO * Math.PI * 2) > 0.55 ? 0xb4b6b3 : 0x50545a), true, sklo);
     if (!lod) { const sk = (a, i) => a >= 0 && a < NT && sklo(a, (i + NO) % NO), tes = (A, B) => b.rod(A, B, 0.009, 0x131517, 4); for (let a = 0; a < NT; a++) for (let i = 0; i < NO; i++) if (sklo(a, i)) { const j = (i + 1) % NO; if (!sk(a - 1, i)) tes(RR[a][i], RR[a][j]); if (!sk(a + 1, i)) tes(RR[a + 1][i], RR[a + 1][j]); if (!sk(a, i - 1)) tes(RR[a][i], RR[a + 1][i]); if (!sk(a, i + 1)) tes(RR[a][j], RR[a + 1][j]); } } }
   // kryt motora a reduktora nad kabínou, stĺp a hlava rotora
@@ -69,7 +70,7 @@ function stavba(v, F, lod = 0) {
     { const hy_ = oy + 0.02, hz = Z(pz) + 0.06; for (const s of [-1, 1]) P.geo(new THREE.SphereGeometry(0.05, 8, 6), 0x1b1e22, new THREE.Matrix4().makeTranslation(px + s * 0.118, hy_, hz)); P.box(px, hy_ + 0.118, hz, 0.24, 0.018, 0.035, 0x1b1e22); P.box(px, hy_ + 0.01, hz - 0.112, 0.17, 0.035, 0.02, 0x14171a); P.rod([px + 0.2, oy - 0.25, hz], [px + 0.22, oy - 0.5, hz - 0.2], 0.045, 0x2f4a6b, 7); P.rod([px + 0.22, oy - 0.5, hz - 0.2], [px + 0.03, y + 0.58, Z(pz) - 0.4], 0.038, 0x2f4a6b, 7); P.rod([px - 0.2, oy - 0.25, hz], [px - 0.24, oy - 0.52, hz - 0.12], 0.045, 0x2f4a6b, 7); P.rod([px - 0.24, oy - 0.52, hz - 0.12], [xs, y + 0.42, Z(pz) - 0.3], 0.038, 0x2f4a6b, 7); }
   }
   }
-  return { telo: S.build(), sklo: G.build(), drobne: zavesy(b.build(), ZV), pilot: zavesy(P.build()), oci, doska, z0, hy, stit: STIT };
+  return { telo: lod ? zapec(S.build()) : S.build(), sklo: G.build(), drobne: zavesy(b.build(), ZV), pilot: zavesy(P.build()), oci, doska, z0, hy, stit: STIT };
 }
 /** všetky listy nosného rotora v jednej sieti: list j smeruje od osi pod uhlom j/n, nesie číslo dielu j + 1 (natáčanie okolo vlastnej osi), ohyb a vzopätie listov robí vrcholový program podľa vzdialenosti od osi */
 function listyGeo(R, c, kor, n, far, lod) {
@@ -116,8 +117,8 @@ export class Vrtulnik3D {
   }
   /** pohľad z očí pilota: skryje pilota a sklo spriehľadní; oči sú v this.oci, plocha na prístroje v this.doska = { p, w, h, sklon } (súradnice modelu) */
   kabina(b) {
-    this.zvnutra = !!b; if (this.P) this.P.visible = !b; this.mS.opacity = b ? 0.1 : 0.72; if (b && !this.dos && this.v && this.lod < 1 && typeof document !== 'undefined') { const v = this.v, d = this.doska, uzka = d.w < 0.5, pr = uzka ? 0.085 : 0.105;
-      this.dos = new Doska({ pristroje: [['rychlost', { let: v.let, vne: v.vne }], ['horizont'], ['vyska'], ['otacky'], ['kompas'], ['vario', { max: 10 }]], stlpce: uzka ? 2 : 3, priemer: pr, roztec: pr * 1.17 }); this.dos.G.position.set(d.xp ?? (d.w > 0.8 ? med(this.oci[0], d.p[0] - d.w / 2 + 0.22, d.p[0] + d.w / 2 - 0.22) : d.p[0]), d.p[1] - 0.02, d.p[2] + 0.024); this.dos.G.rotation.x = -d.sklon; this.S.add(this.dos.G);
+    this.zvnutra = !!b; if (this.P) this.P.visible = !b; this.mS.opacity = b ? 0.1 : 0.72; if (b && !this.dos && this.v && this.lod < 1 && typeof document !== 'undefined') { const v = this.v, d = this.doska, uzka = d.w < 0.5, mob = this.lod >= 0.5, pr = mob ? 0.122 : uzka ? 0.085 : 0.105; // na telefóne štyri väčšie prístroje
+      this.dos = new Doska({ pristroje: mob ? [['rychlost', { let: v.let, vne: v.vne }], ['vyska'], ['otacky'], ['vario', { max: 10 }]] : [['rychlost', { let: v.let, vne: v.vne }], ['horizont'], ['vyska'], ['otacky'], ['kompas'], ['vario', { max: 10 }]], stlpce: mob || uzka ? 2 : 3, priemer: pr, roztec: pr * 1.17 }); this.dos.G.position.set(d.xp ?? (d.w > 0.8 ? med(this.oci[0], d.p[0] - d.w / 2 + 0.22, d.p[0] + d.w / 2 - 0.22) : d.p[0]), d.p[1] - 0.02, d.p[2] + 0.024); this.dos.G.rotation.x = -d.sklon; this.S.add(this.dos.G);
       // štítky: pult so spínačmi a rádiom, na širokej doske výstražné svetlá a prístroje motorov (nehybné, len na pohľad)
       this.sti = this.lod ? null : stitok(this.stit, (c, W) => { const x1 = 300, y0 = 262, H = W - y0; c.fillStyle = '#0a0c0d'; c.fillRect(14, y0 + 12, x1 - 28, 44); pismo(c, '118.105', 82, y0 + 35, 26, '#7be08a'); pismo(c, '122.500', 218, y0 + 35, 26, '#e8ebee'); pismo(c, 'RÁDIO', x1 / 2, y0 + 68, 13, '#9aa1a6'); c.fillStyle = '#0a0c0d'; c.fillRect(70, y0 + 84, 160, 36); pismo(c, '7000', x1 / 2, y0 + 103, 24, '#e0b040'); pismo(c, 'ODPOVEDAČ', x1 / 2, y0 + 132, 13, '#9aa1a6');
         c.strokeStyle = '#5a6066'; c.lineWidth = 2; c.strokeRect(8, y0 + 150, x1 - 16, H - 158); ['BAT', 'GEN', 'MAJÁK', 'SVETLÁ', 'PUMPA', 'ZAPAĽ.'].forEach((t, k) => pismo(c, t, x1 / 2 + (k - 2.5) * x1 * 0.156, y0 + 170, 11)); pismo(c, 'ZAP', 24, y0 + 196, 10, '#9aa1a6'); pismo(c, 'VYP', 24, y0 + 232, 10, '#9aa1a6');
