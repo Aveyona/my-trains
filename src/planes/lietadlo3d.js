@@ -97,6 +97,9 @@ function stroj(F, lod, D) {
   if (D.ostroha) { const o = D.ostroha; koleso(mat, [0, o.y, o.z], o.r, 0.05); kov.rod([0, o.hore, o.z - 0.35], [0, o.y, o.z], 0.016, HLINIK, 8); }
   if (p) { noha([0, p.hore[0], p.hore[1]], [1, 0, 0], -1.5); koleso(pm, [0, p.r, p.z], p.r, p.sir); if (p.kryt !== false) kryt(pl, [0, p.r, p.z], p.r, p.sir * 0.75, F.trup, lod ? 10 : 16); pk.rod([0, p.hore[0], p.hore[1]], [0, p.r + (p.kryt !== false ? 0.14 : 0), p.z - (p.kryt !== false ? 0.02 : 0)], 0.026, HLINIK, 10); }
   pl = lak; pm = mat; pk = kov; const riad = []; if (!lod && D.riad) ovladanie(riad, D.riad);
+  if (!lod) { const tan = Math.tan(k.vz * RAD), V = [], vt = (z, hore) => { const R = D.R; let i = 0; while (i < R.length - 2 && R[i + 1].z < z) i++; const f = Math.max(0, Math.min(1, (z - R[i].z) / (R[i + 1].z - R[i].z))); return lin(hore ? R[i].y1 : R[i].y0, hore ? R[i + 1].y1 : R[i + 1].y0, f); };
+    for (const q of [-1, 1]) for (const f of [0.25, 0.55, 0.85]) { const a = ko(lin(kr0, k.kri[1], f)); V.push([q * a.s, a.y, a.zle + a.c]); } for (const q of [-1, 1]) V.push([q * (v.s - 0.2), v.y, v.zle[1] + v.c[1]]);
+    drobnosti(kov, lak, V, (D.ant || []).map(([z, h]) => [0, vt(z, h > 0) - Math.sign(h) * 0.01, z, h]), F.trup); { const a = ko(k.s * 0.62); kov.rod([-a.s, a.y - 0.02, a.zle + a.c * 0.3], [-a.s, a.y - 0.1, a.zle + a.c * 0.3], 0.009, HLINIK, 6).rod([-a.s, a.y - 0.1, a.zle + a.c * 0.3], [-a.s, a.y - 0.1, a.zle + a.c * 0.3 - 0.2], 0.008, HLINIK, 6); } } // statické výbojky, antény, Pitotova trubica pod ľavým krídlom
   if (!lod) { const ok = (i, o) => D.okno(i, o, J), W = D.R.map((_, i) => i).filter((i) => i < D.R.length - 1 && Array.from({ length: K / 2 }, (_, o) => o).some((o) => ok(i, o))); if (W.length) vystelka(mat, D.R, K, ok, W[0], W[W.length - 1] + 1, D.vystelka); }
   if (!lod && D.vnutro) D.vnutro(mat, kov, lak);
   const w = D.vrt, [kd, kp] = w.kuzel, KU = rezy([[0, 0.04], [0.17, 0.5], [0.43, 0.78], [0.73, 0.94], [1, 1]].map(([z, q]) => ({ z: (z - 1) * kd, y0: -q * kp, y1: q * kp, w: q * kp, n: 2 })), lod ? 10 : 18); mriezka(KU, () => [vr, w.farba || F.prk], true); veko(vr, KU[0], w.farba || F.prk, true);
@@ -113,8 +116,9 @@ function sr22(F, lod) {
     okno: (i, o, J) => (i === 3 && o < J(9)) || ((i === 4 || i === 6) && o >= J(4) && o < J(9)) || (i === 8 && o >= J(5) && o < J(9)),
     kr: { s: 5.74, y: 0.84, vz: 4.5, zle: [-0.45, -0.25], c: [1.5, 0.8], tw: [1.5, -1], t: [0.15, 0.12], m: 0.025, h: 0.74, kl: [0.66, 3.3], kri: [3.3, 5.5], konce: [[0.07, 0.01, -0.12, 0.62, 0.09], [0.1, 0.02, 0.05, 0.4, 0.04]], uhol: 32 },
     vod: { s: 1.965, y: 1.22, zle: [4.5, 4.8], c: [1.0, 0.6], t: 0.09, h: 0.6 }, kyl: [{ s: 1.3, zle: 3.95, c: 1.6, t: 0.08 }, { s: 2.0, zle: 4.5, c: 1.1, t: 0.08 }, { s: 2.64, zle: 5.0, c: 0.62, t: 0.08 }, { s: 2.72, zle: 5.18, c: 0.42, t: 0.03 }], kylH: 0.6,
-    hl: { x: 1.68, z: 0.55, r: 0.2, sir: 0.15, hore: [0.5, 0.72] }, pr: { z: -1.55, r: 0.16, sir: 0.12, hore: [0.85, -1.62] }, vrt: { os: [0, 1.25, -2.0], R: 0.99, c: 0.15, n: 3, kuzel: [0.3, 0.16] },
-    vnutro: (mat, kov) => { const KOZ = 0x6a6358; mat.box(0, 0.86, 0.3, 0.86, 0.04, 2.5, 0x2c2e31).box(0, 1.14, -0.82, 0.9, 0.5, 0.05, 0x1b1c1e).box(0, 1.41, -0.86, 0.74, 0.03, 0.16, 0x141516).box(0, 1.1, 1.72, 0.8, 0.6, 0.05, 0x2c2e31); for (const q of [-1, 1]) { sedadlo(mat, q * 0.28, 0.98, -0.02, KOZ, 0.46, 0.6); sedadlo(mat, q * 0.27, 0.96, 0.95, KOZ, 0.46, 0.56); kov.rod([q * 0.5, 1.2, -0.45], [q * 0.5, 1.22, -0.78], 0.014, 0x2a2c2f, 6); } } });
+    hl: { x: 1.68, z: 0.55, r: 0.2, sir: 0.15, hore: [0.5, 0.72] }, pr: { z: -1.55, r: 0.16, sir: 0.12, hore: [0.85, -1.62] }, vrt: { os: [0, 1.25, -2.0], R: 0.99, c: 0.15, n: 3, kuzel: [0.3, 0.16] }, ant: [[1.5, 0.16], [2.6, 0.12], [1.2, -0.1]],
+    riad: { knipl: [[-0.53, 1.0, -0.42, 0.14], [0.53, 1.0, -0.42, 0.14]], pedale: [[-0.28, 0.74, -0.76], [0.28, 0.74, -0.76]], plyn: [[0, 0.98, -0.42]] },
+    vnutro: (mat, kov) => { const KOZ = 0x6a6358; mat.box(0, 0.86, 0.3, 0.86, 0.04, 2.5, 0x2c2e31).box(0, 1.14, -0.82, 0.9, 0.5, 0.05, 0x1b1c1e).box(0, 1.41, -0.86, 0.74, 0.03, 0.16, 0x141516).box(0, 1.1, 1.72, 0.8, 0.6, 0.05, 0x2c2e31); for (const q of [-1, 1]) { sedadlo(mat, q * 0.28, 0.98, -0.02, KOZ, 0.46, 0.6); sedadlo(mat, q * 0.27, 0.96, 0.95, KOZ, 0.46, 0.56); } mat.box(0, 0.86, -0.35, 0.2, 0.26, 0.8, 0x26282b); /* stredová konzola s pákou výkonu */ } });
 }
 
 // ---------------------------------------------------------------- Zlín Z-50L
@@ -127,8 +131,9 @@ function z50(F, lod) {
     okno: (i, o, J) => i >= 3 && i <= 7 && o < J(9),
     kr: { s: 4.22, y: 0.88, vz: 1.2, zle: [-0.55, -0.42], c: [1.74, 1.17], tw: [0, 0], t: [0.18, 0.12], m: 0, h: 0.7, kl: null, kri: [0.55, 4.1], konce: [[0.05, 0, -0.3, 0.95, 0.08], [0.07, 0, -0.1, 0.6, 0.03]] },
     vod: { s: 1.5, y: 1.32, zle: [3.1, 3.35], c: [0.95, 0.6], t: 0.1, h: 0.55 }, kyl: [{ s: 1.3, zle: 3.05, c: 1.27, t: 0.1 }, { s: 2.0, zle: 3.4, c: 0.92, t: 0.1 }, { s: 2.5, zle: 3.66, c: 0.66, t: 0.1 }, { s: 2.6, zle: 3.82, c: 0.45, t: 0.03 }], kylH: 0.5,
-    hl: { x: 0.95, z: -0.55, r: 0.2, sir: 0.13, hore: [0.3, 0.8] }, pr: null, ostroha: { z: 4.0, y: 0.8, r: 0.07, hore: 1.12 }, vrt: { os: [0, 1.15, -1.93], R: 1.0, c: 0.15, n: 3, kuzel: [0.36, 0.15] },
-    vnutro: (mat, kov) => { mat.box(0, 0.86, 0.3, 0.56, 0.04, 1.4, 0x2c2e31).box(0, 1.2, -0.42, 0.6, 0.36, 0.05, 0x1b1c1e).box(0, 1.39, -0.46, 0.5, 0.03, 0.14, 0x141516); sedadlo(mat, 0, 0.96, 0.3, 0x3d4046, 0.44, 0.56); kov.rod([0, 0.9, 0.05], [0, 1.25, -0.02], 0.014, 0x2a2c2f, 6); } });
+    hl: { x: 0.95, z: -0.55, r: 0.2, sir: 0.13, hore: [0.3, 0.8] }, pr: null, ostroha: { z: 4.0, y: 0.8, r: 0.07, hore: 1.12 }, vrt: { os: [0, 1.15, -1.93], R: 1.0, c: 0.15, n: 3, kuzel: [0.36, 0.15] }, ant: [[1.6, 0.14]],
+    riad: { knipl: [[0, 0.9, 0.05, 0.36]], pedale: [[0, 1.0, -0.36]], plyn: [[-0.3, 1.16, -0.05]] },
+    vnutro: (mat, kov) => { mat.box(0, 0.86, 0.3, 0.56, 0.04, 1.4, 0x2c2e31).box(0, 1.2, -0.42, 0.6, 0.36, 0.05, 0x1b1c1e).box(0, 1.39, -0.46, 0.5, 0.03, 0.14, 0x141516); sedadlo(mat, 0, 0.96, 0.3, 0x3d4046, 0.44, 0.56); } });
 }
 
 // ---------------------------------------------------------------- Pilatus PC-12 NG
@@ -141,8 +146,9 @@ function pc12(F, lod) {
     okno: (i, o, J) => (i === 3 && o < J(8)) || (i === 4 && o >= J(4) && o < J(8)) || (i >= 6 && i <= 16 && i % 2 === 0 && o >= J(7) && o < J(9)),
     kr: { s: 8.0, y: 1.08, vz: 7, zle: [-0.75, -0.25], c: [2.15, 1.02], tw: [2, -1], t: [0.17, 0.13], m: 0.03, h: 0.68, kl: [0.95, 5.6], kri: [5.6, 7.7], konce: [[0.08, 0.1, 0.25, 0.7, 0.09], [0.13, 0.45, 0.55, 0.45, 0.07], [0.14, 0.75, 0.8, 0.25, 0.04]], uhol: 40 },
     vod: { s: 2.6, y: 4.14, zle: [7.8, 8.1], c: [1.25, 0.75], t: 0.09, h: 0.6 }, kyl: [{ s: 2.3, zle: 6.1, c: 2.6, t: 0.1 }, { s: 3.3, zle: 6.9, c: 2.0, t: 0.1 }, { s: 4.16, zle: 7.6, c: 1.45, t: 0.1 }, { s: 4.26, zle: 7.75, c: 1.2, t: 0.04 }], kylH: 0.62,
-    hl: { x: 2.25, z: 0.6, r: 0.28, sir: 0.2, kryt: false, hore: [2.15, 1.25] }, pr: { z: -2.95, r: 0.22, sir: 0.15, kryt: false, hore: [0.9, -2.95] }, vrt: { os: [0, 1.68, -4.8], R: 1.335, c: 0.2, n: 4, kuzel: [0.55, 0.25] },
-    vnutro: (mat, kov) => { for (const q of [-1, 1]) { kov.rod([q * 0.42, 1.5, -4.15], [q * 0.56, 1.4, -3.7], 0.07, 0x6f7174, 12); sedadlo(mat, q * 0.36, 1.42, -2.45, 0x5a5348, 0.48, 0.6); } mat.box(0, 1.25, 0.6, 1.3, 0.04, 6.4, 0x2c2e31).box(0, 1.68, -2.98, 1.1, 0.5, 0.05, 0x1b1c1e).box(0, 1.95, -3.02, 0.9, 0.03, 0.16, 0x141516); } });
+    hl: { x: 2.25, z: 0.6, r: 0.28, sir: 0.2, kryt: false, hore: [2.15, 1.25] }, pr: { z: -2.95, r: 0.22, sir: 0.15, kryt: false, hore: [0.9, -2.95] }, vrt: { os: [0, 1.68, -4.8], R: 1.335, c: 0.2, n: 4, kuzel: [0.55, 0.25] }, ant: [[-0.5, 0.2], [1.5, 0.2], [4.2, 0.18], [0.5, -0.14], [2.5, -0.14]],
+    riad: { volant: [[-0.36, 1.56, -2.68], [0.36, 1.56, -2.68]], pedale: [[-0.36, 1.38, -2.93], [0.36, 1.38, -2.93]], plyn: [[0, 1.52, -2.62]] },
+    vnutro: (mat, kov) => { for (const q of [-1, 1]) { kov.rod([q * 0.42, 1.5, -4.15], [q * 0.56, 1.4, -3.7], 0.07, 0x6f7174, 12); sedadlo(mat, q * 0.36, 1.42, -2.45, 0x5a5348, 0.48, 0.6); for (let n = 0; n < 3; n++) sedadlo(mat, q * 0.46, 1.42, -0.9 + n * 1.25, 0x8a8172, 0.5, 0.62); } mat.box(0, 1.4, -2.7, 0.22, 0.28, 0.6, 0x26282b).box(0, 1.25, 0.6, 1.3, 0.04, 6.4, 0x2c2e31).box(0, 1.68, -2.98, 1.1, 0.5, 0.05, 0x1b1c1e).box(0, 1.95, -3.02, 0.9, 0.03, 0.16, 0x141516); } });
 }
 
 // ---------------------------------------------------------------- Zlín Z-37A Čmelák
@@ -155,9 +161,10 @@ function z37(F, lod) {
     okno: (i, o, J) => (i === 3 && o < J(8)) || ((i === 4 || i === 5) && o >= J(2) && o < J(9)),
     kr: { s: 6.0, y: 1.3, vz: 5, zle: [-0.75, -0.6], c: [2.15, 1.7], tw: [2, 0], t: [0.16, 0.13], m: 0.03, h: 0.72, kl: [0.7, 3.2], kri: [3.2, 5.8], konce: [[0.07, 0, -0.4, 1.3, 0.09], [0.11, 0, -0.1, 0.8, 0.03]], uhol: 40 },
     vod: { s: 2.2, y: 2.15, zle: [4.5, 4.7], c: [1.2, 0.85], t: 0.1, h: 0.55 }, kyl: [{ s: 2.1, zle: 4.2, c: 1.6, t: 0.1 }, { s: 3.0, zle: 4.7, c: 1.1, t: 0.1 }, { s: 3.45, zle: 4.95, c: 0.85, t: 0.1 }, { s: 3.55, zle: 5.12, c: 0.6, t: 0.03 }], kylH: 0.55,
-    hl: { x: 1.65, z: -0.55, r: 0.3, sir: 0.2, kryt: false, hore: [1.62, 1.32] }, pr: null, ostroha: { z: 5.3, y: 1.25, r: 0.12, hore: 1.85 }, vrt: { os: [0, 1.75, -2.5], R: 1.25, c: 0.2, n: 2, kuzel: [0.22, 0.12], farba: 0x2a2c2f },
+    hl: { x: 1.65, z: -0.55, r: 0.3, sir: 0.2, kryt: false, hore: [1.62, 1.32] }, pr: null, ostroha: { z: 5.3, y: 1.25, r: 0.12, hore: 1.85 }, vrt: { os: [0, 1.75, -2.5], R: 1.25, c: 0.2, n: 2, kuzel: [0.22, 0.12], farba: 0x2a2c2f }, ant: [[0.4, 0.2]],
+    riad: { knipl: [[0, 1.68, -1.02, 0.4]], pedale: [[0, 1.62, -1.36]], plyn: [[-0.4, 1.96, -0.85]] },
     vnutro: (mat, kov) => { mat.rod([0, 1.75, -2.475], [0, 1.75, -2.465], 0.45, 0x101112, 24); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; kov.rod([Math.sin(a) * 0.14, 1.75 + Math.cos(a) * 0.14, -2.5], [Math.sin(a) * 0.42, 1.75 + Math.cos(a) * 0.42, -2.5], 0.07, 0x5d6063, 8); }
-      mat.box(0, 1.45, -0.6, 0.7, 0.04, 1.5, 0x2c2e31).box(0, 1.95, -1.42, 0.7, 0.5, 0.05, 0x1b1c1e); sedadlo(mat, 0, 1.75, -0.75, 0x4a4d52, 0.46, 0.62); kov.rod([0, 1.7, -1.05], [0, 2.1, -1.1], 0.014, 0x2a2c2f, 6);
+      mat.box(0, 1.45, -0.6, 0.7, 0.04, 1.5, 0x2c2e31).box(0, 1.95, -1.42, 0.7, 0.5, 0.05, 0x1b1c1e); sedadlo(mat, 0, 1.75, -0.75, 0x4a4d52, 0.46, 0.62);
       for (const q of [-1, 1]) { kov.rod([q * 0.6, 1.12, 1.25], [q * 4.6, 1.12 + 4.0 * Math.tan(5 * RAD), 1.12], 0.016, HLINIK, 6); for (const x of [1.2, 2.6, 4.0]) kov.rod([q * x, 1.3 + x * Math.tan(5 * RAD), 1.0], [q * x, 1.12 + (x - 0.6) * Math.tan(5 * RAD), 1.22], 0.012, HLINIK, 5); } } });
 }
 
@@ -175,20 +182,23 @@ function wt9(F, lod) {
   // krídlo: dolnoplošník, lichobežník so vzopätím 5° a zdvihnutými koncami
   const VZ = Math.tan(5 * RAD), ko = (s) => { const f = s / 4.3; return { s, zle: lin(-0.36, -0.14, f), c: lin(1.52, 0.86, f), y: 0.74 + s * VZ, tw: lin(1, -1.5, f), t: lin(0.14, 0.11, f), m: 0.025 }; }, YK = 0.74 + 4.3 * VZ;
   const SK = [ko(0), ko(0.58), ko(2.6), ko(4.1), ko(4.3), { ...ko(4.3), s: 4.41, y: YK + 0.07, zle: 0.02, c: 0.68, t: 0.1 }, { ...ko(4.3), s: 4.455, y: YK + 0.2, zle: 0.2, c: 0.46, t: 0.08 }, { ...ko(4.3), s: 4.463, y: YK + 0.33, zle: 0.36, c: 0.28, t: 0.05 }], UK = lod ? [0, 0.03, 0.1, 0.24, 0.45, 0.72, 0.73, 1] : [0, 0.0125, 0.03, 0.06, 0.1, 0.16, 0.24, 0.33, 0.43, 0.53, 0.63, 0.72, 0.73, 0.82, 0.91, 1];
-  for (const k of [-1, 1]) { const b = new Builder(), zav = (s) => { const q = ko(s); return [k * s, q.y + 0.035 * q.c, q.zle + 0.725 * q.c]; }; kl.push({ b, a: zav(0.58), e: zav(2.6), k });
-    plocha(SK, UK, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.72 && u < 0.73 && i >= 1 && i <= 2 ? [mat, 0x2a2d30] : [i === 1 && u > 0.73 ? b : lak, i >= 5 ? F.pruh : F.kridlo]), k < 0);
+  const hyb = [];
+  for (const k of [-1, 1]) { const b = new Builder(), zav = (s) => { const q = ko(s); return [k * s, q.y + 0.035 * q.c, q.zle + 0.725 * q.c]; }; kl.push({ b, a: zav(0.58), e: zav(2.6), k }); const bk = new Builder(); hyb.push({ b: bk, a: zav(2.6), e: zav(4.1), k, druh: 'kri', uhol: 18 * RAD });
+    plocha(SK, UK, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.72 && u < 0.73 && i >= 1 && i <= 2 ? [mat, 0x2a2d30] : [i === 1 && u > 0.73 ? b : i === 2 && u > 0.73 ? bk : lak, i >= 5 ? F.pruh : F.kridlo]), k < 0);
     lak.geo(new THREE.SphereGeometry(0.03, 10, 8), k < 0 ? 0xd32020 : 0x1fa84a, new THREE.Matrix4().makeTranslation(k * 4.43, YK + 0.12, 0.1)); }
   const UC = lod ? [0, 0.05, 0.25, 0.62, 0.63, 1] : [0, 0.02, 0.06, 0.14, 0.26, 0.42, 0.62, 0.63, 0.8, 1];
-  for (const k of [-1, 1]) plocha([{ s: 0, zle: 3.55, c: 0.9, y: 1.13, t: 0.09 }, { s: 1.38, zle: 3.82, c: 0.52, y: 1.13, t: 0.09 }, { s: 1.45, zle: 3.95, c: 0.34, y: 1.13, t: 0.04 }], UC, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.62 && u < 0.63 && i < 1 ? [mat, 0x2a2d30] : [lak, F.trup]), k < 0);
-  plocha([{ s: 1.1, zle: 3.2, c: 1.32, t: 0.09 }, { s: 1.5, zle: 3.72, c: 0.86, t: 0.09 }, { s: 1.78, zle: 4.02, c: 0.54, t: 0.09 }, { s: 1.85, zle: 4.18, c: 0.36, t: 0.03 }], UC, (s, z, y) => [y, s, z], (i, u) => (u > 0.62 && u < 0.63 && i < 2 ? [mat, 0x2a2d30] : [lak, i >= 1 ? F.pruh : F.trup]), true);
+  for (const k of [-1, 1]) { const bv = new Builder(); hyb.push({ b: bv, a: [0, 1.13, 3.55 + 0.625 * 0.9], e: [k * 1.38, 1.13, 3.82 + 0.625 * 0.52], k, druh: 'vys', uhol: 22 * RAD }); plocha([{ s: 0, zle: 3.55, c: 0.9, y: 1.13, t: 0.09 }, { s: 1.38, zle: 3.82, c: 0.52, y: 1.13, t: 0.09 }, { s: 1.45, zle: 3.95, c: 0.34, y: 1.13, t: 0.04 }], UC, (s, z, y) => [k * s, y, z], (i, u) => (u > 0.62 && u < 0.63 && i < 1 ? [mat, 0x2a2d30] : [i < 1 && u > 0.63 ? bv : lak, F.trup]), k < 0); }
+  { const bs = new Builder(); hyb.push({ b: bs, a: [0, 1.1, 3.2 + 0.625 * 1.32], e: [0, 1.78, 4.02 + 0.625 * 0.54], k: 1, druh: 'sme', uhol: 24 * RAD }); plocha([{ s: 1.1, zle: 3.2, c: 1.32, t: 0.09 }, { s: 1.5, zle: 3.72, c: 0.86, t: 0.09 }, { s: 1.78, zle: 4.02, c: 0.54, t: 0.09 }, { s: 1.85, zle: 4.18, c: 0.36, t: 0.03 }], UC, (s, z, y) => [y, s, z], (i, u) => (u > 0.62 && u < 0.63 && i < 2 ? [mat, 0x2a2d30] : [i < 2 && u > 0.63 ? bs : lak, i >= 1 ? F.pruh : F.trup]), true); }
   // pevný podvozok: hlavné nohy z kompozitu, predné koleso na oceľovej nohe
   for (const k of [-1, 1]) { const W = [k * 1.12, 0.18, 0.45]; koleso(mat, W, 0.18, 0.12); kryt(lak, W, 0.18, 0.09, F.trup, lod ? 10 : 16); vzpera(lak, [k * 0.36, 0.62, 0.45], [k * 1.06, 0.26, 0.45], 0.15, 0.045, F.trup); }
   koleso(mat, [0, 0.15, -0.95], 0.15, 0.1); kryt(lak, [0, 0.15, -0.95], 0.15, 0.075, F.trup, lod ? 10 : 16); kov.rod([0, 0.72, -1.08], [0, 0.29, -0.96], 0.024, HLINIK, 10);
   if (!lod) { const KOZ = 0x4a4d52; mat.box(0, 0.8, 0.25, 0.74, 0.04, 1.6, 0x2c2e31).box(0, 1.08, -0.62, 0.8, 0.44, 0.05, 0x1b1c1e).box(0, 1.31, -0.66, 0.66, 0.03, 0.16, 0x141516).box(0, 0.98, 1.0, 0.8, 0.5, 0.05, 0x2c2e31);
-    for (const k of [-1, 1]) { sedadlo(mat, k * 0.27, 0.8, 0.2, KOZ, 0.44, 0.5); kov.rod([k * 0.27, 0.8, -0.2], [k * 0.27, 1.12, -0.12], 0.014, 0x2a2c2f, 6); } kov.rod([0, 1.62, 0.6], [0, 1.74, 0.72], 0.008, HLINIK, 5); }
+    for (const k of [-1, 1]) { sedadlo(mat, k * 0.27, 0.8, 0.2, KOZ, 0.44, 0.5); } kov.rod([0, 1.62, 0.6], [0, 1.74, 0.72], 0.008, HLINIK, 5); mat.box(0, 0.86, -0.2, 0.14, 0.14, 0.7, 0x26282b);
+    vystelka(mat, R, K, (i, o) => (i >= 3 && i <= 5 || i === 7) && o < J(10), 3, 8, 0x8a8880); drobnosti(kov, lak, [-1, 1].flatMap((k) => [2.9, 3.4, 3.9].map((x) => [k * x, ko(x).y, ko(x).zle + ko(x).c])), [[0, 1.27, 2.4, 0.13]], F.trup); }
+  const riad = lod ? [] : ovladanie([], { knipl: [[-0.27, 0.8, -0.2, 0.32], [0.27, 0.8, -0.2, 0.32]], pedale: [[-0.27, 0.9, -0.56], [0.27, 0.9, -0.56]], plyn: [[0, 0.98, -0.2]] });
   const KU = rezy([[0, 0.012], [0.05, 0.06], [0.13, 0.1], [0.22, 0.125], [0.3, 0.135]].map(([z, q]) => ({ z: z - 0.3, y0: -q, y1: q, w: q, n: 2 })), lod ? 10 : 18); mriezka(KU, () => [vr, F.prk], true); veko(vr, KU[0], F.prk, true);
   for (const u of [0, 1, 2]) list(vr, 0.875, 0.12, u * Math.PI * 2 / 3, 0x1d1f22, 0xe8e8e4);
-  return { b: { lak, sklo, mat, kov }, vr, os: [0, 1.1, -1.6], kl, klUhol: 35 * RAD, tien: 3.8 };
+  return { b: { lak, sklo, mat, kov }, vr, os: [0, 1.1, -1.6], kl, hyb, riad, klUhol: 35 * RAD, tien: 3.8 };
 }
 
 // ---------------------------------------------------------------- Cessna 172S
@@ -245,10 +255,22 @@ const TVARY = { wt9, c172, sr22, z50, pc12, z37 };
 /** stred šestice prístrojov na prístrojovej doske pred pilotom */
 const DOSKA = { wt9: [-0.27, 1.16, -0.59], c172: [-0.26, 1.39, -0.77], sr22: [-0.28, 1.24, -0.79], z50: [0, 1.23, -0.39], pc12: [-0.36, 1.77, -2.95], z37: [0, 2.02, -1.39] };
 /** Dosky podľa typu (miesta sú voči bodu DOSKA, x doprava, y hore). Rozloženie je z bežnej podoby typu, nie z výkresu dosky, teda odhad.
- *  c172: klasická šestica (rýchlomer, horizont, výškomer / zákrutomer, kurzový zotrvačník, variometer), otáčkomer vpravo dole, palivo a olej vľavo. */
+ *  c172 podľa opisu kabíny (wiki.flightgear.org, C172 cockpit survey): šestica, vľavo od nej palivo a olej, otáčkomer pri šestici, stĺpec rádií v strede, teplota výfuku vpravo.
+ *  pc12 podľa opisu Primus Apex (flightglobal.com, letová skúška PC-12 NG): štyri obrazovky do T a záložný prístroj vľavo od ľavej. Ostatné sú odhad. */
 const OLEJ = { napis: 'OLEJ', jedn: '°C', od: 40, do: 140, krok: 10, cisla: 20, pasma: [[60, 110, 'g'], [110, 125, 'z'], [125, 140, 'c']], z: 'olej' }, PALIVO = { napis: 'PALIVO', jedn: '', od: 0, do: 1, krok: 0.125, cisla: 0.5, f: (x) => ['0', '½', '1'][Math.round(x * 2)], pasma: [[0, 0.125, 'c']], z: 'pal' };
+const TLAK = { napis: 'PLNIACI TLAK', jedn: 'kPa', od: 30, do: 110, krok: 10, cisla: 20, z: 'tlak' }, NASOBOK = { napis: 'NÁSOBOK', jedn: 'g', od: -4, do: 8, krok: 1, cisla: 2, pasma: [[-4, -3.5, 'c'], [7, 8, 'c']], z: 'g' }, ry = (r, kl) => ({ pad: r.pad, let: r.let, vne: r.vne, klapky: kl ? Math.round(r.pad * 1.75) : 0 });
 const PANEL = {
-  c172: (r) => { const a = 0.09, d = 0.08, R = { pad: r.pad, let: r.let, vne: r.vne, klapky: Math.round(r.pad * 1.75) }; return { miesta: [['rychlost', R, -a, a / 2, d], ['horizont', null, 0, a / 2, d], ['vyska', null, a, a / 2, d], ['zatacka', null, -a, -a / 2, d], ['kompas', null, 0, -a / 2, d], ['vario', { max: 10 }, a, -a / 2, d], ['otacky', null, 0.155, -0.125, 0.066], ['rucicka', PALIVO, -0.155, 0.05, 0.046], ['rucicka', OLEJ, -0.155, -0.005, 0.046]] }; },
+  // wt9: ultraľahký stroj s ručičkovými prístrojmi, horizont nemá; odhad, veľa kusov má namiesto nich obrazovku
+  wt9: (r) => { const a = 0.085, d = 0.074; return { miesta: [['rychlost', ry(r, 1), -a, a / 2, d], ['vyska', null, 0, a / 2, d], ['vario', { max: 10 }, a, a / 2, d], ['zatacka', null, -a, -a / 2, d], ['kompas', null, 0, -a / 2, d], ['otacky', null, a, -a / 2, d], ['rucicka', PALIVO, 0.19, 0.03, 0.05], ['rucicka', OLEJ, 0.19, -0.035, 0.05]] }; },
+  // sr22: hlavná letová obrazovka pred pilotom, druhá v strede, tri záložné prístroje pod nimi (usporiadanie neskorších sérií; poloha záložných je odhad)
+  sr22: (r) => ({ miesta: [['obrazovka', { w: 0.26, h: 0.17, pad: r.pad, vne: r.vne }, 0, 0.02], ['obrazovka', { w: 0.26, h: 0.17, druh: 'mfd', hz: 4 }, 0.29, 0.02], ['rychlost', ry(r), -0.07, -0.125, 0.056], ['horizont', null, 0, -0.125, 0.056], ['vyska', null, 0.07, -0.125, 0.056]] }),
+  // z50: akrobatický jednomiestny stroj bez horizontu, s ukazovateľom násobku; odhad
+  z50: (r) => { const a = 0.088, d = 0.076; return { miesta: [['rychlost', ry(r), -a, a / 2, d], ['vyska', null, 0, a / 2, d], ['rucicka', NASOBOK, a, a / 2, d], ['otacky', null, -a, -a / 2, d], ['zatacka', null, 0, -a / 2, d], ['rucicka', TLAK, a, -a / 2, d], ['rucicka', PALIVO, -0.215, 0.03, 0.05], ['rucicka', OLEJ, 0.215, 0.03, 0.05], ['kompas', null, 0, 0.125, 0.05]] }; },
+  // pc12: štyri rovnaké obrazovky do T (letová vľavo a vpravo, dve v strede nad sebou) a záložný horizont vľavo od ľavej, podľa opisu typu
+  pc12: (r) => { const o = { w: 0.2, h: 0.152 }; return { miesta: [['obrazovka', { ...o, pad: r.pad, vne: r.vne }, 0, 0.03], ['obrazovka', { ...o, druh: 'mfd', hz: 4 }, 0.36, 0.03], ['obrazovka', { ...o, druh: 'mfd', hz: 2 }, 0.36, -0.14], ['obrazovka', { ...o, pad: r.pad, vne: r.vne, hz: 5 }, 0.72, 0.03], ['horizont', null, -0.145, 0.03, 0.05]] }; },
+  // z37: starý poľnohospodársky stroj s ručičkovými prístrojmi a ukazovateľom plniaceho tlaku hviezdicového motora; odhad
+  z37: (r) => { const a = 0.09, d = 0.078; return { miesta: [['rychlost', ry(r, 1), -a, a / 2, d], ['zatacka', null, 0, a / 2, d], ['vyska', null, a, a / 2, d], ['otacky', null, -a, -a / 2, d], ['kompas', null, 0, -a / 2, d], ['vario', { max: 10 }, a, -a / 2, d], ['rucicka', TLAK, -0.235, 0.04, 0.06], ['rucicka', OLEJ, 0.235, 0.04, 0.06], ['rucicka', PALIVO, 0.235, -0.04, 0.06]] }; },
+  c172: (r) => { const a = 0.09, d = 0.08, R = { pad: r.pad, let: r.let, vne: r.vne, klapky: Math.round(r.pad * 1.75) }; return { miesta: [['rychlost', R, -a, a / 2, d], ['horizont', null, 0, a / 2, d], ['vyska', null, a, a / 2, d], ['zatacka', null, -a, -a / 2, d], ['kompas', null, 0, -a / 2, d], ['vario', { max: 10 }, a, -a / 2, d], ['otacky', null, 0.155, -0.125, 0.066], ['rucicka', PALIVO, -0.155, 0.05, 0.046], ['rucicka', OLEJ, -0.155, -0.005, 0.046], ['rucicka', { napis: 'VÝFUK', jedn: '°C', od: 300, do: 900, krok: 50, cisla: 200, z: 'vyfuk' }, 0.47, 0.03, 0.06]] }; },
 };
 /** typy s letovou obrazovkou namiesto šestice ručičkových prístrojov */
 const SKLO = { sr22: 1, pc12: 1 };
