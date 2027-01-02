@@ -194,7 +194,11 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 			return $zle( 'Tento stroj server nepozná.' );
 		}
 		$d = array( 'k' => $now, 'stroj' => $t, 'lo' => round( $p[0], 5 ), 'la' => round( $p[1], 5 ), 'nm' => (int) max( 0, min( MYPL_LT_STROJE[ $t ][1], $c( 'nm' ) ) ) );
-		$d = function_exists( 'mypl_sutaz_start' ) ? mypl_sutaz_start( $uid, $d, $in ) : $d; // súťaž o dolet z Veľkého Choča (includes/planes-sutaz.php)
+		$vl = 'vlastne' === ( $in['poc'] ?? '' ); // let s vlastným počasím z editora sa do súťaží nepočíta
+		if ( $vl ) {
+			$d['vl'] = 1;
+		}
+		$d = ! $vl && function_exists( 'mypl_sutaz_start' ) ? mypl_sutaz_start( $uid, $d, $in ) : $d; // súťaž o dolet z Veľkého Choča (includes/planes-sutaz.php)
 		return update_user_meta( $uid, 'mypl_let', wp_json_encode( $d ) ) ? array( 'k' => $now ) : $zle( 'Začiatok letu sa neuložil.', 500 );
 	}
 	if ( 'koniec' !== ( $in['akcia'] ?? '' ) ) {
@@ -232,7 +236,7 @@ function mypl_lety_rest( WP_REST_Request $q ) {
 	delete_transient( 'mypl_lety_reb' );
 	delete_transient( 'mypl_lety_naj' );
 	$je = mypl_lety_pilot( $uid );
-	$su = function_exists( 'mypl_sutaz_koniec' ) ? mypl_sutaz_koniec( $uid, $d, $p, $s, $pr, $in ) : array(); // súťažný let: dolet meria server
+	$su = empty( $d['vl'] ) && function_exists( 'mypl_sutaz_koniec' ) ? mypl_sutaz_koniec( $uid, $d, $p, $s, $pr, $in ) : array(); // súťažný let: dolet meria server
 	$hg = in_array( $d['stroj'], array( 'zaves', 'motor', 'vetron', 'lietadlo', 'vrtulnik' ), true ) && function_exists( 'mypl_hangar_let' ) ? mypl_hangar_let( $uid, $s, $pr, ! empty( $in['naraz'] ), $d['stroj'], isset( $in['sk'] ) && is_string( $in['sk'] ) && preg_match( '/^\d{1,3}(,\d{1,3}){5}$/', $in['sk'] ) ? array_map( 'intval', explode( ',', $in['sk'] ) ) : null ) : array(); // opotrebenie vlastného rogala
 	$po = function_exists( 'mypl_popl_let' ) && function_exists( 'mytn_zaplat' ) ? mypl_popl_let( $uid, $d, $p, $pr ) : array(); // poplatky malého letiska bez akcií (includes/planes-letiska.php)
 	return $hg + $su + ( $po ? array( 'popl' => $po, 'profil' => mytn_profil( $uid ) ) : array() ) + array( 'let' => array( 's' => $s, 'm' => $m, 'nm' => $nm, 'pristal' => $pr, 'xp' => $xp ), 'vyssie' => $je['uroven'] > $bol['uroven'] ? 1 : 0, 'nove' => array_values( array_diff( $je['odznaky'], $bol['odznaky'] ) ), 'pilot' => $je, 'piloti' => mypl_lety_rebricek( $uid ) );

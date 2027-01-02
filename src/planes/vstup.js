@@ -3,7 +3,7 @@ import { PlanesMenu, planesNacitanie, planesNacitanieMapy } from './menu.js';
 import { Lety } from './lety.js';
 import { zapniMost } from './most.js';
 import { Sutaz } from './sutaz.js';
-import { PREDVOLBY, vybrana, priebeh, preEngine, teraz } from './predvolby.js';
+import { PREDVOLBY, vybrana, priebeh, preEngine, teraz, nastavVlastne } from './predvolby.js';
 import { letoveS } from './stroje.js';
 import { najdiRogalo, jeMotor, KLUBOVE, letove, letoveM, maKolieska, treba, udaje, ubytok } from './rogala.js';
 const CFG = window.MYTN_CONFIG || {};
@@ -17,7 +17,8 @@ const mojeZ = () => { const v = moje(); return v && !najdiRogalo(v.id).druh ? v 
 const dym = () => (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.dym) || null;
 /** nastavenia v prehliadači, rovnaké kľúče ako store v engine */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('mytn_' + k)); return v === null ? d : v; } catch { return d; } } };
-let pocV = null; /* počasie vybrané pred štartom, počas letu sa nedá vymeniť, len sa samo mení */ const pocasieV = () => (pocV ||= vybrana(store));
+let pocV = null; /* počasie vybrané pred štartom, počas letu sa nedá vymeniť, len sa samo mení */ const pocasieV = () => (pocV ||= ((q) => (online && q.id === 'vlastne' ? PREDVOLBY[0] : q))(vybrana(store))); /* vlastné počasie z editora len vo Voľnom lietaní */
+nastavVlastne(CFG.vlastnePocasie);
 let online = false; // zvolený režim Lietať online (src/planes/menu.js)
 window.MYTN_HRA = {
   id: 'planes',
@@ -87,7 +88,7 @@ window.MYTN_HRA = {
       },
     });
     if (CFG.hrac && CFG.hrac.sutaz) this.sut = new Sutaz({ data: () => CFG.hrac.sutaz, zmen: (s) => { if (s.reb) Object.assign(CFG.hrac.sutaz, { reg: s.reg || '', reb: s.reb, ...(s.kolo ? { kolo: s.kolo, pohare: s.pohare || [], vitazi: s.vitazi || [] } : {}) }); }, posli: e.posli, toast: e.toast, esc: e.esc, pocasie: () => pocasieV().id, stroj: (q) => (q.druh === 'trat' ? (mojeS() ? najdiRogalo(mojeS().id).druh : 'motor') : mojeP() ? 'padak' : 'rogalo') });
-    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, plus: () => (this.sut ? this.sut.plus() : {}), zapis: (r) => { if (r.sutaz && this.sut) this.sut.zapis(r.sutaz); CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
+    if (CFG.hrac && CFG.hrac.letyUrl) this.lety = new Lety({ url: CFG.hrac.letyUrl, posli: e.posli, toast: e.toast, plus: () => (pocasieV().id === 'vlastne' ? { poc: 'vlastne' } /* let s vlastným počasím sa do súťaže nehlási */ : this.sut ? this.sut.plus() : {}), zapis: (r) => { if (r.sutaz && this.sut) this.sut.zapis(r.sutaz); CFG.hrac.pilot = r.pilot; CFG.hrac.piloti = r.piloti; pm.karta(); if (r.hangar) { const t0 = treba((moje() || {}).op); CFG.hrac.hangar = r.hangar; const t = treba((moje() || {}).op); if (t && t !== t0) setTimeout(() => e.toast(`Tvoje rogalo potrebuje ${t}. Vybavíš to v hangári.`, 'bad'), 9500); } } });
     // príprava haly vopred: nie na dotyku, nie na pozadí, až po 2,5 s bez pohybu a najviac tri kroky za sekundu; pri chybe sa hala pripraví až pri otvorení
     let tP = performance.now(), tK = 0, koniecV = e.touch ? 1 : 0; for (const u of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(u, () => { tP = performance.now(); }, { passive: true, capture: true });
     this.vop = () => { const t = performance.now(); if (koniecV || ide || document.hidden || t - tP < 2500 || t - tK < 300) return; tK = t; if (!hg) { koniecV = 1; vytvor().then(() => { koniecV = 0; }, (q) => console.warn('Hangár vopred', q)); return; } try { if (hg.vopred()) koniecV = 1; } catch (q) { koniecV = 1; console.warn('Hangár vopred', q); } };

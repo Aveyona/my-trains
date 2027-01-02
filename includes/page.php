@@ -263,6 +263,7 @@ function mytn_render( $planes = false ) {
 		'semena'  => $planes && function_exists( 'mytn_planes_semena' ) ? mytn_planes_semena() : null,
 		'hangarJs' => $planes ? mytn_asset( 'planes-hangar.js' ) : '',
 		'trainsUrl' => $planes ? mytn_url() : '',
+		'vlastnePocasie' => $planes && function_exists( 'mypl_poc_vlastne' ) ? mypl_poc_vlastne() : null, // vlastné počasie z editora, deviata voľba vo Voľnom lietaní
 		'planesUrl' => ! $planes && function_exists( 'mypl_url' ) && mytn_planes_smie() ? mypl_url() : '', // malé tlačidlo do druhej hry v hlavnom menu
 		'most'    => $planes && function_exists( 'mypl_most_cfg' ) ? mypl_most_cfg() : null, // spoločné nastavenia s vlakmi na vlastnej adrese My Planes (src/planes/most.js)
 		'pocasieUrl' => $planes && function_exists( 'mytn_planes_pocasie_url' ) ? mytn_planes_pocasie_url() : '',

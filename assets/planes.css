@@ -1116,6 +1116,7 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 
 /* plná karta Lietať online: namiesto vlaku silueta rogala */
 .mt-hm.mt-pl,.mt-pl .mt-hm,.mt-pl{--sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 46'%3E%3Cpath d='M72 12L14 2q16 8-8 13l28 2zM40 18l-9 22h14zm2 6l3 12h-8zM18 28q14-6 30-3l6 1q2 4-1 6l-8 1q-14 2-27-3z'/%3E%3C/svg%3E")}
+.pl-pc button[hidden]{display:none!important}
 /* Hangár (src/planes/hangar.js), panel má vzhľad depa */
 .pl-hg .dp-pl{touch-action:none}.pl-ob{flex:none;width:76px;height:auto;max-height:44px;object-fit:contain}.pl-hg .dp-vz .pl-ob{width:100%;max-height:48px}.pl-hg .pl-od{font-style:normal;font-size:12px;color:var(--ti);border:1px solid var(--cr);border-radius:3px;padding:0 4px;margin-left:4px}.pl-hg .pl-zl{color:var(--zl);font-weight:600}
 .pl-hg .pl-stup{display:flex;align-items:center;gap:5px;margin:8px 0;color:var(--ti)}.pl-stup span{margin-right:8px}.pl-stup i{width:26px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}.pl-hg .pl-stup i.ma{background:var(--zl)}

@@ -23,6 +23,7 @@ export const PREDVOLBY = [
  *  hodnoty ako v PREDVOLBY (obl, sivo, tma, vis, dazd, sneh, ter, turb, hmla) a vk = násobok sily vetra, sk = o koľko stupňov sa vietor stočí. Ročné obdobie ani hodina sa nemenia. */
 const DAZD = { sivo: 0.85, obl: 1, tma: 0.1, vis: 9000, dazd: 0.4, ter: 0 };
 export const PRIEBEH = {
+  vlastne: { zaklad: { min: [360, 360], pevne: 1, v: '', z: '' } }, // vlastné počasie z editora sa počas letu nemení
   termika: {
     zaklad: { min: [18, 32], v: 'obloha sa upokojí a slnko rozbehne termiku', z: 'Svieti slnko, prúdy sú pravidelné.' },
     kopy: { a: 3, n: 'pribúdajú oblaky', v: 'začnú rásť veľké oblaky a prúdy zosilnejú', z: 'Oblaky rastú, prúdy sú silnejšie.', min: [10, 16], obl: 0.68, sivo: 0.25, vis: 32000, ter: 180, turb: 12, vk: 1.3, dalej: ['burka', 'burka', 'zaklad'] },
@@ -66,7 +67,17 @@ export const PRIEBEH = {
     vyjasnenie: { n: 'vyjasňuje sa', v: 'prestane pršať a vyjasní sa', z: 'Po búrke sa vyjasnilo.', min: [10, 16], obl: 0.45, sivo: 0.1, tma: 0, vis: 45000, ter: 70, turb: 5, vk: 0.8, sk: 30, veze: 0 },
   },
 };
-const KLUC = 'plPocasie', JUH = 180, najdi = (id) => PREDVOLBY.find((q) => q.id === id);
+const KLUC = 'plPocasie', JUH = 180, najdi = (id) => (VL && id === 'vlastne' ? VL : PREDVOLBY.find((q) => q.id === id));
+/** Vlastné počasie z editora (includes/planes-pocasie.php, mypl_poc_vlastne): deviata voľba, len vo Voľnom lietaní. Má pevný smer vetra q.smer a počas letu sa nemení. */
+let VL = null;
+const SILA = (v) => (v < 1.5 ? 'takmer žiadny' : v < 4.5 ? 'slabý' : v < 8 ? 'stredný' : 'silný'), TERM = (t) => (t < 15 ? 'žiadna' : t < 80 ? 'slabá' : t < 130 ? 'stredná' : 'silná');
+/** d = záznam zo servera alebo null; vráti, čo platí */
+export function nastavVlastne(d) {
+  const ok = d && d.rok && Array.isArray(d.vie) && d.vie.length === 4 && Number.isFinite(+d.smer); priebehy.delete('vlastne'); for (const k of [...pamat.keys()]) if (/^[el]vlastne/.test(k)) pamat.delete(k);
+  VL = ok ? { ...d, id: 'vlastne', n: String(d.n || 'Vlastné počasie').slice(0, 40), smer: ((+d.smer % 360) + 360) % 360, p: 'Pripravené v editore. Len vo Voľnom lietaní, do súťaží sa let nepočíta.', info: [['Vietor', SILA(d.vie[1][1])], ['Termika', TERM(d.ter || 0)]] } : null; return VL;
+}
+/** voľby počasia pre menu: predvoľby a vlastné počasie, ak je uložené a nelieta sa online */
+export const ponuka = (online = false) => (VL && !online ? [...PREDVOLBY, VL] : PREDVOLBY);
 /** zvolená predvoľba; store = { get(kľúč, predvolené), set(kľúč, hodnota) } */
 export const vybrana = (store) => najdi(store.get(KLUC, '')) || PREDVOLBY[0];
 /** uloží voľbu do prehliadača a vráti ju */
@@ -77,7 +88,7 @@ let F = null;
 export function smerDna(vetry, ms = Date.now()) { F ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit' }); const v = vetry && vetry[F.format(ms)]; return Number.isFinite(v) ? v : JUH; }
 const STRANY = ['zo severu', 'zo severovýchodu', 'z východu', 'z juhovýchodu', 'z juhu', 'z juhozápadu', 'zo západu', 'zo severozápadu'];
 /** riadky pre menu aj so smerom dňa */
-export const riadky = (q, vetry) => q.info.map(([k, t]) => [k, k === 'Vietor' && q.rok && q.vie[1][1] > 1 ? `${t}, ${STRANY[Math.round(smerDna(vetry) / 45) % 8]}` : t]);
+export const riadky = (q, vetry) => q.info.map(([k, t]) => [k, k === 'Vietor' && q.rok && q.vie[1][1] > 1 ? `${t}, ${STRANY[Math.round((q.smer ?? smerDna(vetry)) / 45) % 8]}` : t]);
 
 const pamat = new Map(), raz = (k, f) => { if (!pamat.has(k)) pamat.set(k, f()); return pamat.get(k); };
 /** vietor predvoľby [[odkiaľ °, m/s]] v smere dňa */
@@ -101,19 +112,19 @@ const denKluc = (ms) => { smerDna(null, ms); return F.format(ms); }, uhol = (a) 
 /** úsek šiestich hodín rozdelený na fázy [{ id, od, do, r (sila), u (odchýlka smeru) }], začína základom */
 function usek(q, S, n) {
   const od = n * USEK, r = nahoda(`${q.id}:${n}:${(S && S[denKluc(od)]) ?? denKluc(od)}`), P = PRIEBEH[q.id], L = [], z = Object.keys(P).flatMap((k) => Array(P[k].a || 0).fill(k)); let t = od, id = 'zaklad';
-  while (t < od + USEK) { const p = P[id], d = Math.round(mix(p.min[0], p.min[1], r())) * MIN; L.push({ id, od: t, do: t + d, r: 0.9 + 0.2 * r(), u: (r() * 2 - 1) * 14 }); t += d; const D = p.dalej || (id === 'zaklad' ? z : ['zaklad']); id = D[Math.floor(r() * D.length)]; }
+  while (t < od + USEK) { const p = P[id], d = Math.round(mix(p.min[0], p.min[1], r())) * MIN; L.push({ id, od: t, do: t + d, r: p.pevne ? (r(), 1) : 0.9 + 0.2 * r(), u: (r() * 2 - 1) * 14 }); t += d; const D = p.dalej || (id === 'zaklad' ? z : ['zaklad']); id = D[Math.floor(r() * D.length)]; }
   let k = L.length - 1; if (k && od + USEK - L[k].od < 10 * MIN) { L.pop(); k--; } L[k].do = od + USEK; return L;
 }
 /** počasie jednej fázy ako čísla */
 function hodnoty(q, f, vetry) {
   const p = PRIEBEH[q.id][f.id], v = (k, d = 0) => p[k] ?? q[k] ?? d, h = p.hmla || q.hmla || { nad: 0, hust: 0 };
-  return { obl: v('obl'), sivo: v('sivo'), tma: v('tma'), vis: v('vis'), dazd: v('dazd'), sneh: v('sneh'), ter: v('ter'), turb: v('turb'), veze: v('veze'), nad: h.nad, hust: h.hust, vk: (p.vk ?? 1) * f.r, sm: smerDna(vetry, f.od) }; /* majiteľ 1. 1. 2027: smer vetra vyberá server na celý deň, premenlivé počasie mení len silu (sk a u sa už nepoužívajú) */
+  return { obl: v('obl'), sivo: v('sivo'), tma: v('tma'), vis: v('vis'), dazd: v('dazd'), sneh: v('sneh'), ter: v('ter'), turb: v('turb'), veze: v('veze'), nad: h.nad, hust: h.hust, vk: (p.vk ?? 1) * f.r, sm: q.smer ?? smerDna(vetry, f.od) }; /* majiteľ 1. 1. 2027: smer vetra vyberá server na celý deň, premenlivé počasie mení len silu (sk a u sa už nepoužívajú) */
 }
 const kam = (q, h) => STRANY[Math.round((((h.sm + q.vie[1][0]) % 360 + 360) % 360) / 45) % 8], sila = (q, h) => q.vie[1][1] * h.vk;
 
 /** Premenlivé počasie predvoľby q; c = { vetry, semena } zo stránky. krok(ms) ho posunie na daný spoločný čas a prepíše engine a let, tie isté objekty ostávajú po celý čas. */
 export class Priebeh {
-  constructor(q, c = {}) { this.q = q; this.c = c; this.U = new Map(); this.engine = { ...preEngine(q), w: [0, 0], hmla: q.hmla ? { ...q.hmla } : null }; this.let = structuredClone(preLet({ ...q, turb: 1, veze: 1 }, smerDna(c.vetry))); this.hl = ''; }
+  constructor(q, c = {}) { this.q = q; this.c = c; this.U = new Map(); this.engine = { ...preEngine(q), w: [0, 0], hmla: q.hmla ? { ...q.hmla } : null }; this.let = structuredClone(preLet({ ...q, turb: 1, veze: 1 }, q.smer ?? smerDna(c.vetry))); this.hl = ''; }
   faza(ms) {
     const n = Math.floor(ms / USEK), daj = (i) => { if (!this.U.has(i)) { if (this.U.size > 4) this.U.clear(); this.U.set(i, usek(this.q, this.c.semena, i)); } return this.U.get(i); }, L = daj(n), i = L.findIndex((f) => ms < f.do); return { f: L[i], pred: L[i - 1] || daj(n - 1).at(-1), dalej: L[i + 1] || daj(n + 1)[0] };
   }
