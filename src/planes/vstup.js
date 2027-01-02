@@ -1,4 +1,5 @@
 // Vstup hry My Planes: prihlási sa enginu My Trains (docs/engine.md). Načíta sa pred assets/trains.js.
+import { lodModelov } from './zjednodusene.js';
 import { PlanesMenu, planesNacitanie, planesNacitanieMapy } from './menu.js';
 import { Lety } from './lety.js';
 import { zapniMost } from './most.js';
@@ -42,7 +43,7 @@ window.MYTN_HRA = {
   nacitanieMapy: planesNacitanieMapy(CFG),
   /** závesné rogalo na let: { letove vlastnosti krídla, kolieska = dojazd po bruchu, model(scene) } alebo null = predvolené */
   /** vlastný vetroň, lietadlo alebo vrtuľník na let z letiska (docs/engine.md) */
-  stroj() { const v = mojeS(), K = window.MYPL_HANGAR; if (!v) return null; const r = najdiRogalo(v.id), M = K && K.LETY && K.LETY[r.druh]; return { druh: r.druh, id: r.id, n: (v.d && v.d.m) || r.n, letove: (() => { const L = letoveS(udaje(r, v.d)), z = ubytok(v.op).klz; if (L.sto) L.sto = +(L.sto * z).toFixed(2); if (L.klz) L.klz = +(L.klz * z).toFixed(1); if (L.kles) L.kles = +(L.kles / z).toFixed(2); return L; })(), ...(M ? { model: (scene) => new M(scene, { id: v.id, d: v.d, op: v.op, lod: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 0.5 : 0 /* na telefóne redšia sieť */ }) } : {}) }; },
+  stroj() { const v = mojeS(), K = window.MYPL_HANGAR; if (!v) return null; const r = najdiRogalo(v.id), M = K && K.LETY && K.LETY[r.druh]; return { druh: r.druh, id: r.id, n: (v.d && v.d.m) || r.n, letove: (() => { const L = letoveS(udaje(r, v.d)), z = ubytok(v.op).klz; if (L.sto) L.sto = +(L.sto * z).toFixed(2); if (L.klz) L.klz = +(L.klz * z).toFixed(1); if (L.kles) L.kles = +(L.kles / z).toFixed(2); return L; })(), ...(M ? { model: (scene) => new M(scene, { id: v.id, d: v.d, op: v.op, lod: lodModelov() /* telefón alebo zapnuté Zjednodušené modely: redšia sieť a jednoduchá kabína */ }) } : {}) }; },
   /** vlastné motorové rogalo na let z letiska: { letove: { vz, vl, sto } } alebo null = požičané z letiska */
   trojkolka() { const K = window.MYPL_HANGAR, v = mojeM() || (CFG.hrac && CFG.hrac.hangar && CFG.hrac.hangar.vyb === 'motor' ? { id: 'xt582', d: {}, op: [] } : null) /* požičaná z letiska: školská XT-582 vo výrobných farbách */; return v ? { letove: letoveM(v), ...(K && K.TrikeLet ? { model: (scene) => new K.TrikeLet(scene, { id: v.id, d: v.d, op: v.op }) } : {}) } : null; },
   rogalo() { const v = mojeZ(), K = window.MYPL_HANGAR, pk = mojeP(); if (pk) return K && K.padak ? K.padak({ id: pk.id, d: pk.d, op: pk.op }) : null; /* vlastný padákový klzák z Hangára */ if (!v) return K ? { kolieska: true, model: (scene) => new K.RogaloLet(scene, { id: KLUBOVE, d: {} }) } : null; /* klubové lieta ako predvolené krídlo */ return K ? { letove: letove(v), kolieska: maKolieska(v.id, v.d), model: (scene) => new K.RogaloLet(scene, { id: v.id, d: v.d, op: v.op, dym: dym() || '' }), ...(dym() ? { dym: dym() } : {}) } : null; },
