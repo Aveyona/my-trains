@@ -1,0 +1,21 @@
+{
+ "miesto": "Letisko Veľké Ripňany",
+ "zdroj": "letecká snímka 2017",
+ "stromy": [],
+ "pasy": [
+  {
+   "druh": "stromy",
+   "sirka": 8,
+   "body": [
+    [
+     48.50891,
+     17.96275
+    ],
+    [
+     48.50862,
+     17.96377
+    ]
+   ]
+  }
+ ]
+}

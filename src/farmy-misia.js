@@ -10,10 +10,11 @@ import { nastavMisieStanic } from './misie-stanic.js';
 import { suma } from './misie.js';
 import { povolFarmu } from './spolocne.js';
 import { OBLEK, kapucna } from './farmy.js';
+import { VAZ_CAS } from './leopoldov-ulohy.js';
 
 /** plne = vezie zapečatený náklad: pečate, rampa, bez rýchlobrzdy a státia pri ľuďoch; hladko = krehký alebo živý náklad, bez rýchlobrzdy; dvaja = hrá sa s veterinárom;
  * pred = čo veterinár urobí pred odchodom; cas = limit v minútach (rovnaký je v includes/farmy.php) */
-export const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 }, hfarma4: { dvaja: 1, hladko: 'box s vakcínou' }, hfarma5: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma6: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma7: { dvaja: 1, cas: 45 }, hfarma8: { dvaja: 1, cas: 80, pred: 'vzorky', hladko: 'box so vzorkami' }, hfarma9: { dvaja: 1, cas: 155, pred: 'stado', hladko: 'stádo' } };
+export const MISIE = { hfarma1: {}, hfarma2: { plne: 1 }, hfarma3: { plne: 1 }, hfarma4: { dvaja: 1, hladko: 'box s vakcínou' }, hfarma5: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma6: { dvaja: 1, plne: 1, pred: 'pecat' }, hfarma7: { dvaja: 1, cas: 45 }, hfarma8: { dvaja: 1, cas: 45, pred: 'vzorky', hladko: 'box so vzorkami' }, hfarma9: { dvaja: 1, cas: 155, pred: 'stado', hladko: 'stádo' } };
 const PRED = { pecat: ['Veterinár kontroluje pečate', 'pečate na kontajneroch', 'kontroly pečatí'], vzorky: ['Veterinár odoberá vzorky', 'vzorky', 'vzoriek'], stado: ['Veterinár kontroluje stádo', 'zvieratá pred cestou', 'kontroly stáda'] };
 export const PECATE = 4, RAMPA = 60, RYCH = 10, NAK = { pecat: 25, rampa: 25, uloha: 25, brzda: 10, stanica: 10, cas: 5 }, STOJ = 25;
 const hod = (ms) => { const m = Math.ceil(ms / 60000); return m >= 60 ? `${m / 60 | 0} h ${m % 60} min` : `${m} min`; };
@@ -22,7 +23,7 @@ const TOLER = 15, KLUC = 'mytn-nakaza', MAT = new THREE.MeshLambertMaterial({ ve
 /** misia farmy bez časového limitu: meškanie sa pri nej neráta */
 export const bezCasu = (m) => !!(m && MISIE[m.vl] && !MISIE[m.vl].cas);
 /** limit misie na čas v ms, inak 0; rušeň pomalší ako 80 km/h má pomerne viac (rovnako mytn_far_plan v includes/farmy.php) */
-export const limitMisie = (m, vmax = 0) => Math.round(((m && MISIE[m.vl] && MISIE[m.vl].cas) || 0) * (vmax > 0 && vmax < 80 ? 80 / vmax : 1)) * 60000;
+export const limitMisie = (m, vmax = 0) => Math.round(((m && ((MISIE[m.vl] && MISIE[m.vl].cas) || VAZ_CAS[m.vl])) || 0) * (vmax > 0 && vmax < 80 ? 80 / vmax : 1)) * 60000;
 /** hráč má v ponuke misie farmy pre dvoch, môže niekoho pozvať ako veterinára */
 export const maFarmuDvaja = (hlavne) => (hlavne || []).some((m) => MISIE[m.id] && MISIE[m.id].dvaja);
 /** ukazovateľ nákazy; n = 0 až 100 */

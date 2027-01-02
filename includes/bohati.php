@@ -41,13 +41,16 @@ function mytn_boh_majetok( $len = 0 ) {
 		$daj( $r->user_id, 'priemysel', mytn_prm_miesta()[ $r->podnik ]['n'] ?? $r->podnik, $r->podnik, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_let_prehlad() as $r ) {
-		$daj( $r->user_id, 'letisko', MYTN_LETISKA[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
+		$daj( $r->user_id, 'letisko', mytn_let_vsetky()[ $r->letisko ]['n'] ?? $r->letisko, $r->letisko, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_rdp_prehlad() as $r ) {
 		$daj( $r->user_id, 'rdepo', mytn_rdepa()[ $r->rdepo ]['n'] ?? $r->rdepo, $r->rdepo, 0, $r->plat, 0, $r->cas );
 	}
 	foreach ( mytn_kpa_prehlad() as $r ) {
 		$daj( $r->user_id, 'kupalisko', MYTN_KUPALISKA[ $r->kupalisko ]['n'] ?? $r->kupalisko, $r->kupalisko, 0, $r->plat, $r->zar, $r->cas );
+	}
+	foreach ( mytn_psych_prehlad() as $r ) {
+		$daj( $r->user_id, 'psych', MYTN_PSYCH[ $r->budova ]['n'] ?? $r->budova, $r->budova, 0, $r->plat, $r->zar, $r->cas );
 	}
 	foreach ( mytn_ur_prehlad() as $r ) {
 		$daj( $r->user_id, 'urad', MYTN_URAD[ $r->urad ]['n'] ?? $r->urad, $r->urad, 0, $r->plat, $r->zar, $r->cas );
@@ -120,7 +123,7 @@ function mytn_bohati( $uid ) {
 		if ( $u !== $uid && function_exists( 'mytn_kup_zap' ) && ! mytn_kup_zap() ) {
 			$M = array_filter( $M, fn( $x ) => 'kupele' !== $x[0] ); // kým nie sú pre hráčov zapnuté, cudzie sa neukazujú
 		}
-		$L[] = array( 'm' => mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', 'ja' => $u === $uid, 'ur' => mytn_uroven( $q['xp'] ), 'o' => array_values( $M ) ) + array_diff_key( $q, array( 'xp' => 1 ) );
+		$L[] = array( 'm' => mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', 'ja' => $u === $uid, 'ur' => mytn_uroven( $q['xp'] ), 'o' => $u !== $uid && mytn_biz_tajne( $uid ) ? array() : array_values( $M ) ) + array_diff_key( $q, array( 'xp' => 1 ) );
 	}
 	return array( 'n' => count( $o['h'] ), 'cas' => $o['cas'], 'naj' => MYTN_BOH_NAJ, 'dni' => mytn_banka_nast()['okno'], 'l' => $L );
 }

@@ -23,7 +23,7 @@ function mytn_zivy( $suma, $kto, $majitel ) {
 
 /** Druh pohybu pre graf: príjem z vlastníctva má predponu b a pozná sa podľa kľúča raz, ostatné kladné pohyby pri podnikoch sú predaj alebo vrátené peniaze. */
 function mytn_biz_druh( $druh, $suma, $raz ) {
-	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'kupele', 'letisko', 'kupalisko', 'rdepo', 'urad', 'cbanka', 'stadion' ), true );
+	$podnik = in_array( $druh, array( 'depo', 'stanica', 'sypka', 'farma', 'bana', 'priemysel', 'kupele', 'letisko', 'kupalisko', 'rdepo', 'urad', 'psych', 'cbanka', 'stadion' ), true );
 	if ( $suma < 0 ) {
 		return 0 === strpos( $raz, 'dotacia-' ) ? 'dotacia' : ( $podnik ? 'kupa' : $druh ); // dotacia = denná dotácia letiska Lisková
 	}
@@ -63,8 +63,8 @@ function mytn_biz_fin( $uid ) {
 }
 
 /**
- * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko, cbanka, kupele, kupalisko, rdepo, urad, stadion ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky vyplatené dni letiska alebo zápasy na štadióne, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
- * dni = posledných 14 dní od najstaršieho: [ deň, depo, stanice, sýpky, farmy, bane, priemysel, letiská, štadióny, kúpele, kúpaliská, policajná práca ]; spolu = súčty.
+ * maj = majetok: k druh ( depo, stanica, sypka, farma, bana, priemysel, letisko, cbanka, kupele, kupalisko, rdepo, urad, psych, stadion ), n názov, kde pozemok alebo stanica, ks percentá, objekty, odvezené vlaky vyplatené dni letiska alebo zápasy na štadióne, plat zaplatené, zar zarobené, den priemer za deň od kúpy, predaj koľko dostane pri predaji, vrati o koľko dní sa cena vráti (null = zatiaľ sa nedá povedať).
+ * dni = posledných 14 dní od najstaršieho: [ deň, depo, stanice, sýpky, farmy, bane, priemysel, letiská, štadióny, kúpele, kúpaliská, policajná práca, vyšetrovňa ]; spolu = súčty.
  */
 function mytn_biznis( $uid ) {
 	global $wpdb;
@@ -113,8 +113,8 @@ function mytn_biznis( $uid ) {
 	}
 	$n = mytn_let_nast();
 	foreach ( mytn_let_prehlad() as $q ) {
-		if ( (int) $q->user_id === (int) $uid && isset( MYTN_LETISKA[ $q->letisko ] ) ) {
-			$daj( 'letisko', MYTN_LETISKA[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
+		if ( (int) $q->user_id === (int) $uid && isset( mytn_let_vsetky()[ $q->letisko ] ) ) {
+			$daj( 'letisko', mytn_let_vsetky()[ $q->letisko ]['n'], $q->letisko, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_let_vykup( $q, $n ) );
 		}
 	}
 	$n = mytn_rdp_nast();
@@ -135,6 +135,12 @@ function mytn_biznis( $uid ) {
 			$daj( 'urad', MYTN_URAD[ $q->urad ]['n'], $q->urad, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_ur_vykup( $q, $n ) );
 		}
 	}
+	$n = mytn_psych_nast();
+	foreach ( mytn_psych_prehlad() as $q ) {
+		if ( (int) $q->user_id === (int) $uid && isset( MYTN_PSYCH[ $q->budova ] ) ) {
+			$daj( 'psych', MYTN_PSYCH[ $q->budova ]['n'], $q->budova, (int) $q->dni, (int) $q->plat, (int) $q->zar, (int) $q->cas, mytn_psych_vykup( $q, $n ) );
+		}
+	}
 	$q = mytn_cb_stav( $uid );
 	if ( $q['ja'] ) {
 		$daj( 'cbanka', $q['n'], 'cbanka', $q['ja'], $q['plat'], $q['zar'], $q['cas'], (int) end( $q['vykup'] ) );
@@ -147,9 +153,9 @@ function mytn_biznis( $uid ) {
 	}
 	$D = array();
 	for ( $i = MYTN_BIZ_DNI - 1; $i >= 0; $i-- ) {
-		$D[ mytn_ms_datum( mytn_polnoc( $i ) ) ] = array( 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 );
+		$D[ mytn_ms_datum( mytn_polnoc( $i ) ) ] = array( 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 );
 	}
-	$S = array( 'depo' => array( 0, 'depo-%' ), 'stanica' => array( 1, 'stanice-%' ), 'sypka' => array( 2, 'sypka-%' ), 'farma' => array( 3, 'farma-%' ), 'bana' => array( 4, 'bana-%' ), 'priemysel' => array( 5, 'priemysel-%' ), 'kupele' => array( 8, 'kupele-%' ), 'letisko' => array( 6, 'letisko-%' ), 'stadion' => array( 7, 'stadion-%' ), 'kupalisko' => array( 9, 'kupalisko-%' ), 'urad' => array( 10, 'urad-%' ) ); // len príjem, nie predaj a náhrady
+	$S = array( 'depo' => array( 0, 'depo-%' ), 'stanica' => array( 1, 'stanice-%' ), 'sypka' => array( 2, 'sypka-%' ), 'farma' => array( 3, 'farma-%' ), 'bana' => array( 4, 'bana-%' ), 'priemysel' => array( 5, 'priemysel-%' ), 'kupele' => array( 8, 'kupele-%' ), 'letisko' => array( 6, 'letisko-%' ), 'stadion' => array( 7, 'stadion-%' ), 'kupalisko' => array( 9, 'kupalisko-%' ), 'urad' => array( 10, 'urad-%' ), 'psych' => array( 11, 'psych-%' ) ); // len príjem, nie predaj a náhrady
 	foreach ( $S as $k => $q ) {
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT cas, suma FROM $ph WHERE user_id = %d AND druh = %s AND raz LIKE %s AND cas >= %d", $uid, $k, $q[1], mytn_polnoc( MYTN_BIZ_DNI - 1 ) ) ) as $r ) { // phpcs:ignore WordPress.DB
 			$d = mytn_ms_datum( $r->cas );
@@ -166,8 +172,15 @@ function mytn_biznis( $uid ) {
 function mytn_biz_majitelia( $uids, $uid ) {
 	$uids = array_map( 'intval', $uids );
 	$uids && cache_users( $uids );
-	return array_map( fn( $u ) => array( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč', $u === (int) $uid ), $uids );
+	$t = mytn_biz_tajne( $uid );
+	return array_map( fn( $u ) => array( $t && $u !== (int) $uid ? MYTN_BIZ_INY : ( mytn_text_von( mytn_meno( $u ), 40 ) ?: 'Hráč' ), $u === (int) $uid ), $uids );
 }
+
+/** Kto čo vlastní, je tajné (majiteľ hry 1. 1. 2027): meno cudzieho majiteľa dostane zo servera len správca. Hráč vidí svoj majetok a pri cudzom len to, že je obsadený. */
+function mytn_biz_tajne( $uid = 0 ) {
+	return ! user_can( (int) $uid ?: get_current_user_id(), 'manage_options' );
+}
+const MYTN_BIZ_INY = 'iný hráč';
 
 // hra volá POST s kľúčom (X-WP-Nonce): bez neho WordPress prihláseného hráča nepozná a odpovie 401
 add_action( 'rest_api_init', function () {

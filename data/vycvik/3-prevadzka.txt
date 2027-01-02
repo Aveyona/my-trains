@@ -192,7 +192,7 @@ Dosky sú od seba 75 metrov, na tratiach s rýchlosťou nad 100 km/h je to 100 m
 ## Zastávka a nástupište
 @ zz | Tabuľa pred zastávkou. Biela doska s čiernymi šikmými pruhmi. Blížiš sa k zastávke, priprav sa na brzdenie.
 @ zn | Koniec nástupišťa. Biela doska s čiernym rámom. Vlak má zastaviť tak, aby cestujúci vystúpili na nástupište.
-Prvé dve značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
+Obe značky potrebuješ najmä v noci a v hmle, keď nástupište vidno až na poslednú chvíľu. Pri zlej viditeľnosti sa od tabule pred zastávkou po koniec nástupišťa dáva opakovane návesť Pozor.
 & - | Šikmé pruhy: blíži sa zastávka. Biela doska s rámom: koniec nástupišťa.
 ## Zberač a trakčné vedenie
 Modré štvorce postavené na roh sú pre elektrické rušne. Pred miestom, kde sa mení napätie, prídu za sebou v tomto poradí:
@@ -262,11 +262,11 @@ Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť
 - Začiatok tunela
 - Miesto na posun vozňov
 - Hranicu dvoch staníc
-? [zm] Na tejto značke je číslo 130. Komu je určená?
-+ Vlaku dlhému 130 metrov, tu zastaví čelom
-- Vlaku, ktorý ide 130 km/h
-- Nákladným vlakom ťažším než 130 ton
-- Vlaku číslo 130
+? [zar] Čo znamená toto zariadenie na koľaji?
++ Koľaj tu končí, musím zastaviť pred ním
+- Začína sa tu priecestie
+- Koľaj sa tu len zužuje
+- Je to váha na vozne
 ? [ze1] Čo urobíš pri tejto značke?
 + Vypnem ťah a hlavný vypínač
 - Zdvihnem zberač
@@ -291,7 +291,7 @@ Už z diaľky spoznáš podľa farby stožiara, čo ti návestidlo bude hovoriť
 + Pripravím sa, čoskoro bude treba stiahnuť zberač
 - Hneď zastavím
 - Zdvihnem druhý zberač
-- Zrýchlim, aby som úsek prešiel zotrvačnosťou
+- Vypnem svetlá na rušni
 ? [ze6] Môže za túto značku ísť elektrický rušeň?
 + Nie, koľaj za ňou nemá trolej
 - Áno, ale najviac 40 km/h
@@ -396,8 +396,8 @@ V noci svieť diaľkovým svetlom, ale stlm ho pred protiidúcim vlakom, pred st
 - Zapíšem si čas
 ? Kedy stlmíš diaľkové svetlo?
 + Pred protiidúcim vlakom
-- Keď prší
-- Pri rozjazde
+- Na prázdnej trati v lese
+- Pred stúpaním
 - Nikdy
 ? Čo znamená jeden dlhý a dva krátke zvuky?
 + Povoľte brzdu úplne
@@ -438,7 +438,7 @@ Ak sa vlaky zdržia, dispečer rozhodne, kto pôjde prvý. Prednosť máva zvyč
 - Tri
 - Koľko sa zmestí
 ? Ako zistí koľajový obvod, že je v úseku vlak?
-+ Kolesá spoja slabý prúd v koľajniciach
++ Kolesá prepoja koľajnice, ktorými tečie slabý prúd
 - Kamera ho odfotí
 - Rušňovodič stlačí tlačidlo
 - Podľa hluku
@@ -671,7 +671,7 @@ Okrem tabuľky má vozeň nálepky v tvare kosoštvorca s obrázkom plameňa, le
 + Proti vetru a do kopca
 - Po vetre a do údolia
 - Pod vozeň
-- Do najbližšieho priekopu
+- Do najbližšej priekopy
 ? Čo spôsobí prestavovač v polohe „naložený“ na prázdnom vozni?
 + Kolesá sa pri brzdení môžu zablokovať
 - Vozeň vôbec nebrzdí

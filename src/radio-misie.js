@@ -2,6 +2,7 @@
 // vlak bez vysielačky, pes pri trati, fotografi a nočný kľud. Ponuku, panel a odmenu rieši src/udalosti.js (záznamy s poľom radio), tu je miesto a priebeh.
 // Stretnutia sú vždy so skutočným vlakom z poriadku. Keď sa misia nedá dokončiť nie vinou hráča, skončí sa bez výčitky aj bez odmeny.
 import * as THREE from 'three';
+import { teraz } from './hodiny.js';
 import { Stavbar as Builder } from './build.js';
 import { Clen } from './clen.js';
 import { vetvy } from './praca.js';
@@ -13,20 +14,34 @@ import { pridajSvit } from './svit.js';
 import { pridajCukrovar } from './cukrovar-misie.js';
 import { pridajHricov } from './hricov.js';
 import { pridajPotichu } from './potichu.js';
+import { pridajDrot } from './elektrina.js';
 import { pridajKysak } from './kysak.js';
 import { pridajKostolany } from './kostolany.js';
 import { pridajKrompachy } from './krompachy.js';
 import { pridajRampova } from './rampova.js';
 import { pridajZilinu } from './zilina.js';
+import { pridajNoveMesto } from './nove-mesto.js';
 import { pridajLadce } from './ladce.js';
 import { pridajStrojarne } from './strojarne.js';
 import { pridajPrekladisko } from './prekladisko.js';
+import { pridajAutomobilku } from './automobilka.js';
+import { pridajKosice } from './kosice-hry.js';
 import { pridajLieh } from './liehovar.js';
 import { pridajPuchov } from './puchov.js';
+import { pridajDevinsku } from './devinska.js';
 import { pridajTurany } from './turany.js';
 import { pridajSucany } from './sucany.js';
+import { pridajTsk } from './tsk.js';
+import { pridajTrafo } from './trafo.js';
+import { pridajLeopoldov } from './leopoldov.js';
 import { pridajOpravovne } from './opravovne.js';
 import { pridajVkostolany } from './vkostolany.js';
+import { pridajTrnavu } from './trnava.js';
+import { pridajZapad } from './trnava-zapad.js';
+import { pridajRacu } from './raca.js';
+import { pridajHnojiva } from './hnojiva.js';
+import { pridajTeplaren } from './teplaren.js';
+import { pridajDynamitku } from './dynamitka.js';
 
 export const LIM = { meranie: 10, burka: 40, pes: 40, foto: 40, klud: 60 }, BURKA_M = 1500, ODPOVED_S = 15, OTAZKA_S = 30, KLUD_M = 800, STRETNE_S = 900, CAKA_S = 600;
 /** misia Šetri prúdom: najvyšší stupeň ťahu, o koľko metrov sa začne rátať, dĺžka úseku a koľko sekúnd meniareň znesie viac */
@@ -78,7 +93,7 @@ export class RadioMisie {
   miesto(od, po, st = 350, o = 6.5) { const { trat } = this.h; for (let r = od; r < od + po; r += 70) { const b = trat.bod(r); if (!b) return null; if (!trat.volne(b, st)) continue; const k = this.bok(b, o); if (k) return { ...b, d: r, bk: k }; } return null; }
   /** najbližší skutočný vlak, ktorý prejde týmto miestom oproti; v pamäti drží jeho číslo */
   oproti() {
-    const graf = this.h.graf(), c = this.celo(); if (!graf || !graf.trate || !c) return null; const now = Date.now(), v = Math.max(12, Math.abs(this.h.S.v)); let n = null;
+    const graf = this.h.graf(), c = this.celo(); if (!graf || !graf.trate || !c) return null; const now = teraz(), v = Math.max(12, Math.abs(this.h.S.v)); let n = null;
     for (const T of graf.dnes(now)) { if (T.id === this.h.moj()) continue; const p = graf.poloha(T, now); if (!p || p.havaria) continue; const [x, z] = this.mapa(p), [u] = this.voci(c, x, z), D = Math.hypot(x - c.x, z - c.z); if (u < 0 || D > 16000 || D < (v + 25) * NAVYSE + 700 || (n && D > n.D)) continue;
       let A = [x, z], ok = 0; for (let t = 15; t <= STRETNE_S && !ok; t += 15) { const q = graf.poloha(T, now + t * 1000); if (!q) break; const B = this.mapa(q), dx = B[0] - A[0], dz = B[1] - A[1], l = dx * dx + dz * dz; if (l > 1) { const k = Math.max(0, Math.min(1, ((c.x - A[0]) * dx + (c.z - A[1]) * dz) / l)); if (Math.hypot(A[0] + dx * k - c.x, A[1] + dz * k - c.z) < 160 && dx * c.dx + dz * c.dz < 0) ok = 1; } A = B; } if (ok) n = { T, D };
     } return n && { T: n.T, d: 0, cislo: n.T.cislo };
@@ -99,7 +114,7 @@ export class RadioMisie {
     if (s.e !== undefined) { if (!this.h.net.edges[s.e]) return this.zrus(); const d = trat.kolko(s); if (d === null) return s.prijate && !s.vys ? this.hotovo(null, 'Cesta vlaku sa zmenila, misiu dostane iný vlak.') : this.zrus(); s.d = d; }
     if (s.prijate && s.a) { const D = Math.hypot(s.a.x - this.h.center.x, s.a.z - this.h.center.z); if (D < 1200 && !s.je) { s.je = 1; if (this['s_' + s.k]) this['s_' + s.k](s); } if (s.vys && s.d < 0 && D > 500) return this.zrus(); }
     const hu = this.h.huka(); s.zahukal = hu && !s.hukol; s.hukol = hu ? 1 : 0; if (s.C && s.d < 500) for (const c of s.C) c.krok(dt, this.T); if (s.zver) this.zver(s, dt); if (!s.prijate) return;
-    if (s.vys) { if (!s.a && this.T > (s.tK = s.tK || this.T + 60)) this.zrus(); return; } if (s.otazka) { s.txt = ''; if (this.T > s.otazka.do) { const o = s.otazka; s.otazka = null; o.f(-1); } if (this.s === s && s.k !== 'signal' && s.k !== 'burka' && s.k !== 'ctlampa') return; } if (!s.vys) this['k_' + s.k](s, dt, Math.abs(S.v), s.d);
+    if (s.vys) { if (!s.a && this.T > (s.tK = s.tK || this.T + 60)) this.zrus(); return; } if (s.otazka) { s.txt = ''; if (this.T > s.otazka.do) { const o = s.otazka; s.otazka = null; o.f(-1); } if (this.s === s && s.k !== 'signal' && s.k !== 'burka' && !s.k.startsWith('trbal') && s.k !== 'ctlampa' && s.k !== 'skltok' /* pece tuhnú, aj kým vodič rozmýšľa */ && s.k !== 'leoatr' /* papier sa hreje aj medzi stlačeniami */) return; } if (!s.vys) this['k_' + s.k](s, dt, Math.abs(S.v), s.d);
   }
 
   // ------------------------------------------------------------ 1 koncové svetlá
@@ -154,7 +169,7 @@ export class RadioMisie {
   // ------------------------------------------------------------ 4 prednosť rýchliku
   z_rychlik() {
     const { net, I, ai, S } = this.h, graf = this.h.graf(), c = this.celo(); if (!graf || !graf.trate || !c) return null; const O = ai.O || [], st = this.h.pred(), Q = vedlajsia(net, I.path || [], this.od, this.h.dlzka(), (e) => O.some((o) => o.id !== 'ja' && o.M && o.M.has(e)), (e) => { const a = net.at(e, net.edges[e].len / 2, {}); return st.some((x) => Math.hypot(net.stations[x.st].x - a.x, net.stations[x.st].z - a.z) < 900); }); if (!Q) return null;
-    const e = Q.z.reduce((a, q) => (net.edges[q].len > net.edges[a].len ? q : a)), a = net.at(e, net.edges[e].len / 2, {}), now = Date.now(), eta = Q.d / Math.max(9, Math.abs(S.v) * 0.7) + 45; let n = null;
+    const e = Q.z.reduce((a, q) => (net.edges[q].len > net.edges[a].len ? q : a)), a = net.at(e, net.edges[e].len / 2, {}), now = teraz(), eta = Q.d / Math.max(9, Math.abs(S.v) * 0.7) + 45; let n = null;
     for (const T of graf.dnes(now)) { if (T.id === this.h.moj() || !RYCH.has(druhMisie(T))) continue; const p = graf.poloha(T, now); if (!p || p.havaria) continue; const [x, z] = this.mapa(p); if (this.voci(c, x, z)[0] > -600 || Math.hypot(x - c.x, z - c.z) > 30000) continue; let A = null; for (let t = eta; t < eta + CAKA_S - 60; t += 10) { const q = graf.poloha(T, now + t * 1000); if (!q) break; const B = this.mapa(q); if (Math.hypot(B[0] - a.x, B[1] - a.z) < 450 && A && (B[0] - A[0]) * c.dx + (B[1] - A[1]) * c.dz > 0) { if (!n || t < n.t) n = { T, t }; break; } A = B; } }
     if (!n) return null; const s = st.map((x) => ({ ...x, r: Math.hypot(net.stations[x.st].x - a.x, net.stations[x.st].z - a.z) })).sort((p, q) => p.r - q.r)[0]; return { T: n.T, cislo: n.T.cislo, Q, stn: net.stations[s.st].name, t: `Za vami ide rýchlik ${n.T.cislo} a dobieha meškanie. V stanici ${net.stations[s.st].name} vám postavím cestu na vedľajšiu koľaj. Zastavte tam celým vlakom a počkajte, kým prejde.` };
   }
@@ -213,6 +228,8 @@ export class RadioMisie {
     s.txt = v * 3.6 > LIM.klud + 4 ? `Spomaľ na ${LIM.klud} km/h!` : s.hk ? 'Už raz si zahúkal mimo priecestia. Ďalej jazdi potichu.' : `Tichá jazda, ešte ${m0(d + KLUD_M)} m.`; if (d < -KLUD_M) this.hotovo(true, 'Obec spí ďalej. Ďakujeme za tichú jazdu.');
   }
 }
-pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajCukrovar(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype);
-pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype); pridajSucany(RadioMisie.prototype); pridajOpravovne(RadioMisie.prototype);
-pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajVkostolany(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajLieh(RadioMisie.prototype);
+pridajHandlovu(RadioMisie.prototype); pridajSvit(RadioMisie.prototype); pridajPotichu(RadioMisie.prototype); pridajDrot(RadioMisie.prototype); pridajCukrovar(RadioMisie.prototype); pridajKostolany(RadioMisie.prototype); pridajPuchov(RadioMisie.prototype); pridajTsk(RadioMisie.prototype); pridajTrafo(RadioMisie.prototype); pridajDevinsku(RadioMisie.prototype);
+pridajKysak(RadioMisie.prototype); pridajKrompachy(RadioMisie.prototype); pridajHricov(RadioMisie.prototype); pridajTurany(RadioMisie.prototype); pridajSucany(RadioMisie.prototype); pridajLeopoldov(RadioMisie.prototype); pridajOpravovne(RadioMisie.prototype); pridajTeplaren(RadioMisie.prototype);
+pridajRacu(RadioMisie.prototype);
+pridajRampova(RadioMisie.prototype); pridajZilinu(RadioMisie.prototype); pridajNoveMesto(RadioMisie.prototype); pridajLadce(RadioMisie.prototype); pridajStrojarne(RadioMisie.prototype); pridajVkostolany(RadioMisie.prototype); pridajZapad(RadioMisie.prototype); pridajHnojiva(RadioMisie.prototype); pridajPrekladisko(RadioMisie.prototype); pridajAutomobilku(RadioMisie.prototype); pridajKosice(RadioMisie.prototype); pridajLieh(RadioMisie.prototype); pridajTrnavu(RadioMisie.prototype);
+pridajDynamitku(RadioMisie.prototype);

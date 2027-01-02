@@ -54,7 +54,9 @@ over( 'okľuka, prejdená celá', array( '', true, $dkm ), array( $chyba( $r1[1]
 over( 'okľuka zaplatila viac ako najkratšia cesta', true, ( $r1[1]['peniaze'] ?? 0 ) > ( $r0[1]['peniaze'] ?? 0 ) * 1.1 );
 // výplata len raz
 $pr = (array) $wpdb->get_row( 'SELECT * FROM wp_mytn_profil WHERE user_id = 1' );
-over( 'druhé dokončenie sa odmietne', true, is_wp_error( rest( $r1[2] ) ) );
+over( 'stratená odpoveď: druhé dokončenie vráti tú istú odmenu', $r1[1]['peniaze'], rest( $r1[2] )['peniaze'] ?? null ); // includes/misie.php si odpoveď pamätá 15 minút
+$TR = array();
+over( 'neskôr sa druhé dokončenie odmietne', true, is_wp_error( rest( $r1[2] ) ) );
 over( 'a nič nepripíše', $pr, (array) $wpdb->get_row( 'SELECT * FROM wp_mytn_profil WHERE user_id = 1' ) );
 // podvrhnuté čísla od hry
 $r2 = jazda( $RU, array(), $PP, $s, $L, array(), array( 'km' => 99999, 'pkm' => 99999, 'plat' => 99999999, 'd' => 99999999, 'peniaze' => 9999999, 'xp' => 999999 ) );
@@ -98,3 +100,4 @@ $J = json_decode( end( $von ), true ); $S = array_map( function ( $q ) { $o = my
 if ( ! is_array( $J ) ) { echo implode( "\n", array_slice( $von, 0, 12 ) ), "\n"; }
 over( 'hra ukáže rovnakú dĺžku, akú zaplatí server (' . count( array_filter( $S ) ) . ' ciest)', $S, $J );
 echo $zle ? "$zle chýb\n" : "bez chýb\n";
+exit( $zle ? 1 : 0 );

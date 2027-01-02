@@ -37,6 +37,8 @@ $z = $zoz( 1 )['hpil1'];
 over( 'bez píly: zamknutá, označená ako cudzia, s cenou', array( false, 1, 'priemysel', 'lhradok' ), array( $z['ok'], $z['cudz'] ?? 0, $z['kup'][0], $z['kup'][1] ) );
 over( 'bez areálu nie je v ponuke hlavných misií ani jedna', array(), array_values( array_intersect( $V, $hl( 1 ) ) ) );
 over( 'bez areálu ju server neprijme', true, str_contains( $ch( $zac( 1, 'hpil1' ) ), 'Misiu odomkne kúpa' ) );
+$vidi = fn( $u ) => array_filter( $zoz( $u ), fn( $m ) => $m['hl'] && in_array( $m['druh'], array( 'pribeh', 'posun' ), true ) && ( $m['ok'] || ! ( isset( $m['kup'] ) || isset( $m['cudz'] ) || isset( $m['nema'] ) ) ) ); // to isté čo misieHraca() v src/misie-stanic.js
+over( 'kto nič nevlastní, vidí len misie, ktoré sa nekupujú', array( 'drezina', 'hdrez1', 'hdrez2', 'hdrez3', 'kufor', 'para' ), ( function ( $L ) { sort( $L ); return $L; } )( array_keys( $vidi( 1 ) ) ) );
 // majiteľ
 podnik( 'lhradok', 1 );
 over( 'majiteľ má svoje misie a žiadne iné', array( 'hpil1', 'hpil2' ), array_values( array_intersect( $V, $hl( 1 ) ) ) );
@@ -46,16 +48,17 @@ mytn_misia_akcia( 1, array( 'akcia' => 'zrusit', 'id' => $a['id'] ) ); $a = $zac
 $predaj( 'lhradok', 1 ); $r = $kon( 1, 'hpil1', $a['id'] ); over( 'predaj počas jazdy ju nepreruší', array( '', true ), array( $ch( $r ), ! is_wp_error( $r ) && $r['peniaze'] > 0 ) );
 over( 'cieľ vráti novú ponuku', true, isset( $r['misieStanic'], $r['hlavne'] ) );
 podnik( 'lhradok', 1 ); over( 'v ten istý deň znova nie, ani po novej kúpe', $SPL, $ch( $zac( 1, 'hpil1' ) ) );
-$z = $zoz( 1 ); over( 'v zozname vidno prečo, druhá misia ide', array( false, $SPL, false, true ), array( $z['hpil1']['ok'], $z['hpil1']['pod'], isset( $z['hpil1']['cudz'] ), $z['hpil2']['ok'] ) );
+$z = $zoz( 1 ); over( 'v zozname vidno prečo, druhá misia ide', array( false, $SPL, false, true, 1, 1, false ), array( $z['hpil1']['ok'], $z['hpil1']['pod'], isset( $z['hpil1']['cudz'] ), $z['hpil2']['ok'], $z['hpil1']['dnes'] ?? 0, $z['hpil1']['hot'], isset( $z['hpil2']['dnes'] ) ) );
 over( 'z ponuky hlavných misií dnes zmizla', false, in_array( 'hpil1', $hl( 1 ), true ) );
 $wpdb->query( 'CREATE TABLE IF NOT EXISTS wp_usermeta (umeta_id INTEGER PRIMARY KEY, user_id INT, meta_key TEXT, meta_value TEXT)' ); $wpdb->insert( 'wp_usermeta', array( 'user_id' => 1, 'meta_key' => 'mytn_mj', 'meta_value' => serialize( get_user_meta( 1, 'mytn_mj', true ) ) ) );
 over( 'počet pre správcu', 1, mytn_mj_dnes_pocty()['hpil1'] ?? 0 );
-$zajtra(); $a = $zac( 1, 'hpil1' ); over( 'ďalší deň ide znova', '', $ch( $a ) ); mytn_misia_akcia( 1, array( 'akcia' => 'zrusit', 'id' => $a['id'] ) );
+$zajtra(); $z = $zoz( 1 )['hpil1']; over( 'ďalší deň je hraná, ale voľná', array( true, 1, false ), array( $z['ok'], $z['hot'], isset( $z['dnes'] ) ) ); $a = $zac( 1, 'hpil1' ); over( 'ďalší deň ide znova', '', $ch( $a ) ); mytn_misia_akcia( 1, array( 'akcia' => 'zrusit', 'id' => $a['id'] ) );
 // dvojica: vedie hráč 2, pozval ho majiteľ 1
 $dvaja( 2, 1 ); over( 'pozvaný ju má v ponuke', true, in_array( 'hpil1', $hl( 2 ), true ) );
 $a = $zac( 2, 'hpil1' ); over( 'pozvaný ju začne na areál toho, kto pozval', '', $ch( $a ) );
 $r = is_wp_error( $a ) ? $a : $kon( 2, 'hpil1', $a['id'] ); over( 'aj dokončí', '', $ch( $r ) );
 over( 'pokus sa ráta majiteľovi, pozvanému nie', array( true, false ), array( mytn_mj_dnes( 1, 'hpil1' ), mytn_mj_dnes( 2, 'hpil1' ) ) );
+$dvaja( 2, 1 ); // po dokončení je pomocník, ktorý nesedí vo vlaku, voľný; pozval ho znova
 over( 'na ten istý areál dnes už nie', true, str_contains( $ch( $zac( 2, 'hpil1' ) ), 'ktorý ťa pozval' ) );
 mytn_spol_koniec( 2, $ms() ); podnik( 'lhradok', 2 ); $a = $zac( 2, 'hpil1' ); over( 'na svoj vlastný areál ide aj v ten deň', '', $ch( $a ) ); mytn_misia_akcia( 2, array( 'akcia' => 'zrusit', 'id' => $a['id'] ?? 0 ) );
 // depá pri Trenčíne: stačí jedno z troch

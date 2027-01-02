@@ -34,7 +34,7 @@ void main(){ float t=uTk-p0.w, z=1.5+fract(p0.x*7.3)*1.3, f=t/z; if(f<0.0||f>1.0
   /** s = stav počasia, biela = pokrytie zeme snehom pri vlaku 0–1, vlaky = [{ o: teleso, l: dĺžka, prvy }] */
   krok(dt, cam, s, w, biela, tunel, vlaky) {
     const L = HMLA.land, st = this.st = POC.uLesk.value, c = cam.position, suchy = biela * (1 - med(POC.uMok.value, 0.1, 0.4)), vie = Math.hypot(w.x, w.y);
-    const zije = L && st > 0.5 && suchy > 0.25 && dt > 0; this.nov = 0; this.jazda = 0; const zac = this.i; this.ut.value += dt; if (zije && vlaky) this.kolesa(dt, c, vlaky, suchy, L.tienD > 900 && st > 1.5);
+    const zije = L && st > 0.5 && suchy > 0.25 && dt > 0; this.nov = 0; this.jazda = 0; const zac = this.i; this.ut.value += dt; if (zije && vlaky) this.kolesa(dt, c, vlaky, suchy, !!(L.ultra && L.ultra.prasenie) && st > 1.5);
     const k = !zije || tunel ? (dt > 0 ? 0 : this.sila) : suchy * Math.min(1, 0.12 + med(vie, 1.5, 9) * 0.8 + s.sneh * 0.3 + this.jazda * 0.5); this.sila += (k - this.sila) * Math.min(1, dt * 0.7); this.us.value = this.sila; this.v.visible = this.sila > 0.03;
     if (this.v.visible) { this.uo.value.x += w.x * dt * 1.5; this.uo.value.y += w.y * dt * 1.5; if (vie > 0.3) this.uw.value.set(w.x / vie, w.y / vie); this.vysky(L, c); }
     if (this.nov) { this.kon = this.ut.value + 3; for (const a of [this.p0, this.v0]) { if (a.updateRanges.length > 24) { a.clearUpdateRanges(); a.addUpdateRange(0, this.M * 4); } else { const n1 = Math.min(this.nov, this.M - zac); a.addUpdateRange(zac * 4, n1 * 4); if (n1 < this.nov) a.addUpdateRange(0, (this.nov - n1) * 4); } a.needsUpdate = true; } } this.d.visible = this.ut.value < (this.kon || 0); if (this.ut.value > 4000 && !this.d.visible) this.ut.value = 0;

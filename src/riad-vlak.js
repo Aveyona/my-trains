@@ -1,5 +1,6 @@
 // Vlak mimo grafikonu, okno výpravcu na mape: druh vlaku, dôvod, odkiaľ, kam a cez čo, pri nákladnom tovar, nakládka a vykládka. Trasu počíta src/riad-trasa.js, vlak vypraví server premávky.
 import { nakladaSa, vykladaSa } from './miesta-nakladky.js';
+import { teraz } from './hodiny.js';
 import { NAKLADY } from './misie.js';
 import { PULT_F } from './pult-schema.js';
 import { TrasaHraca } from './riad-trasa-hraca.js';
@@ -36,7 +37,7 @@ export class TrasaVlaku {
   /** tovar -> stanice nakládky a vykládky, do ktorých vedie trať z poriadku */
   mozne() { const { st } = this.o, do_ = new Set([...this.V.values()].flat().map((q) => q.c)), M = this.M = new Map(); st.forEach((s, i) => { for (const [f, k, je] of [[nakladaSa, 'n', this.V.has(i)], [vykladaSa, 'v', do_.has(i)]]) if (je) for (const co of f(s.name)) { if (!NAKLADY.some((q) => q[0] === co)) continue; if (!M.has(co)) M.set(co, { n: [], v: [] }); M.get(co)[k].push(i); } }); for (const [co, q] of M) if (!q.n.length || !q.v.length) M.delete(co); const meno = (a, b) => this.o.meno(a).localeCompare(this.o.meno(b), 'sk'); for (const q of M.values()) { q.n.sort(meno); q.v.sort(meno); } }
   zastavky(c = this.c, cez = this.cez) { if (this.druh !== 'n') return [this.z, ...cez, c].map((st) => ({ st, a: '' })); return [{ st: this.z, a: 'n', co: this.co }, ...cez.map((st) => ({ st, a: '' })), { st: c, a: 'v', co: this.co }]; }
-  skus(P) { return naplanuj(this.V, P, (i) => this.o.meno(i), Date.now() + 20000, undefined, this.druh); }
+  skus(P) { return naplanuj(this.V, P, (i) => this.o.meno(i), teraz() + 20000, undefined, this.druh); }
   /** stanica po ceste; poradie sa zvolí tak, aby bola trasa čo najkratšia */
   pridaj(s) {
     const { h } = this.o, t = (x) => h.toast(h.esc(x), 'bad'); if (s === this.z || s === this.c || this.cez.includes(s)) return t(`Stanica ${this.o.meno(s)} už v trase je.`); if (this.z < 0 || this.c < 0) return t('Najprv vyber, odkiaľ a kam vlak pôjde.'); if (this.cez.length >= NAJ_ZAST - 2) return t(`Po ceste môže byť najviac ${NAJ_ZAST - 2} staníc.`); let naj = null, zle = ''; for (let i = 0; i <= this.cez.length; i++) { const C = [...this.cez.slice(0, i), s, ...this.cez.slice(i)], r = this.skus(this.zastavky(this.c, C)); if (typeof r === 'string') zle = r; else { const k = r.Z[r.Z.length - 1][1]; if (!naj || k < naj.k) naj = { k, C }; } } if (naj) this.cez = naj.C; else t(zle);
@@ -52,7 +53,7 @@ export class TrasaVlaku {
   /** zmenil sa niektorý vlastný vlak */
   zmena() { if (this.vidno) this.kresliOkno(); this.o.kresli(); }
   stav(q) { // čo vlak práve robí
-    const G = this.o.graf, T = G.vlak(q.id), p = T && G.poloha(T), e = (i) => this.o.meno(T.Z[i].st); if (!T) return ''; const C = G.casy(T); if (!p) return Date.now() < C[0].od ? `Pristavujú ho${q.P.length ? ' na nakládku' : ''} v stanici ${e(0)}.` : 'Vlak došiel do cieľa.'; if (p.havaria) return 'Vlak havaroval.'; if (q.stiah) return `Vlak končí jazdu v stanici ${e(p.i)}.`; const w = q.P.find((x) => x[0] === p.i), m = G.meska(T, p.i), me = m ? ` Mešká ${m} min.` : ''; if (!p.stoji) return `Ide do stanice ${e(p.i)}, ${Math.round(p.v * 3.6)} km/h.` + me; if (w && Date.now() < Math.max(C[p.i].od, T.Z[p.i].od) && C[p.i].od < 8e15) return `${w[1] === 'n' ? 'Nakladá sa' : 'Vykladá sa'} ${w[2]} v stanici ${e(p.i)}.` + (p.i < C.length - 1 ? ` Odíde o ${hm(C[p.i].od)}.` : ''); return `Stojí v stanici ${e(p.i)}${C[p.i].cak ? ', čaká na uvoľnenie trate' : ''}.` + me;
+    const G = this.o.graf, T = G.vlak(q.id), p = T && G.poloha(T), e = (i) => this.o.meno(T.Z[i].st); if (!T) return ''; const C = G.casy(T); if (!p) return teraz() < C[0].od ? `Pristavujú ho${q.P.length ? ' na nakládku' : ''} v stanici ${e(0)}.` : 'Vlak došiel do cieľa.'; if (p.havaria) return 'Vlak havaroval.'; if (q.stiah) return `Vlak končí jazdu v stanici ${e(p.i)}.`; const w = q.P.find((x) => x[0] === p.i), m = G.meska(T, p.i), me = m ? ` Mešká ${m} min.` : ''; if (!p.stoji) return `Ide do stanice ${e(p.i)}, ${Math.round(p.v * 3.6)} km/h.` + me; if (w && teraz() < Math.max(C[p.i].od, T.Z[p.i].od) && C[p.i].od < 8e15) return `${w[1] === 'n' ? 'Nakladá sa' : 'Vykladá sa'} ${w[2]} v stanici ${e(p.i)}.` + (p.i < C.length - 1 ? ` Odíde o ${hm(C[p.i].od)}.` : ''); return `Stojí v stanici ${e(p.i)}${C[p.i].cak ? ', čaká na uvoľnenie trate' : ''}.` + me;
   }
   tabulka(Z, P, uz) { const e = this.o.h.esc, pr = new Map(P.map((q) => [q[0], q])), n = Z.length - 1; return '<table>' + Z.map(([st, a, b], i) => { const w = pr.get(i), cez = this.mojeCez && this.mojeCez.has(st); if (i && i < n && !w && !cez && b - a < (this.moj() ? 170000 : 120000)) return ''; return `<tr${uz !== undefined && i < uz ? ' class="uz"' : ''}><td>${hm(i ? a : b)}</td><td>${e(this.o.meno(st))}${w ? `<small>${w[1] === 'n' ? 'naloží' : 'vyloží'} ${e(w[2])}</small>` : b - a >= 900000 && i < n && uz === undefined ? '<small>zmena smeru</small>' : ''}</td></tr>`; }).join('') + '</table>'; }
   kresliOkno() {

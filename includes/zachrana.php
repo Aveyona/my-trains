@@ -47,7 +47,7 @@ add_filter( 'mytn_misie_stanic', function ( $o ) {
 		}
 	}
 	if ( $m ) {
-		$o[] = array( 'st' => MYTN_ZACHRANA_ST, 'n' => 'Záchranná elektráreň', 'kde' => 'Hrať online', 'typ' => 'specialna', 'm' => $m );
+		$o[] = array( 'st' => MYTN_ZACHRANA_ST, 'n' => 'Záchranná elektráreň', 'kde' => 'Hrať online', 'typ' => 'specialna', 'nema' => ! mytn_zachrana_ma( $uid ), 'm' => $m );
 	}
 	return $o;
 } );

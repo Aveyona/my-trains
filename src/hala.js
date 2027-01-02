@@ -24,9 +24,11 @@ function doska(P, U, V, lu, lv, m) { const t = m.map ? m.map.userData : { a: 1, 
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 0, 0].flatMap(() => [n.x, n.y, n.z]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const q = new THREE.Mesh(g, m); q.receiveShadow = true; return q; }
 function napis(t, w, h, bg, fg, px = 0.62) { const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext('2d'); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = c.height * px; do { g.font = `700 ${s}px Arial, sans-serif`; s -= 4; } while (g.measureText(t).width > 960); g.fillText(t, 512, c.height * 0.53); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, transparent: !bg, roughness: 0.6 })); }
 
-export function hala() {
+/** stavba haly po častiach: medzi časťami (yield) môže hra nakresliť snímku, v menu sa tak hala pripraví bez zaseknutia */
+export function* halaKroky() {
   const G = new THREE.Group(), nab = new Builder(), b = new Builder(), kov = new Builder(), sv = new Builder(), sk = new Builder();
   const S = (o) => new THREE.MeshStandardMaterial(o), mBet = S({ map: betonT('#8f908c', 34), roughness: 0.62, metalness: 0.02 }), mJama = S({ map: betonT('#a3a49c', 40), roughness: 0.85 }), mTeh = S({ map: tehlaT(), roughness: 0.9 }), mPl = S({ map: plechT('#c3c9c6'), roughness: 0.55, metalness: 0.2 }), mStr = S({ map: plechT('#8b9295'), roughness: 0.6, metalness: 0.2 }), mDvor = S({ map: betonT('#9d9b93', 16), roughness: 0.92 }), mStrk = S({ map: strkT(), roughness: 1 }), mTrv = S({ map: travaT(), roughness: 1 });
+  yield;
   const rov = (x0, x1, z0, z1, y, m) => G.add(doska([x0, y, z1], [1, 0, 0], [0, 0, -1], x1 - x0, z1 - z0, m));
 
   // --- podlaha: koľaje ležia v žľabe pod úrovňou podlahy, medzi koľajnicami sú montážne jamy
@@ -35,6 +37,7 @@ export function hala() {
     G.add(doska([k - ZW, ZL, Z1], [0, 0, -1], [0, 1, 0], L, -ZL, mJama), doska([k + ZW, ZL, zp], [0, 0, 1], [0, 1, 0], L, -ZL, mJama)); for (const s of [-1, 1]) b.box(k + s * (ZW + 0.03), 0.004, (Z0 + Z1) / 2, 0.07, 0.012, Z1 - Z0, 0x5a6063).box(k + s * (ZW + 0.13), 0.004, (Z0 + Z1) / 2, 0.1, 0.008, Z1 - Z0, 0xe2b21c); }
   for (const k of KOL) if (jama(k)) { rov(k - JW, k + JW, JZ[0], JZ[1], -JH, mJama); const L = JZ[1] - JZ[0], H = JH + ZL; G.add(doska([k - JW, -JH, JZ[1]], [0, 0, -1], [0, 1, 0], L, H, mJama), doska([k + JW, -JH, JZ[0]], [0, 0, 1], [0, 1, 0], L, H, mJama), doska([k - JW, -JH, JZ[0]], [1, 0, 0], [0, 1, 0], 2 * JW, H, mJama), doska([k + JW, -JH, JZ[1]], [-1, 0, 0], [0, 1, 0], 2 * JW, H, mJama));
     for (const s of [-1, 1]) { b.box(k + s * (JW + 0.02), ZL + 0.008, (JZ[0] + JZ[1]) / 2, 0.06, 0.03, L, 0x5a6063); for (let z = JZ[0] + 2; z < JZ[1]; z += 3) sv.box(k + s * (JW - 0.03), -0.5, z, 0.05, 0.12, 1.1, 0xfff4d8); } for (let i = 0; i < 5; i++) b.box(k, -JH + 0.11 + i * 0.22, JZ[1] - 0.15 - (4 - i) * 0.26, 2 * JW, 0.22, 0.28, 0x8c8d86); }
+  yield;
   // --- koľajnice: skutočný profil (päta, stojina, hlava), lesklá pojazdná plocha, hrdzavé boky
   const ZK = Z0 - 121, PR = [[0.075, -0.172], [0.075, -0.161], [0.022, -0.145], [0.0095, -0.128], [0.0095, -0.055], [0.033, -0.041], [0.036, -0.03], [0.036, -0.012], [0.029, -0.003], [0.013, 0]], kolaj = new Builder(), leskl = new Builder(), hrd = [0x4d3b30, 0x5b4335, 0x55402f, 0x5f4a3b, 0x59483c, 0x5f5148, 0x8d8a85];
   for (const k of KOL) for (const s of [-1, 1]) { const cx = k + s * 0.755, zA = Z1 - 1.0; for (const m of [-1, 1]) for (let i = 1; i < PR.length; i++) { const [xa, ya] = PR[i - 1], [xb, yb] = PR[i], q = [[cx + m * xa, ya, zA], [cx + m * xa, ya, ZK], [cx + m * xb, yb, ZK], [cx + m * xb, yb, zA]]; (i > 7 ? leskl : kolaj).quad(...(m > 0 ? q : q.reverse()), i > 7 ? 0xc9cbcc : hrd[i - 1]); } leskl.quad([cx + 0.013, 0, zA], [cx + 0.013, 0, ZK], [cx - 0.013, 0, ZK], [cx - 0.013, 0, zA], 0xd6d8d9);
@@ -45,6 +48,7 @@ export function hala() {
   for (const k of KOL) { for (let z = Z1 - 1.4; z > ZK; z -= 0.62) if (z < Z0 - 5) b.box(k, -0.262, z, 2.5, 0.14, 0.26, 0x9a968c); // podvaly vonku
     b.box(k, 0.85, Z1 - 1.1, 2.5, 0.3, 0.3, 0xc4261d); for (const s of [-0.9, 0.9]) b.box(k + s, 0.32, Z1 - 0.9, 0.25, 1.06, 0.6, 0x3a3f42).box(k + s, 1.02, Z1 - 1.3, 0.4, 0.4, 0.12, 0x1d1f20); }
   const cz = 0xe2b21c; for (const k of KOL) b.box(k, -0.24, Z0 - 5, 4.8, 0.095, 0.1, 0x8d897f);
+  yield;
 
   // --- steny: tehla dole, pás okien, plech
   const okY = [3.2, 6.2]; for (const s of [-1, 1]) { const U = s < 0 ? [0, 0, -1] : [0, 0, 1], z = s < 0 ? Z1 : Z0, L = Z1 - Z0; G.add(doska([s * HX, 0, z], U, [0, 1, 0], L, okY[0], mTeh), doska([s * HX, okY[1], z], U, [0, 1, 0], L, HY - okY[1], mPl)); b.box(s * (HX - 0.06), okY[0] + 0.05, (Z0 + Z1) / 2, 0.22, 0.1, L, 0xb9bcb6).box(s * (HX - 0.03), 1.1, (Z0 + Z1) / 2, 0.03, 0.09, L, 0x2f6f4a);
@@ -57,12 +61,14 @@ export function hala() {
       for (let q = 0; q < 2; q++) { const c = k + s * (BW + 0.02 - q * 0.09), z = Z0 - 0.45 - 1.28 / 2 - q * 0.02 - (q ? 1.3 : 0); b.box(c, BH / 2, z, 0.08, BH - 0.1, 1.28, 0x2f6f4a); for (const y of [0.4, 2.1, 3.2, 5.9]) b.box(c - s * 0.05, y, z, 0.03, 0.12, 1.24, 0x265a3c); sk.box(c - s * 0.045, 4.55, z, 0.02, 2.1, 0.92, 0xffffff); b.box(c - s * 0.05, 4.55, z, 0.03, 2.1, 0.05, 0x265a3c).box(c - s * 0.05, 4.55, z, 0.03, 0.05, 0.92, 0x265a3c); } }
     b.box(k, BH + 0.1, Z0 - 0.17, 2 * BW + 0.4, 0.22, 0.6, 0x4a5357); for (const e of [-0.42, 0.06]) { const n = napis(String(KOL.indexOf(k) + 1), 0.8, 0.8, '#f2f2ec', '#1b1d1e', 0.8); n.position.set(k, BH + 0.72, Z0 + e); if (e < 0) n.rotation.y = Math.PI; G.add(n); } }
   { const n = napis('RUŠŇOVÉ DEPO', 9, 1.2, null, '#24382d'); n.position.set(0, HY + 0.95, Z0 - 0.4); n.rotation.y = Math.PI; G.add(n); }
+  yield;
 
   // --- oceľová konštrukcia a strecha so svetlíkmi
   const OC = 0x5d7568; for (let i = 0; i <= POLI; i++) { const z = Z0 + 0.3 + i * (Z1 - Z0 - 0.6) / POLI; for (const s of [-1, 1]) { b.box(s * (HX - 0.3), HY / 2, z, 0.06, HY, 0.32, OC).box(s * (HX - 0.12), HY / 2, z, 0.05, HY, 0.32, OC).box(s * (HX - 0.44), HY / 2, z, 0.05, HY, 0.32, OC); for (let k = 0; k < 8; k++) b.box(s * (HX - 0.45), 0.12 + k * 0.2, z, 0.052, 0.2, 0.33, k % 2 ? 0x1d1f20 : cz); }
     const yd = HY - 0.15; b.box(0, yd, z, 2 * HX - 0.6, 0.18, 0.2, OC); for (const s of [-1, 1]) { b.rod([s * (HX - 0.3), HY - 0.05, z], [0, HR - 0.12, z], 0.1, OC, 6); for (let k = 0; k < 6; k++) { const xa = s * k * HX / 6, xb = s * (k + 1) * HX / 6; b.rod([xa, yd, z], [xa, strecha(xa) - 0.12, z], 0.05, OC, 5); if (k < 5) b.rod([xb, yd, z], [xa, strecha(xa) - 0.12, z], 0.05, OC, 5); } } }
   const L = Z1 - Z0, sl = Math.hypot(HX, HR - HY), dir = [HX / sl, -(HR - HY) / sl]; for (const s of [-1, 1]) { const pas = (a, c, m) => { const P = [s * a * HX, strecha(a * HX), s > 0 ? Z1 : Z0]; G.add(doska(P, [0, 0, s > 0 ? -1 : 1], [s * dir[0], dir[1], 0], L, (c - a) * sl, m)); const o = G.children[G.children.length - 1]; const N = o.geometry.attributes.normal; if (N.getY(0) > 0) { o.geometry.index.array.reverse(); for (let i = 0; i < 4; i++) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); } o.castShadow = true; }; mStr.shadowSide = THREE.DoubleSide; pas(0, 0.3, mStr); pas(0.52, 1, mStr);
     const A = (a) => [s * a * HX, strecha(a * HX)], [p, r] = [A(0.3), A(0.52)], Q = [[p[0], p[1], Z0], [p[0], p[1], Z1], [r[0], r[1], Z1], [r[0], r[1], Z0]]; sk.quad(...Q, 0xffffff); sk.quad(...[...Q].reverse(), 0xffffff); for (let z = Z0; z <= Z1; z += 2) b.rod([p[0], p[1] - 0.03, z], [r[0], r[1] - 0.03, z], 0.035, 0xb9bfbb, 5); for (const a of [0.1, 0.3, 0.52, 0.75]) b.box(s * a * HX, strecha(a * HX) - 0.09, (Z0 + Z1) / 2, 0.1, 0.14, L, OC); }
+  yield;
 
   // --- mostový žeriav
   for (const s of [-1, 1]) { kov.box(s * (HX - 0.75), 7.25, (Z0 + Z1) / 2, 0.24, 0.42, L - 1, 0x59615f); for (let i = 0; i <= POLI; i++) b.box(s * (HX - 0.6), 6.95, Z0 + 0.3 + i * (L - 0.6) / POLI, 0.5, 0.22, 0.26, OC); }
@@ -71,6 +77,7 @@ export function hala() {
   // --- závesné svietidlá
   const lampy = []; for (const lx of [-5.25, 5.25, -14, 14]) for (let z = Z0 + 5; z < Z1; z += 8) { const y = 7.0; if (Math.abs(z - 17.5) < 2.5) continue; b.rod([lx, y + 0.3, z], [lx, strecha(lx) - 0.2, z], 0.012, 0x2b2e30, 4); b.geo(new THREE.CylinderGeometry(0.1, 0.34, 0.3, 18, 1, true), 0x2f6f4a, new THREE.Matrix4().makeTranslation(lx, y + 0.12, z)); b.rod([lx, y + 0.22, z], [lx, y + 0.34, z], 0.12, 0x2f6f4a, 12); sv.rod([lx, y - 0.02, z], [lx, y, z], 0.3, 0xfff2d4, 18); lampy.push([lx, y - 0.4, z]); }
 
+  yield;
   // --- vybavenie dielne
   const BL = 0x2b62a0, SED = 0x8d9497, DR = 0xb58a55, CV = 0xc4261d; const stol = (sx, z, l, s) => { b.box(sx, 0.9, z, 0.8, 0.07, l, DR); for (const e of [-1, 1]) b.box(sx, 0.44, z + e * (l / 2 - 0.3), 0.7, 0.86, 0.5, BL); for (let i = 0; i < 4; i++) for (const e of [-1, 1]) b.box(sx - s * 0.36, 0.16 + i * 0.21, z + e * (l / 2 - 0.3), 0.02, 0.18, 0.44, 0x3b78bd).box(sx - s * 0.38, 0.2 + i * 0.21, z + e * (l / 2 - 0.3), 0.02, 0.02, 0.2, 0xd0d4d5);
     b.box(sx - s * 0.2, 1.02, z + l * 0.3, 0.3, 0.18, 0.16, 0x3a4a55).box(sx - s * 0.42, 1.06, z + l * 0.3, 0.09, 0.16, 0.2, 0x3a4a55).box(sx + s * 0.36, 1.75, z, 0.04, 1.2, l - 0.1, 0x9aa39f); for (let i = 0; i < l * 3.4; i++) { const h = 0.18 + nah() * 0.3; b.box(sx + s * 0.32, 2.15 - h / 2 - (i % 2) * 0.55, z - l / 2 + 0.25 + i * 0.28, 0.025, h, 0.045, [CV, SED, 0x2a2d2f, 0xe2b21c][i % 4]); } b.box(sx, 1.0, z - l * 0.2, 0.3, 0.13, 0.5, CV).rod([sx, 0.94, z], [sx, 1.12, z], 0.05, 0x3a7a4a, 10); };
@@ -84,23 +91,30 @@ export function hala() {
   for (const z of [PZ + 10, PZ + 12.6]) { for (const c of [-1.2, 1.2]) for (const a of [-0.4, 0.4]) b.box(-HX + 1.2 + a, 1.5, z + c, 0.06, 3, 0.06, BL); for (let i = 0; i < 4; i++) { const y = 0.3 + i * 0.85; b.box(-HX + 1.2, y, z, 0.86, 0.05, 2.45, 0xe07a1c); for (let k = 0; k < 5; k++) { const h = 0.2 + nah() * 0.35; b.box(-HX + 1.2, y + 0.03 + h / 2, z - 1 + k * 0.5, 0.6, h, 0.4, [0x3a78b8, 0x9a7b4e, SED, 0x3a3f42, CV][nah() * 5 | 0]); } } }
   // rozvádzač, hasiace prístroje, značky
   b.box(HX - 0.35, 1.6, PZ - 2.5, 0.4, 1.9, 1.5, 0x9aa2a3).box(HX - 0.56, 1.6, PZ - 2.5, 0.02, 1.8, 0.02, 0x3a3f42); sv.box(HX - 0.57, 2.3, PZ - 2.8, 0.02, 0.06, 0.06, 0x49e07a).box(HX - 0.57, 2.3, PZ - 2.6, 0.02, 0.06, 0.06, 0xff5a3a); for (const [hx, hz] of [[HX - 0.55, PZ], [-HX + 0.55, PZ - 1.5], [HX - 0.55, PZ + 14]]) { b.rod([hx, 0.75, hz], [hx, 1.25, hz], 0.09, CV, 14).rod([hx, 1.25, hz], [hx, 1.36, hz], 0.035, 0x17191a, 8); }
-  for (const [t, w, h, bg, fg, px, py, pz, ry] of [['POZOR, POHYB RUŠŇOV', 3, 0.5, '#e2b21c', '#17191a', HX - 0.05, 2.5, 8, -1], ['NOS PRILBU', 1.8, 0.45, '#1f5fa8', '#ffffff', -HX + 0.05, 2.5, -10.5, 1], ['ZÁKAZ VSTUPU DO JAMY', 2.8, 0.45, '#c4261d', '#ffffff', -HX + 0.05, 2.5, 17, 1], ['DIELŇA', 2.2, 0.55, '#2f6f4a', '#ffffff', HX - 0.05, 2.5, -10.5, -1]]) { const n = napis(t, w, h, bg, fg); n.position.set(px, py, PZ + pz); n.rotation.y = ry * Math.PI / 2; G.add(n); }
+  for (const [t, w, h, bg, fg, px, py, pz, ry] of [['POZOR, POHYB RUŠŇOV', 3, 0.5, '#e2b21c', '#17191a', HX - 0.05, 2.5, 8, -1], ['NOS PRILBU', 1.8, 0.45, '#1f5fa8', '#ffffff', -HX + 0.05, 2.5, -10.5, 1], ['ZÁKAZ VSTUPU DO JAMY', 2.8, 0.45, '#c4261d', '#ffffff', -HX + 0.05, 2.5, 17, 1], ['DIELŇA', 2.2, 0.55, '#2f6f4a', '#ffffff', HX - 0.05, 2.5, -10.5, -1]]) { const n = napis(t, w, h, bg, fg); n.position.set(px, py, PZ + pz); n.rotation.y = ry * Math.PI / 2; G.add(n); } yield;
   }
   // zdviháky pri rušni
   for (const s of [-1, 1]) for (const z of [-2.4, 5.4]) { const px = s * 3.35; nab.box(px, 0.12, z, 0.9, 0.2, 1.1, 0x3a3f42).box(px, 1.5, z, 0.36, 2.7, 0.42, cz).box(px - s * 0.42, 0.74, z, 0.62, 0.2, 0.3, 0x3a3f42).box(px, 2.95, z, 0.44, 0.24, 0.5, 0x2b62a0).box(px + s * 0.22, 1.3, z, 0.1, 0.4, 0.28, 0x8d9497); for (const c of [-0.45, 0.45]) nab.rod([px + s * 0.38, 0.13, z + c], [px + s * 0.46, 0.13, z + c], 0.13, 0x17191a, 14); }
   // pojazdné schody s plošinou
   { const px = -4.6, pz = -5.4; for (const a of [-0.5, 0.5]) { for (const c of [-0.9, 0.9]) b.rod([px + a, 0.1, pz + c], [px + a, 2.6, pz + c], 0.03, cz, 7); b.rod([px + a, 2.0, pz + 2.6 - 1.7], [px + a, 0.1, pz + 2.6], 0.03, cz, 7).rod([px + a, 2.55, pz - 0.9], [px + a, 2.55, pz + 0.9], 0.025, cz, 7).rod([px + a, 2.95, pz + 0.9], [px + a, 1.05, pz + 2.6], 0.025, cz, 7); } b.box(px, 1.62, pz, 1.04, 0.05, 1.8, SED); for (let i = 0; i < 7; i++) b.box(px, 0.24 + i * 0.23, pz + 2.5 - i * 0.24, 1.0, 0.03, 0.24, SED); }
+  yield;
 
   // --- dvor
   { let a = -60; for (const k of KOL) { rov(a, k - ZW, Z0 - 5, Z0, 0, mDvor); a = k + ZW; } rov(a, 60, Z0 - 5, Z0, 0, mDvor); } { let a = -60; for (const k of [...KOL, 60 + ZW]) { b.box((a + k - ZW) / 2, -0.19, Z0 - 4.95, k - ZW - a, 0.375, 0.12, 0x9a978e); a = k + ZW; } } rov(-400, -60, Z0 - 5, Z0, -0.34, mTrv); rov(60, 400, Z0 - 5, Z0, -0.34, mTrv); for (const k of KOL) rov(k - 2.4, k + 2.4, Z0 - 122, Z0 - 5, -0.235, mStrk); rov(-400, 400, -500, Z0 - 5, -0.34, mTrv); rov(-400, -HX - 0.4, Z0, 200, -0.34, mTrv); rov(HX + 0.4, 400, Z0, 200, -0.34, mTrv);
+  yield;
   { const kopce = new Builder(); for (const [d, vy, c] of [[430, 95, 0x7f9aa6], [330, 52, 0x64845f], [240, 24, 0x4f7140]]) { let p = null; for (let i = 0; i <= 60; i++) { const a = -1.5 + i * 0.05, r = d, kx = Math.sin(a) * r, kz = Z0 - Math.cos(a) * r, y = vy * (0.55 + 0.25 * Math.sin(i * 0.7 + d) + 0.2 * Math.sin(i * 1.9 + d * 2)); if (p) kopce.quad([p[0], -2, p[2]], [kx, -2, kz], [kx, y, kz], p, c); p = [kx, y, kz]; } } const m = new THREE.Mesh(kopce.build(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); G.add(m); }
+  yield;
   for (let i = 0; i < 90; i++) { const s = nah() < 0.5 ? -1 : 1, tx = s * (17 + nah() * 75), tz = Z0 - 28 - nah() * 125, h = 5 + nah() * 7, c = [0x3f6a34, 0x4d7a3a, 0x335c33][nah() * 3 | 0]; b.rod([tx, -0.4, tz], [tx, h * 0.3, tz], 0.14, 0x5b4632, 6); if (nah() < 0.55) for (let k = 0; k < 4; k++) b.geo(new THREE.ConeGeometry(h * (0.24 - k * 0.045), h * 0.34, 9), c, new THREE.Matrix4().makeTranslation(tx, h * (0.3 + k * 0.2), tz)); else for (let k = 0; k < 4; k++) b.geo(new THREE.IcosahedronGeometry(h * (0.2 + nah() * 0.08), 1), c, new THREE.Matrix4().makeTranslation(tx + (nah() - 0.5) * h * 0.3, h * (0.42 + k * 0.13), tz + (nah() - 0.5) * h * 0.3)); }
+  yield;
 
   const tel = new THREE.Mesh(b.build(), S({ vertexColors: true, roughness: 0.66, metalness: 0.08 })), kk = new THREE.Mesh(kov.build(), S({ vertexColors: true, roughness: 0.35, metalness: 0.6 })); tel.castShadow = tel.receiveShadow = kk.receiveShadow = true;
+  yield;
   const sklo = new THREE.Mesh(sk.build(), new THREE.MeshBasicMaterial({ color: 0xe4f0f6, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false })); G.add(tel, kk, sklo, new THREE.Mesh(sv.build(), new THREE.MeshBasicMaterial({ vertexColors: true })));
+  yield;
   const zavadza = new THREE.Mesh(nab.build(), tel.material); zavadza.castShadow = zavadza.receiveShadow = true; G.add(zavadza); // vozíky s náradím a zdviháky, pri maľovaní sa skryjú
   return { G, lampy, zavadza };
 }
+export function hala() { const g = halaKroky(); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 /** kde sa dá lietať: vnútri haly, cez brány von na dvor */
 export function smie(x, y, z) {
   if (y < 0.35 && !(y > -1 && z > JZ[0] + 0.4 && z < JZ[1] - 0.4 && HALA.jamy.some((k) => Math.abs(x - k) < 0.3))) return false; // montážna jama

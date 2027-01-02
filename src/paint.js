@@ -17,7 +17,7 @@ let miesto = () => 'juh'; export const setMiesto = (f) => { miesto = f; };
 // na severe je viac lúk (−1), zemiakov a obilia, na juhu kukurica, slnečnica a repka
 const SEVER = [0, 1, 4, -1, 4, 5, -1, 7, -1, 8, -1, 0, 5, -1], JUH = [0, 1, 2, 3, 2, 5, 6, 7, 8, 2, 6, 0];
 export const setRok = (r) => { CROPS = PLODINY[r] || PLODINY.leto; };
-const LAND = { residential: '#6d7b40', industrial: '#85827a', commercial: '#8a877e', retail: '#8a877e', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#74734c', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c', parking_svetly: '#96928b' };
+const LAND = { residential: '#6d7b40', industrial: '#7c7b77', commercial: '#7f7e7a', retail: '#7f7e7a', quarry: '#a39a88', cemetery: '#62774a', school: '#788347', hospital: '#788347', kindergarten: '#788347', pitch: '#4c8a37', stadium: '#4c8a37', playground: '#8a8a55', railway: '#74734c', bus_station: '#6a6a6a', dam: '#8e8c84', track: '#a5613f', military: '#6b7a45', parking: '#5a5b5d', parking_strk: '#918a7c', parking_svetly: '#96928b' };
 export const ROADS = { motorway: 11, trunk: 9, primary: 8, secondary: 7, tertiary: 6.5, minor: 5.4, service: 4, track: 2.8, path: 1.6, chodnik: 1.9 };
 /** šírka cesty v metroch; jednosmerná vetva má jeden pruh */
 export const sirka = (f) => (f.o && ROADS[f.c] >= 5.4 && ROADS[f.c] <= 8 ? ROADS[f.c] * 0.5 + 1.5 : ROADS[f.c]);
@@ -38,7 +38,7 @@ function* lesnaPoda(g, f, ox, oz, C, krok) {
   g.restore();
 }
 /** maľuje po krokoch (generátor), aby sa dal rozložiť do viacerých snímok */
-export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
+export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr, sivyLes) {
   const k = sz / C, set = (c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; };
   set(g); set(m); g.fillStyle = '#5d7a2f'; g.fillRect(0, 0, sz, sz); m.fillStyle = '#ff0000'; m.fillRect(0, 0, sz, sz);
   g.setTransform(k, 0, 0, k, -ox * k, -oz * k); m.setTransform(k, 0, 0, k, -ox * k, -oz * k);
@@ -46,6 +46,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   const each = (l, fn) => { for (const t of tiles) for (const f of t[l] || []) if (f.x1 > ox - 8 && f.x0 < ox + C + 8 && f.z1 > oz - 8 && f.z0 < oz + C + 8) fn(f); };
   const fill = (f, c, mk) => { const p = pathOf(f); g.fillStyle = c; g.fill(p, 'evenodd'); if (mk) { m.fillStyle = mk; m.fill(p, 'evenodd'); } };
   each('landuse', (f) => { if (f.t === 3 && LAND[f.c]) fill(f, LAND[f.c], f.c === 'residential' || f.c === 'cemetery' || f.c === 'school' ? '#d00000' : '#000000'); });
+  if (sivyLes) { for (const [c, b] of [[g, '#50602b'], [m, '#0000ff']]) { c.save(); c.clip(sivyLes.kde, 'nonzero'); c.fillStyle = b; c.fill(sivyLes.p, 'evenodd'); c.restore(); } g.save(); g.clip(sivyLes.kde, 'nonzero'); yield* lesnaPoda(g, { path: sivyLes.p, x0: ox - 8, x1: ox + C + 8, z0: oz - 8, z1: oz + C + 8 }, ox, oz, C, fine ? 5 : 10); g.restore(); } // les v priemyselnej zóne
   const cover = function* (want) { const L = []; each('landcover', (f) => { if (f.t === 3 && !f.navrch && (f.c === 'wood' ? 3 : f.pl !== undefined ? 2 : f.c === 'farmland' ? 0 : 1) === want) L.push(f); }); for (const f of L) {
     if (f.c === 'wood') { fill(f, '#50602b', '#0000ff'); yield* lesnaPoda(g, f, ox, oz, C, fine ? 5 : 10); yield; }
     else if (f.c === 'farmland') { if (rola !== false || f.pl !== undefined) fields(g, m, f, ox, oz, C, fine, rola); }
@@ -66,7 +67,7 @@ export function* paint(g, m, sz, ox, oz, C, tiles, tracks, fine, rola, ihr) {
   roads.sort((a, b) => ROADS[a.c] - ROADS[b.c]);
   // najprv krajnice a okrajové čiary všetkých ciest, až potom asfalt: v križovatkách tak čiary neprechádzajú cez jazdné pruhy
   const cesta = (f, w, c, mk) => { line(f, w, c, mk); const K = klin(f); if (!K.length) return; g.lineCap = m.lineCap = 'butt'; for (const [p, d] of K) { g.lineWidth = w + d; g.stroke(p); if (mk) { m.lineWidth = w + d; m.stroke(p); } } g.lineCap = m.lineCap = 'round'; };
-  for (const f of roads) { const w = sirka(f); if (w < 2 && !fine) continue; cesta(f, w + (w > 3 ? 2 : 1), w > 3 ? '#80795f' : '#6f7440', '#000000'); }
+  for (const f of roads) { const w = sirka(f); if (w < 2 && !fine) continue; cesta(f, w + (w > 3 ? 2 : 1), w > 3 ? (f.c === 'service' ? '#777469' : '#7d7865') : '#6f7440', '#000000'); }
   yield; for (const f of roads) cesta(f, sirka(f), RC[f.c], '#000000'); yield;
   if (fine) { g.lineCap = 'butt'; for (const f of roads) if (ROADS[f.c] >= 6.5) { cesta(f, sirka(f) - 0.5, '#c9c8c0'); g.lineCap = 'butt'; } g.lineCap = 'round'; }
   for (const f of roads) { const b = ROADS[f.c] >= 6.5; cesta(f, sirka(f) - (b ? 0.9 : 0.5), RC[f.c]); if (fine && f.c === 'track') line(f, 0.7, '#6d7a3a'); }

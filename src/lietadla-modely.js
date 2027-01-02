@@ -2,6 +2,7 @@
 // Každé lietadlo je jedna sieť s farbou vrcholov (jedno kreslenie), svetlá kreslí naraz src/lietadla.js.
 import * as THREE from 'three';
 import { Builder } from './build.js';
+export { druhTypu } from './lietadla-snimky.js';
 
 const BIELA = 0xf3f4f2, SIVA = 0xaeb4b8, TMAVA = 0x2a2e33, SKLO = 0x18222c, MOTOR = 0x8d9499;
 export const LAK = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -87,15 +88,6 @@ function vrtulnik(k, f) {
   b.rod([0, r * 1.2, 0], [0, r * 1.85, 0], 0.08, TMAVA, 8); const vb = -r * (k > 2 ? 1.65 : 1.6);
   return { g: b.build(), vrt: [], rot: [0, r * 1.85, 0, t.rz, t.n, 26], zad: [r * 0.16, r * 1.75, zc + r * 0.5, r * 1.0], spodok: -vb, sv: { kon: [r * 1.35, r * 0.55, zc - r * 2], chv: [0, r * 2.1, zc + r * 0.6], vrch: [0, r * 1.4, r * 1.2], dol: [0, -r * 1.1, 0], pred: [0, -r * 0.6, -r * 2.2] }, dl: L };
 }
-const NAPIS = 'milan bez mapy'; let NAP = null, CES = null; const STI = new Map();
-const platno = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-const pisz = (x, w, h, v, NAPIS_ = NAPIS) => { x.font = `900 ${v}px "Barlow Condensed", Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(NAPIS_, w / 2, h / 2 + v * 0.04, w * 0.94); };
-/** nápis na oboch bokoch a zospodu trupu vírnika */
-export const napis = () => { if (!NAP) { const B = new Builder(), uv = [], q = (a, b, c, d) => { B.quad(a, b, c, d, 0xffffff); uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }; q([-0.56, -0.12, -1.3], [-0.56, -0.12, 1.0], [-0.56, 0.26, 1.0], [-0.56, 0.26, -1.3]); q([0.56, -0.12, 1.0], [0.56, -0.12, -1.3], [0.56, 0.26, -1.3], [0.56, 0.26, 1.0]); q([-0.24, -0.62, 1.1], [-0.24, -0.62, -1.3], [0.24, -0.62, -1.3], [0.24, -0.62, 1.1]); const g = B.build(); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.userData.hned = 1; NAP = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: platno(512, 84, (x) => { x.fillStyle = '#f6c51c'; x.fillRect(0, 0, 512, 84); x.fillStyle = '#16191c'; pisz(x, 512, 84, 72); }) })); } return NAP.clone(); };
-/** menovka nad vedúcim vírnikom, aby sa skupina dala spoznať aj zo zeme */
-export const menovka = (t = NAPIS) => { let m = STI.get(t); if (!m) STI.set(t, m = new THREE.SpriteMaterial({ map: platno(512, 96, (x) => { x.fillStyle = 'rgba(16,21,15,.72)'; x.beginPath(); x.roundRect(4, 4, 504, 88, 24); x.fill(); x.fillStyle = '#ffd84a'; pisz(x, 512, 96, 64, t); }), transparent: true, depthWrite: false, fog: false })); const s = new THREE.Sprite(m); s.renderOrder = 6; return s; };
-/** nápis Chmelko na oboch bokoch Cessny a zospodu krídla */
-export const napisCessny = () => { if (!CES) { const B = new Builder(), uv = [], q = (a, b, c, d) => { B.quad(a, b, c, d, 0xffffff); uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); }; q([-0.655, -0.34, -0.85], [-0.655, -0.34, 1.35], [-0.6, 0.1, 1.35], [-0.6, 0.1, -0.85]); q([0.655, -0.34, 1.35], [0.655, -0.34, -0.85], [0.6, 0.1, -0.85], [0.6, 0.1, 1.35]); q([1.2, 0.56, 0.5], [4.4, 0.56, 0.5], [4.4, 0.56, -0.3], [1.2, 0.56, -0.3]); const g = B.build(); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.userData.hned = 1; CES = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: platno(512, 104, (x) => { x.fillStyle = '#f3f4f2'; x.fillRect(0, 0, 512, 104); x.fillStyle = '#1f4fa3'; pisz(x, 512, 104, 92, 'Chmelko'); }), side: THREE.DoubleSide })); } return CES.clone(); };
 /** vírnik: kabína pre dvoch za sebou, voľný rotor, tlačná vrtuľa vzadu a dvojitý chvost */
 function virnik(f) {
   const b = new Builder(), A = [0xf6c51c, 0xf3f4f2, 0xc8261c][f % 3], P = 0x23272b;
@@ -124,20 +116,3 @@ const SPOL = { RYR: { chvost: 0x10275c, spodok: BIELA, konce: 0xf1c933 }, RYS: {
 const INE = [V, { chvost: 0xb3262b }, { chvost: 0x1f7a63 }, { chvost: 0x39424c }, { chvost: 0x2f7fc1 }, { chvost: 0xd9822b }];
 export const farbySpol = (let_, h) => SPOL[(let_ || '').slice(0, 3)] || INE[h % INE.length];
 
-/** druh modelu podľa kódu typu ICAO; null = nekresliť (balóny a pozemné) */
-export function druhTypu(t, vys, kmh) {
-  t = (t || '').toUpperCase();
-  if (/^(BALL|DRON|GND|TWR|SHIP|ULTR)/.test(t)) return null; if (/^(GYRO|MTO|CAVA|CALI)/.test(t)) return 'mg';
-  if (/^(R22|R44|R66|G2CA|H269|B06|B47|EN28|EN48|EXEC|ALO2|H500)$/.test(t)) return 'v1'; if (/^(MI\d|A139|A149|A169|A189|H60|S70|S76|UH60|S92|AS32|EC25|EC75|B412|B212|UH1|NH90|H47|KA\d)/.test(t)) return 'v3'; if (/^(EC\d|H1[2346]\d|AS\d\d$|A109|A119|B407|B429|B430|B505|B222|BK11|ALO3|GAZL|MD\d\d$|MD60|LAMA)/.test(t)) return 'v2';
-  if (/^(A321|A21N|B739|B39M|B3XM|B752|B753)$/.test(t)) return 'uzkyDlhy';
-  if (/^(A318|A319|A320|A19N|A20N|B73\d|B37M|B38M|B73|BCS1|BCS3|MD8|MD9|C919)/.test(t)) return 'uzky';
-  if (/^(A30|A31|A33|A35|A3ST|A337|B76|B77|B78)/.test(t)) return 'siroky';
-  if (/^(A34|A38|B74|A124|A225|IL96|IL76|IL62)/.test(t)) return 'stvormotorovy';
-  if (/^(E170|E75|E190|E195|E290|E295|SU95|A148|A158)/.test(t)) return 'regionalny';
-  if (/^(CRJ|E135|E145|E35L|F70|F100|B712)/.test(t)) return 'vzadu';
-  if (/^(AT4|AT7|DH8|SF34|SB20|F50|L410|JS|D328|E120|AN2|AN3|C295|C30J|C130)/.test(t)) return 'turbovrtulovy';
-  if (/^(C25|C5|C6|C7|LJ|GL|F2TH|F9|FA|H25|CL|E5|E45|E50|E55|PRM|HDJT|PC24|BE4|G15|G28|ASTR|GA[4-8])/.test(t)) return 'sukromny';
-  if (/^(GLID|AS2|AS3|DISC|DG|LS\d|VENT|JANU|DUOD|ARCU|NIMB)/.test(t)) return 'mk';
-  if (/^(C1[4-8]|C2[01]|P28|PA|DA\d|DV2|SR2|SR1|BE[1-3]|Z[1-5]|ZL|M20|RV|AA|TB|DR4|P92|P20|TEC|VIPE|SAVG|WT9|BRI|CRUZ|EV97|CTLS|ULAC|SHRK|PIVI|TL|PC6|PC7|P68|C4|MOR|S10|TOBA|YK|L13|L200)/.test(t)) return /^(C1|C2|PC6|P92|CTLS|SAVG|ULAC|P68)/.test(t) ? 'mh' : 'md';
-  return vys > 7500 || kmh > 560 ? 'uzky' : kmh > 330 ? 'sukromny' : kmh > 40 ? 'md' : null;
-}

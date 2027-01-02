@@ -3,7 +3,7 @@
 import { ZP } from './polia.js';
 import { vnutri } from './world.js';
 import ZOZNAM from './parcely-zoznam.json';
-export const VER = 1; const MA = new Set(ZOZNAM);
+export const VER = 2; const MA = new Set(ZOZNAM);
 
 /** načíta dlaždicu a prevedie ju na útvary v metroch hry */
 export async function nacitajParcely(base, T, x, y) {

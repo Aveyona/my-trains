@@ -14,7 +14,7 @@ export class SprievodcaHra {
   get vl() { return this.h.S.vezie ? this.h.S.vezie.k : 'h' + this.h.S.sleduj; }
   zacni() {
     this.P = { ok: 0, zle: 0, stan: 0, ul: 0, hodn: 0, tU: this.t + 45, hl: '', odch: '', voz: new Map(), pr: [], od: Date.now() }; this.h.api({ akcia: 'sprstart', vlak: this.h.S.vezie.k }).then((r) => { if (!this.P) return; this.P.srv = r.id || 1; this.P.hodn = r.hodn || 0; if (r.hodn !== undefined) this.h.toast(`Si sprievodca tohto vlaku, hodnosť <b>${HODNOSTI[r.hodn]}</b>.${this.doDalsej(r)}`); }).catch((e) => { this.h.toast(this.h.esc(e.message), 'bad'); if (e.status === 409 && this.P && this.h.von) { this.P = null; this.h.von(this.h.esc(e.message)); } /* server vlak odmietol, napríklad nevozí cestujúcich */ });
-    this.h.toast('Si sprievodca tohto vlaku. Choď k cestujúcemu a ' + (this.h.touch ? 'ťukni na tlačidlo v paneli' : 'stlač 1') + ', skontroluješ mu lístok. Čo máš robiť, píše panel hore.');
+    this.h.toast('Si sprievodca tohto vlaku. Choď k cestujúcemu a ' + (this.h.touch ? 'ťukni na tlačidlo v paneli' : 'stlač E') + ', skontroluješ mu lístok. Čo máš robiť, píše panel hore.');
   }
   doDalsej(r) { return r.dalsia ? ` Do hodnosti ${HODNOSTI[r.hodn + 1]} ti chýba ${r.dalsia - r.body} b.` : ''; }
   /** koniec práce: server spočíta odmenu */

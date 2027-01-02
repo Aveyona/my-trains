@@ -59,7 +59,7 @@ export class DepoPeso {
 
   // ---------------------------------------------------------------- tlačidlá pri dolnom okraji
   lista() {
-    this.d.el.classList.toggle('dp-upr', !!this.d.up); const d = this.d, E = d.pl2, V = d.vnutri, q = this.ide && this.pri(), kl = (k) => (d.h.touch ? '' : ` (${k})`), H = d.up ? '' : (V ? `<button type="button" data-pe="von">Vystúpiť${kl('L')}</button>` : q && (q.rus || q.osob) ? `<button type="button" class="main" data-pe="dnu">${q.n ? 'Nastúpiť do vozňa' : q.osob ? 'Nastúpiť' : 'Do kabíny'}${kl('L')}</button>` : '') + (V ? '' : `<button type="button" data-pe="mod">${this.on ? 'Voľná kamera' : 'Chodiť pešo'}${kl('C')}</button>`);
+    this.d.el.classList.toggle('dp-upr', !!this.d.up); const d = this.d, E = d.pl2, V = d.vnutri, q = this.ide && this.pri(), kl = (k) => (d.h.touch ? '' : ` (${k})`), H = d.up ? '' : (V ? `<button type="button" data-pe="von">Vystúpiť${kl('E')}</button>` : q && (q.rus || q.osob) ? `<button type="button" class="main" data-pe="dnu">${q.n ? 'Nastúpiť do vozňa' : q.osob ? 'Nastúpiť' : 'Do kabíny'}${kl('E')}</button>` : '') + (V ? '' : `<button type="button" data-pe="mod">${this.on ? 'Voľná kamera' : 'Chodiť pešo'}${kl('C')}</button>`);
     if (H === this.html) return; this.html = H; E.innerHTML = H; E.hidden = !H;
   }
   klik(k) { if (k === 'von') this.d.von(true); else if (k === 'dnu') this.nastup(); else this.prepni(); }

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const MYTN_NAK_DRUH   = array( 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'priemysel' => 'Priemyselné podniky', 'sypka' => 'Obilné silá', 'farma' => 'Farmy', 'letisko' => 'Letiská', 'kupalisko' => 'Kúpaliská a aquaparky', 'rdepo' => 'Rušňové depá', 'urad' => 'Dopravný úrad', 'stadion' => 'Futbalové štadióny', 'bana' => 'Zlaté bane', 'kupele' => 'Kúpele', 'cbanka' => 'Centrálna banka', 'vozidlo' => 'Rušne a vozne' );
+const MYTN_NAK_DRUH   = array( 'depo' => 'Vlastné depo', 'stanica' => 'Podiely v staniciach', 'priemysel' => 'Priemyselné podniky', 'sypka' => 'Obilné silá', 'farma' => 'Farmy', 'letisko' => 'Letiská', 'kupalisko' => 'Kúpaliská a aquaparky', 'rdepo' => 'Rušňové depá', 'urad' => 'Dopravný úrad', 'psych' => 'Vyšetrovňa rušňovodičov', 'stadion' => 'Futbalové štadióny', 'bana' => 'Zlaté bane', 'kupele' => 'Kúpele', 'cbanka' => 'Centrálna banka', 'vozidlo' => 'Rušne a vozne' );
 const MYTN_NAK_STRANA = 40;
 const MYTN_NAK_PRESAH = 300; // sekúnd: posledné pohyby sa čítajú znova, lebo súbežný nákup sa môže potvrdiť neskôr ako novší
 
@@ -52,10 +52,11 @@ function mytn_nak_kluce() {
 		'farma'     => $n( MYTN_FARMY ),
 		'bana'      => $n( MYTN_BANE ),
 		'priemysel' => $n( mytn_prm_miesta() ),
-		'letisko'   => $n( MYTN_LETISKA ),
+		'letisko'   => $n( mytn_let_vsetky() ),
 		'kupalisko' => $n( MYTN_KUPALISKA ),
 		'rdepo'     => $n( mytn_rdepa() ),
 		'urad'      => $n( MYTN_URAD ),
+		'psych'     => $n( MYTN_PSYCH ),
 		'stadion'   => $n( MYTN_STADIONY ),
 		'kupele'    => $n( MYTN_KUP_MIEST ),
 		'cbanka'    => array( MYTN_CB_MIESTO['n'] => 'cbanka' ),
@@ -187,7 +188,7 @@ function mytn_nak_stare( $od ) {
 	foreach ( (array) $wpdb->get_results( 'SELECT st, user_id, cas, COUNT(*) ks, SUM(plat) plat FROM ' . mytn_pod_tab() . ' GROUP BY st, user_id, cas' ) as $r ) {
 		$daj( 'stanica', $r->st, $r->st, $r->user_id, $r->plat, $r->cas, (int) $r->ks );
 	}
-	foreach ( array( 'sypka' => array( mytn_syp_prehlad(), 'st' ), 'farma' => array( mytn_far_prehlad(), 'farma' ), 'bana' => array( mytn_ban_prehlad(), 'bana' ), 'priemysel' => array( mytn_prm_prehlad(), 'podnik' ), 'letisko' => array( mytn_let_prehlad(), 'letisko' ), 'kupalisko' => array( mytn_kpa_prehlad(), 'kupalisko' ), 'rdepo' => array( mytn_rdp_prehlad(), 'rdepo' ), 'urad' => array( mytn_ur_prehlad(), 'urad' ), 'stadion' => array( mytn_sta_prehlad(), 'stadion' ), 'kupele' => array( mytn_kup_prehlad(), 'kupele' ) ) as $d => $q ) {
+	foreach ( array( 'sypka' => array( mytn_syp_prehlad(), 'st' ), 'farma' => array( mytn_far_prehlad(), 'farma' ), 'bana' => array( mytn_ban_prehlad(), 'bana' ), 'priemysel' => array( mytn_prm_prehlad(), 'podnik' ), 'letisko' => array( mytn_let_prehlad(), 'letisko' ), 'kupalisko' => array( mytn_kpa_prehlad(), 'kupalisko' ), 'rdepo' => array( mytn_rdp_prehlad(), 'rdepo' ), 'urad' => array( mytn_ur_prehlad(), 'urad' ), 'psych' => array( mytn_psych_prehlad(), 'budova' ), 'stadion' => array( mytn_sta_prehlad(), 'stadion' ), 'kupele' => array( mytn_kup_prehlad(), 'kupele' ) ) as $d => $q ) {
 		foreach ( $q[0] as $r ) {
 			$daj( $d, (string) $r->{$q[1]}, mytn_nak_nazov( $d, (string) $r->{$q[1]} ), $r->user_id, $r->plat, $r->cas );
 		}
@@ -297,24 +298,32 @@ function mytn_nakupy_rest( $rq ) {
 	$in  = json_decode( $rq->get_body(), true );
 	$t   = fn( $k, $n ) => is_array( $in ) && is_string( $in[ $k ] ?? null ) ? mb_substr( sanitize_text_field( $in[ $k ] ), 0, $n ) : '';
 	$men = array();
-	$kto = function ( $u ) use ( &$men ) {
-		return $men[ $u ] = $men[ $u ] ?? mytn_nak_meno( $u );
+	$taj = mytn_biz_tajne( $uid ); // kto čo vlastní, vidí len správca: hráč dostane len svoje riadky a cudzie meno nikdy
+	$kto = function ( $u ) use ( &$men, $taj, $uid ) {
+		return $men[ $u ] = $men[ $u ] ?? ( $taj && (int) $u !== $uid ? MYTN_BIZ_INY : mytn_nak_meno( $u ) );
 	};
 	if ( 'maj' === $t( 'co', 8 ) ) {
 		$M = mytn_nakupy_majetok();
+		if ( $taj ) {
+			$M = array_values( array_filter( array_map( fn( $q ) => array( 'v' => array_values( array_filter( $q['v'], fn( $v ) => (int) $v[0] === $uid ) ) ) + $q, $M ), fn( $q ) => $q['v'] ) );
+		}
 		$I = array_values( array_unique( array_merge( array(), ...array_map( fn( $q ) => array_column( $q['v'], 0 ), $M ) ) ) );
 		$I && cache_users( $I );
-		return array( 'druhy' => mytn_nak_druhy(), 'l' => array_map( fn( $q ) => array( $q['druh'], $q['vec'], $q['n'], array_map( fn( $v ) => array( $kto( $v[0] ), $v[1], $v[2], $v[3], $v[0] === $uid ? 1 : 0 ), $q['v'] ) ), $M ) );
+		return array( 'tajne' => $taj ? 1 : 0, 'druhy' => mytn_nak_druhy(), 'l' => array_map( fn( $q ) => array( $q['druh'], $q['vec'], $q['n'], array_map( fn( $v ) => array( $kto( $v[0] ), $v[1], $v[2], $v[3], $v[0] === $uid ? 1 : 0 ), $q['v'] ) ), $M ) );
 	}
 	$f = array( 'q' => $t( 'q', 60 ), 'druh' => $t( 'druh', 12 ), 'str' => max( 1, (int) ( $in['str'] ?? 1 ) ) );
 	$h = $t( 'hrac', 40 );
 	if ( '' !== $h ) {
 		$f['hrac'] = '*ja' === $h ? array( $uid ) : array_keys( mytn_nakupy_hraci(), $h, true );
 	}
+	if ( $taj ) {
+		$f['hrac'] = array( $uid );
+	}
 	$r = mytn_nakupy( $f );
-	$H = mytn_nakupy_hraci();
+	$H = $taj ? array() : mytn_nakupy_hraci();
 	return array(
 		'n'     => $r['n'],
+		'tajne' => $taj ? 1 : 0,
 		'na'    => MYTN_NAK_STRANA,
 		'druhy' => mytn_nak_druhy(),
 		'hraci' => array_values( array_unique( array_filter( $H, fn( $u ) => $u !== $uid, ARRAY_FILTER_USE_KEY ) ) ),

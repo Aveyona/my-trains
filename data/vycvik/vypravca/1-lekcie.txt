@@ -395,7 +395,7 @@ Pri nebezpečenstve povedz najprv, že vlaky majú zastaviť, a až potom prečo
 - Prečo sa to stalo
 - Kto je na vine
 - Koľko je hodín
-? Ako sa oznamuje pomalá jazda, ktorú rušňovodič nemá v poriadku?
+? Ako sa oznamuje pomalá jazda, ktorá nie je v cestovnom poriadku?
 + Písomne alebo zariadením, ktoré urobí záznam
 - Zamávaním z okna
 - Netreba ju oznamovať

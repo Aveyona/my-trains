@@ -127,7 +127,7 @@ function mytn_push_pozvi( $uid, $komu ) {
 
 function mytn_push_pozvanka( $uid, $komu, $id, $rola, $pomaham ) {
 	list( $rola, , $mis ) = explode( '|', $rola ) + array( '', '', '' );
-	$r = array( 'pomocnik' => 'pomocník', 'pumpar' => 'parťák na drezine', 'posunovac' => 'posunovač', 'sprievodca' => 'sprievodca', 'domino' => 'Domino', 'vozmajster' => 'vozmajster', 'veterinar' => 'veterinár', 'strazca' => 'strážca zlata', 'strelec' => 'strelec', 'usporiadatel' => 'usporiadateľ', 'tunelar' => 'pomocník z Handlovej', 'banik' => 'baník', 'taxikar' => 'taxikár', 'policajt' => 'policajt', 'vapenkar' => 'vápenkár', 'agent' => 'tajný agent', 'stopar' => 'stopár' )[ $rola ] ?? 'výpravca';
+	$r = array( 'pomocnik' => 'pomocník', 'pumpar' => 'parťák na drezine', 'posunovac' => 'posunovač', 'sprievodca' => 'sprievodca', 'domino' => 'Domino', 'vozmajster' => 'vozmajster', 'veterinar' => 'veterinár', 'strazca' => 'strážca zlata', 'strelec' => 'strelec', 'usporiadatel' => 'usporiadateľ', 'tunelar' => 'pomocník z Handlovej', 'dozorca' => 'dozorca', 'banik' => 'baník', 'taxikar' => 'taxikár', 'policajt' => 'policajt', 'vapenkar' => 'vápenkár', 'agent' => 'tajný agent', 'stopar' => 'stopár' )[ $rola ] ?? 'výpravca';
 	mytn_push_posli( $komu, array( 'title' => mytn_meno( $uid ) . ' ťa volá na spoločnú jazdu', 'body' => $pomaham ? "Chce ti pomáhať ako $r. Pozvánka platí 15 minút." : ( $mis ? "Misia $mis. Budeš $r." : 'Prácu dostaneš podľa misie.' ) . ' Pozvánka platí 15 minút.', 'tag' => 'mytn-pozvanka', 'pozvanka' => $id, 'ttl' => 840 ) );
 }
 

@@ -1,0 +1,15 @@
+// Mapa: do misie, ktorú už hrajú dvaja, sa tretí nepridá (tlačidlá, výber sprievodcu, zoznam bez vlaku), pozerať ju môže. node tools/skusky/misia-plna.mjs   (CHROME a NODE_PATH ako pri ostatných, asi 30 sekúnd)
+import { mapa } from './_mapa.mjs';
+const { b, g, srv, chyby } = await mapa({ viewport: { width: 1600, height: 950 } });
+const karta = (zm, bv) => g.evaluate(([zm, bv]) => { const O = MYTN.online, h = O.hraci[0]; delete h.dvo; delete h.d.misia; Object.assign(h, zm.h || {}); Object.assign(h.d, { voz: ['B', 'B'], rus: '350' }, zm.d || {}); O.vezu = zm.vezu || []; O.bv = bv || []; O.vyberHraca(7); O.zoznam(true); const K = document.querySelector('.mh-i'), J = O.vlakySpr(0); return { t: K.innerText.replace(/\s+/g, ' '), a: [...K.querySelectorAll('[data-a]')].map((q) => q.dataset.a + (q.dataset.r ? ':' + q.dataset.r : '')), l: document.querySelector('.mh-l').innerText.replace(/\s+/g, ' '), bv: document.querySelectorAll('.mh-bv [data-a]').length, spr: J.h.some((q) => q.k === 'h7') }; }, [zm, bv]);
+const ok = (n, v, x) => { console.log(v ? '  ok ' : '  ZLE', n, v ? '' : JSON.stringify(x)); if (!v) chyby.push(n); }, len = (k) => k.a.every((a) => /^(pozri|graft)$/.test(a)) && k.a.includes('pozri');
+const HURB = { rus: '3202', voz: ['HTA', 'HDE'] }, mat = [{ id: 9, meno: 'Mato', k: 'h7', spr: 0, cest: 0, pes: null, d: { pes: null }, t: 0 }];
+let k = await karta({ h: { dvo: 9 }, d: { ...HURB, misia: 'Oprava za pár hodín' }, vezu: mat }); ok('pancierová misia pre dvoch: len pozerať a vysvetlenie', len(k) && /Túto misiu už hrajú dvaja/.test(k.t), k); ok('pomocník je v zozname hráčov', /Mato/.test(k.l), k.l); await g.screenshot({ path: '/tmp/misia-plna.png' });
+k = await karta({ h: { dvo: 9 }, d: { misia: 'Rýchlik' }, vezu: mat }); ok('misia s osobným vlakom: ani cestujúci, ani sprievodca', len(k) && !k.spr, k);
+ok('nástup nejde ani mimo karty', await g.evaluate(async () => { const O = MYTN.online, p = O.pozriZ; let n = 0; O.pozriZ = async () => { n++; }; await O.h.nastupZ('h7', 'strelec'); O.pozriZ = p; return n === 0; }));
+k = await karta({ h: { dvo: 1 }, d: { misia: 'Rýchlik' } }); ok('vlastnému parťákovi sa nástup neskryje', k.a.includes('nastup:cestujuci') && k.spr, k);
+k = await karta({ d: { ...HURB, misia: 'Oprava za pár hodín' } }); ok('misia, v ktorej je vodič sám: pozvať sa dá, strelec sa neponúka', k.a.includes('spolu') && !k.a.includes('nastup:strelec'), k);
+k = await karta({ d: HURB }); ok('voľná jazda s kanónom: strelec sa ponúka', k.a.includes('nastup:strelec'), k);
+k = await karta({ h: { dvo: 9 } }); ok('dvojica bez misie: cestovať sa dá, pozvať nie', k.a.includes('nastup:cestujuci') && !k.a.includes('spolu') && /Práve hrá s iným hráčom/.test(k.t), k);
+k = await karta({}, [{ id: 9, meno: 'Mato', dvo: 7 }]); ok('v zozname bez vlaku sa hráč z dvojice pozvať nedá', k.bv === 0, k); k = await karta({}, [{ id: 9, meno: 'Mato' }]); ok('voľný hráč bez vlaku sa pozvať dá', k.bv === 3, k);
+await b.close(); srv.close(); console.log(chyby.length ? 'CHYBY: ' + chyby.join('\n') : 'bez chýb'); process.exit(chyby.length ? 1 : 0);

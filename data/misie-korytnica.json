@@ -4,7 +4,7 @@
    "nazov": "Prvý vlak do kúpeľov",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Liptovská Osada",
+   "zac": "Liptovská Osada obec",
    "ciel": "Korytnica kúpele",
    "kmod": 3,
    "kmdo": 120,
@@ -12,7 +12,7 @@
    "rus": "u37",
    "supr": "",
    "poc": "",
-   "t": "Je 5. jún 1908. Ozdobený vlak vezie prvých hostí do Korytnice. V prvom vozni sedí kapela, preto rozbiehaj aj brzdi zľahka. Najviac 30 km/h.",
+   "t": "Je 5. jún 1908. Ozdobený vlak vezie prvých hostí do Korytnice. V prvom vozni sedí kapela, preto rozbiehaj aj brzdi zľahka. Najviac 60 km/h, v oblúkoch menej.",
    "z": "Prvý vlak je v kúpeľoch. Hostia, ktorí sem včera chodili na voze, tomu ešte neveria.",
    "zz": "Vlak došiel, kapelník však ešte zbiera noty.",
    "eur": 4000,
@@ -51,7 +51,7 @@
    "nazov": "Zelené fľaše",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Korytnica kúpele",
+   "zac": "Jazierce",
    "ciel": "Ružomberok, Korytnička",
    "kmod": 3,
    "kmdo": 120,
@@ -59,7 +59,7 @@
    "rus": "u37",
    "supr": "",
    "poc": "",
-   "t": "Rok 1909. Viedeň objednala minerálnu vodu a prípoj v Ružomberku nepočká. Celou cestou klesáš, spolu asi 340 metrov. Brzdi skoro a zľahka, fľaše sú krehké.",
+   "t": "Rok 1909. Viedeň objednala minerálnu vodu a prípoj v Ružomberku nepočká. Plný vlak z Korytnice preberáš v Jazierciach, ďalej to už ide len dolu. Brzdi skoro a zľahka, fľaše sú krehké.",
    "z": "Bedne sú v Ružomberku celé a stihli prípoj do Viedne.",
    "zz": "Voda je v Ružomberku, prípoj však už odišiel. Pôjde ďalším.",
    "eur": 6000,
@@ -69,9 +69,9 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xkor21",
     "xkor22",
-    "xkor23"
+    "xkor23",
+    "xkor21"
    ],
    "var": [
     {
@@ -87,9 +87,9 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xkor24",
       "xkor22",
-      "xkor23"
+      "xkor23",
+      "xkor24"
      ]
     }
    ]
@@ -98,7 +98,7 @@
    "nazov": "Vlak do Hygiey",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Podsuchá",
+   "zac": "Liptovská Osada obec",
    "ciel": "Korytnica kúpele",
    "kmod": 3,
    "kmdo": 120,
@@ -145,7 +145,7 @@
    "nazov": "Posledný vlak",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Korytnica kúpele",
+   "zac": "Jazierce",
    "ciel": "Ružomberok, Korytnička",
    "kmod": 3,
    "kmdo": 120,
@@ -153,7 +153,7 @@
    "rus": "t47",
    "supr": "",
    "poc": "",
-   "t": "Je 28. september 1974 a po Korytničke ide posledný vlak. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli. Nikoho nenechaj na nástupišti.",
+   "t": "Je 28. september 1974 a po Korytničke ide posledný vlak. V Jazierciach ho preberáš od kolegu, ktorý ho viedol z hôr. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli. Nikoho nenechaj na nástupišti.",
    "z": "Posledný vlak je v Ružomberku. Zhasol si motor a v doline je po 66 rokoch ticho.",
    "zz": "Posledný vlak je v Ružomberku. Nikto sa nehnevá, že prišiel neskôr.",
    "eur": 9000,
@@ -163,29 +163,26 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xkor41",
-    "xkor42",
     "xkor43",
-    "xkor44"
+    "xkor44",
+    "xkor45"
    ],
    "var": [
     {
-     "n": "Harmonika v Podsuchej",
+     "n": "Zástavka z Osady",
      "druh": "",
-     "zac": "",
-     "ciel": "",
+     "zac": "Korytnica kúpele",
+     "ciel": "Liptovská Osada",
      "kmod": 0,
      "kmdo": 0,
      "kedy": "",
      "poc": "",
-     "t": "",
-     "z": "",
-     "zz": "",
+     "t": "Je 28. september 1974 a z Korytnice odchádza posledný vlak. Povedieš ho hornou časťou doliny, v Liptovskej Osade ho prevezme kolega. Na zastávkach čakajú ľudia, ktorí s ňou vyrástli.",
+     "z": "Posledný vlak je v Liptovskej Osade a výpravcova zástavka je tvoja. Kolega ho odviezol dolu a v kúpeľoch je po 66 rokoch ticho.",
+     "zz": "Posledný vlak je v Liptovskej Osade. Nikto sa nehnevá, že prišiel neskôr.",
      "bocne": [
       "xkor41",
-      "xkor42",
-      "xkor45",
-      "xkor44"
+      "xkor42"
      ]
     }
    ]
@@ -336,8 +333,8 @@
    "zap": 1,
    "v": "nak",
    "tim": "",
-   "kde": "stanica",
-   "stan": "Podsuchá",
+   "kde": "hned",
+   "stan": "",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -353,8 +350,8 @@
    "n": "Voda do rušňa",
    "kto": "Kurič",
    "stoj": 35,
-   "t": "Vody v nádrži ubúda. V Podsuchej je žeriav, tam ju doplníme.",
-   "u": "Zastav v Podsuchej a počkaj, kým sa nádrž naplní.",
+   "t": "Vody v nádrži ubudlo. Skôr než vyrazíme z Jazieriec, doplníme ju.",
+   "u": "Stoj, kým sa nádrž naplní.",
    "stoji": "Kurič plní nádrž vodou.",
    "konce": [
     "Nádrž je plná, do Ružomberka vystačí."
@@ -365,7 +362,7 @@
    "v": "nak",
    "tim": "",
    "kde": "stanica",
-   "stan": "Trlenská dolina",
+   "stan": "Biely Potok",
    "do": null,
    "lim": 0,
    "plyn": 1,
@@ -381,8 +378,8 @@
    "n": "Voz na priecestí",
    "kto": "Strážnik trate",
    "stoj": 30,
-   "t": "Na priecestí pred Bielym Potokom uviazol voz s drevom. Počkajte v Trlenskej doline, kým ho kone vytiahnu.",
-   "u": "Zastav v Trlenskej doline, ďalej to teraz nejde.",
+   "t": "Na priecestí za Bielym Potokom uviazol voz s drevom. Počkajte v stanici, kým ho kone vytiahnu.",
+   "u": "Zastav v Bielom Potoku, ďalej to teraz nejde.",
    "stoji": "Kone ťahajú voz z priecestia.",
    "konce": [
     "Priecestie je voľné. Furman mával klobúkom, kým ste neprešli."
@@ -407,9 +404,9 @@
    "vaha": 0,
    "uroven": 1,
    "n": "Zabudnutý dodací list",
-   "kto": "Skladník",
+   "kto": "Výpravca",
    "stoj": 20,
-   "t": "Dodací list ostal ležať na stole v plničke. Chlapec s ním uteká za vlakom, zastavte mu.",
+   "t": "Dodací list ostal ležať na stole v Bielom Potoku. Chlapec s ním uteká za vlakom, zastavte mu.",
    "u": "Zastav hladko kdekoľvek na trati, chlapec ťa dobehne.",
    "stoji": "Chlapec podáva dodací list.",
    "konce": [
@@ -420,8 +417,8 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
-   "stan": "Liptovská Osada",
+   "kde": "hned",
+   "stan": "",
    "do": null,
    "lim": 0,
    "plyn": 1,
@@ -437,8 +434,8 @@
    "n": "Obväzy z Osady",
    "kto": "Lekár",
    "stoj": 25,
-   "t": "V Osade pre nás ženy nachystali čisté obväzy a prikrývky. Vezmime ich, hore ich bude treba.",
-   "u": "Zastav hladko v Liptovskej Osade, vo vozni práve ošetrujú.",
+   "t": "V Osade pre nás ženy nachystali čisté obväzy a prikrývky. Skôr než vyrazíme, naložíme ich, hore ich bude treba.",
+   "u": "Stoj, kým sa naložia prikrývky a obväzy.",
    "stoji": "Ženy podávajú do vozňa prikrývky a obväzy.",
    "konce": [
     "Prikrývok je dosť pre všetkých. Lekár odkazuje poďakovanie."
@@ -504,8 +501,8 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
-   "stan": "Liptovská Osada",
+   "kde": "hned",
+   "stan": "",
    "do": null,
    "lim": 0,
    "plyn": 1,
@@ -521,8 +518,8 @@
    "n": "Teplý čaj",
    "kto": "Sestra",
    "stoj": 25,
-   "t": "V Osade navarili plný kotol čaju pre ranených. Zastavte, nech ho stihneme naložiť, kým je horúci.",
-   "u": "Zastav hladko v Liptovskej Osade a počkaj na kotol.",
+   "t": "V Osade navarili plný kotol čaju pre ranených. Počkajte, kým ho naložíme, nech je hore ešte horúci.",
+   "u": "Stoj, kým je kotol s čajom vo vozni.",
    "stoji": "Kotol s čajom ide do vozňa.",
    "konce": [
     "Čaj rozdali ešte pred ďalšou zákrutou."
@@ -588,8 +585,8 @@
    "zap": 1,
    "v": "vs",
    "tim": "",
-   "kde": "stanica",
-   "stan": "Podsuchá",
+   "kde": "hned",
+   "stan": "",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -605,8 +602,8 @@
    "n": "Spoločná fotografia",
    "kto": "Sprievodkyňa",
    "stoj": 20,
-   "t": "V Podsuchej stoja ľudia s fotoaparátom. Chcú poslednú fotografiu aj s vami.",
-   "u": "Zastav v Podsuchej a postoj, kým sa fotografia podarí.",
+   "t": "V Jazierciach stoja ľudia s fotoaparátom. Skôr než vyrazíme, chcú poslednú fotografiu aj s vami.",
+   "u": "Stoj, kým sa fotografia podarí.",
    "stoji": "Všetci sa stavajú pred rušeň.",
    "konce": [
     "Fotografia je hotová. Vzadu na nej máva celý vozeň."
@@ -645,7 +642,7 @@
    "v": "vs",
    "tim": "",
    "kde": "stanica",
-   "stan": "Podsuchá",
+   "stan": "Ružomberok malé nádražie, Korytnička",
    "do": null,
    "lim": 0,
    "plyn": 0,
@@ -658,11 +655,11 @@
    "body": 20,
    "vaha": 0,
    "uroven": 1,
-   "n": "Harmonika v Podsuchej",
+   "n": "Harmonika na rozlúčku",
    "kto": "Sprievodkyňa",
    "stoj": 20,
-   "t": "V Podsuchej čaká harmonikár. Chce hrať až do Ružomberka, aby to nebola smutná cesta.",
-   "u": "Zastav v Podsuchej a zober harmonikára.",
+   "t": "Na malom nádraží čaká harmonikár. Posledné kilometre chce hrať, aby to nebola smutná cesta.",
+   "u": "Zastav na malom nádraží a zober harmonikára.",
    "stoji": "Harmonikár nastupuje.",
    "konce": [
     "Vo vozni sa už spieva."

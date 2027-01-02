@@ -4,7 +4,8 @@ import { Stavbar as Builder } from './build.js';
 import { textMat } from './world.js';
 import { DRUHY, os, vHaleDepa, TOC_X, TOC_R, prijazd } from './depo-pravidla.js';
 import { postav as postavTocnu } from './modely/stavby/tocne.js';
-import { TVARY } from './pozemok-tvary.js';
+import { TVARY, vlajkaTvar } from './pozemok-tvary.js';
+import { poVetre } from './dym.js';
 import { plagat } from './billboard.js';
 
 const PLECH = 0x9aa5a8, PLECH2 = 0x8a9598, STRECHA = 0x5a3a34, BET = 0xaaa79d, VRATA = 0x2f5d8a, OKNO = 0x35464f, OMIETKA = 0xd9d2bf, KOV = 0x4c5358, HRDZA = 0x6b5446, STRK = 0x837d73;
@@ -108,7 +109,7 @@ export function postavDepo(D, m, zem, mat) {
     const d = DRUHY[o.t], a = o.r * Math.PI / 180; if (!d) continue;
     if (o.t === 'tocna') { if (!D.toc && !D.plan) continue; /* pribudla počas jazdy ku koľaji, ktorá už stojí: ukáže sa po novom načítaní */ const u = m.sm > 0 ? Math.PI : 0, q = postavTocnu({ T: D.toc || { r: TOC_R, u, K: [{ u }, { u: u + Math.PI }] } }), y = D.toc ? D.ky : Math.max(...[[0, 0], [-11, 0], [11, 0], [0, 11], [0, -11]].map(([i, j]) => zem(o.x + i, o.z + j))) + 0.45; vloz(b, q.b, o.x, y, o.z, 0); most = q.G.children[0]; most.position.set(o.x, y, o.z); G.add(most); } else if (o.t === 'plot') oplot(b, m, o.r, zem, G, D.k > 0); else if (o.t === 'hala' && dnu) vloz(b, sablona('halaO'), o.x, D.ky, o.z, m.sm > 0 ? 0 : Math.PI); else if (o.t === 'plocha') plocha(b, o, w2); else if (o.t === 'prijazd') pristup(b, m, zem); else if (o.t === 'cesta') cesta(b, o, w2); else if (o.t === 'kolaj') kolaje.push({ x: o.x, z: o.z, a, ...kolaj(b, o, w2), v: o.v || [] });
     else {
-      const y = Math.max(...[[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([i, j]) => w2(o, i * d.l / 2, j * d.w / 2, 0)[1])) + (D.o.some((q) => q.t === 'plocha') && o.t !== 'lampa' && o.t !== 'tabula' ? 0.12 : 0); vloz(b, sablona(o.t), o.x, y, o.z, a);
+      const y = Math.max(...[[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([i, j]) => w2(o, i * d.l / 2, j * d.w / 2, 0)[1])) + (D.o.some((q) => q.t === 'plocha') && o.t !== 'lampa' && o.t !== 'tabula' ? 0.12 : 0); vloz(b, sablona(o.t), o.x, y, o.z, a); for (const [fx, fy, l] of sablona(o.t).vlajky || []) { const q = new Builder(); vlajkaTvar(q, l); const v = poVetre(new THREE.Mesh(q.build(), mat), -a); v.position.set(o.x + fx * Math.cos(a), y + fy, o.z + fx * Math.sin(a)); G.add(v); }
       if (d.auto) stoja.push({ x: o.x, y: y + 0.16, z: o.z, a, b: o.b || '' }); if (d.txt) { const v = o.t === 'billvelky', q = plagat(o.b, v ? 9.4 : 6, v ? 3.8 : 3), n = v ? 0.36 : 0.09; q.position.set(o.x - Math.sin(a) * n, y + (v ? 9.4 : 4.3), o.z + Math.cos(a) * n); q.rotation.y = -a; G.add(q); }
       if (o.t === 'lampa') { const q = w2(o, 0, 1.6, 0); lampy.push([q[0], y + 7.7, q[2]]); } if (o.t === 'tabula') { text(G, D.n || 'Depo', 4.7, 0.95, o.x, y + 2.7, o.z, a, 0.08); text(G, D.m || '', 4.7, 0.5, o.x, y + 1.8, o.z, a, 0.08); }
     }

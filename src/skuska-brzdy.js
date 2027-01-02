@@ -9,6 +9,8 @@ import { postup } from './start.js';
 import { Baterka, pri } from './baterka.js';
 
 const v = new THREE.Vector3(), BOK = 2.35, PO = 4, r = Math.random;
+/** tempo vozmajstra: chôdza v m/s a násobok času pri každom klátiku (majiteľ 1. 1. 2027: zrýchliť kúsok, asi o štvrtinu) */
+const CHODZA = 3, CAS = 0.75;
 const ruky = (G, a, b, za = 0, zb = 0) => { G.children[4].rotation.set(a, 0, za); G.children[5].rotation.set(b, 0, zb); };
 Object.assign(POZY, {
   // znamenia rukami: zabrzdiť (ruky spojené nad hlavou), odbrzdiť (ruka opisuje oblúk nad hlavou), brzda v poriadku (vystretá ruka zvisle hore)
@@ -40,7 +42,7 @@ export class SkuskaBrzdy {
     const q = B.worldToLocal(v.copy(w.G.position)), e = q.z > 0 ? -1 : 1, b = (x, z) => { const p = B.localToWorld(v.set(x, 0, z)); return [p.x, p.z, B.position.y - 0.4]; };
     // strana sa určí pri prvom vozni; pred rušňom musí byť voľno od vedľajšej koľaje
     const s = L.strana(w, 0), g = w.G.localToWorld(v.set(s * BOK, 0, 0)), l = B.worldToLocal(g).x > 0 ? 1 : -1; let d = 7; const vol = (z) => { const p = b(l * BOK, z); return h.lud.h.net.near(p[0], p[1], 3) > 1.7; }; while (d > 0 && !vol(e * (dl + d))) d -= 1.5; if (d < 0) d = 0;
-    Object.assign(this, { V, s, bod: [b(l * BOK, e * (dl + d)), b(l * BOK, e * dl), b(l * BOK, -e * dl)], n: Math.min(PO, V.length), i: 0, f: 'zabrzdi', opr: 0, oprava: 0, chyba: V.length > 1 && r() < 0.18 ? 1 + (r() * (Math.min(PO, V.length) - 1) | 0) : -1, t: 0 }); h.vlak.prezrety = V; const c = (this.c = L.novy(1)); c.na(...this.bod[0]); c.r = 2.3; c.uder = (k) => h.tuk(c, k, this.f === 'k1' && (this.i !== this.chyba || !!this.opr)); this.b2 = [b(-l * BOK, e * (dl + d)), b(-l * BOK, e * dl), b(-l * BOK, -e * dl)]; this.smerR = () => { const p = B.position; return Math.atan2(-(p.x - c.x), -(p.z - c.z)); }; c.a = this.smerR();
+    Object.assign(this, { V, s, bod: [b(l * BOK, e * (dl + d)), b(l * BOK, e * dl), b(l * BOK, -e * dl)], n: Math.min(PO, V.length), i: 0, f: 'zabrzdi', opr: 0, oprava: 0, chyba: V.length > 1 && r() < 0.18 ? 1 + (r() * (Math.min(PO, V.length) - 1) | 0) : -1, t: 0 }); h.vlak.prezrety = V; const c = (this.c = L.novy(1)); c.na(...this.bod[0]); c.r = CHODZA; c.uder = (k) => h.tuk(c, k, this.f === 'k1' && (this.i !== this.chyba || !!this.opr)); this.b2 = [b(-l * BOK, e * (dl + d)), b(-l * BOK, e * dl), b(-l * BOK, -e * dl)]; this.smerR = () => { const p = B.position; return Math.atan2(-(p.x - c.x), -(p.z - c.z)); }; c.a = this.smerR();
     if (V.length > PO) { const k = V[V.length - 1], [e2, l2] = L.koniec(k, V[V.length - 2].G.position), c2 = (this.c2 = L.novy(1)); c2.uder = (d) => h.tuk(c2, d, this.f === 'k1'); c2.na(...L.svet(k, s * BOK, -e2 * (k.z.bogie || l2 * 0.6))); c2.r = 1.7; const p = L.svet(k, 0, -e2 * (k.z.bogie || l2 * 0.6)); c2.a = this.a2 = Math.atan2(-(p[0] - c2.x), -(p[1] - c2.z)); }
     h.radio('Vozmajster', 'Ideme skúsiť brzdu. Zabrzdite.');
   }
@@ -49,8 +51,8 @@ export class SkuskaBrzdy {
     const { c, V, n } = this, L = this.h.lud, W = V.slice(0, n), kr = tam ? W.map((w, i) => i) : W.map((w, i) => n - 1 - i); this.spolu = n; this.hot = 0; c.zrus(); if (tam) c.chod(...this.bod[1].slice(0, 2)).chod(...this.bod[2].slice(0, 2)); else if (this.druhaStrana()) { const w = V[n - 1], [e, l] = L.koniec(w, n > 1 ? V[n - 2].G.position : this.h.loko().position), z = -e * (l + 1.9); c.chod(...L.svet(w, this.s * BOK, z).slice(0, 2)).chod(...L.svet(w, -this.s * BOK, z).slice(0, 2)); this.s = -this.s; this.bod = this.b2; }
     for (const i of kr) c.robi(() => {
       const w = V[i]; if (!w.G.parent) return; const dal = c.U; c.U = []; const [e, l] = L.koniec(w, i ? V[i - 1].G.position : this.h.loko().position), z = e * (w.z.bogie || l * 0.6), za = tam ? z : -z, zb = -za, A = L.svet(w, this.s * BOK, za), B = L.svet(w, this.s * BOK, zb), Q = L.brzdy(w, tam ? e : -e), k = (p, zz) => { const o = L.svet(w, 0, zz); return Math.atan2(-(o[0] - p[0]), -(o[1] - p[1])); }; this.i = i;
-      Q.z.slice(0, tam ? 2 : 1).forEach((zz, j) => { const p = L.svet(w, this.s * 1.95, zz), a = k(p, zz); if (j) c.chod(A[0], A[1]); c.chod(p[0], p[1]); if (Q.kot) c.cakaj(tam ? 1.9 : 1.4, 'ukazovatel', a); else if (tam) c.cakaj(2.5, 'klepe', a); else c.cakaj(1.9, 'klepe1', a); if (tam && !j && i % 3 === 1 && i !== this.chyba) c.cakaj(2, 'podVozen', a); });
-      if (tam && i === this.chyba) c.robi(() => { this.oprava = 1; }).cakaj(5.5, 'klaci', k(A, za)).robi(() => { this.oprava = 0; this.opr = 1; this.h.snd.puff(0.12, 1.1); });
+      Q.z.slice(0, tam ? 2 : 1).forEach((zz, j) => { const p = L.svet(w, this.s * 1.95, zz), a = k(p, zz); if (j) c.chod(A[0], A[1]); c.chod(p[0], p[1]); if (Q.kot) c.cakaj((tam ? 1.9 : 1.4) * CAS, 'ukazovatel', a); else if (tam) c.cakaj(2.5 * CAS, 'klepe', a); else c.cakaj(1.9 * CAS, 'klepe1', a); if (tam && !j && i % 3 === 1 && i !== this.chyba) c.cakaj(2 * CAS, 'podVozen', a); });
+      if (tam && i === this.chyba) c.robi(() => { this.oprava = 1; }).cakaj(5.5 * CAS, 'klaci', k(A, za)).robi(() => { this.oprava = 0; this.opr = 1; this.h.snd.puff(0.12, 1.1); });
       c.chod(B[0], B[1]); c.robi(() => { this.hot++; }); c.U.push(...dal);
     });
     if (!tam) c.chod(...this.bod[2].slice(0, 2)).chod(...this.bod[1].slice(0, 2)).chod(...this.bod[0].slice(0, 2)); c.robi(() => this.hotovo(tam));

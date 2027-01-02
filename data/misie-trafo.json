@@ -1,0 +1,118 @@
+{
+ "hlavne": {
+  "htrf1": {
+   "nazov": "Balík pre cudzieho agenta",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Bratislava-Rača",
+   "ciel": "Báhoň",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "transformátory",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Píše sa rok 1967 a závod pri Rači práve otvorili. Cudzí agent chce jeho tajné výkresy, tak mu ich kontrarozviedka pošle. Samozrejme falošné. Vytlač vozne do stanice, zmeň smer a cestou do Báhoňa zhoď tri balíky trom veľmi nenápadným ľuďom. Vlak pri nich nesmie zastaviť.",
+   "z": "Agent výkresy celú noc skladal pod lampou. Ráno zistil, že má recept na bryndzové halušky, a vraj sú výborné.",
+   "zz": "Vlak je v Báhoni, ale agentovi chýba kus receptu. Halušky mu bez bryndze veľmi nechutili.",
+   "eur": 6500,
+   "xp": 600,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "trbal1",
+    "trbal2",
+    "trbal3"
+   ],
+   "var": []
+  },
+  "htrf2": {
+   "nazov": "Trpaslík na vlečke",
+   "druh": "rusen",
+   "zap": 1,
+   "zac": "Bratislava-Rača",
+   "ciel": "Pezinok",
+   "kmod": 3,
+   "kmdo": 60,
+   "co": "",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Po vlečke popri záhradkách dlho nešiel vlak a vietor na ňu nanosil všeličo. Vyveď rušeň z remízy závodu, pred každou vecou zastav čo najbližšie a zatrúb, záhradkár ju odnesie. A keď už ideš do Pezinka, je tam výstava záhradkárov a niekto by sa potreboval zviezť.",
+   "z": "Trpaslík na výstave v Pezinku vyhral cenu za najlepšie cestovanie. Domov chce ísť zase rušňom.",
+   "zz": "Rušeň je v Pezinku. Trpaslík je trochu otlčený, porota to však považuje za umenie.",
+   "eur": 4500,
+   "xp": 400,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "pokojna",
+   "kroky": 1,
+   "bocne": [
+    "trvec1",
+    "trvec2",
+    "trvec3"
+   ],
+   "var": []
+  },
+  "htrf3": {
+   "nazov": "Hore, dolu",
+   "druh": "naklad",
+   "zap": 1,
+   "zac": "Bratislava-Rača",
+   "ciel": "Bratislava-Nové Mesto",
+   "kmod": 3,
+   "kmdo": 500,
+   "co": "veľký transformátor",
+   "rus": "",
+   "supr": "",
+   "poc": "",
+   "t": "Najväčší transformátor visí medzi dvoma polovicami špeciálneho vozňa. Pod mostom ho treba spustiť, nad rampou a nástupištom zdvihnúť, a to všetko za jazdy. Ty vedieš vlak pomaly, druhý hráč je pri čerpadle.",
+   "z": "Transformátor je v Novom Meste a nemá ani škrabanec. Obsluha vozňa odteraz dvíha ruky len na pozdrav.",
+   "zz": "Transformátor je v Novom Meste. Na obale má pár čiar, vo vnútri je v poriadku.",
+   "eur": 7000,
+   "xp": 600,
+   "uroven": 1,
+   "opak": "den",
+   "nalada": "napinava",
+   "kroky": 1,
+   "bocne": [
+    "trzdv1",
+    "xtrf31",
+    "trzdv2"
+   ],
+   "var": []
+  }
+ },
+ "bocne": {
+  "xtrf31": {
+   "zap": 1,
+   "v": "nak",
+   "tim": "",
+   "kde": "stanica",
+   "stan": "Bratislava-Rača",
+   "do": null,
+   "lim": 0,
+   "plyn": 0,
+   "rych": 0,
+   "konceB": [],
+   "volba": null,
+   "dalej": null,
+   "eur": 0,
+   "xp": 80,
+   "body": 20,
+   "vaha": 0,
+   "uroven": 1,
+   "n": "Čerpadlo",
+   "kto": "Obsluha vozňa",
+   "stoj": 25,
+   "t": "Pred hlavnou traťou treba prezrieť čerpadlo. Zastavte v stanici Bratislava-Rača.",
+   "u": "Zastav v stanici, treba prezrieť čerpadlo.",
+   "stoji": "Prezerá sa čerpadlo na vozni.",
+   "konce": [
+    "Čerpadlo ide hladko, môžeme na hlavnú trať."
+   ]
+  }
+ }
+}
