@@ -1,5 +1,6 @@
 // Popis a postup misie: jeden tvar pre všetky misie. Pred začiatkom ho ukazuje Vlakový príkaz (src/jo.js), počas misie tlačidlo Postup misie v paneli jazdy (src/online.js).
 // Texty misií s príbehom sú v src/postup-texty.js, ostatným sa postup poskladá podľa druhu vlaku. Čo robiť práve teraz, hovorí ďalej riadok Teraz (src/navod.js).
+import { KRATKE_OD, KRATKE_DO } from './kratke.js';
 import { POSTUPY } from './postup-texty.js';
 import { ROLE } from './spolocne.js';
 
@@ -27,13 +28,14 @@ export function postupMisie(j) {
   if (!P || !P.cely) k.push(`${drez ? 'Drezina stojí' : dr ? 'Rušeň stojí' : 'Vlak stojí'} ${j.od ? 'v stanici ' + j.od : 'pripravený v stanici'}. ${drez ? 'Keď je druhý hráč pri tebe, začnite pumpovať, brzda sa povolí sama.' : 'Keď rušeň ešte nebeží, naštartuj ho podľa riadku Teraz. Potom počkaj na povolenie odchodu.'}`);
   if (P) k.push(...P.k); else { if (j.nakl) k.push(`Vozne sa nakladajú: ${j.nakl}. Postav vlak tak, ako ukazuje riadok Teraz.`); k.push(...S); if (j.uloh) k.push(ULOHY(j.uloh)); }
   if (P && !P.cely) k.push(P.koniec || 'Po zastavení v cieľovej stanici sa misia ukončí sama a uvidíš odmenu.'); else if (!P) k.push(`${j.do ? 'V stanici ' + j.do : 'V cieľovej stanici'} zastav pri ${j.druh === 'naklad' || dr || j.druh === 'servis' ? 'tabuli, ktorú ukáže riadok Teraz' : 'nástupišti'}.${j.vykl ? ` Vykládka: ${j.vykl}.` : ''} Misia sa ukončí sama a uvidíš odmenu.`);
+  if (KRATKE_OD[j.id]) k.splice(1, 0, `Skrátená jazda: vlak preberáš v stanici ${KRATKE_OD[j.id]}. Pokyny pre stanice pred ňou sa ťa netýkajú.`); if (KRATKE_DO[j.id]) k.push(`Skrátená jazda: vlak vedieš len do stanice ${KRATKE_DO[j.id]}, tam ho odovzdáš kolegovi. Pokyny pre ďalšie stanice sa ťa netýkajú.`);
   const r = P && P.rola, dva = r && !P.sam, R = [];
   if (P && P.treba) R.push(['Čo treba', P.treba]);
   if (r) R.push(['Druhý hráč', `${dva ? 'Treba ho' : 'Netreba ho, môže sa pridať'}. ${P.druhy}`], ['Ako ho pozvať', r === 'posun' ? 'Tlačidlom Pozvať hráča v tomto príkaze, potom počkaj, kým pozvánku prijme.' : `V hlavnom menu otvor Mapu, ťukni na hráča a vyber „Pozvať do misie“. Čo bude robiť, určí misia. Hráča, ktorý práve nejazdí, na Mape nevidno. Toho pozveš z Karty rušňovodiča v časti Spolujazdci, stačí, keď má hru otvorenú v hlavnom menu.${dva ? ' Misiu začni, až keď pozvánku prijme.' : ''}`]);
   R.push(['Čo mení odmenu', P && P.eur ? P.eur : (j.druh === 'servis' ? EURS : EUR) + ((P && P.cela ? CELA : SPOLU[r]) || '')], ['Kedy zlyhá', P && P.zle ? P.zle : ZLE + (P && P.zle2 ? ' ' + P.zle2 : '')]); return { k, r: R, k2: (P && P.k2) || null, pozvi: r !== 'posun' };
 }
 /** kroky misie s príbehom v jednom odseku, na kartu ďalšej misie; '' = misia ich nemá */
-export const postupKratky = (id) => (POSTUPY[id] ? POSTUPY[id].k.map((t, i) => `${i + 1}. ${t}`).join(' ') : '');
+export const postupKratky = (id) => (POSTUPY[id] ? POSTUPY[id].k.map((t, i) => `${i + 1}. ${t}`).join(' ') + (KRATKE_OD[id] ? ` Skrátená jazda: vlak preberáš v stanici ${KRATKE_OD[id]}.` : KRATKE_DO[id] ? ` Skrátená jazda: vlak odovzdáš v stanici ${KRATKE_DO[id]}.` : '') : '');
 /** misia q z ponuky (src/vyber.js); o = Online, st = stanica začiatku */
 export const postupPre = (o, q, st, uloh = 0) => { const kd = q.druh === 'naklad' && o.kde ? o.kde(q.co, st, q.ciel) : {}, id = q.vl && q.vl.id; return { id, druh: q.druh, od: o.meno(st), do: o.meno(q.ciel), nakl: kd.n || '', vykl: kd.v || '', uloh }; };
 /** krok za krokom ako zoznam */

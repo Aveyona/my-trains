@@ -127,6 +127,20 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
 }, 23 ); // až po prechode na benzín
 
+/** Príbehy staníc do 15 minút (majiteľ 2. 1. 2027): data/kratke-pribehy.json z tools/skusky/misie-skrat.py, raz prepíše uložené misie. Čo správca upravil, ostáva. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_kratke2' ) ) {
+		return;
+	}
+	$o = mytn_misie_moje();
+	$n = empty( $o['hlavne'] ) ? null : json_decode( (string) file_get_contents( MYTN_DIR . 'data/kratke-pribehy.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( ! is_array( $n ) || empty( $n['polia'] ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_kratke2', 1 );
+	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => $n['polia'], 'var' => (array) ( $n['var'] ?? array() ) ) ), false );
+}, 24 ); // po starších skráteniach
+
 /** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
 add_action( 'init', function () {
 	if ( get_option( 'mytn_misie_mena' ) ) {
@@ -259,8 +273,8 @@ function mytn_var_clean( $l, $druh ) {
 			'kedy'  => in_array( $s['kedy'] ?? '', array( 'den', 'noc' ), true ) ? $s['kedy'] : '',
 			'poc'   => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
 			't'     => mytn_text( $s['t'] ?? '', 400 ),
-			'z'     => mytn_text( $s['z'] ?? '', 300 ),
-			'zz'    => mytn_text( $s['zz'] ?? '', 300 ),
+			'z'     => mytn_text( $s['z'] ?? '', 380 ),
+			'zz'    => mytn_text( $s['zz'] ?? '', 380 ),
 			'bocne' => mytn_bocne_zoznam( $s['bocne'] ?? array() ),
 		);
 	}
@@ -313,12 +327,12 @@ function mytn_hlavna_clean( $s, $id = '' ) {
 		'rus'    => substr( sanitize_key( (string) ( $s['rus'] ?? '' ) ), 0, 20 ),
 		'supr'   => substr( sanitize_key( (string) ( $s['supr'] ?? '' ) ), 0, 40 ),
 		'poc'    => in_array( $s['poc'] ?? '', MYTN_VAR_POCASIE, true ) ? $s['poc'] : '',
-		't'      => mytn_text( $s['t'] ?? '', 300 ),
-		'z'      => mytn_text( $s['z'] ?? '', 300 ),
+		't'      => mytn_text( $s['t'] ?? '', 450 ), // skrátené Príbehy staníc majú na konci vetu o mieste prevzatia
+		'z'      => mytn_text( $s['z'] ?? '', 380 ),
 		'eur'    => mytn_cislo( $s['eur'] ?? 0, 0, 100000 ),
 		'xp'     => mytn_cislo( $s['xp'] ?? 0, 0, 20000 ),
 		'uroven' => mytn_cislo( $s['uroven'] ?? 1, 1, 100, 1 ),
-		'zz'     => mytn_text( $s['zz'] ?? '', 300 ),
+		'zz'     => mytn_text( $s['zz'] ?? '', 380 ),
 		'nalada' => in_array( $s['nalada'] ?? '', array( 'pokojna', 'napinava' ), true ) ? $s['nalada'] : '',
 		'kroky'  => empty( $s['kroky'] ) ? 0 : 1, // bočné misie idú po poradí ako kroky príbehu
 		'opak'   => in_array( $s['opak'] ?? '', array( 'den', 'raz' ), true ) ? $s['opak'] : 'vzdy',

@@ -560,6 +560,9 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - Riadenie premávky zapnuté počas čakania na server: `riadit-sync.mjs`, bez hry, hneď.
 - Pohľad vo vlaku spoza chrbta: `pohlad-vlak.mjs [priečinok]`, vlastný vlak, motorový vozeň a cudzí vlak, asi dve minúty.
 - Rýchlosti na úzkych koľajach: `uzke-rychlosti.mjs`, hneď. Rýchlosti zapisuje `tools/uzke-rychlosti.mjs --zapis`, púšťať po `uzkorozchodne.py --kor` a `--chz`.
+- `misie-skrat-koniec.py`: misie so začiatkom v areáli závodu skráti od konca (bližší cieľ), zapíše aj `src/kratke.js` (zoznam skrátených misií pre hru). Po oboch skriptoch pustiť `misie-dlzka.py` a pozrieť riadky „hra ju vynechá“.
+- `misie-skrat-texty.py`: ručné skrátenia (hkon3, hpil2, htrn1, hfut4), vety o odovzdaní vlaku v zadaní a v záverečných textoch, zoznamy `KRATKE_OD` a `KRATKE_DO` v `src/kratke.js`.
+- `misie-skrat.py dlzka.json [zapis]`: skráti misie Príbehov staníc nad 15 minút tak, že začnú v stanici bližšie k cieľu (strop `STROP` je len tam), zapíše `data/misie-*.json` a `data/kratke-pribehy.json` pre web. Potom `php tools/skusky/misie-vsetky.php`.
 - `misie-dlzka.py` (asi 7 minút) spočíta dĺžku jazdy a kroky príbehu všetkých misií, `misie-dlzka-tabulka.py dlzka.json tabulka.md` z toho doplní tabuľku misií a zoznam misií nad 30 minút. Pri zmene trasy misie pustiť pre jej id a pozrieť, či nepribudla nad 30 minút.
 - Server odpovie 429 (priveľa žiadostí): `cakaj.mjs`, asi 8 sekúnd. Volanie počká podľa `Retry-After` a krok misie sa pošle znova.
 - Prechod zo staršej verzie, či nechýba misia: `misie-prechod.py`, asi 20 sekúnd. Nové misie patria do nového súboru so svojím číslom v `MYTN_MISIE_SADY`, do súboru, ktorý už je na webe, sa nepridávajú.

@@ -4,7 +4,7 @@
    "nazov": "Zvon v šrote",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Kysak",
+   "zac": "Margecany",
    "ciel": "Krompachy",
    "kmod": 3,
    "kmdo": 400,
@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Vezieš medený šrot do huty v Krompachoch. Starosta neďalekej obce zistil, že z veže zmizol kostolný zvon, a stopa vedie do tvojho vlaku. Nájdi ho skôr, než ho hodia do pece. Naložený vlak preberáš v Kysaku.",
+   "t": "Vezieš medený šrot do huty v Krompachoch. Starosta neďalekej obce zistil, že z veže zmizol kostolný zvon, a stopa vedie do tvojho vlaku. Nájdi ho skôr, než ho hodia do pece. Skrátená jazda: vlak preberáš v stanici Margecany.",
    "z": "Zvon je na rampe a šrot v hute. V nedeľu bude z veže zasa zvoniť a obec ti posiela pozvánku na hody.",
    "zz": "Šrot je v hute. Robotníci ho pred pecou ešte raz prezrú, či v ňom zvon nie je.",
    "eur": 4000,
@@ -22,7 +22,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xkro11",
     "xkro12"
    ],
    "var": [
@@ -39,7 +38,6 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xkro13",
       "xkro12"
      ]
     }
@@ -49,7 +47,7 @@
    "nazov": "Studená pec",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Kysak",
+   "zac": "Margecany",
    "ciel": "Krompachy",
    "kmod": 3,
    "kmdo": 400,
@@ -57,7 +55,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pec v krompašskej hute po odstávke znova zapaľujú a chýba jej koks. Bez neho vychladne a všetko sa začne odznova. Vlak s koksom preberáš v Kysaku. Príď načas a vozne zatlač cúvaním až k peci.",
+   "t": "Pec v krompašskej hute po odstávke znova zapaľujú a chýba jej koks. Bez neho vychladne a všetko sa začne odznova. Príď načas a vozne zatlač cúvaním až k peci. Skrátená jazda: vlak preberáš v stanici Margecany.",
    "z": "Koks je pri peci a nad komínom sa ukázal prvý dym. Tavič ti podal hrnček čaju a povedal, že dnes sa bude taviť.",
    "zz": "Koks je pri peci. Rozkúrenie trvalo dlhšie, no do rána bude pec horúca.",
    "eur": 5500,
@@ -94,7 +92,7 @@
    "nazov": "Deväť vozňov",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Kysak",
+   "zac": "Margecany",
    "ciel": "Krompachy",
    "kmod": 3,
    "kmdo": 400,
@@ -102,7 +100,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Pri Krompachoch sa vykoľajilo deväť vozňov. Nikomu sa nič nestalo, no huta ostala odrezaná a na vlečke uviazla meď. Z Kysaku privez tank, ktorý vozne odtiahne, a nové koľajnice. Potom meď vytlač do stanice.",
+   "t": "Pri Krompachoch sa vykoľajilo deväť vozňov. Nikomu sa nič nestalo, no huta ostala odrezaná a na vlečke uviazla meď. Z Kysaku privez tank, ktorý vozne odtiahne, a nové koľajnice. Potom meď vytlač do stanice. Skrátená jazda: vlak preberáš v stanici Margecany.",
    "z": "Tank odtiahol prvý vozeň a na koľaj sa kladú nové koľajnice. Meď z huty konečne čaká v stanici na svoj rušeň.",
    "zz": "Tank aj koľajnice sú na mieste a meď čaká v stanici. Oprava potrvá o pár hodín dlhšie.",
    "eur": 8000,
