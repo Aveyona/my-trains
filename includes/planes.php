@@ -33,7 +33,7 @@ function mypl_url() {
 
 /** Nastavenia z karty Nastavenia, ktoré majú obe hry spoločné (grafika zvlášť pre mobil, hlasitosť, klávesy). */
 function mypl_most_kluce() {
-	$g = array( 'detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke', 'podDial' );
+	$g = array( 'detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke' ); // Podrobnú diaľku si každá hra pamätá zvlášť, mostíkom sa neprenáša
 	return array_merge( $g, array_map( fn( $k ) => 'mob_' . $k, $g ), array( 'vol', 'hudba', 'zvuky', 'klavesy' ) );
 }
 
