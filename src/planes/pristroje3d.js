@@ -14,7 +14,8 @@ function stupnica(g, a, b, u0, u1, d, c, f = (x) => x) { const U = (x) => u0 + (
 function obluk(g, U, a, b, farba, r = 0.9, w = 9) { g.strokeStyle = farba; g.lineWidth = w; g.beginPath(); g.arc(B / 2, B / 2, r * B / 2, (U(a) - 90) * RAD, (U(b) - 90) * RAD); g.stroke(); }
 const zaokruhli = (x, k) => Math.ceil(x / k) * k;
 
-/** Jeden prístroj. typ: 'rychlost' { pad, let, vne, klapky: najviac s klapkami }, 'vyska', 'vario' { max m/s }, 'kompas', 'otacky', 'horizont'. Má skupinu G s priemerom 2 (zmenší ju Doska) a daj(údaj). */
+/** Jeden prístroj. typ: 'rychlost' { pad, let, vne, klapky: najviac s klapkami }, 'vyska', 'vario' { max m/s }, 'kompas', 'otacky', 'horizont', 'zatacka' (zákrutomer s guľôčkou),
+ *  'rucicka' = jednoduchý ručičkový prístroj { napis, jedn, od, do, krok, cisla, pasma: [[od, do, 'g' zelené | 'z' žlté | 'c' červené]], z: ktorý údaj ukazuje: 'pal' palivo 0 až 1, 'olej' teplota oleja °C, 'g' násobok, 'plyn' výkon 0 až 1, 'tlak' plniaci tlak }. Má skupinu G s priemerom 2 (zmenší ju Doska) a daj(údaj). */
 export class Pristroj {
   constructor(typ, o = {}) {
     const S = spol(), G = (this.G = new THREE.Group()); this.typ = typ; this.T = []; const tvar = (t) => { this.T.push(t); const m = new THREE.Mesh(S.kruh, new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); G.add(m); return m; }, ruc = (g = S.ruc) => { const m = new THREE.Mesh(g, S.mR); m.position.z = 0.02; G.add(m); return m; };
@@ -25,6 +26,10 @@ export class Pristroj {
     else if (typ === 'otacky') { tvar(platno((g) => { podklad(g, 'OTÁČKY', '%'); const U = stupnica(g, 0, 110, -140, 140, 5, 20); obluk(g, U, 30, 100, '#2fb24c'); obluk(g, U, 100, 110, '#e0261f'); })); this.r = ruc(); }
     else if (typ === 'horizont') { const t = platno((g, w, h) => { g.fillStyle = '#3f8fd6'; g.fillRect(0, 0, w, h / 2); g.fillStyle = '#7a5230'; g.fillRect(0, h / 2, w, h / 2); g.strokeStyle = g.fillStyle = BIELA; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.font = '600 14px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let s = -60; s <= 60; s += 10) { if (!s) continue; const y = h / 2 - s * h / 180, d = s % 20 ? 22 : 40; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 - d, y); g.lineTo(w / 2 + d, y); g.stroke(); if (!(s % 20)) { g.fillText(String(Math.abs(s)), w / 2 - d - 16, y); g.fillText(String(Math.abs(s)), w / 2 + d + 16, y); } } }, B, B * 2); t.center.set(0.5, 0.5); t.repeat.set(1, 0.4); this.obr = t; tvar(t);
       for (const [x, w] of [[-0.42, 0.42], [0.42, 0.42], [0, 0.09]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.07), S.mO); m.position.set(x, 0, 0.02); G.add(m); this.vl = (this.vl || []).concat(m); } }
+    else if (typ === 'zatacka') { tvar(platno((g) => { podklad(g, 'ZÁKRUTA', '2 MIN'); g.strokeStyle = g.fillStyle = BIELA; g.lineWidth = 6; for (const u of [-110, -90, 90, 110]) { g.beginPath(); g.moveTo(...bod(u, 0.94)); g.lineTo(...bod(u, 0.76)); g.stroke(); } g.font = '600 20px system-ui, sans-serif'; g.fillText('Ľ', ...bod(-112, 0.6)); g.fillText('P', ...bod(112, 0.6)); g.lineWidth = 3; g.strokeRect(B * 0.3, B * 0.76, B * 0.4, B * 0.1); g.beginPath(); g.moveTo(B * 0.45, B * 0.76); g.lineTo(B * 0.45, B * 0.86); g.moveTo(B * 0.55, B * 0.76); g.lineTo(B * 0.55, B * 0.86); g.stroke(); }));
+      this.lie = new THREE.Group(); this.lie.position.z = 0.02; for (const [w, h, x, y] of [[1.3, 0.07, 0, 0], [0.09, 0.26, 0, 0.1], [0.4, 0.05, 0, 0.2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), S.mR); m.position.set(x, y, 0); this.lie.add(m); this.vl = (this.vl || []).concat(m); } G.add(this.lie);
+      this.gul = new THREE.Mesh(S.stred, S.mR); this.gul.scale.setScalar(0.55); this.gul.position.set(0, -0.62, 0.02); G.add(this.gul); }
+    else if (typ === 'rucicka') { const od = (this.od = o.od || 0), po = (this.po = o.do === undefined ? 1 : o.do); tvar(platno((g) => { podklad(g, o.napis || '', o.jedn || ''); const U = stupnica(g, od, po, -140, 140, o.krok || (po - od) / 10, o.cisla || (po - od) / 5, o.f); for (const [a, b, f] of o.pasma || []) obluk(g, U, a, b, f === 'c' ? '#e0261f' : f === 'z' ? '#e9c21c' : '#2fb24c'); })); this.r = ruc(); }
     if (this.r || this.k) { const s = new THREE.Mesh(S.stred, S.mT); s.position.z = 0.03; G.add(s); } const ram = new THREE.Mesh(S.ram, S.mT); ram.position.z = 0.01; G.add(ram); this.daj(typ === 'kompas' ? 0 : 0, 0);
   }
   /** údaj prístroja; horizont berie (sklon, náklon) v radiánoch, sklon kladný = nos hore, náklon kladný = pravé krídlo dolu */
@@ -35,6 +40,8 @@ export class Pristroj {
     else if (t === 'vario') this.r.rotation.z = -(-90 + med(x, -this.max, this.max) / this.max * 170) * RAD;
     else if (t === 'kompas') this.ruza.rotation.z = x * RAD;
     else if (t === 'otacky') this.r.rotation.z = -(-140 + med(x, 0, 1.1) * 100 / 110 * 280) * RAD;
+    else if (t === 'zatacka') { this.lie.rotation.z = -med(x / 3 * 20, -38, 38) * RAD; this.gul.position.x = med(y, -1, 1) * 0.2; }
+    else if (t === 'rucicka') this.r.rotation.z = -(-140 + (med(x, this.od, this.po) - this.od) / (this.po - this.od) * 280) * RAD;
     else if (t === 'horizont') { this.obr.rotation = y; this.obr.offset.set(0, med(x / RAD, -50, 50) / 180); }
   }
   uprac() { for (const t of this.T) t.dispose(); this.G.traverse((o) => { if (o.isMesh && o.material.map) o.material.dispose(); }); for (const m of this.vl || []) m.geometry.dispose(); }
@@ -65,14 +72,16 @@ export class Obrazovka {
   uprac() { this.t.dispose(); this.m.geometry.dispose(); this.m.material.dispose(); this.ram.geometry.dispose(); this.ram.material.dispose(); }
 }
 
-/** Prístrojová doska: mriežka prístrojov. o.obrazovka = { w, h, y, pad, vne } pridá letovú obrazovku (stred o y nad stredom mriežky), o.y posunie mriežku. o = { pristroje: [[typ, nastavenie]], stlpce = 3, priemer = 0.08 m, roztec = 0.095 m }. G má počiatok v strede mriežky a pozerá k +z (k pilotovi).
- *  daj(T, dt): T = { v: rýchlosť m/s, nm: výška nad morom v m (inak y), vz: stúpanie m/s, a: kurz modelu v radiánoch (0 = nos k −z = sever), p: sklon, r: náklon, ot: otáčky 0 až 1,35 } ako posiela let; ručičky sa dotiahnu plynulo. */
+/** Prístrojová doska: mriežka prístrojov. o.obrazovka = { w, h, y, pad, vne } pridá letovú obrazovku (stred o y nad stredom mriežky), o.y posunie mriežku. o.miesta = [[typ, nastavenie, x, y, priemer]] rozloží prístroje (aj 'obrazovka') voľne podľa skutočnej dosky typu. o = { pristroje: [[typ, nastavenie]], stlpce = 3, priemer = 0.08 m, roztec = 0.095 m }. G má počiatok v strede mriežky a pozerá k +z (k pilotovi).
+ *  daj(T, dt): T = { v: rýchlosť m/s, nm: výška nad morom v m (inak y), nepovinné pal: palivo 0 až 1, g: násobok, sklz: guľôčka −1 až 1, vz: stúpanie m/s, a: kurz modelu v radiánoch (0 = nos k −z = sever), p: sklon, r: náklon, ot: otáčky 0 až 1,35 } ako posiela let; ručičky sa dotiahnu plynulo. */
 export class Doska {
-  constructor(o) { this.G = new THREE.Group(); this.P = []; const n = o.pristroje.length, st = o.stlpce || 3, ro = o.roztec || 0.095, pr = (o.priemer || 0.08) / 2, rad = Math.ceil(n / st); o.pristroje.forEach(([typ, nast], i) => { const p = new Pristroj(typ, nast); p.G.scale.setScalar(pr); p.G.position.set((i % st - (Math.min(st, n) - 1) / 2) * ro, ((rad - 1) / 2 - Math.floor(i / st)) * ro + (o.y || 0), 0); this.G.add(p.G); this.P.push(p); }); if (o.obrazovka) { const p = new Obrazovka(o.obrazovka); p.G.position.y = o.obrazovka.y || 0; this.G.add(p.G); this.P.push(p); } this.h = null; }
+  constructor(o) { this.G = new THREE.Group(); this.P = []; const PR = o.pristroje || [], n = PR.length, st = o.stlpce || 3, ro = o.roztec || 0.095, pr = (o.priemer || 0.08) / 2, rad = Math.ceil(n / st); PR.forEach(([typ, nast], i) => { const p = new Pristroj(typ, nast); p.G.scale.setScalar(pr); p.G.position.set((i % st - (Math.min(st, n) - 1) / 2) * ro, ((rad - 1) / 2 - Math.floor(i / st)) * ro + (o.y || 0), 0); this.G.add(p.G); this.P.push(p); }); for (const [typ, nast, x, y, d] of o.miesta || []) { const p = typ === 'obrazovka' ? new Obrazovka(nast) : new Pristroj(typ, nast); if (typ !== 'obrazovka') p.G.scale.setScalar((d || 0.08) / 2); p.z = nast && nast.z; p.G.position.set(x, y, 0); this.G.add(p.G); this.P.push(p); } if (o.obrazovka) { const p = new Obrazovka(o.obrazovka); p.G.position.y = o.obrazovka.y || 0; this.G.add(p.G); this.P.push(p); } this.h = null; }
   daj(T, dt = 0.016) {
     const c = { rychlost: (T.v || 0) * 3.6, vyska: T.nm !== undefined ? T.nm : T.y || 0, vario: T.vz || 0, kompas: (((T.kurz !== undefined ? T.kurz : -(T.a || 0) / RAD) % 360) + 360) % 360, otacky: (T.ot || 0) / 1.35 }, k = this.h ? Math.min(1, dt * 6) : 1, h = (this.h = this.h || { ...c, p: 0, r: 0 });
+    const zk = dt > 1e-4 && this.kz !== undefined ? ((c.kompas - this.kz + 540) % 360 - 180) / dt : 0; this.kz = c.kompas; c.zatacka = Math.max(-9, Math.min(9, zk)); c.pal = T.pal === undefined ? 0.8 : T.pal; c.olej = 40 + 55 * Math.min(1, c.otacky * 1.1); c.g = T.g === undefined ? 1 / Math.max(0.3, Math.cos(T.r || 0)) : T.g; c.plyn = c.otacky; c.tlak = 35 + 65 * c.otacky; c.sklz = T.sklz || 0;
+    for (const n of ['zatacka', 'pal', 'g', 'plyn', 'tlak', 'sklz']) h[n] = h[n] === undefined ? c[n] : h[n] + (c[n] - h[n]) * k; h.olej = h.olej === undefined ? c.olej : h.olej + (c.olej - h.olej) * Math.min(1, dt * 0.05); /* olej sa ohrieva pomaly */
     for (const n of ['rychlost', 'vyska', 'vario', 'otacky']) h[n] += (c[n] - h[n]) * k; h.kompas += ((c.kompas - h.kompas + 540) % 360 - 180) * k; h.p += ((T.p || 0) - h.p) * k; h.r += ((T.r || 0) - h.r) * k;
-    for (const p of this.P) if (p.typ === 'obrazovka') p.daj(h, dt); else if (p.typ === 'horizont') p.daj(h.p, h.r); else p.daj(h[p.typ]);
+    for (const p of this.P) if (p.typ === 'obrazovka') p.daj(h, dt); else if (p.typ === 'horizont') p.daj(h.p, h.r); else if (p.typ === 'zatacka') p.daj(h.zatacka, h.sklz); else if (p.typ === 'rucicka') p.daj(h[p.z]); else p.daj(h[p.typ]);
   }
   uprac() { for (const p of this.P) p.uprac(); }
 }
