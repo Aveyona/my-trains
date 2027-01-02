@@ -174,6 +174,7 @@ Hra kreslí „lenivo“: nové veci pridáva po niekoľko na snímku. Pred ulo�
 - `dazd-tunel.mjs`: dážď a sneh pred tunelom, v tuneli a pod strechou nástupišťa, koľko bodov obrazu zmení. `node tools/skusky/dazd-tunel.mjs /tmp/obr "Čremošné,Bratislava hlavná stanica" dazd` (alebo `sneh`), `LEN=1` bez tunela, asi 4 minúty na stanicu.
 - `ping.mjs`: ping vedľa FPS, výpadok spojenia, mobil a hra bez prihlásenia. `node tools/skusky/ping.mjs /tmp/obr`, asi 4 minúty.
 - `planes-dazd-dohlad.mjs`: dážď a dohľad z editora My Planes v obraze, a že v My Trains sa počasie nezmenilo. Bez prehliadača, sekunda.
+- `stromy-sto.mjs`: Počet stromov končí na 100 % (plný les), stará uložená hodnota sa prepočíta raz, Podrobná diaľka má v každej hre vlastnú predvoľbu a pamäť. `node tools/skusky/stromy-sto.mjs`, `HRA=planes` pre My Planes, asi minúta.
 - `nabeh.mjs`: nabiehanie hry. Čas do menu, potom dĺžka každej snímky v menu so stanicou v pozadí, najdlhšie zaseknutia s funkciami, ktoré ich držia, a koľko programov pridala príprava v menu. `node tools/skusky/nabeh.mjs /tmp/cit/trains.js ultra 40` (nezmenšené zostavenie), asi minúta.
 - `ultra-prepinace.mjs`: prepínače vylepšení PC Ultra v karte Grafika, ich účinok, uloženie a obrázky karty na PC aj mobile. `node tools/skusky/ultra-prepinace.mjs /tmp/obr`, `HRA=planes` to isté v My Planes, asi minúta.
 - `ultra-obr.mjs`: obrázky z rovnakých miest na porovnanie grafiky (kabína, trať, štrk, stanica, dedina, ulica, noc, dážď) a počet kreslení. Hlavička súboru popisuje premenné VON, STUPEN, ZABERY a KOREN. Asi 4 minúty na stanicu.

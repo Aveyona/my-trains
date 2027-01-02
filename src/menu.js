@@ -1,7 +1,7 @@
 // Hlavné menu: obrazovky, prepínanie medzi nimi a nastavenie klávesov. Hodnoty číta a mení main.js cez data-m.
 import { AKCIE } from './klavesy.js';
 import { ZVUKY } from './sound.js';
-import { PODROBNA_DIALKA, UBERA, ULTRA } from './stupne.js';
+import { dialkaHry, UBERA, ULTRA } from './stupne.js';
 import { ikona } from './menu-ikony.js';
 
 const seg = (k, meno, L, on) => `<div class="seg" data-m="${k}" role="group" aria-label="${meno}">${L.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(on)}">${t}</button>`).join('')}</div>`;
@@ -43,13 +43,14 @@ export function menuHtml(o) {
       ${pole('Ostrosť obrazu', seg('ostr', 'Ostrosť obrazu', [['auto', 'Automatická'], ['plna', 'Plná'], ['stredna', '80 %'], ['usporna', '60 %']], get('ostrost', 'auto')), 'Automatická sa prispôsobí rýchlosti zariadenia')}
       <div class="po" data-m="hladP"><b>Hladké hrany</b><small>Strechy, ploty a stromy nemajú na okrajoch zúbky. Vhodné pre silnejší telefón, hra pôjde o niečo pomalšie.</small>${seg('hlad', 'Hladké hrany', [[1, 'Zapnuté'], [0, 'Vypnuté']], +get('hladke', 0) ? 1 : 0)}<button type="button" data-m="hladB" hidden>Použiť teraz (hra sa načíta znova)</button></div>
       <label class="po"><b>Vzdialenosť generovania objektov<output data-m="dohladT"></output></b><small>Domy, stromy, stĺpy a stanice okolo vlaku</small><input type="range" min="400" max="4000" step="100" data-m="dohlad"></label>
-      <label class="po"><b>Počet stromov<output data-m="stromyT"></output></b><small>Hustota lesov okolo trate</small><input type="range" min="0" max="200" step="5" data-m="stromy"></label>
+      <label class="po"><b>Počet stromov<output data-m="stromyT"></output></b><small>Hustota lesov okolo trate</small><input type="range" min="0" max="100" step="2.5" data-m="stromy"></label>
       <label class="po"><b>Počet ľudí<output data-m="ludiaT"></output></b><small>Čakajúci v staniciach, chodci a ľudia pri domoch. Ľudia v misiách ostanú vždy.</small><input type="range" min="0" max="100" step="5" data-m="ludia"></label>
       <label class="po"><b>Počet áut<output data-m="autaT"></output></b><small>Autá na cestách aj zaparkované. Autá v misiách ostanú vždy, v pretekoch ich majú všetci hráči rovnako.</small><input type="range" min="0" max="150" step="5" data-m="auta"></label>
       <label class="po"><b>Ostatné objekty<output data-m="objektyT"></output></b><small>Zvieratá, burina pri koľajach a záhrady pri domoch. Burina a záhrady sú len na PC a PC Ultra.</small><input type="range" min="0" max="100" step="5" data-m="objekty"></label>
       <label class="po"><b>Dohľadnosť stromov<output data-m="stromyDT"></output></b><small>Kratšia zrýchli hru na slabšom počítači, dlhšia ukáže lesy aj na vzdialených kopcoch</small><input type="range" min="0" max="7000" step="500" data-m="stromyD"></label>
       <div class="po sir ult" data-m="ult" hidden><b>Vylepšenia PC Ultra<output data-m="ultT"></output></b><small>Má ich navyše len PC Ultra. Keď chceš viac FPS, vypni najprv tie, ktoré uberajú najviac.</small><div class="ug">${ULTRA.map(([k, n, t, f]) => `<label><input type="checkbox" data-u="${k}"><span><b>${n}</b><small>${t}</small><i class="u${f}">${UBERA[f]}</i></span></label>`).join('')}</div><div class="seg"><button type="button" data-v="1">Zapnúť všetky</button><button type="button" data-v="0">Vypnúť všetky</button></div></div>
-      ${pole('Podrobná diaľka', seg('podDial', 'Podrobná diaľka', [[1, 'Zapnutá'], [0, 'Vypnutá']], +get('podDial', PODROBNA_DIALKA) ? 1 : 0), 'Vzdialené kopce dostanú stromy, jemnejší tvar a kresbu trávy a skál ako krajina blízko teba. Na slabšom telefóne môže ubrať FPS.')}
+      ${pole('Podrobná diaľka', seg('podDial', 'Podrobná diaľka', [[1, 'Zapnutá'], [0, 'Vypnutá']], +get(...dialkaHry(cfg.hra)) ? 1 : 0), 'Vzdialené kopce dostanú stromy, jemnejší tvar a kresbu trávy a skál ako krajina blízko teba. Na slabšom telefóne môže ubrať FPS.')}
+      ${pole('Zjednodušené modely', seg('jednModely', 'Zjednodušené modely', [[0, 'Vypnuté'], [1, 'Zapnuté']], +get('jednModely', 0) ? 1 : 0), 'Pôvodné jednoduchšie vozidlá a stroje zvonku aj zvnútra. Zapni, ak ti hra ide pomaly.')}
       ${pole('Kývanie pohľadu', seg('kyv', 'Kývanie pohľadu', [[1, 'Zapnuté'], [0.5, 'Mierne'], [0, 'Vypnuté']], +get('kyvanie', 1)), 'Vo vlaku sa pohľad jemne hýbe na výhybkách, stykoch a pri trhnutí, v rogale ho hádže vzduch.')}
       ${pole('Noc v jazde online', zap('noc', 'Noc v jazde online', 'Ako v skutočnosti', 'Vždy deň'))}
       ${pole('Silvestrovské ohňostroje', zap('ohen', 'Silvestrovské ohňostroje', 'Zapnuté', 'Vypnuté'), 'Raz v roku, na Silvestra o polnoci')}
