@@ -33,7 +33,7 @@ function mypl_url() {
 
 /** Nastavenia z karty Nastavenia, ktoré majú obe hry spoločné (grafika zvlášť pre mobil, hlasitosť, klávesy). */
 function mypl_most_kluce() {
-	$g = array( 'detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke', 'podDial' );
+	$g = array( 'detaily', 'vlastne', 'tiene', 'ostrost', 'stromyD', 'kyvanie', 'noc', 'ultraVyp', 'hladke' ); // Podrobnú diaľku si každá hra pamätá zvlášť, mostíkom sa neprenáša
 	return array_merge( $g, array_map( fn( $k ) => 'mob_' . $k, $g ), array( 'vol', 'hudba', 'zvuky', 'klavesy' ) );
 }
 
@@ -55,6 +55,24 @@ function mypl_most_stranka() {
 		. 'else if(e.data.t==="uloz"&&e.data.o&&typeof e.data.o==="object"){K.forEach(function(k){var v=e.data.o[k];if(v===null)localStorage.removeItem("mytn_"+k);else if(typeof v==="string"&&v.length<4000){JSON.parse(v);localStorage.setItem("mytn_"+k,v)}})}}catch(x){}});parent.postMessage({t:"most"},P);';
 	echo '<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>My Planes</title></head><body><script>' . $js . '</script></body></html>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
+
+/** Karta na stránke Nástroje (My Users), hneď za hrou My Trains. Kým je hra pre hráčov zavretá, karta nie je. */
+add_filter( 'my_users_tools', function ( $tools ) {
+	if ( ! function_exists( 'mytn_planes_smie' ) || ( '0' === (string) get_option( 'mytn_planes_zap' ) ) ) {
+		return $tools;
+	}
+	$za = array_search( 'trains', wp_list_pluck( $tools, 'id' ), true );
+	array_splice( $tools, false === $za ? count( $tools ) : (int) $za + 1, 0, array( array(
+		'id'     => 'planes',
+		'title'  => 'My Planes',
+		'desc'   => '3D letecký simulátor. Rogalá, padáky a malé lietadlá nad skutočnou krajinou Slovenska, sám alebo online s ostatnými.',
+		'url'    => mypl_url(),
+		'icon'   => 'plane',
+		'status' => 'ready',
+		'login'  => false,
+	) ) );
+	return $tools;
+}, 111 ); // po karte My Trains (110)
 
 add_filter( 'allowed_redirect_hosts', function ( $hosts ) {
 	return array_unique( array_merge( (array) $hosts, array( mypl_host() ) ) );
