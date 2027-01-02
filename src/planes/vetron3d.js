@@ -1,7 +1,7 @@
 // Model vetroňa podľa skutočných rozmerov (src/planes/vetrone.js): trup s kabínou, krídlo s profilom, chvost, koleso, vzdušné brzdy. Jeden spôsob stavby pre všetky typy, tvar určujú údaje stroja.
 // Počiatok je na zemi pod ťažiskom, nos smeruje k −z, jednotky metre. Vetron3D stojí v hale (na kolese, jedno krídlo na zemi), VetronLet je stroj hráča za letu.
 // Pohyblivé diely (kridielka, klapky, výškovka, smerovka, brzdy, riadiaca páka, bavlnka na kabíne) a ohyb krídla sa hýbu vo vrcholovom programe: každý bod nesie záves a číslo dielu, takže stroj ostáva na pár kreslení.
-// Detaily tvaru (prierez trupu, zúženie krídla, veľkosť chvosta, rozsah kormidiel, ohyb krídla, vybavenie kabíny, poznávacie značky) sú odhad podľa výkresov a fotografií; rozpätie, dĺžka a plocha krídla sú skutočné.
+// Detaily tvaru (prierez trupu, zúženie krídla, veľkosť chvosta, rozsah kormidiel, ohyb krídla, vybavenie kabíny) sú odhad podľa výkresov a fotografií; rozpätie, dĺžka a plocha krídla sú skutočné.
 // lod: 0 = celý stroj s kabínou, 0.5 = redšia sieť pre telefón, 1 a viac = stroj v diaľke bez vnútra.
 import * as THREE from 'three';
 import { Builder } from '../build.js';
@@ -11,6 +11,7 @@ import { najdiVetron, farbyVetrona } from './vetrone.js';
 const med = (x, a, b) => Math.max(a, Math.min(b, x)), hl = (a, b, x) => { const k = med((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, GUMA = 0x1b1c1e, KOV = 0x8d9499, NIC = [0, 0, 0, 0];
 const uhol = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /** čísla pohyblivých dielov vo vrcholovom programe */
+export const tmavsia = (f, k) => new THREE.Color(f).multiplyScalar(k).getHex();
 export const DIEL = { krL: 1, krP: 2, vyL: 3, sm: 4, klL: 5, klP: 6, paka: 7, brz: 10, bavlnka: 11, vyP: 12, brL: 13, brP: 14 }, DIELOV = 16;
 /** hladká sieť z radov bodov s farbou každého bodu; rady majú rovnaký počet bodov. kf = [x, y, z, diel] alebo funkcia (bod) → to isté: záves pohyblivého dielu pre ďalšie pásy */
 export class Siet {
@@ -24,12 +25,12 @@ export class Siet {
 }
 /** sieti z Buildera pridá závesy: O = [[x0, x1, y0, y1, z0, z1, [x, y, z, diel]], …], bod v kvádri patrí dielu */
 export function zavesy(g, O = []) { const P = g.attributes.position, K = new Float32Array(P.count * 4); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); for (const o of O) if (x >= o[0] && x <= o[1] && y >= o[2] && y <= o[3] && z >= o[4] && z <= o[5]) { K.set(o[6], i * 4); break; } } g.setAttribute('kor', new THREE.BufferAttribute(K, 4)); return g; }
-/** pohyb dielov a ohyb krídla vo vrcholovom programe materiálu; U = { uK: uhly dielov, uO: osi dielov, uOh: (ohyb na meter štvorcový, polovica šírky trupu) } */
+/** pohyb dielov a ohyb krídla vo vrcholovom programe materiálu; U = { uK: uhly dielov, uO: osi dielov, uOh: (ohyb na meter štvorcový, polovica šírky trupu; záporná = ohyb podľa vzdialenosti od zvislej osi, pre listy rotora) } */
 export function pohyb(m, U) {
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U);
     s.vertexShader = 'attribute vec4 kor;\nuniform float uK[' + DIELOV + '];\nuniform vec3 uO[' + DIELOV + '];\nuniform vec2 uOh;\nvec3 otocDiel(vec3 p, vec3 o, float a) { float c = cos(a), s = sin(a); return p * c + cross(o, p) * s + o * dot(o, p) * (1.0 - c); }\n' + s.vertexShader
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nint kd = int(kor.w + 0.5);\nif (kd > 0) objectNormal = otocDiel(objectNormal, uO[kd], uK[kd]);')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (kd > 0) transformed = kor.xyz + otocDiel(transformed - kor.xyz, uO[kd], uK[kd]);\nfloat ox = max(0.0, abs(transformed.x) - uOh.y);\ntransformed.y += uOh.x * ox * ox;'); };
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nif (kd > 0) transformed = kor.xyz + otocDiel(transformed - kor.xyz, uO[kd], uK[kd]);\nfloat ox = uOh.y < 0.0 ? max(0.0, length(transformed.xz) + uOh.y) : max(0.0, abs(transformed.x) - uOh.y);\ntransformed.y += uOh.x * ox * ox;'); };
   m.customProgramCacheKey = () => 'mypl-pohyb'; return m;
 }
 export const novePohyby = () => ({ uK: { value: new Float32Array(DIELOV) }, uO: { value: Array.from({ length: DIELOV }, () => new THREE.Vector3(1, 0, 0)) }, uOh: { value: new THREE.Vector2(0, 0.4) } });
@@ -48,7 +49,7 @@ export function tvarVetrona(v) {
   const hlbka = (s) => hk(s) * (s > 0.97 ? 0.5 + 0.5 * Math.sqrt(Math.max(0, 1 - ((s - 0.97) / 0.03) ** 2)) : 1), nab = (s) => zk + nb(s), yKr = (s) => q.yk + vz * s * pol + (q.lom ? lz * Math.max(0, s - q.lom[0]) ** 1.5 / (1 - q.lom[0]) ** 0.5 * pol : 0);
   return { q, dl, z0, rk: q.rk, pol, ct: hk(1), sir, vrch, spod, zT, zk, hlbka, nab, yKr, konY: yKr(1) - 0.06 * hk(1), chvZ: zT(1), chvY: spod(0.95), kolZ: zT(tko) + 0.05 };
 }
-const stredRadu = (R) => R.reduce((a, p) => [a[0] + p[0] / R.length, a[1] + p[1] / R.length, a[2] + p[2] / R.length], [0, 0, 0]), os = (A, B) => new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize(), tmavsia = (f, k) => new THREE.Color(f).multiplyScalar(k).getHex();
+const stredRadu = (R) => R.reduce((a, p) => [a[0] + p[0] / R.length, a[1] + p[1] / R.length, a[2] + p[2] / R.length], [0, 0, 0]), os = (A, B) => new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize();
 function stavba(v, F, lod = 0) {
   const S = new Siet(), G = new Siet(), b = new Builder(), T = tvarVetrona(v), { pol, q } = T, dal = lod >= 1, NT = dal ? 24 : lod ? 40 : 56, NO = dal ? 12 : lod ? 16 : 24, f = F, [k0, k1] = q.kab, OS = {}, Z = [];
   // trup: prierezy od nosa po chvost podľa obrysu z údajov; kabína je sklo, ktoré z obrysu vystupuje. Kovový trup má po obvode tmavšie spoje plechov.
@@ -104,19 +105,10 @@ function stavba(v, F, lod = 0) {
       for (const s of [-1, 1]) n.box(s * 0.11, ys + 0.1, zo_ - 0.95, 0.09, 0.13, 0.02, 0x2b2f34, 0, -0.5); // pedále
       n.box(0, ys + 0.02, zo_ + 0.02, T.sir(te) * 1.5, 0.04, 0.45, 0x3a3f45); n.box(0, ys + 0.32, zo_ + 0.3, T.sir(te) * 1.4, 0.6, 0.04, 0x3a3f45, 0, -0.35); n.box(0, ys + 0.66, zo_ + 0.4, 0.2, 0.16, 0.05, 0x24282c, 0, -0.2); for (const s of [-1, 1]) n.box(s * 0.09, ys + 0.36, zo_ + 0.275, 0.04, 0.5, 0.012, 0x7f8a92, 0, -0.35); }
     const tb = k0 + (k1 - k0) * (v.pilot === '2 osoby' ? 0.16 : 0.3), yb = T.vrch(tb) + kap(tb) * 1.012 + 0.012, zb = T.zT(tb); n.rod([0, yb, zb], [0, yb + 0.012, zb + 0.13], 0.004, 0xd02a2a, 4); Z.push([-0.01, 0.01, yb - 0.01, yb + 0.03, zb - 0.01, zb + 0.14, [0, yb, zb, DIEL.bavlnka]]); OS[DIEL.bavlnka] = new THREE.Vector3(0, 1, 0.1).normalize(); }
-  // poznávacia značka na bokoch trupu za krídlom (vymyslená, slovenský tvar OM a štyri číslice)
-  const zn = []; if (!lod && v.zn) for (const k of [-1, 1]) { const ta = 0.62, tc = 0.8, bod = (t, u) => [k * (T.sir(t) * 1.03 + 0.004), T.spod(t) + (T.vrch(t) - T.spod(t)) * (0.42 + u * 0.3), T.zT(t)]; zn.push([bod(k > 0 ? tc : ta, -1), bod(k > 0 ? ta : tc, -1), bod(k > 0 ? ta : tc, 1), bod(k > 0 ? tc : ta, 1)]); }
-  return { T, telo: S.build(), sklo: G.build(), drobne: zavesy(b.build(), Z), pilot: dal ? null : zavesy(P.build()), oci, doska, OS, zn, x0: T.sir(q.tkr) };
+  return { T, telo: S.build(), sklo: G.build(), drobne: zavesy(b.build(), Z), pilot: dal ? null : zavesy(P.build()), oci, doska, OS, x0: T.sir(q.tkr) };
 }
 /** koleso s diskom, os v smere x, stred v počiatku */
 function koleso(r) { const b = new Builder(); b.rod([-0.055, 0, 0], [0.055, 0, 0], r, GUMA, 22); b.rod([-0.06, 0, 0], [0.06, 0, 0], r * 0.55, 0xc9ced2, 14); return zavesy(b.build()); }
-/** plocha s nápisom značky: štyri rohy každej strany, text sa číta od nosa k chvostu na oboch bokoch */
-function znacka(Q, text, farba) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = farba; x.font = '700 104px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 68);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const g = new THREE.BufferGeometry(), p = [], u = [], ix = []; Q.forEach((q, i) => { for (const r of q) p.push(...r); u.push(0, 0, 1, 0, 1, 1, 0, 1); ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); });
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.5, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }));
-}
-
 export class Vetron3D {
   /** i = { id, d: { f: zmenené farby }, op, lod }; stoj = v hale stojí na kolese s jedným krídlom na zemi */
   constructor(i, stoj = true) {
@@ -130,7 +122,6 @@ export class Vetron3D {
     const s = stavba(v, F, lod), T = (this.T = s.T); this.mT.metalness = v.kov ? 0.55 : 0.08; this.mT.roughness = v.kov ? 0.42 : v.zv ? 0.55 : 0.3;
     const pridaj = (g, m, tien = true) => { const o = new THREE.Mesh(g, m); o.castShadow = tien; o.receiveShadow = true; this.L.add(o); this.D.push(o); return o; };
     this.D = []; pridaj(s.telo, this.mT); pridaj(s.sklo, this.mS, false); pridaj(s.drobne, this.mD); this.P = s.pilot ? pridaj(s.pilot, this.mD, false) : null; this.oci = s.oci; this.doska = s.doska; this.kabina(this.zvnutra);
-    if (s.zn.length && typeof document !== 'undefined') { const o = znacka(s.zn, v.zn, new THREE.Color(F.prk).getStyle()); this.L.add(o); this.D.push(o); this.Zn = o; }
     this.kol = pridaj(koleso(T.rk), this.mD); this.kol.position.set(0, T.rk, T.kolZ);
     for (const n in s.OS) this.U.uO.value[n].copy(s.OS[n]); this.U.uOh.value.set(0, s.x0); this.oh = (v.tv.ohyb || 0.25) / (T.pol - s.x0) ** 2; this.U.uK.value.fill(0);
     // postoj na zemi: chvost na ostrohe, v hale navyše jedno krídlo na zemi
@@ -154,7 +145,7 @@ export class Vetron3D {
   pristroje(T, dt) { if (this.dos && this.zvnutra) this.dos.daj(T, dt); }
   zrusDosku() { if (this.dos) { this.L.remove(this.dos.G); this.dos.uprac(); this.dos = null; } }
   kotul(d) { if (this.kol) this.kol.rotation.x -= d / this.T.rk; }
-  zmaz() { for (const o of this.D || []) { this.L.remove(o); o.geometry.dispose(); } if (this.Zn) { this.Zn.material.map.dispose(); this.Zn.material.dispose(); this.Zn = null; } this.D = []; this.P = null; this.kol = null; }
+  zmaz() { for (const o of this.D || []) { this.L.remove(o); o.geometry.dispose(); } this.D = []; this.P = null; this.kol = null; }
   uprac() { this.zmaz(); this.zrusDosku(); this.k = ''; for (const m of [this.mT, this.mS, this.mD]) m.dispose(); }
 }
 
@@ -166,12 +157,12 @@ export class VetronLet {
     this.tien = new THREE.Mesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false })); this.tien.visible = false; scene.add(this.tien);
   }
   daj(T, dt, zem) {
-    const G = this.G, k = Math.min(1, dt * 6); G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.p || 0, T.a || 0, -(T.r || 0));
+    const G = this.G, k = Math.min(1, dt * 6); G.visible = true; G.position.set(T.x, T.y, T.z); G.rotation.set(T.lpa ? T.lp || 0 : T.p || 0, T.a || 0, -(T.r || 0)); /* pri loopingu je T.lp celý uhol sklonu */
     this.br += (med(T.br || 0, 0, 1) - this.br) * k; this.pod += (med(T.pod ?? 1, 0, 1) - this.pod) * Math.min(1, dt * 2.5); this.st += ((T.let ? 0 : 1) * (1 - hl(6, 14, T.v || 0)) - this.st) * Math.min(1, dt * 3); // na zemi pri malej rýchlosti klesne chvost
     this.R.diely(this.br, this.pod); this.R.pristroje(T, dt); this.R.poloz(this.st, (T.v || 0) < 1 && !T.let ? 1 : 0); if (!T.let) this.R.kotul((T.v || 0) * dt);
     const q = this.q, m = this.m || (this.m = { r: T.r || 0, p: T.p || 0, a: T.a || 0, vz: T.vz || 0 }), d = Math.max(dt, 1e-3), dr = uhol((T.r || 0) - m.r) / d, dp = uhol((T.p || 0) - m.p) / d, da = uhol((T.a || 0) - m.a) / d, az = ((T.vz || 0) - m.vz) / d, vp = (this.R.v.pad || 65) / 3.6, tlak = med(((T.v || 0) / vp) ** 2, 0, 1), j = Math.min(1, dt * 5); m.r = T.r || 0; m.p = T.p || 0; m.a = T.a || 0; m.vz = T.vz || 0; q.c += dt;
-    q.kr += (med(dr * 1.6, -1, 1) - q.kr) * j; q.vy += (med(-dp * 3 - (T.let ? 0.08 : -0.3 * (1 - tlak)), -1, 1) - q.vy) * j; q.sm += (med(dr * 1.1 - da * 0.25, -1, 1) - q.sm) * j; q.kl += (med(T.kl || 0, 0, 1) - q.kl) * Math.min(1, dt * 2);
-    q.n += (med((T.let ? 1 / Math.max(0.35, Math.cos(T.r || 0)) : tlak) + med(az / 9.81, -1.2, 1.2) - 0.15, -1, 3.2) - q.n) * Math.min(1, dt * 9); q.sk += (med(-q.sm * 0.5 + da * 0.3, -0.6, 0.6) + Math.sin(q.c * 23) * 0.04 * tlak - q.sk) * Math.min(1, dt * 8); this.R.riadenie(q);
+    /* let môže poslať T.kri, T.vys, T.sme (−1 až 1, ako pri lietadlách: vys kladné = nos hore) a T.turb (0 až 1) */ q.kr += ((T.kri !== undefined ? med(T.kri, -1, 1) : med(dr * 1.6, -1, 1)) - q.kr) * j; q.vy += ((T.vys !== undefined ? -med(T.vys, -1, 1) : med(-dp * 3 - (T.let ? 0.08 : -0.3 * (1 - tlak)), -1, 1)) - q.vy) * j; q.sm += ((T.sme !== undefined ? med(T.sme, -1, 1) : med(dr * 1.1 - da * 0.25, -1, 1)) - q.sm) * j; q.kl += (med(T.kl || 0, 0, 1) - q.kl) * Math.min(1, dt * 2);
+    q.n += (med((T.g !== undefined && T.let ? T.g : (T.let ? 1 / Math.max(0.35, Math.cos(T.r || 0)) : tlak) + med(az / 9.81, -1.2, 1.2)) + (T.turb || 0) * 0.35 * (Math.sin(q.c * 11.3) + 0.6 * Math.sin(q.c * 19.7 + 1)) - 0.15, -1, 5) - q.n) * Math.min(1, dt * 9); q.sk += (med(-q.sm * 0.5 + da * 0.3, -0.6, 0.6) + Math.sin(q.c * 23) * 0.04 * tlak - q.sk) * Math.min(1, dt * 8); this.R.riadenie(q);
     const h = zem === null || zem === undefined ? 1e9 : T.y - zem; this.tien.visible = h > 0.5 && h < 200; if (this.tien.visible) { this.tien.position.set(T.x, zem + 0.12, T.z); this.tien.scale.set(this.R.T.pol * 0.22 + h * 0.01, 1, this.R.T.dl * 0.3 + h * 0.01); }
   }
   /** pohľad z očí: zapne vnútro kabíny; poloha očí a dosky v súradniciach modelu */
