@@ -88,7 +88,7 @@ export class Spoluhraci {
       for (const [id, g] of on.duchovia) if (g.L.vodic) g.L.vodic.visible = !this.vstal(id);
       for (const q of on.vezu.length ? on.hraci.concat(on.vezu) : on.hraci) {
         const p = q.d && q.d.pes; if (!p || q.id === on.cfg.id || (on.auta && on.auta.some((a) => a.id === q.id)) /* sedí v aute, kreslí ho src/sofer.js */ || on.vek(q) > 20 || je.size >= NAJ) continue; let t = null, O = null; if (p[3]) { if (!p[4]) continue; t = this.najdi(p[4]); O = t && t.D[p[5]]; if (!O || O.position.distanceTo(cam.position) > DNU) continue; } else if (Math.hypot(net.X(p[0] * 1e7) - center.x, net.Z(p[1] * 1e7) - center.z) > VONKU) continue;
-        je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); this.poloz(g, p, t, O, dt, nova, on.vek(q));
+        je.add(q.id); let g = this.P.get(q.id); if (g && (g.meno !== q.meno || g.od !== odev(q))) { this.zrus(q.id); g = null; } const nova = !g; if (!g) this.P.set(q.id, (g = this.novy(q))); { const j = on.skokP && on.skokP.get(q.id); if (j !== undefined) { if (g.j !== undefined && j !== g.j && !O) { g.sk = 1e-4; g.skv = 3; } g.j = j; } } /* skok iného hráča: počítadlo zo servera premávky */ this.poloz(g, p, t, O, dt, nova, on.vek(q));
       }
     }
     for (const id of [...this.P.keys()]) if (!je.has(id)) this.zrus(id);
@@ -106,7 +106,7 @@ export class Spoluhraci {
     if (O) { const y = st === 2 ? (w ? w.F || PODLAHA : PODLAHA) : p[8] - (st === 1 ? SED : 0); g.y += (y - g.y) * Math.min(1, dt * 7); } else if (!L) { g.y = ces.zem(g.x, g.z, g.y); somTu(g.x, g.y, g.z); }
     // vzhľad: stojí, sedí alebo leží
     if (k && !g.T[k]) g.G.add((g.T[k] = telo(k, g.od))); g.T.forEach((m, i) => { if (m) m.visible = i === k; }); if (g.dnu !== !!O) { g.dnu = !!O; g.T[0].traverse((m) => { if (m.isMesh && !m.userData.nap) m.material = O ? HM : this.mat; }); }
-    if (k) q1.set(X, p[8], Z); else { q1.set(g.x, g.y, g.z); g.T[0].userData.hyb(g.f, g.w, g.t); } let a = k ? p[2] : g.a; g.m.position.y = k === 1 ? 0.36 : k === 2 ? 0.5 : 1.98; if (g.rec) { g.rec.position.y = g.m.position.y + 0.2; if ((g.rec.t -= dt) < 0) this.ticho(g); }
+    if (k) q1.set(X, p[8], Z); else { if (g.sk > 0) { g.sk += g.skv * dt; g.skv -= 9.8 * dt; if (g.sk <= 0 || O) g.sk = 0; } q1.set(g.x, g.y + (g.sk || 0), g.z); g.T[0].userData.hyb(g.f, g.w, g.t); } let a = k ? p[2] : g.a; g.m.position.y = k === 1 ? 0.36 : k === 2 ? 0.5 : 1.98; if (g.rec) { g.rec.position.y = g.m.position.y + 0.2; if ((g.rec.t -= dt) < 0) this.ticho(g); }
     const [R, B] = O ? this.rodic(O, t) : [scene, null]; if (B !== O && O) { O.updateMatrixWorld(true); B.updateMatrixWorld(true); B.worldToLocal(O.localToWorld(q1)); a += O.rotation.y - B.rotation.y; } if (g.G.parent !== R) R.add(g.G); g.G.position.copy(q1); g.G.rotation.y = a; g.m.visible = g.G.getWorldPosition(v).distanceTo(R === scene || R === O ? this.h.cam.position : v) < 70;
   }
 }

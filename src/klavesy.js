@@ -1,7 +1,7 @@
 // Klávesy hry: predvolené, hráčom zmenené a ich názvy. Každá akcia má dve miesta.
 export const AKCIE = [
   ['Jazda', [
-    ['up', 'Pridať ťah, odbrzdiť', 'KeyW', 'ArrowUp'], ['down', 'Ubrať ťah, brzdiť', 'KeyS', 'ArrowDown'], ['emerg', 'Rýchlobrzda (znova = povoliť)', 'KeyX'], ['rev', 'Smer vpred / vzad, keď stojíš', 'KeyR'], ['bdelost', 'Potvrdiť bdelosť (náročná misia)', 'Space'],
+    ['up', 'Pridať ťah, odbrzdiť', 'KeyW', 'ArrowUp'], ['down', 'Ubrať ťah, brzdiť', 'KeyS', 'ArrowDown'], ['emerg', 'Rýchlobrzda (znova = povoliť)', 'KeyX'], ['rev', 'Smer vpred / vzad, keď stojíš', 'KeyR'], ['bdelost', 'Potvrdiť bdelosť (náročná misia), pešo skok', 'Space'],
     ['vyhL', 'Najbližšia výhybka vľavo', 'KeyQ'], ['vyhP', 'Najbližšia výhybka vpravo', 'KeyE'], ['horn', 'Húkačka', 'KeyD'], ['hornV', 'Húkačka, vysoký tón', 'Comma'], ['hornP', 'Píšťala', 'Period'], ['light', 'Svetlá', 'KeyA', 'KeyP'], ['wiper', 'Stierače', 'KeyF'], ['ostrek', 'Ostriekať čelné sklo, kde to rušeň vie', 'Shift+KeyF'],
     ['spriahlo', 'Odpojiť alebo pripojiť vozne', 'KeyG'], ['cabin', 'Prejsť na druhý koniec vlaku', 'KeyV'], ['krok', 'Ďalší krok pri spúšťaní rušňa', 'KeyN'], ['piesok', 'Sypať piesok, keď sa kolesá šmýkajú', 'KeyY', 'KeyZ']]],
   ['Pohľad a mapa', [['view', 'Pohľad: kabína, zvonku, pri trati', 'KeyC'], ['okno', 'Okienko: v stanici vyzrieť, počas jazdy otvoriť', 'KeyJ'], ['map', 'Mapa: malá, veľká, schovaná', 'KeyM'], ['hladaj', 'Hľadať obec alebo stanicu na mape', 'KeyI'], ['trasa', 'Zápisník: trasa a cieľ', 'Digit8', 'Numpad8'], ['noviny', 'Noviny', 'Digit9', 'Numpad9'], ['hud', 'Skryť údaje', 'KeyU']]],

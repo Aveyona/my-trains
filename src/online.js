@@ -181,11 +181,11 @@ export class Online {
     const m = this.mS || (this.mS = { t: 0, k: '', a: 0 }), r = this.h.net.raw, A = this.sam() ? null : this.h.auto && this.h.auto(), Le = this.h.lietam && this.h.lietam(), L = !this.sam() && Le && Le.som ? Le.som() : null /* lietadlo: správu aj rozostup dáva src/letisko-liskova.js */; let t = '', d = null;
     if (L && L.d) { if (now - m.t < (m.k === 'lietadlo' ? L.ms || 1000 : 0)) return; if (s.posli({ k: 'som', t: 'lietadlo', d: L.d })) Object.assign(m, { t: now, k: 'lietadlo' }); return; }
     if (A && A.t !== 'rogalo' && !A.taj && Number.isFinite(A.x)) { t = 'auto'; d = { x: A.x, y: A.y, a: A.a, v: A.v, e: (A.m ? 1 : 0) | (A.s ? 2 : 0) | (A.t === 'taxi' ? 4 : 0), m: 'auto-' + (A.k | 0) }; }
-    else if (!A && this.rezim !== 'dispecer' && this.vidno() && !this.skryty()) { const ja = this.poloha(), p = ja && ja.pes; if (p && !p[3] && Number.isFinite(p[0])) { const dt = (now - m.t) / 1000, v = m.k === 'chodec' && dt < 6 ? Math.min(9, Math.hypot((p[0] - m.x) * r.kx, (p[1] - m.y) * r.ky) / Math.max(0.2, dt)) : 0; t = 'chodec'; d = { x: +p[0], y: +p[1], a: +p[2] || 0, v: +v.toFixed(2), e: p[9] | 0 }; } }
+    else if (!A && this.rezim !== 'dispecer' && this.vidno() && !this.skryty()) { const ja = this.poloha(), p = ja && ja.pes; if (p && !p[3] && Number.isFinite(p[0])) { const dt = (now - m.t) / 1000, v = m.k === 'chodec' && dt < 6 ? Math.min(9, Math.hypot((p[0] - m.x) * r.kx, (p[1] - m.y) * r.ky) / Math.max(0.2, dt)) : 0; t = 'chodec'; d = { x: +p[0], y: +p[1], a: +p[2] || 0, v: +v.toFixed(2), e: p[9] | 0, z: this.h.skoky ? this.h.skoky() : 0 /* počítadlo skokov, zmena sa pošle hneď */ }; } }
     if (!d) { if (m.k) { m.k = ''; s.posli({ k: 'nesom' }); } return; }
-    const stoji = Math.abs(d.v) < 0.1 && Math.abs(m.v || 0) < 0.1 && m.k === t && Math.abs(d.x - m.x) < 2e-6 && Math.abs(d.y - m.y) < 2e-6 && d.e === m.e, dt = now - m.t; if (dt < (stoji ? 5000 : t === 'auto' ? 480 : 1200)) return;
+    const stoji = Math.abs(d.v) < 0.1 && Math.abs(m.v || 0) < 0.1 && m.k === t && Math.abs(d.x - m.x) < 2e-6 && Math.abs(d.y - m.y) < 2e-6 && d.e === m.e, dt = now - m.t; if ((d.z === undefined || d.z === m.z || dt < 250) && dt < (stoji ? 5000 : t === 'auto' ? 480 : 1200)) return;
     if (t === 'auto') d.w = m.k === t && dt < 2000 ? +Math.max(-3, Math.min(3, Math.atan2(Math.sin(d.a - m.a), Math.cos(d.a - m.a)) / (dt / 1000))).toFixed(2) : 0;
-    if (s.posli({ k: 'som', t, d })) Object.assign(m, { t: now, k: t, x: d.x, y: d.y, a: d.a, e: d.e, v: d.v });
+    if (s.posli({ k: 'som', t, d })) Object.assign(m, { t: now, k: t, x: d.x, y: d.y, a: d.a, e: d.e, v: d.v, z: d.z });
   }
   /** autá a chodci ostatných zo servera premávky: O = [{ i, t, o = vek v ms, d }], X = hráči, ktorých objekt skončil. Meno a vzhľad dáva web, odtiaľto je len pohyb. */
   ziveObjekty(m) {
@@ -198,7 +198,7 @@ export class Online {
   /** živý údaj zapíše do zoznamu z webu; false = hráča web ešte neposlal */
   objDaj(i, z, t) {
     if (z.k === 'auto') { const q = (this.auta || []).find((x) => x.id === i); if (!q) return false; Object.assign(q, { x: z.d.x, y: z.d.y, a: z.d.a || 0, v: z.d.v || 0, m: z.d.e & 1, s: z.d.e & 2 ? 1 : 0, vek: (this.tAuta - z.t) / 1000 /* src/sofer.js ráta vek od tAuta */ }); return true; }
-    const q = this.hraci.find((x) => x.id === i) || this.vezu.find((x) => x.id === i), p = q && q.d && q.d.pes; if (!p) return !!q; if (p[3]) return true; /* podľa webu je vo vlaku, platí web */ p[0] = z.d.x; p[1] = z.d.y; p[2] = z.d.a || 0; if (z.d.e !== undefined) p[9] = z.d.e; return true;
+    const q = this.hraci.find((x) => x.id === i) || this.vezu.find((x) => x.id === i), p = q && q.d && q.d.pes; if (z.d.z !== undefined) (this.skokP || (this.skokP = new Map())).set(i, z.d.z); if (!p) return !!q; if (p[3]) return true; /* podľa webu je vo vlaku, platí web */ p[0] = z.d.x; p[1] = z.d.y; p[2] = z.d.a || 0; if (z.d.e !== undefined) p[9] = z.d.e; return true;
   }
   /** mená hráčov podľa čísel pre Mapu (includes/online.php, mytn_mena): sľub s [{ id, meno, ur, rezim, vlak }], naraz najviac 200 čísel; koho web neukazuje, ten v odpovedi nie je; pri chybe prázdny zoznam */
   async mena(ids) {
