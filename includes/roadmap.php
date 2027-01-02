@@ -76,6 +76,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '1.0.35', '2. 1. 2027', 'V nastaveniach grafiky pribudla Podrobná diaľka: vzdialené kopce dostanú stromy, domy a jemnejšiu kresbu aj na mobile. Predvolene je vypnutá, zapneš ju v karte Grafika.' ),
 		array( '1.0.34', '2. 1. 2027', 'Nad 300 m nad zemou sú všade len zjednodušené stromy, takže pod lietadlom už nevzniká kruh s iným lesom. Holé listnáče v diaľke už nevychádzajú fialové.' ),
 		array( '1.0.33', '1. 1. 2027', 'Les a sneh pod lietadlom a ďalej od neho majú podobnejšie farby. V lete z výšky zmizol svetlý kruh okolo hráča, v zime je menej výrazný.' ),
 		array( '1.0.32', '1. 1. 2027', 'Oprava: pri lete vysoko nad zemou už nezmizne povrch krajiny. Parný rušeň drží tlak pary dlhšie, pri slabom tlaku utiahne viac a hra povie, keď vlak stojí pre málo pary. Tlačidlo bdelosti sa riadi typom vozidla, parné rušne ho v náročnej misii nemajú.' ),
