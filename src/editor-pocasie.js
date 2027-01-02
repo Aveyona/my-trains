@@ -16,10 +16,10 @@ export function vyskaSlnka(den, hod) { const la = 48.9 * Math.PI / 180, dec = 23
 /** údaje pre MapaPocasia z vlastného počasia, rovnaký tvar ako preLet z predvoľby */
 export function vlastneLet(q, upravy = []) { const o = [...upravy]; if (q.turb) o.push({ k: 'narazy', t: 'vietor', p: [197000000, 487000000], r: 9e5, turb: q.turb, od: 0, do: 24 }); return { z: { rezim: 'vlastne', ter: q.ter, od: 0, do: 24, obl: q.obl * 100, dno: q.dno, vid: q.vis / 1000, dazd: (q.dazd || 0) * 100, vie: q.vie.map(([d, v]) => [(q.smer + d) % 360, v]) }, o }; }
 
-/** h = { scene, net, land, sky, T, P, store, esc, cfg: { mapa, url, vetry, api }, hodina(h) nastaví hodinu v editore, hod() hodina editora, zem(x, z) } */
+/** h = { scene, net, land, sky, T, P, store, esc, nonce, cfg: { mapa, url, vetry, api, vlastne }, hodina(h) nastaví hodinu v editore, hod() hodina editora, zem(x, z) } */
 export function editorPocasie(h) {
   const { scene, net, land, T, P, store, esc, cfg } = h, cas = () => Date.now() / 1000;
-  const S = Object.assign({ id: 'termika', stup: false, vie: false }, store.get('pocHry', {})), VL = Object.assign({}, VLASTNE0, store.get('pocVlastne', {})); let upravy = [], M = null, q = null, sm = 180, info = '', el = null;
+  const S = Object.assign({ id: 'termika', stup: false, vie: false }, store.get('pocHry', {})), VL = Object.assign({}, VLASTNE0, cfg.vlastne || store.get('pocVlastne', {})); let upravy = [], M = null, q = null, sm = 180, info = '', el = null, stavU = '';
   if (cfg.api) fetch(cfg.api).then((r) => r.json()).then((d) => { upravy = ((d && d.d && d.d.o) || []).filter((u) => u.t === 'uprava'); zmena(); }).catch(() => 0); // ručné opravy krajiny zo stránky Počasie platia pri každom počasí
   /** zvolené počasie ako záznam predvoľby a MapaPocasia pre výpočet; pri živom M = null a berie sa predpoveď */
   function zmena() {
@@ -79,7 +79,7 @@ export function editorPocasie(h) {
   }
   function popis() {
     if (!net.raw) return; const L = [...Pr.values()].filter((t) => t.k > 0.3), naj = L.reduce((a, t) => Math.max(a, t.W), 0), f = vietor.vo(net.raw.lon + T.x / net.raw.kx, net.raw.lat - T.z / net.raw.ky, 1000), r = f ? Math.hypot(f[0], f[1]) : 0, a = f ? ((Math.atan2(-f[0], f[1]) * 180 / Math.PI) + 360) % 360 : 0;
-    info = (S.stup ? (L.length ? `${L.length} ${L.length === 1 ? 'stúpavý prúd' : L.length < 5 ? 'stúpavé prúdy' : 'stúpavých prúdov'}, najsilnejší +${naj.toFixed(1).replace('.', ',')} m/s` : stup.S * (stup.ter ?? 1) < 0.12 ? 'Termika pri tomto počasí nie je' : 'V pohľade práve žiadny stúpavý prúd') + (Kl.length ? `, klesanie na ${Kl.length} miestach` : '') + '. ' : '') + (f ? (r < 0.5 ? 'Bezvetrie' : `Vietor ${STRANY[Math.round(a / 45) % 8]} ${r.toFixed(1).replace('.', ',')} m/s`) + ' v 1 000 m.' : 'Vietor sa načítava.');
+    info = (S.stup ? (L.length ? `${L.length} ${L.length === 1 ? 'stúpavý prúd' : L.length < 5 ? 'stúpavé prúdy' : 'stúpavých prúdov'}, najsilnejší +${naj.toFixed(1).replace('.', ',')} m/s` : stup.S * (stup.ter ?? 1) < 0.12 ? 'Termika pri tomto počasí nie je' : 'V pohľade práve žiadny stúpavý prúd') + (Kl.length ? `, klesanie na ${Kl.length} miestach` : '') + '. ' : '') + (f ? (r < 0.5 ? 'Bezvetrie' : `Vietor ${STRANY[Math.round(a / 45) % 8]} ${r.toFixed(1).replace('.', ',')} m/s`) + ' v 1 000 m.' : 'Vietor sa načítava.') + (S.id === 'vlastne' && stavU ? ' ' + stavU : '');
     if (el) { const e = el.querySelector('.e-phi'); if (e) e.textContent = info; }
   }
   const pos = (k, n, od, po, kr, v, j = '') => `<label class="e-phs">${n}<output>${v}${j}</output><input type="range" data-pv="${k}" min="${od}" max="${po}" step="${kr}" value="${v}"></label>`;
@@ -92,9 +92,11 @@ export function editorPocasie(h) {
   }
   function vstup(e) {
     const t = e.target, d = t.dataset; if (d.ph === 'id') { S.id = t.value; el.querySelector('.e-phv').hidden = S.id !== 'vlastne'; if (!S.stup && !S.vie) { S.stup = S.vie = true; for (const c of el.querySelectorAll('input[data-ph]')) c.checked = true; } } else if (d.ph) S[d.ph] = t.checked; else if (d.pv) {
-      const v = d.pv === 'rok' ? t.value : +t.value; if (d.pv === 'sila') { const k = [0.62, 1, 1.4, 2]; VL.vie = VL.vie.map(([u], i) => [u, Math.round(v * k[i] * 10) / 10]); } else if (d.pv === 'obl' || d.pv === 'sivo') VL[d.pv] = v / 100; else VL[d.pv] = v; const o = t.parentNode.querySelector('output'); if (o) o.textContent = String(v).replace('.', ',') + (o.textContent.match(/[^\d,.-].*$/) || [''])[0]; store.set('pocVlastne', VL);
+      const v = d.pv === 'rok' ? t.value : +t.value; if (d.pv === 'sila') { const k = [0.62, 1, 1.4, 2]; VL.vie = VL.vie.map(([u], i) => [u, Math.round(v * k[i] * 10) / 10]); } else if (d.pv === 'obl' || d.pv === 'sivo') VL[d.pv] = v / 100; else VL[d.pv] = v; const o = t.parentNode.querySelector('output'); if (o) o.textContent = String(v).replace('.', ',') + (o.textContent.match(/[^\d,.-].*$/) || [''])[0]; store.set('pocVlastne', VL); uloz();
     } else return; store.set('pocHry', S); zmena(); zap();
   }
+  /** vlastné počasie sa ukladá na server (chvíľu po poslednej zmene), odtiaľ ho číta hra pre Voľné lietanie osamote */
+  let tU = 0; const uloz = () => { clearTimeout(tU); if (!cfg.api || !h.nonce) return; tU = setTimeout(() => fetch(cfg.api + '/vlastne/uloz', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': h.nonce }, body: JSON.stringify({ d: VL }) }).then((r) => { stavU = r.ok ? 'Vlastné počasie je uložené pre Voľné lietanie.' : 'Vlastné počasie sa nepodarilo uložiť.'; popis(); }).catch(() => { stavU = 'Vlastné počasie sa nepodarilo uložiť.'; popis(); }), 900); };
   const zap = () => { stlpy.visible = !!S.stup; sipky.visible = !!S.vie; if (!S.stup) { Pr.clear(); Kl.length = 0; stlpy.count = 0; } };
   zmena(); zap();
   return {
@@ -103,7 +105,7 @@ export function editorPocasie(h) {
     /** volať každú snímku; hyb = pohľad sa práve hýbe (rátanie vtedy počká) */
     krok(dt, hyb) {
       if ((!S.stup && !S.vie) || !net.raw) return; uT.value += dt; const n = performance.now();
-      if (S.stup) { if (!hyb && n - tK > 90) { tK = n; dalsiStred(); } if (!hyb && n - tKl > 2500) { tKl = n; klesaky(); } kresliStlpy(); }
+      if (S.stup) { let zm = false; if (!hyb && n - tK > 90) { tK = n; dalsiStred(); zm = true; } if (!hyb && n - tKl > 2500) { tKl = n; klesaky(); zm = true; } if (zm) kresliStlpy(); }
       if (S.vie) krokSipok(Math.min(0.05, dt));
     },
   };

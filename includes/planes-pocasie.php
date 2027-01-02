@@ -57,6 +57,44 @@ function mypl_poc_cislo( $v, $m ) {
 	return is_numeric( $v ) && $v >= $m[0] && $v <= $m[1] ? round( (float) $v, 2 ) : null;
 }
 
+/**
+ * Vlastné počasie v tvare predvoľby z hry (src/planes/predvolby.js) a k tomu smer = odkiaľ fúka v stupňoch.
+ * Neplatný údaj = null. vie sú štyri hladiny [stočenie oproti smeru v stupňoch, m/s].
+ */
+function mypl_poc_vlastne_ocisti( $d ) {
+	$d   = is_array( $d ) ? $d : array();
+	$rok = isset( $d['rok'] ) ? (string) $d['rok'] : '';
+	$dni = array( 'jar' => 100, 'leto' => 190, 'jesen' => 280, 'zima' => 30 );
+	$m   = array( 'hod' => array( 5, 21 ), 'obl' => array( 0, 1 ), 'sivo' => array( 0, 1 ), 'vis' => array( 1000, 80000 ), 'dazd' => array( 0, 1 ), 'ter' => array( 0, 200 ), 'dno' => array( 500, 4000 ), 'turb' => array( 0, 100 ), 'smer' => array( 0, 359.99 ) );
+	if ( ! isset( $dni[ $rok ] ) || ! isset( $d['vie'] ) || ! is_array( $d['vie'] ) || 4 !== count( $d['vie'] ) ) {
+		return null;
+	}
+	$o = array( 'id' => 'vlastne', 'n' => 'Vlastné počasie', 'rok' => $rok, 'den' => $dni[ $rok ] );
+	foreach ( $m as $k => $r ) {
+		$c = mypl_poc_cislo( isset( $d[ $k ] ) ? $d[ $k ] : null, $r );
+		if ( null === $c ) {
+			return null;
+		}
+		$o[ $k ] = $c;
+	}
+	$o['vie'] = array();
+	foreach ( array_values( $d['vie'] ) as $v ) {
+		$a = is_array( $v ) && 2 === count( $v ) ? mypl_poc_cislo( $v[0], array( -180, 180 ) ) : null;
+		$b = null === $a ? null : mypl_poc_cislo( $v[1], array( 0, 30 ) );
+		if ( null === $b ) {
+			return null;
+		}
+		$o['vie'][] = array( $a, $b );
+	}
+	return $o;
+}
+
+/** Uložené vlastné počasie správcu alebo null, kým žiadne nie je. */
+function mypl_poc_vlastne() {
+	$v = get_option( 'mypl_poc_vlastne' );
+	return is_array( $v ) && isset( $v['vie'] ) ? $v : null;
+}
+
 /** Skontroluje a očistí celé počasie; neplatný údaj = chyba. */
 function mypl_poc_ocisti( $d ) {
 	$zle = fn( $t ) => new WP_Error( 'zle', $t, array( 'status' => 400 ) );
@@ -142,6 +180,28 @@ add_action( 'rest_api_init', function () {
 			$r = new WP_REST_Response( $v ? array( 'ver' => $v['ver'], 'd' => $v['d'] ) : array( 'ver' => 0, 'd' => null ) );
 			$r->header( 'Cache-Control', 'public, max-age=60' );
 			return $r;
+		},
+	) );
+	// vlastné počasie správcu: jedno, nastavuje sa v Map editore; hra ho smie ponúknuť len pri lietaní osamote vo Voľnom lietaní
+	register_rest_route( $n, '/pocasie/vlastne', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true', // verejné údaje hry
+		'callback'            => function () {
+			$r = new WP_REST_Response( array( 'd' => mypl_poc_vlastne() ) );
+			$r->header( 'Cache-Control', 'no-store' );
+			return $r;
+		},
+	) );
+	register_rest_route( $n, '/pocasie/vlastne/uloz', array(
+		'methods'             => 'POST',
+		'permission_callback' => $admin,
+		'callback'            => function ( WP_REST_Request $q ) {
+			$d = mypl_poc_vlastne_ocisti( $q['d'] );
+			if ( ! $d ) {
+				return new WP_Error( 'mypl_poc', 'Vlastné počasie má neplatný údaj.', array( 'status' => 400 ) );
+			}
+			update_option( 'mypl_poc_vlastne', $d, false );
+			return array( 'ok' => true, 'd' => $d );
 		},
 	) );
 	register_rest_route( $n, '/pocasie/editor', array(
@@ -278,7 +338,7 @@ add_action( 'wp_loaded', function () {
 				'dosah'  => 12000,
 				'odkazy' => array( array( 'n' => 'Mapa', 'url' => '' ), array( 'n' => 'Počasie', 'url' => wp_make_link_relative( mypl_poc_editor_url() ) ) ),
 				// počasie hry v 3D: údaje prúdenia okolo kopcov, predpoveď vetra, smer vetra dňa a zverejnené opravy krajiny
-				'pocasie' => array( 'mapa' => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ), 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ), 'vetry' => function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : array(), 'api' => wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) ),
+				'pocasie' => array( 'mapa' => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ), 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ), 'vetry' => function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : array(), 'api' => wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ), 'vlastne' => mypl_poc_vlastne() ),
 			);
 			return $c;
 		} );
@@ -301,6 +361,7 @@ function mypl_poc_editor_render() {
 		'version'  => MYTN_VERSION,
 		'api'      => wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ),
 		'nonce'    => wp_create_nonce( 'wp_rest' ),
+		'vetry'    => function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : array(),
 		'sr'       => mytn_data( 'mapa-sr.json' ),
 		'relief'   => mytn_data( 'relief.webp' ),
 		'track'    => wp_make_link_relative( MYTN_URL . 'assets/siet/' ),
