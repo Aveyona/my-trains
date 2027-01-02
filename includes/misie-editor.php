@@ -127,6 +127,20 @@ add_action( 'init', function () {
 	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => array_filter( $n['polia'], $moje, ARRAY_FILTER_USE_KEY ), 'var' => array_filter( $n['var'], $moje, ARRAY_FILTER_USE_KEY ) ) ), false );
 }, 23 ); // až po prechode na benzín
 
+/** Príbehy staníc do 15 minút (majiteľ 2. 1. 2027): data/kratke-pribehy.json z tools/skusky/misie-skrat.py, raz prepíše uložené misie. Čo správca upravil, ostáva. */
+add_action( 'init', function () {
+	if ( get_option( 'mytn_misie_kratke2' ) ) {
+		return;
+	}
+	$o = mytn_misie_moje();
+	$n = empty( $o['hlavne'] ) ? null : json_decode( (string) file_get_contents( MYTN_DIR . 'data/kratke-pribehy.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( ! is_array( $n ) || empty( $n['polia'] ) ) {
+		return;
+	}
+	update_option( 'mytn_misie_kratke2', 1 );
+	update_option( 'mytn_misie_moje', mytn_misie_skrat( $o, array( 'polia' => $n['polia'], 'var' => (array) ( $n['var'] ?? array() ) ) ), false );
+}, 24 ); // po starších skráteniach
+
 /** Udalosť s toaletou sa volala rovnako ako iná udalosť, „Čierny pasažier“; raz sa premenuje aj v uloženom nastavení. */
 add_action( 'init', function () {
 	if ( get_option( 'mytn_misie_mena' ) ) {

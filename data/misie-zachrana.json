@@ -4,7 +4,7 @@
    "nazov": "Tma v Brezne",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Brezno",
+   "zac": "Gašparovo",
    "ciel": "Polomka",
    "kmod": 3,
    "kmdo": 40,
@@ -12,7 +12,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "burka",
-   "t": "Búrka zhasla malé stanice na Horehroní. Je to prvá jazda elektrárne na bežných koľajach: choď od stanice k stanici a vracaj im svetlo.",
+   "t": "Búrka zhasla malé stanice na Horehroní. Je to prvá jazda elektrárne na bežných koľajach: choď od stanice k stanici a vracaj im svetlo. Skrátená jazda: vlak ti kolega doviezol do stanice Gašparovo, ty ho vedieš na poslednom úseku.",
    "z": "Horehronie zase svieti. Prvá jazda na širokých kolesách vyšla a Fero už kreslí, kam nabudúce.",
    "zz": "Horehronie svieti, aj keď nie všade na prvý raz. Zvyšok dokončia elektrikári ráno.",
    "eur": 4000,
@@ -22,7 +22,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xzach11",
     "xzach12",
     "xzach13"
    ],
@@ -40,8 +39,6 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xzach11",
-      "xzach14",
       "xzach13"
      ]
     },
@@ -69,7 +66,7 @@
    "nazov": "Kravy nepočkajú",
    "druh": "osobak",
    "zap": 1,
-   "zac": "Lučenec",
+   "zac": "Holiša",
    "ciel": "Fiľakovo",
    "kmod": 3,
    "kmdo": 40,
@@ -77,7 +74,7 @@
    "rus": "elektraren",
    "supr": "",
    "poc": "",
-   "t": "Na farme pri trati stoja bez prúdu dojačky a kravy bučia na celú dedinu. Privez elektráreň, skôr než sa gazda pustí dojiť ručne.",
+   "t": "Na farme pri trati stoja bez prúdu dojačky a kravy bučia na celú dedinu. Privez elektráreň, skôr než sa gazda pustí dojiť ručne. Skrátená jazda: vlak ti kolega doviezol do stanice Holiša, ty ho vedieš na poslednom úseku.",
    "z": "Kravy sú podojené, mlieko je v chlade a na farme je konečne ticho. Domino dostal pohár ešte teplého.",
    "zz": "Kravy sú podojené. Časť práce dokončil gazda ručne a budú ho z toho bolieť ruky do nedele.",
    "eur": 5000,
@@ -87,7 +84,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xzach21",
     "xzach22",
     "xzach23"
    ],
@@ -105,7 +101,6 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xzach21",
       "xzach24",
       "xzach23"
      ]
@@ -123,7 +118,6 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xzach25",
       "xzach22",
       "xzach23"
      ]

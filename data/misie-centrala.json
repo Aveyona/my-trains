@@ -4,7 +4,7 @@
    "nazov": "Noc kolkov",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Zvolen osobná stanica",
+   "zac": "Vlkanová",
    "ciel": "Banská Bystrica",
    "kmod": 10,
    "kmdo": 340,
@@ -12,7 +12,7 @@
    "rus": "",
    "supr": "",
    "poc": "sneh",
-   "t": "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vlak z Bratislavy preberáš vo Zvolene. Debny sú pod pečaťou a do cieľa sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné.",
+   "t": "Február 1993. O pár dní sa začne platiť novou menou a pobočka v Banskej Bystrici ešte nemá okolkované bankovky. Vlak z Bratislavy preberáš vo Zvolene. Debny sú pod pečaťou a do cieľa sa trikrát kontrolujú. Jedna debna bude vyzerať inak než ostatné. Skrátená jazda: vlak ti kolega doviezol do stanice Vlkanová, ty ho vedieš na poslednom úseku.",
    "z": "Debny sú v pobočke v Banskej Bystrici a počet sedí. Ráno si ľudia prídu po nové peniaze a o nočnom vlaku sa nikto nedozvie.",
    "zz": "Debny sú v Banskej Bystrici, pokladníci ich však do rána počítajú ešte raz.",
    "eur": 9000,
@@ -22,8 +22,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xcba11",
-    "xcba12",
     "xcba13"
    ],
    "var": []
@@ -32,7 +30,7 @@
    "nazov": "Posledné koruny",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Pusté Úľany",
+   "zac": "Bratislava-Vajnory",
    "ciel": "Bratislava hlavná stanica",
    "kmod": 10,
    "kmdo": 340,
@@ -40,7 +38,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Pustých Úľanoch máš prvé dva vozne, na troch zastávkach na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr.",
+   "t": "Január 2009. Platí sa už eurom a staré korunové mince idú do Bratislavy vo vreciach. V Pustých Úľanoch máš prvé dva vozne, na troch zastávkach na trase pribudnú ďalšie dva. Vlak bude čoraz ťažší a brzdiť treba čoraz skôr. Skrátená jazda: vlak ti kolega doviezol do stanice Bratislava-Vajnory, ty ho vedieš na poslednom úseku.",
    "z": "Všetky vrecia sú v centrálnej banke a zoznam sedí. Z korún bude už len kov, jednu mincu si však banka nechá.",
    "zz": "Vrecia sú v centrálnej banke, v zozname však niečo chýba a budú ich prepočítavať.",
    "eur": 6000,
@@ -49,11 +47,7 @@
    "opak": "den",
    "nalada": "pokojna",
    "kroky": 1,
-   "bocne": [
-    "xcba21",
-    "xcba22",
-    "xcba23"
-   ],
+   "bocne": [],
    "var": []
   },
   "hcban3": {

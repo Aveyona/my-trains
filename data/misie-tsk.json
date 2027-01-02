@@ -51,7 +51,7 @@
    "nazov": "Noc, keď sa sťahovala stanica",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Trnava",
+   "zac": "Šenkvice",
    "ciel": "Pezinok",
    "kmod": 3,
    "kmdo": 500,
@@ -59,7 +59,7 @@
    "rus": "",
    "supr": "",
    "poc": "",
-   "t": "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí.",
+   "t": "Jar 1992. Trnava má dve stanice naraz a tá stará dnes v noci končí. Jej hodiny majú ísť ďalej v Cíferi a v Pezinku. Hodinár ide s tebou: ty mu dáš znamenie presne na celú minútu a on v tej chvíli hodiny spustí. Skrátená jazda: vlak ti kolega doviezol do stanice Šenkvice, ty ho vedieš na poslednom úseku.",
    "z": "Hodiny zo starej stanice idú v Cíferi aj v Pezinku na sekundu rovnako. Ráno si nikto nič nevšimol, a tak to malo byť.",
    "zz": "Hodiny visia na nových miestach. Jedny idú trochu po svojom, ale cestujúci si na ne zvyknú.",
    "eur": 5500,
@@ -69,7 +69,6 @@
    "nalada": "napinava",
    "kroky": 1,
    "bocne": [
-    "xtsk21",
     "xtsk22"
    ],
    "var": []
@@ -105,7 +104,7 @@
    "nazov": "Vlak číslo 919",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Trnava",
+   "zac": "Klčovany",
    "ciel": "Smolenice",
    "kmod": 3,
    "kmdo": 500,
@@ -113,7 +112,7 @@
    "rus": "3202",
    "supr": "",
    "poc": "",
-   "t": "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi.",
+   "t": "Silvester 1923. Vlak číslo 919 uviazol v snehu medzi Jablonicou a Smolenicami a záveje sú vyššie ako človek. Zo skladov v Trnave vezieš lopaty, chlieb a robotníkov. Prekopeš sa až do Smoleníc. Pred každým závejom zastav, ľudia ho prekopú a ty popoťahuješ za nimi. Skrátená jazda: vlak ti kolega doviezol do stanice Klčovany, ty ho vedieš na poslednom úseku.",
    "z": "Trať je voľná a vlak číslo 919 sa môže pohnúť. Cestujúci aj robotníci vítajú nový rok spolu, s chlebom a horúcim čajom.",
    "zz": "Dostal si sa do Smoleníc, aj keď s vlakom plným snehu. Chlieb trochu zamrzol, zato prípitok bude studený.",
    "eur": 7500,

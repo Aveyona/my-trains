@@ -4,7 +4,7 @@
    "nazov": "Posledná repa",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Bánovce nad Bebravou",
+   "zac": "Trenčín predmestie",
    "ciel": "Trenčianska Teplá",
    "kmod": 3,
    "kmdo": 500,
@@ -12,7 +12,7 @@
    "rus": "751",
    "supr": "",
    "poc": "",
-   "t": "Jeseň 2004. V Bánovciach stojí vlak s repou, posledný, ktorý do cukrovaru príde po koľajach. Za Svinnou začína kopec a jeden rušeň ho nevytiahne. Na konci vlaku preto pôjde druhý rušeň a bude tlačiť. Dohodnite sa trúbením a ťahajte rovnako.",
+   "t": "Jeseň 2004. V Bánovciach stojí vlak s repou, posledný, ktorý do cukrovaru príde po koľajach. Za Svinnou začína kopec a jeden rušeň ho nevytiahne. Na konci vlaku preto pôjde druhý rušeň a bude tlačiť. Dohodnite sa trúbením a ťahajte rovnako. Skrátená jazda: vlak ti kolega doviezol do stanice Trenčín predmestie, ty ho vedieš na poslednom úseku.",
    "z": "Repa je na dvore a vláčikári si odfotili prázdne vozne. Odteraz ju budú voziť autá. Ty si doviezol poslednú.",
    "zz": "Repa je v cukrovare. Postrk sa vracia do Svinnej a výhybkár odkladá zástavku.",
    "eur": 5500,
@@ -22,9 +22,7 @@
    "nalada": "pokojna",
    "kroky": 1,
    "bocne": [
-    "xcuk11",
-    "ctpostrk",
-    "xcuk12"
+    "ctpostrk"
    ],
    "var": [
     {
@@ -40,9 +38,7 @@
      "z": "",
      "zz": "",
      "bocne": [
-      "xcuk13",
-      "ctpostrk",
-      "xcuk12"
+      "ctpostrk"
      ]
     }
    ]
@@ -96,7 +92,7 @@
    "nazov": "Diviaky z Diviakov",
    "druh": "naklad",
    "zap": 1,
-   "zac": "Diviaky",
+   "zac": "Košťany nad Turcom",
    "ciel": "Vrútky",
    "kmod": 3,
    "kmdo": 500,
@@ -104,7 +100,7 @@
    "rus": "751",
    "supr": "",
    "poc": "",
-   "t": "V Diviakoch cez noc nikto nestrážil naložené vozne s repou a do jedného vliezla celá rodina diviakov. Teraz sa vezú s tebou a zjedajú náklad. Vylákaj ich von, kým z repy niečo ostalo, a potom to vysvetli dispečerom. Tí si myslia, že hovoríš o stanici.",
+   "t": "V Diviakoch cez noc nikto nestrážil naložené vozne s repou a do jedného vliezla celá rodina diviakov. Teraz sa vezú s tebou a zjedajú náklad. Vylákaj ich von, kým z repy niečo ostalo, a potom to vysvetli dispečerom. Tí si myslia, že hovoríš o stanici. Skrátená jazda: vlak ti kolega doviezol do stanice Košťany nad Turcom, ty ho vedieš na poslednom úseku.",
    "z": "Repa je vo Vrútkach, chýba z nej jeden vozeň. V hlásení je napísané: zjedli diviaky z Diviakov. Dispečer si ho dal zarámovať.",
    "zz": "Vlak je vo Vrútkach. Repy je menej, ako je v papieroch, a nikto nevie, ako to zapísať.",
    "eur": 4000,
