@@ -1025,6 +1025,15 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 @media (max-width:900px),(max-height:500px),(pointer:coarse){.mt-hm nav .hra2 span{display:none}}
 .mt-md .ps-mi .ps-sp{margin:2px 0 2px 8px;padding:4px 12px;min-height:32px;font-size:14px;border-radius:6px;background:var(--ak);color:#08131f;font-weight:700;border:0;cursor:pointer;vertical-align:middle}
 
+/* karta Hrať online (vo vlakoch) a Lietať online (v lietaní) je plná, vo farbe témy hry; výber ukazuje biely rámik a znak ✓ v rohu, lebo farebný okraj by na nej zanikol */
+#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu]):not(:disabled){position:relative;border:2px solid color-mix(in srgb,var(--zl) 45%,#fff);color:#04211d!important;font-weight:500;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(0,0,0,.14)),var(--zl);box-shadow:0 6px 22px color-mix(in srgb,var(--zl) 30%,transparent)}
+#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu]):not(:disabled) :is(strong,em,small){color:#04211d!important}#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu]):not(:disabled):hover{filter:brightness(1.06)}
+#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu]):not(:disabled)::before{content:"";position:absolute;right:10px;bottom:6px;width:50px;height:31px;opacity:.13;pointer-events:none;background:#04211d;-webkit-mask:var(--sil) center/contain no-repeat;mask:var(--sil) center/contain no-repeat}
+.mt-hm{--sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 46'%3E%3Cpath d='M4 34V16q2-10 12-12h44q8 2 10 12v18zM12 8q-4 2-5 9h12V8zm14 0v9h10V8zm16 0v9h10V8zm16 0v9h9q-1-7-5-9zM10 38a5 5 0 1 0 10 0zm44 0a5 5 0 1 0 10 0zM0 44h74v2H0z'/%3E%3C/svg%3E")}
+#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu])[aria-pressed=true]:not(:disabled){border-color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 6px color-mix(in srgb,var(--zl) 55%,transparent),0 8px 26px color-mix(in srgb,var(--zl) 40%,transparent)}
+#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu])[aria-pressed=true]:not(:disabled)::after{content:"✓";position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;background:#04211d;color:#fff;font:700 15px/24px system-ui,sans-serif;text-align:center}
+@media (max-width:900px),(max-height:500px){#mytn-app .mt-hm .rez :is([data-v=online],[data-pr=spolu]):not(:disabled)::before{width:40px;height:25px}}
+
 /* ---- My Planes: letové menu (src/planes/menu.js). Tento súbor sa pri zostavení pripojí za prefarbený trains.css do assets/planes.css. ---- */
 #mytn-app .pl-skry{display:none!important}
 .pl-poz{display:none;position:absolute;inset:0;background:#0b2024 url(planes/pozadie.webp) 58% 40%/cover}
@@ -1104,6 +1113,9 @@ html,body{margin:0;height:100%;background:#10150f;overflow:hidden;overscroll-beh
 .mt-nm.pl-nm p b{color:#7fe3c4}.mt-nm.pl-nm .nm-k i{background:#7fe3c4}.mt-nm.pl-nm .nm-k{height:64px}.mt-nm.pl-nm .nm-k::before{background:#2c4a47}
 .mt-nm.pl-nm .nm-k::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:26px;opacity:.45;background:radial-gradient(circle at 22px 28px,#dfeee9 15px,transparent 15.5px),radial-gradient(circle at 44px 24px,#f4f1e8 19px,transparent 19.5px),radial-gradient(circle at 68px 29px,#dfeee9 14px,transparent 14.5px),radial-gradient(circle at 128px 30px,#cfe3dd 11px,transparent 11.5px),radial-gradient(circle at 144px 27px,#dfeee9 13px,transparent 13.5px);background-size:230px 26px;background-repeat:repeat-x}
 .mt-nm.pl-nm .nm-k svg{left:calc((100% - 110px)*var(--p));bottom:24px;width:110px;z-index:1}.pl-nm .kr{fill:#f4f1e8}.pl-nm .pa{fill:#2fa98c}.pl-nm .la{fill:none;stroke:#a9bdb8;stroke-width:1}.pl-nm .po{fill:#1f5fa8}.pl-nm .hl{fill:#f2b21c}
+
+/* plná karta Lietať online: namiesto vlaku silueta rogala */
+.mt-hm.mt-pl,.mt-pl .mt-hm,.mt-pl{--sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 46'%3E%3Cpath d='M72 12L14 2q16 8-8 13l28 2zM40 18l-9 22h14zm2 6l3 12h-8zM18 28q14-6 30-3l6 1q2 4-1 6l-8 1q-14 2-27-3z'/%3E%3C/svg%3E")}
 /* Hangár (src/planes/hangar.js), panel má vzhľad depa */
 .pl-hg .dp-pl{touch-action:none}.pl-ob{flex:none;width:76px;height:auto;max-height:44px;object-fit:contain}.pl-hg .dp-vz .pl-ob{width:100%;max-height:48px}.pl-hg .pl-od{font-style:normal;font-size:12px;color:var(--ti);border:1px solid var(--cr);border-radius:3px;padding:0 4px;margin-left:4px}.pl-hg .pl-zl{color:var(--zl);font-weight:600}
 .pl-hg .pl-stup{display:flex;align-items:center;gap:5px;margin:8px 0;color:var(--ti)}.pl-stup span{margin-right:8px}.pl-stup i{width:26px;height:7px;border-radius:2px;background:rgba(255,255,255,.14)}.pl-hg .pl-stup i.ma{background:var(--zl)}

@@ -47,21 +47,26 @@ const FARBA = {
 };
 /** podfarbenie záberu mapy po bunkách S × S bodov obrazovky. h = { co, W, Hh, S, gps, zem, U, hod, d, vzduch(lon, lat, zem) → { h, t } alebo null, zdroj }
  *  → { c: obrázok, T: stupáky [{ x, y, w }] pre náhľad hry, voda: počet buniek vody, neznamy: povrch zatiaľ nevieme } alebo null, ak chýba vietor */
-export function podfarbenie(h) {
-  const { co, S } = h, w = Math.ceil(h.W / S), v = Math.ceil(h.Hh / S), c = document.createElement('canvas'); c.width = w; c.height = v; const q = c.getContext('2d'), I = q.createImageData(w, v), Sl = slnko(h.hod, h.d), sk = new Float32Array(w * v); let voda = 0, neznamy = 0;
-  for (let j = 0; j < v; j++) for (let i = 0; i < w; i++) {
+/** to isté po kúskoch, aby stránka pri rátaní nezamrzla: krok(ms) ráta najviac toľko milisekúnd a vráti hotový výsledok, false = ešte nie je hotové, null = chýbajú údaje o prúdení */
+export function podfarbeniePostupne(h) {
+  const { co, S } = h, w = Math.ceil(h.W / S), v = Math.ceil(h.Hh / S), c = document.createElement('canvas'); c.width = w; c.height = v; const q = c.getContext('2d'), I = q.createImageData(w, v), Sl = slnko(h.hod, h.d), sk = new Float32Array(w * v), T = [], R = Math.max(3, Math.round(70 / S)); let voda = 0, neznamy = 0, n = 0, j2 = R, zle = false;
+  const bunka = (i, j) => {
     const [lo, la] = h.gps((i + 0.5) * S, (j + 0.5) * S), k = (j * w + i) * 4, m = miesto(h.zem, lo, la, h.U, Sl, h.d, h.zdroj); let f = null;
     if (m.povrch === 0) voda++; else if (m.povrch < 0) neznamy++;
     if (co === 'povrch') f = m.povrch < 0 ? null : [...rgb(povrch(m.povrch).f), m.povrch === 0 ? 205 : 160];
     else if (co === 'dolina') f = [30, 60, 150, m.dolina < 0.05 ? 0 : 30 + m.dolina * 190];
     else if (co === 'ohrev') f = FARBA.ohrev(m.ohrev); else if (co === 'spust') f = FARBA.spust(m.spust);
-    else { const a = h.vzduch(lo, la, h.zem(lo, la)); if (!a) return null; if (co === 'svah') f = FARBA.svah(a.h); else if (co === 'rotor') f = FARBA.rotor(a.t); else { f = a.t > 0.12 ? FARBA.rotor(a.t) : FARBA.svah(a.h); f[3] *= 0.8; sk[j * w + i] = a.t > 0.3 ? 0 : m.ohrev * (0.3 + 0.7 * m.spust); } }
-    if (f) { I.data[k] = f[0]; I.data[k + 1] = f[1]; I.data[k + 2] = f[2]; I.data[k + 3] = med(f[3], 0, 205); }
-  }
-  q.putImageData(I, 0, 0); const T = [];
-  if (co === 'hra') { const R = Math.max(3, Math.round(70 / S)); for (let j = R; j < v - R; j += 1) for (let i = R; i < w - R; i++) { const s = sk[j * w + i]; if (s < 0.3) continue; let naj = true; for (let b = -R; b <= R && naj; b++) for (let a = -R; a <= R; a++) if ((a || b) && sk[(j + b) * w + i + a] > s) { naj = false; break; } if (naj && !T.some((t) => Math.hypot(t.x - (i + 0.5) * S, t.y - (j + 0.5) * S) < R * S)) T.push({ x: (i + 0.5) * S, y: (j + 0.5) * S, w: Math.round(med(s * 4.3, 0.5, 6) * 10) / 10 }); } }
-  return { c, T, voda, neznamy, co };
+    else { const a = h.vzduch(lo, la, h.zem(lo, la)); if (!a) return false; if (co === 'svah') f = FARBA.svah(a.h); else if (co === 'rotor') f = FARBA.rotor(a.t); else { f = a.t > 0.12 ? FARBA.rotor(a.t) : FARBA.svah(a.h); f[3] *= 0.8; sk[j * w + i] = a.t > 0.3 ? 0 : m.ohrev * (0.3 + 0.7 * m.spust); } }
+    if (f) { I.data[k] = f[0]; I.data[k + 1] = f[1]; I.data[k + 2] = f[2]; I.data[k + 3] = med(f[3], 0, 205); } return true;
+  };
+  const stupaky = (j) => { for (let i = R; i < w - R; i++) { const s = sk[j * w + i]; if (s < 0.3) continue; let naj = true; for (let b = -R; b <= R && naj; b++) for (let a = -R; a <= R; a++) if ((a || b) && sk[(j + b) * w + i + a] > s) { naj = false; break; } if (naj && !T.some((t) => Math.hypot(t.x - (i + 0.5) * S, t.y - (j + 0.5) * S) < R * S)) T.push({ x: (i + 0.5) * S, y: (j + 0.5) * S, w: Math.round(med(s * 4.3, 0.5, 6) * 10) / 10 }); } };
+  return { krok(ms = 1e9) {
+    if (zle) return null; const t0 = performance.now();    while (n < w * v) { for (let e = Math.min(w * v, n + 64); n < e; n++) if (!bunka(n % w, (n / w) | 0)) { zle = true; return null; } if (performance.now() - t0 > ms) return false; }
+    if (co === 'hra') while (j2 < v - R) { stupaky(j2++); if (performance.now() - t0 > ms) return false; }
+    q.putImageData(I, 0, 0); return { c, T, voda, neznamy, co };
+  } };
 }
+export const podfarbenie = (h) => podfarbeniePostupne(h).krok();
 /** pruh legendy pre ľavý panel: [prechod CSS, text vľavo, text vpravo] */
 export const LEGENDA = {
   povrch: null,
