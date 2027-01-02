@@ -197,3 +197,8 @@ Meracie skripty s návodom sú v hedlajner-my v `tools/my-trains-zvuk/`. Hlasito
 - Majiteľ 1. 1. 2027: kým je obrazovka načítania, nemajú hrať zvuky hry ani hlasy, najviac hudba z hlavného menu.
 - `Nacitanie` hlási otvorenie a zatvorenie cez `nac.zmena`, `snd.nacitava(on)` stíši celý výstup hry a zruší hlas prehliadača. Vysielačka si hlásenia nechá v poradí a povie ich po načítaní. Hudba menu má vlastný výstup (src/hudba.js), tej sa to netýka. Rádio v kabíne sa riadi hlasitosťou výstupu, stíchne tiež.
 - V hre neskúšané, skúša majiteľ.
+
+## Kroky v snehu a skok (src/blizko.js)
+- Majiteľ 2. 1. 2027: krok do snehu tichšie a lepší zvuk. `sneh()`: mäkké došliapnutie a vŕzganie, každý krok iná výška, dĺžka a zrnitosť, v behu kratší a ostrejší. Sila je konštanta `SNEH`; merané je asi o 2 až 3 dB tichší v priemere a špičky sú tretinové.
+- `blizko.skok(dopad, sila)`: 0 = odraz, 1 = dopad, povrch si zistí sám. Volá ho ten, kto robí skákanie. Hlasitosti sú odhad.
+- Vypočuté len majiteľom z ukážky, v hre neskúšané.
