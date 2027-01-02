@@ -53,7 +53,7 @@ $dvojica = function ( $id, $praca ) use ( $roly, $ms ) {
 $jazda = function ( $id, $z, $c, $cast = 1, $vyp = 0 ) use ( $wpdb, $st, $ms ) {
 	$a = array( $st[ $z ][1] / 1e7, $st[ $z ][2] / 1e7 ); $b = array( $st[ $c ][1] / 1e7, $st[ $c ][2] / 1e7 );
 	$kruh = $z === $c; if ( $kruh ) { $b[0] += 1.8 / 73.2; } // okružná misia: 1,8 km tam a späť
-	if ( $kruh && MYTN_OKRUHY[ json_decode( $wpdb->get_var( "SELECT data FROM wp_mytn_misie WHERE id = $id" ), true )['vl'] ?? '' ] > 30 ) { $q = $st[ array_search( 'Kraľovany', array_column( $st, 0 ), true ) ]; $b = array( $q[1] / 1e7, $q[2] / 1e7 ); } // dlhý okruh Vrútky – Kraľovany a späť
+	if ( $kruh && MYTN_OKRUHY[ json_decode( $wpdb->get_var( "SELECT data FROM wp_mytn_misie WHERE id = $id" ), true )['vl'] ?? '' ] > 10 ) { $q = $st[ array_search( 'Turany', array_column( $st, 0 ), true ) ]; $b = array( $q[1] / 1e7, $q[2] / 1e7 ); } // okruh Vrútky – Turany a späť
 	$n = max( 6, (int) ceil( ( $kruh ? 2 : 1 ) * mytn_vzd( $a[0], $a[1], $b[0], $b[1] ) / 0.2 ) ); // okolo 70 km/h
 	$t = $ms() - $n * 10000 - 4 * $vyp * 1000 - 60000;
 	$wpdb->query( "UPDATE wp_mytn_misie SET trasa = '', start = " . min( $t - 1000, $ms() - 36000000 ) . " WHERE id = $id" );

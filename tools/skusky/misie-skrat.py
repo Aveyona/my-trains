@@ -34,7 +34,7 @@ for k in sorted(STANICNE&set(H)):
     pod=[x for x in K if x[0]<=STROP];c1,n,d=max(pod) if pod else min(K)
     ost={x for x,dd in o['Z'] if dd>d+100};ost.add(h['ciel'])
     cisti=lambda bo:[b for b in bo if not (B.get(b,{}).get('stan') and B[b]['stan'] not in ost)]
-    z={'zac':[h['zac'],n],'t':[h['t'],(h['t'].rstrip()+f' Skrátená jazda: vlak ti kolega doviezol do stanice {n}, ty ho vedieš na poslednom úseku.')[:600]]}
+    z={'zac':[h['zac'],n],'t':[h['t'],(h['t'].rstrip()+f' Skrátená jazda: vlak preberáš v stanici {n}.')[:450]]}
     if cisti(h.get('bocne',[]))!=h.get('bocne',[]): z['bocne']=[h['bocne'],cisti(h['bocne'])]
     vz={}
     for v in h.get('var',[]):
