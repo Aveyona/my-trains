@@ -5,7 +5,7 @@ import { ZVONY } from './zvony.js';
 const R = Math.random, med = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** sila kroku v snehu voči ostatným povrchom (majiteľ 2. 1. 2027: tichšie) */
-const SNEH = 0.4;
+const SNEH = 0.28;
 export class Blizko {
   /** h = { snd, ruch, S, cam, net, land, pocasie, sky, zasah, odprac, peso, stier(), loko, alt() } */
   constructor(h) { this.h = h; this.t = 0; this.tO = 0; this.kr = new Map(); this.dTik = 1; this.dVys = 6; this.dPes = 3; this.dNar = 0.5; this.vody = 0; this.hod = null; this.fz = 0; }
@@ -37,17 +37,17 @@ export class Blizko {
     else if (typ === 'les' || typ === 'trava') { p('lowpass', 210, 0.8, 0.75, 0.08); for (let i = 0; i < (typ === 'les' ? 5 : 2); i++) p('highpass', 2300 + R() * 1500, 0.6, typ === 'les' ? 0.2 : 0.1, 0.05, R() * 0.12); if (typ === 'les' && R() < 0.08) p('bandpass', 1900, 2, 1, 0.02, 0.04); }
     else { p('lowpass', 420, 0.9, 0.7, 0.045); p('bandpass', 2100, 1.6, 0.35, 0.016); p('bandpass', 1500, 1.4, 0.2, 0.03, 0.07 + R() * 0.02); if (this.mokro > 0.2) p('highpass', 3000, 0.6, 0.25 * this.mokro, 0.09, 0.01); }
   }
-  /** krok v snehu: mäkké došliapnutie a vŕzganie stláčaného snehu. Každý krok má inú výšku, dĺžku aj zrnitosť, v behu je kratší a ostrejší. */
-  sneh(a, s = 0, beh = 0) {
-    const { ruch, snd } = this.h; if (!snd.miesto(a, 0.3)) return; const c = this.c, t = c.currentTime, u = 0.8 + R() * 0.45, l = (beh ? 0.1 : 0.16) * (0.8 + R() * 0.4), n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = ruch.pan(snd.g.priroda), f0 = (beh ? 1150 : 880) * u, k = 4 + (R() * 4 | 0); p.daj(s, R() - 0.3);
-    n.buffer = snd.buf; f.type = 'bandpass'; f.Q.value = 0.9 + R() * 0.7; f.frequency.setValueAtTime(f0, t); f.frequency.linearRampToValueAtTime(f0 * (1.3 + R() * 0.45), t + l); g.gain.setValueAtTime(0.0001, t); for (let i = 0; i < k; i++) g.gain.linearRampToValueAtTime(a * (0.4 + R() * 0.6), t + 0.012 + l * (i + R() * 0.7) / k); g.gain.exponentialRampToValueAtTime(0.0004, t + l + 0.07 + R() * 0.05);
-    n.connect(f); f.connect(g); g.connect(p.n); n.start(t, R() * 5, l + 0.14); ruch.puk(snd.g.priroda, 'lowpass', 300 * u, 0.7, a * 0.55, 0.06, 0, s);
+  /** krok v snehu zo skutočnej nahrávky (assets/nahravky/sneh.mp3, výroba tools/nahravky/sneh.py): 8 krokov chôdze po 0,6 s a 8 krokov behu po 0,4 s, ten istý nejde dvakrát po sebe. Kým sa súbor nestiahne, je ticho. */
+  sneh(a, s = 0, beh = 0, kedy = 0) {
+    const { ruch, snd } = this.h, N = snd.nahravky, b = N && N.daj(this.c, this.snehS || 'sneh'); if (!b || !snd.miesto(a, kedy + 0.5)) return; let i = R() * 7 | 0; if (i >= this.snehI) i++; this.snehI = i;
+    const c = this.c, n = c.createBufferSource(), g = c.createGain(), p = ruch.pan(snd.g.priroda), d = beh ? 0.4 : 0.6; p.daj(s, R() - 0.3); n.buffer = b; n.playbackRate.value = 0.93 + R() * 0.14; g.gain.value = a * (0.8 + R() * 0.4); n.connect(g); g.connect(p.n); n.start(c.currentTime + kedy, beh ? 4.8 + i * d : i * d, d - 0.01); n.onended = () => g.disconnect();
   }
   /** skok hráča pešo: dopad = 0 odraz, 1 dopad; sila okolo 1 (dopad z väčšej výšky viac). Povrch si zistí sám. */
   skok(dopad, sila = 1) {
     const { ruch, snd, peso } = this.h; if (!this.c || this.c !== snd.c) return; const q = peso(), typ = this.povrch(q.x, q.z, q.y), a = 0.2 * Math.max(0.4, Math.min(1.6, sila)), g = snd.g.priroda;
     if (!dopad) { this.krok1(typ, a * 0.8, 0, 1); if (typ !== 'sneh' && typ !== 'voda') ruch.puk(g, 'highpass', 2400 + R() * 800, 0.6, a * 0.35, 0.06); return; } // odraz: krátke odstrčenie podrážky
-    this.krok1(typ, a * 1.2, -0.1); ruch.puk(g, 'lowpass', typ === 'beton' || typ === 'cesta' ? 190 : 130, 0.8, a * (typ === 'sneh' ? 1.1 : 1.4), 0.13, 0.01); ruch.puk(g, 'lowpass', 520, 0.7, a * 0.5, 0.05, 0.035 + R() * 0.02, 0.1); // obe nohy krátko po sebe a tlmený náraz tela
+    if (typ === 'sneh') { this.sneh(a * SNEH * 1.3, -0.1); this.sneh(a * SNEH * 1.1, 0.1, 0, 0.04 + R() * 0.03); ruch.puk(g, 'lowpass', 120, 0.8, a * 0.8, 0.12, 0.01); return; }
+    this.krok1(typ, a * 1.2, -0.1); ruch.puk(g, 'lowpass', typ === 'beton' || typ === 'cesta' ? 190 : 130, 0.8, a * 1.4, 0.13, 0.01); ruch.puk(g, 'lowpass', 520, 0.7, a * 0.5, 0.05, 0.035 + R() * 0.02, 0.1); // obe nohy krátko po sebe a tlmený náraz tela
   }
   /** krok hráča pešo */
   krok0(beh) { const { peso } = this.h, p = peso(); this.krok1(this.povrch(p.x, p.z, p.y), beh ? 0.42 : 0.27, (this.noha = !this.noha) ? 0.12 : -0.12, beh); }
