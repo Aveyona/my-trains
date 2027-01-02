@@ -277,6 +277,8 @@ add_action( 'wp_loaded', function () {
 				'start'  => array( 20.2411, 49.0735, 3600 ), // Poprad-Tatry
 				'dosah'  => 12000,
 				'odkazy' => array( array( 'n' => 'Mapa', 'url' => '' ), array( 'n' => 'Počasie', 'url' => wp_make_link_relative( mypl_poc_editor_url() ) ) ),
+				// počasie hry v 3D: údaje prúdenia okolo kopcov, predpoveď vetra, smer vetra dňa a zverejnené opravy krajiny
+				'pocasie' => array( 'mapa' => wp_make_link_relative( MYTN_URL . 'assets/vietor/' ), 'url' => wp_make_link_relative( rest_url( 'my-trains/v1/vietor' ) ), 'vetry' => function_exists( 'mytn_planes_vetry' ) ? mytn_planes_vetry() : array(), 'api' => wp_make_link_relative( rest_url( 'my-planes/v1/pocasie' ) ) ),
 			);
 			return $c;
 		} );

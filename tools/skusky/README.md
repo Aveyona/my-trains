@@ -585,3 +585,4 @@ Zvuky, ktorých výpočet trvá viac ako pár milisekúnd, patria do zoznamu v `
 - `pristroje-obraz.mjs [id] [priečinok]`: obrázok prístrojovej dosky lietadla My Planes z očí pilota s pevnými údajmi letu (180 km/h, 1 350 m, stúpanie 3 m/s, kurz 060, náklon 15° vpravo). FOV=30 priblíži dosku. Hru netreba zostaviť.
 - `havaria-stroje.mjs`: havária pri vlastnom lete lietadla, vrtuľníka a vetroňa (tvrdé pristátie, náraz). Padák: `ROG=padak LEN=tvrde,zem node tools/skusky/havaria.mjs`.
 - `php planes-sutaz.php` a `node planes-sutaz.mjs`: súťaž o dolet z Veľkého Choča. Server na napodobnenej databáze (prihláška, kategórie podľa počasia, dolet meraný serverom, neplatné lety, rebríček), v hre panel na štarte a čo sa pridá k hláseniu letu. Obe do sekundy, bez prehliadača.
+- `planes-pocasie-hry.mjs`: počasie hry v Map editore My Planes (stúpavé prúdy, klesanie a šípky vetra v 3D pre predvoľby aj vlastné počasie), asi 4 minúty.

@@ -36,3 +36,4 @@ html,body{background:#041a1e}
 .p-dni{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0 2px}#mytn-editor .p-dni button{padding:4px 6px;min-height:32px;font-size:13px}.p-pvs{display:grid;gap:4px;margin:8px 0}#mytn-editor .p-pvs button{justify-content:flex-start;gap:8px;min-height:34px;padding:4px 10px;font-size:13.5px}#mytn-editor .p-pvs button[aria-pressed=true] small{color:inherit}
 .p-ohrev{background:#e8541e}.p-spust{background:#be28eb}.p-povrch{background:#96c86e;border-radius:3px!important}
 .p-svah{background:#ff7814}.p-rotor{background:#961ec8}
+.e-ph{margin-top:14px}.e-pht{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}.e-phs{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-top:8px;font-size:13px}.e-phs output{font-variant-numeric:tabular-nums;opacity:.85}.e-phs input{grid-column:1/3;width:100%}.e-phi{margin:10px 0 0;font-size:12.5px;line-height:1.4;opacity:.8}
