@@ -48,7 +48,7 @@ export function editorPocasie(h) {
   const Pr = new Map(), Kl = []; let kolo = null, tK = 0, tKl = 0;
   function dalsiStred() {
     if (!kolo) { const R = dosah(), n = Math.max(0, Math.ceil((R - 1800) / 3000)), L = []; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) L.push([T.x + i * 3000, T.z + j * 3000]); kolo = { L, i: 0, id: new Set(), x: T.x, z: T.z }; }
-    const [x, z] = kolo.L[kolo.i++], y = zem(x, z); if (y !== null) { stred = { x, y: y + 300, z }; const f = vietor.daj({ x, y, z }, 300, y); w0 = f ? f.w : [0, 0]; stup.hladaj(stred); for (const t of stup.L) { Pr.set(t.id, t); kolo.id.add(t.id); } }
+    const [x, z] = kolo.L[kolo.i++], y = zem(x, z); if (y !== null) { stred = { x, y: y + 300, z }; const f = vietor.daj({ x, y, z }, 300, y); w0 = f ? f.w : [0, 0]; stup.hladaj(stred); for (const t of stup.L) { Pr.set(t.id, t); kolo.id.add(t.id); } popis(); }
     if (kolo.i >= kolo.L.length) { for (const k of [...Pr.keys()]) if (!kolo.id.has(k)) Pr.delete(k); kolo = null; popis(); }
   }
   /** klesanie za hrebeňmi: miesta, kde prúdenie okolo kopca tlačí vzduch dole najviac (to isté pole, ktoré cíti pilot) */
