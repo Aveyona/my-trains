@@ -76,6 +76,7 @@ function mytn_roadmap() {
 
 function mytn_changelog() {
 	return array(
+		array( '1.0.36', '2. 1. 2027', 'Príbehy staníc trvajú najviac 15 minút. Vlak sa buď preberá bližšie k cieľu, alebo odovzdáva kolegovi v bližšej stanici, a zadanie, záver aj postup to hráčovi povedia. V nastaveniach grafiky končí Počet stromov na 100 %, čo je plný les ako doterajších 200 %, uložené nastavenie sa prepočíta samo. Podrobná diaľka sa nastavuje zvlášť pre každú hru, v My Planes je predvolene zapnutá, v My Trains vypnutá. My Planes má na stránke Nástroje vlastnú kartu hneď za My Trains.' ),
 		array( '1.0.35', '2. 1. 2027', 'V nastaveniach grafiky pribudla Podrobná diaľka: vzdialené kopce dostanú stromy, domy a jemnejšiu kresbu aj na mobile. Predvolene je vypnutá, zapneš ju v karte Grafika.' ),
 		array( '1.0.34', '2. 1. 2027', 'Nad 300 m nad zemou sú všade len zjednodušené stromy, takže pod lietadlom už nevzniká kruh s iným lesom. Holé listnáče v diaľke už nevychádzajú fialové.' ),
 		array( '1.0.33', '1. 1. 2027', 'Les a sneh pod lietadlom a ďalej od neho majú podobnejšie farby. V lete z výšky zmizol svetlý kruh okolo hráča, v zime je menej výrazný.' ),
